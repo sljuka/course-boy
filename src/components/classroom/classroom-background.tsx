@@ -8,9 +8,10 @@ import { useReduceMotion } from "@/lib/reduced-motion";
 const IntroScene = lazy(() => import("@/components/classroom/intro-scene"));
 
 // The intro screens' background (the 3D prototype): the classroom, filling
-// whatever it's placed in, behind the card. Decorative: hidden from screen
-// readers and never focused. Without 3D, or if the scene fails, nothing is
-// shown and the page looks as it did before. Not printed.
+// whatever it's placed in, behind the intro's content. Decorative: hidden
+// from screen readers and never focused; dragging on it turns the view.
+// Without 3D, or if the scene fails, nothing is shown and the page looks as it
+// did before. Not printed.
 export function ClassroomBackground() {
   const { reduce } = useReduceMotion();
   const visible = useWindowVisible();
@@ -21,7 +22,9 @@ export function ClassroomBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 print:hidden"
+      // Draggable (intro-scene.tsx turns the camera); the intro's content sits
+      // above it, so drags start only on the scene itself.
+      className="absolute inset-0 cursor-grab active:cursor-grabbing print:hidden"
       data-motion={reduce ? "still" : "moving"}
       data-testid="classroom-background"
     >

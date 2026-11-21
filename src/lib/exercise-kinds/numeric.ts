@@ -248,8 +248,11 @@ function buildInstance(exercise: NumericCourseExercise, random: Random = Math.ra
 }
 
 // One number typed, rounded like the solution; null if it isn't a number.
+// Spaces between digits are digit grouping ("30 000"), the way textbooks
+// write large numbers and the way `formatTemplateValue` shows them in the
+// prompt, so they are dropped rather than making the answer not a number.
 function parseAnswer(raw: string, precision: number): number | null {
-  const normalized = raw.trim();
+  const normalized = raw.trim().replace(/(?<=\d)\s+(?=\d)/g, "");
   if (!normalized) return null;
   const parsed = Number(normalized.replace(",", "."));
   return Number.isNaN(parsed) ? null : roundToPrecision(parsed, precision);

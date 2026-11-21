@@ -141,6 +141,31 @@ describe("a formula in the prompt", () => {
   });
 });
 
+describe("digit grouping in the answer", () => {
+  const shared: SharedNumericTestExerciseDefinition = {
+    kind: "numeric",
+    locales: { sr: { prompt: "3 km² = ___ a" } },
+    solution: { formula: "30000", precision: 0 },
+    tags: [],
+    variables: {},
+  };
+  const exercise = numericExerciseRuntime.resolveForPlayer(shared, {
+    courseId: "c",
+    id: "t#1",
+    prompt: shared.locales.sr!.prompt,
+    requestedLocales: ["sr"],
+  });
+  const instance = numericExerciseRuntime.buildInstance(exercise);
+  const grade = (answer: string) => numericExerciseRuntime.grade(exercise, instance, answer).isCorrect;
+
+  it("accepts spaces between digit groups, as written in textbooks and shown in prompts", () => {
+    expect(grade("30000")).toBe(true);
+    expect(grade("30 000")).toBe(true);
+    expect(grade(" 30\u00a0000 ")).toBe(true);
+    expect(grade("3 000")).toBe(false);
+  });
+});
+
 describe("solveInOrder", () => {
   it("lets a later formula use an earlier solution's rounded result", () => {
     expect(
