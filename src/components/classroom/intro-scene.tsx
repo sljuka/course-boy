@@ -29,16 +29,17 @@ function LookAt({ target }: { target: [number, number, number] }) {
   return null;
 }
 
-// Looking a little up and over the students, so they sit along the bottom
-// edge and the card (in the middle of the window) covers the stage, not them.
-const TARGET: [number, number, number] = [0, 2.85, -3];
+// The intro's content is on the left (IntroPanel), so the camera stands a
+// little to the left of the class: the class and the stage sit in the right
+// part of the window, where nothing covers them.
+const TARGET: [number, number, number] = [-3, 0.85, -3];
 
 export default function IntroScene({ moving }: { moving: boolean }) {
   const palette = useClassroomPalette();
 
   return (
     <Canvas
-      camera={{ fov: 50, position: [0, 1.45, 4.6] }}
+      camera={{ fov: 46, position: [-3, 2.9, 9.2] }}
       dpr={[1, 1.5]}
       frameloop="demand"
       gl={{ antialias: true, powerPreference: "low-power" }}

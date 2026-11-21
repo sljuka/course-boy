@@ -4,36 +4,33 @@ import { Outlet } from "react-router-dom";
 
 import { ClassroomBackground } from "@/components/classroom/classroom-background";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { IntroPanel } from "@/components/ui/intro-panel";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useProfilesStateQuery } from "@/lib/profiles-queries";
 import { useReduceMotion } from "@/lib/reduced-motion";
 
-// Onboarding keeps its centred card, directly on the app frame (no page panel,
-// toolbar or status bar). Scrolls itself if the window is too short. Inside a
-// profile it offers Switch profile below the card (SLJ-57): onboarding has no
-// sidebar, whose menu is where it lives otherwise. The launcher (which uses
+// Onboarding sits directly on the app frame (no page panel, toolbar or status
+// bar), over the classroom (the 3D prototype), which fills the window: its
+// content is anchored on the left with no card around it, so the whole scene
+// shows (IntroPanel). Scrolls itself if the window is too short. Inside a
+// profile it offers Switch profile below the content (SLJ-57): onboarding has
+// no sidebar, whose menu is where it lives otherwise. The launcher (which uses
 // this layout too) has nothing to switch from.
 //
-// Behind the card, the classroom (the 3D prototype), with a button in the
-// corner to stop or play its animation: Reduce motion, the same as Settings →
-// Interface (src/lib/reduced-motion.ts).
+// A button in the corner stops or plays the classroom's animation: Reduce
+// motion, the same as Settings → Interface (src/lib/reduced-motion.ts).
 export const OnboardingLayout = () => {
   const { t } = useTranslation();
   const { data: profilesState } = useProfilesStateQuery();
 
   return (
-    <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-4">
+    <main className="relative flex min-h-0 flex-1 items-center overflow-y-auto px-6 py-8 sm:px-12">
       <ClassroomBackground />
-      <MotionToggle />
-      <section className="relative flex w-full max-w-2xl flex-col items-center gap-3">
-        <Card className="w-full overflow-hidden">
-          <CardContent>
-            <Outlet />
-          </CardContent>
-        </Card>
+      <IntroPanel>
+        <Outlet />
         {profilesState?.active && (
           <Button
+            className="self-start"
             data-testid="onboarding-switch-profile"
             onClick={() => void window.profiles.switchProfile()}
             size="sm"
@@ -43,7 +40,8 @@ export const OnboardingLayout = () => {
             {t("menu.switchProfile")}
           </Button>
         )}
-      </section>
+      </IntroPanel>
+      <MotionToggle />
     </main>
   );
 };

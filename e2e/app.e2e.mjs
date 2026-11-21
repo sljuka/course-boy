@@ -945,9 +945,11 @@ describe('learner flow: attend a course and complete its test', () => {
     const reducing = (await reduceMotion.getAttribute('aria-checked')) === 'true'
     await reduceMotion.click()
     await page.waitForFunction(async (expected) => (await window.preferences.get()).reduceMotion === expected, !reducing)
-    expect(await page.evaluate(() => document.documentElement.hasAttribute('data-reduce-motion'))).toBe(!reducing)
+    // The attribute follows in the next render, a moment after the save.
+    await page.waitForFunction((expected) => document.documentElement.hasAttribute('data-reduce-motion') === expected, !reducing)
     await reduceMotion.click()
     await page.waitForFunction(async (expected) => (await window.preferences.get()).reduceMotion === expected, reducing)
+    await page.waitForFunction((expected) => document.documentElement.hasAttribute('data-reduce-motion') === expected, reducing)
 
     expect(await setting.getAttribute('aria-checked')).toBe('true')
     await setting.click()
