@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 
-import type { CharacterAction } from "@/components/classroom/character";
+import type { StudentAction } from "@/components/classroom/student";
 import { canDraw3d, useWindowVisible } from "@/components/classroom/support";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useReduceMotion } from "@/lib/reduced-motion";
@@ -18,7 +18,7 @@ export function ClassroomReaction({ attempt, reaction }: { attempt: number; reac
   const visible = useWindowVisible();
   const [drawable] = useState(canDraw3d);
   // The same object until the next answer, or the animation would restart.
-  const action = useMemo<CharacterAction | undefined>(
+  const action = useMemo<StudentAction | undefined>(
     () => (reaction === "idle" ? undefined : { key: attempt, name: reaction === "right" ? "cheer" : "encourage" }),
     [attempt, reaction],
   );

@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 
-import { Character, type CharacterAction } from "@/components/classroom/character";
+import { Student, type StudentAction } from "@/components/classroom/student";
 import { Ticker } from "@/components/classroom/motion";
 import { useClassroomPalette } from "@/components/classroom/palette";
 import { Bench } from "@/components/classroom/room";
@@ -9,7 +9,7 @@ import { Bench } from "@/components/classroom/room";
 // exercise (the 3D prototype): cheers at a right answer, encourages at a wrong
 // one. A transparent canvas, so it sits on the page's own background.
 
-export default function ReactionScene({ action, moving }: { action?: CharacterAction; moving: boolean }) {
+export default function ReactionScene({ action, moving }: { action?: StudentAction; moving: boolean }) {
   const palette = useClassroomPalette();
 
   return (
@@ -25,7 +25,7 @@ export default function ReactionScene({ action, moving }: { action?: CharacterAc
       <hemisphereLight args={["#ffffff", palette.floor, 0.6]} />
       <directionalLight intensity={1.3} position={[2, 4, 4]} />
       <Bench palette={palette} position={[0, 0, 0]} width={1.1} />
-      <Character action={action} look="buns" moving={moving} phase={0.7} position={[0, 0.5, 0.02]} />
+      <Student action={action} model="female-b" moving={moving} position={[0, 0.47, 0.02]} />
     </Canvas>
   );
 }

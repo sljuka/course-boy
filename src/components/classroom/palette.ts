@@ -60,17 +60,9 @@ export function useClassroomPalette(): ClassroomPalette {
   return dark ? DARK : LIGHT;
 }
 
-// The students' and props' own colors, the same in both themes: clothes,
-// hair and hats, like a costume. Kept here with the rest of the classroom's
-// colors, not in the scene's markup.
+// The props' own colors, the same in both themes. Kept here with the rest of
+// the classroom's colors, not in the scene's markup.
 export const DETAIL_COLORS = {
   book: "#c0392b",
-  ponytailHair: "#6b4226",
-  scrunchie: "#e2557f",
-  eyes: "#1b1b1f",
-  helmetEar: "#d9d6d1",
   shadow: "#000000",
-  spikyHair: "#e8b04a",
-  bunsHair: "#3a2418",
-  visor: "#20242c",
 } as const;
