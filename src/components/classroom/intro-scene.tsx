@@ -5,24 +5,25 @@ import { Ticker } from "@/components/classroom/motion";
 import { useClassroomPalette } from "@/components/classroom/palette";
 import { Bench, Room } from "@/components/classroom/room";
 import { Sparkles } from "@/components/classroom/sparkles";
-import { Student, type StudentActionName, type StudentModel } from "@/components/classroom/student";
+import { Student, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
 
 // The intro's classroom (the 3D prototype): four students on two benches,
 // seen from behind, facing the stage, with sparkles drifting above it. Loaded
 // on its own (classroom-background.tsx), so Three.js is only downloaded where
 // a classroom is shown.
 
-// Kenney's Mini Characters (src/assets/classroom/kenney), two to a bench.
-// Now and then one nods or waves, so the class feels alive.
-const STUDENTS: { model: StudentModel; x: number; phase: number; liveliness?: { every: number; name: StudentActionName } }[] = [
-  { model: "male-a", phase: 0, x: -2.15, liveliness: { every: 9, name: "encourage" } },
-  { model: "female-f", phase: 1.3, x: -1.15, liveliness: { every: 11, name: "wave" } },
-  { model: "female-b", phase: 2.1, x: 1.15, liveliness: { every: 10, name: "encourage" } },
-  { model: "male-f", phase: 3.4, x: 2.15, liveliness: { every: 13, name: "wave" } },
+// Kenney's Animated Characters (src/assets/classroom/kenney-animated), two to
+// a bench: two skaters, a cyborg and a zombie. Now and then one waves, nods or
+// cheers, so the class feels alive.
+const STUDENTS: { outfit: StudentOutfit; x: number; phase: number; liveliness?: { every: number; name: StudentActionName } }[] = [
+  { outfit: "skater-boy", phase: 0, x: -2.15, liveliness: { every: 9, name: "encourage" } },
+  { outfit: "cyborg", phase: 1.3, x: -1.15, liveliness: { every: 11, name: "wave" } },
+  { outfit: "zombie", phase: 2.1, x: 1.15, liveliness: { every: 12, name: "cheer" } },
+  { outfit: "skater-girl", phase: 3.4, x: 2.15, liveliness: { every: 13, name: "wave" } },
 ];
 
-// The students' feet on the floor in front of the bench, their seat on it.
-const SEATED_Y = 0.47;
+// The benches' seat height (room.tsx): the students' hips go on it.
+const SEAT_Y = 0.485;
 
 function LookAt({ target }: { target: [number, number, number] }) {
   const camera = useThree((state) => state.camera);
@@ -62,14 +63,14 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       <Room palette={palette} />
       <Bench palette={palette} position={[-1.65, 0, 0.4]} />
       <Bench palette={palette} position={[1.65, 0, 0.4]} />
-      {STUDENTS.map(({ liveliness, model, phase, x }) => (
+      {STUDENTS.map(({ liveliness, outfit, phase, x }) => (
         <Student
-          key={model}
+          key={outfit}
           liveliness={liveliness}
-          model={model}
           moving={moving}
+          outfit={outfit}
           phase={phase}
-          position={[x, SEATED_Y, 0.42]}
+          position={[x, SEAT_Y, 0.42]}
           rotationY={Math.PI}
         />
       ))}

@@ -1,125 +1,227 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
-import { AnimationMixer, LoadingManager, LoopOnce, LoopRepeat, type AnimationAction, type Group } from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import {
+  AnimationMixer,
+  Box3,
+  MeshStandardMaterial,
+  Quaternion,
+  SRGBColorSpace,
+  TextureLoader,
+  Vector3,
+  type Bone,
+  type Group,
+  type Mesh,
+} from "three";
+import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
-import femaleB from "@/assets/classroom/kenney/character-female-b.glb?url";
-import femaleF from "@/assets/classroom/kenney/character-female-f.glb?url";
-import maleA from "@/assets/classroom/kenney/character-male-a.glb?url";
-import maleF from "@/assets/classroom/kenney/character-male-f.glb?url";
-import colormap from "@/assets/classroom/kenney/Textures/colormap.png?url";
+import bodyUrl from "@/assets/classroom/kenney-animated/character.fbx?url";
+import idleUrl from "@/assets/classroom/kenney-animated/idle.fbx?url";
+import cyborgFemale from "@/assets/classroom/kenney-animated/skins/cyborgFemaleA.png?url";
+import skaterFemale from "@/assets/classroom/kenney-animated/skins/skaterFemaleA.png?url";
+import skaterMale from "@/assets/classroom/kenney-animated/skins/skaterMaleA.png?url";
+import zombie from "@/assets/classroom/kenney-animated/skins/zombieA.png?url";
 
-// A student from Kenney's Mini Characters (CC0; src/assets/classroom/kenney),
-// sitting, and playing the pack's own animations by name: a cheer (`jump`),
-// encouragement (`emote-yes`, a nod) and a wave (`interact-right`), then
-// back to sitting. Each character file holds all 32 of the pack's clips.
+// A student from Kenney's Animated Characters (CC0;
+// src/assets/classroom/kenney-animated): one shared body with an outfit as its
+// texture, breathing with the pack's idle clip. The pack has no sitting,
+// waving or cheering, so those are posed here, on the rig's bones, over the
+// idle clip each frame: sitting always, and now and then a wave, a nod
+// (encouragement) or a cheer (arms up, a little hop).
 
-export type StudentModel = "female-b" | "female-f" | "male-a" | "male-f";
+export type StudentOutfit = "skater-boy" | "skater-girl" | "cyborg" | "zombie";
 export type StudentActionName = "cheer" | "encourage" | "wave";
 // `key` changes to play the action again (e.g. every answer).
 export type StudentAction = { key: number; name: StudentActionName };
 
-const MODELS: Record<StudentModel, string> = {
-  "female-b": femaleB,
-  "female-f": femaleF,
-  "male-a": maleA,
-  "male-f": maleF,
+const OUTFITS: Record<StudentOutfit, string> = {
+  cyborg: cyborgFemale,
+  "skater-boy": skaterMale,
+  "skater-girl": skaterFemale,
+  zombie,
 };
 
-const CLIPS: Record<StudentActionName, string> = { cheer: "jump", encourage: "emote-yes", wave: "interact-right" };
+// Standing height, in the scene's units; the body is scaled to it.
+const HEIGHT = 1.45;
+const ACTION_SECONDS: Record<StudentActionName, number> = { cheer: 1.4, encourage: 1.4, wave: 1.8 };
 
-// The models are about 0.7 tall; this fits them to the benches.
-const SCALE = 1.6;
-
-// The GLB files refer to their texture as `Textures/colormap.png`, next to
-// them; the build renames it, so the loader is pointed at its real address.
-const manager = new LoadingManager();
-manager.setURLModifier((url) => (url.endsWith("Textures/colormap.png") ? colormap : url));
+const ease = (p: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(Math.max(p, 0), 1));
+// Up quickly, held, and back down: 0 → 1 → 0 over an action.
+const envelope = (p: number) => ease(Math.min(p * 5, 1)) * ease(Math.min((1 - p) * 4, 1));
 
 type Props = {
   action?: StudentAction;
-  model: StudentModel;
+  // Nods, waves or cheers on its own every so many seconds (the intro).
+  liveliness?: { every: number; name: StudentActionName };
   // Whether time passes: false shows one still pose (Reduce motion).
   moving: boolean;
-  // Offsets this one's own nods and waves from the others'.
+  outfit: StudentOutfit;
+  // Offsets this one's idle and own actions from the others'.
   phase?: number;
+  // Where the seat is: the hips are placed on it.
   position?: [number, number, number];
   rotationY?: number;
-  // Nods or waves on its own every so many seconds (the intro); none if unset.
-  liveliness?: { every: number; name: StudentActionName };
 };
 
-export function Student({ action, liveliness, model, moving, phase = 0, position, rotationY = 0 }: Props) {
-  const gltf = useLoader(GLTFLoader, MODELS[model], (loader) => {
-    loader.manager = manager;
-  });
-  // Each student gets its own copy: the loader caches one per file.
-  const scene = useMemo(() => clone(gltf.scene) as Group, [gltf.scene]);
-  const mixer = useMemo(() => new AnimationMixer(scene), [scene]);
-  const actions = useMemo(() => {
-    const byName = new Map<string, AnimationAction>();
-    for (const clip of gltf.animations) byName.set(clip.name, mixer.clipAction(clip));
-    return byName;
-  }, [gltf.animations, mixer]);
+export function Student({ action, liveliness, moving, outfit, phase = 0, position, rotationY = 0 }: Props) {
+  const [body, idle] = useLoader(FBXLoader, [bodyUrl, idleUrl]);
+  const skin = useLoader(TextureLoader, OUTFITS[outfit]);
   const invalidate = useThree((state) => state.invalidate);
-  const playing = useRef<AnimationAction | null>(null);
-  const nextLively = useRef(phase * 3 + 2);
 
-  const sit = actions.get("sit");
+  // This student's own copy of the body, in its outfit, scaled to HEIGHT.
+  const { bones, scale, model } = useMemo(() => {
+    skin.colorSpace = SRGBColorSpace;
+    const copy = clone(body) as Group;
+    const material = new MeshStandardMaterial({ map: skin, roughness: 0.85 });
+    copy.traverse((object) => {
+      if ((object as Mesh).isMesh) (object as Mesh).material = material;
+    });
+    const size = new Box3().setFromObject(copy).getSize(new Vector3());
+    const named = (name: string) => copy.getObjectByName(name) as Bone | undefined;
+    return {
+      bones: {
+        head: named("Head"),
+        hips: named("Hips"),
+        leftArm: named("LeftArm"),
+        leftForeArm: named("LeftForeArm"),
+        leftLeg: named("LeftLeg"),
+        leftUpLeg: named("LeftUpLeg"),
+        rightArm: named("RightArm"),
+        rightForeArm: named("RightForeArm"),
+        rightLeg: named("RightLeg"),
+        rightUpLeg: named("RightUpLeg"),
+        spine: named("Spine"),
+      },
+      model: copy,
+      scale: HEIGHT / size.y,
+    };
+  }, [body, skin]);
 
-  // Sitting, always underneath.
+  const mixer = useMemo(() => new AnimationMixer(model), [model]);
   useEffect(() => {
-    sit?.setLoop(LoopRepeat, Infinity).play();
-    mixer.update(0);
-    invalidate();
+    const clip = idle.animations[0];
+    if (clip) mixer.clipAction(clip).play();
     return () => {
       mixer.stopAllAction();
     };
-  }, [invalidate, mixer, sit]);
+  }, [idle, mixer]);
 
-  // Back to sitting when a one-off clip ends.
+  // The action playing and when it started (−1: at the next frame).
+  const current = useRef<{ name: StudentActionName; start: number } | null>(null);
+  const nextLively = useRef(phase * 3 + 2);
+  // The figure, raised for a cheer's hop (in the scene's units).
+  const figure = useRef<Group>(null);
   useEffect(() => {
-    const onFinished = () => {
-      if (playing.current && sit) playing.current.crossFadeTo(sit.reset().play(), 0.25, false);
-      playing.current = null;
-    };
-    mixer.addEventListener("finished", onFinished);
-    return () => mixer.removeEventListener("finished", onFinished);
-  }, [mixer, sit]);
-
-  function play(name: StudentActionName) {
-    const clip = actions.get(CLIPS[name]);
-    if (!clip || !sit) return;
-    playing.current?.stop();
-    clip.reset().setLoop(LoopOnce, 1);
-    clip.clampWhenFinished = false;
-    sit.crossFadeTo(clip.play(), 0.15, false);
-    playing.current = clip;
-    if (!moving) {
-      // Still: hold the action's most telling moment instead of playing it.
-      sit.stop();
-      clip.time = clip.getClip().duration * 0.45;
-      clip.paused = true;
-      mixer.update(0);
-    }
+    if (action) current.current = { name: action.name, start: -1 };
     invalidate();
-  }
-
-  useEffect(() => {
-    if (action) play(action.name);
-    // `play` reads only refs and stable values; replaying on `action` alone.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [action]);
+  }, [action, invalidate]);
 
   useFrame(({ clock }, delta) => {
-    if (!moving) return;
-    if (liveliness && !playing.current && clock.elapsedTime > nextLively.current) {
-      play(liveliness.name);
-      nextLively.current = clock.elapsedTime + liveliness.every;
+    const t = moving ? clock.elapsedTime : 0;
+    // The idle clip breathes; still, it holds one moment of it.
+    mixer.setTime(moving ? t + phase : phase);
+
+    if (moving && liveliness && !current.current && t > nextLively.current) {
+      current.current = { name: liveliness.name, start: t };
+      nextLively.current = t + liveliness.every;
     }
-    mixer.update(Math.min(delta, 0.1));
+    let name: StudentActionName | null = null;
+    let progress = 0;
+    if (current.current) {
+      if (current.current.start === -1) current.current.start = t;
+      progress = moving ? (t - current.current.start) / ACTION_SECONDS[current.current.name] : 0.3;
+      if (progress <= 1) name = current.current.name;
+      else current.current = null;
+    }
+    void delta;
+    pose(model, bones, name, progress, t);
+    if (figure.current) figure.current.position.y = SEAT_DROP * HEIGHT + (name === "cheer" ? hop(progress, moving) : 0);
   });
 
-  return <primitive object={scene} position={position} rotation={[0, rotationY, 0]} scale={SCALE} />;
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <group position={[0, SEAT_DROP * HEIGHT, 0]} ref={figure}>
+        <primitive object={model} scale={scale} />
+      </group>
+    </group>
+  );
+}
+
+// How far the body sinks so its hips (at about half its height, standing)
+// rest on the seat when its legs bend, as a share of its height.
+const SEAT_DROP = -0.42;
+
+// A cheer's two little hops; still, half way up.
+function hop(progress: number, moving: boolean): number {
+  return moving ? 0.18 * envelope(progress) * Math.abs(Math.sin(progress * Math.PI * 2)) : 0.08;
+}
+
+type Bones = {
+  head?: Bone;
+  hips?: Bone;
+  leftArm?: Bone;
+  leftForeArm?: Bone;
+  leftLeg?: Bone;
+  leftUpLeg?: Bone;
+  rightArm?: Bone;
+  rightForeArm?: Bone;
+  rightLeg?: Bone;
+  rightUpLeg?: Bone;
+  spine?: Bone;
+};
+
+const FORWARD = new Vector3();
+const SIDE = new Vector3();
+const ARM = new Vector3();
+const CENTER = new Vector3();
+const AXIS = new Vector3();
+const PARENT = new Quaternion();
+const TURN = new Quaternion();
+
+// Turns a bone around an axis given in world space. (Three's own
+// rotateOnWorldAxis assumes an unrotated parent, which a bone never has.)
+function turnAroundWorldAxis(bone: Bone, worldAxis: Vector3, angle: number) {
+  if (bone.parent) bone.parent.getWorldQuaternion(PARENT);
+  else PARENT.identity();
+  AXIS.copy(worldAxis).applyQuaternion(PARENT.invert()).normalize();
+  bone.quaternion.premultiply(TURN.setFromAxisAngle(AXIS, angle));
+}
+
+// Turns an arm out and up around the figure's own forward axis, away from the
+// body on whichever side it is: the rig's local axes differ per arm, so the
+// turn is worked out in the world, not in the bone's own axes.
+function raiseArm(model: Group, arm: Bone | undefined, angle: number) {
+  if (!arm) return;
+  arm.getWorldPosition(ARM);
+  model.getWorldPosition(CENTER);
+  const side = Math.sign(ARM.sub(CENTER).dot(SIDE)) || 1;
+  turnAroundWorldAxis(arm, FORWARD, side * angle);
+}
+
+// Sitting, and the action on top, written over the idle clip's pose each
+// frame. The legs bend around their own axes (the same for both); the arms
+// around the figure's forward axis (raiseArm).
+function pose(model: Group, bones: Bones, name: StudentActionName | null, progress: number, t: number) {
+  // Thighs forward, shins down.
+  bones.leftUpLeg?.rotateX(-Math.PI / 2);
+  bones.rightUpLeg?.rotateX(-Math.PI / 2);
+  bones.leftLeg?.rotateX(Math.PI / 2);
+  bones.rightLeg?.rotateX(Math.PI / 2);
+
+  if (!name) return;
+  model.updateMatrixWorld(true);
+  FORWARD.set(0, 0, 1).transformDirection(model.matrixWorld);
+  SIDE.set(1, 0, 0).transformDirection(model.matrixWorld);
+  const amount = envelope(progress);
+  if (name === "wave") {
+    raiseArm(model, bones.rightArm, amount * 2.2);
+    model.updateMatrixWorld(true);
+    raiseArm(model, bones.rightForeArm, amount * (0.5 + 0.35 * Math.sin(t * 10)));
+  } else if (name === "cheer") {
+    raiseArm(model, bones.leftArm, amount * 2.4);
+    raiseArm(model, bones.rightArm, amount * 2.4);
+  } else if (name === "encourage") {
+    bones.head?.rotateX(amount * 0.35 * Math.sin(progress * Math.PI * 4));
+    bones.spine?.rotateX(amount * 0.08);
+  }
 }

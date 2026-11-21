@@ -1,10 +1,9 @@
 	
 
-	Mini Characters (2.0)
+	Animated Characters Protagonists (1.1)
 
 	Created/distributed by Kenney (www.kenney.nl)
-	Creation date: 07-11-2026 11:14
-	
+
 			------------------------------
 
 	License: (Creative Commons Zero, CC0)
@@ -24,5 +23,5 @@
 	Follow on social media for updates:
 
 	• Twitter:	 twitter.com/KenneyNL
-	• BlueSky:	 kenney.bsky.social
 	• Instagram: instagram.com/kenney_nl
+	• Mastodon:	 mastodon.gamedev.place/@kenney
