@@ -12,16 +12,17 @@ import { DETAIL_COLORS } from "@/components/classroom/palette";
 //
 // The figure faces +z; its origin is at the hips, on the seat.
 
-export type CharacterLook = "astronaut" | "captain" | "buns" | "spiky";
+export type CharacterLook = "astronaut" | "ponytail" | "buns" | "spiky";
 export type CharacterActionName = "wave" | "cheer" | "encourage";
 // `key` changes to play the action again (e.g. every answer).
 export type CharacterAction = { key: number; name: CharacterActionName };
 
 const ACTION_SECONDS: Record<CharacterActionName, number> = { cheer: 1.4, encourage: 1.6, wave: 1.6 };
 
-const SKIN: Record<CharacterLook, string> = { astronaut: "#f3f1ee", buns: "#8a5a3c", captain: "#7a4a2e", spiky: "#f1c9a5" };
-const SHIRT: Record<CharacterLook, string> = { astronaut: "#f3f1ee", buns: "#3f9a4f", captain: "#d6608a", spiky: "#3b3f46" };
-const PANTS: Record<CharacterLook, string> = { astronaut: "#e6e3de", buns: "#2b2b2b", captain: "#c94f6d", spiky: "#3a63b8" };
+const SKIN: Record<CharacterLook, string> = { astronaut: "#f3f1ee", buns: "#8a5a3c", ponytail: "#f4d2b8", spiky: "#f1c9a5" };
+// The ponytail girl wears a hoodie, as Matko's "Course girl" avatar does.
+const SHIRT: Record<CharacterLook, string> = { astronaut: "#f3f1ee", buns: "#3f9a4f", ponytail: "#8b7fd6", spiky: "#3b3f46" };
+const PANTS: Record<CharacterLook, string> = { astronaut: "#e6e3de", buns: "#2b2b2b", ponytail: "#34405e", spiky: "#3a63b8" };
 
 type Props = {
   action?: CharacterAction;
@@ -133,6 +134,7 @@ export function Character({ action, look, moving, phase = 0, position, rotationY
         <Accessories look={look} />
       </group>
       <Backpack look={look} />
+      {look === "ponytail" && <Hood color={SHIRT[look]} />}
     </group>
   );
 }
@@ -191,7 +193,24 @@ function Face({ look }: { look: CharacterLook }) {
           <meshStandardMaterial color={DETAIL_COLORS.eyes} roughness={0.4} />
         </mesh>
       ))}
+      {look === "ponytail" && (
+        // A big smile: half a ring, curving down.
+        <mesh position={[0, -0.08, 0.285]} rotation={[0, 0, Math.PI]}>
+          <torusGeometry args={[0.07, 0.014, 6, 16, Math.PI]} />
+          <meshStandardMaterial color={DETAIL_COLORS.eyes} roughness={0.4} />
+        </mesh>
+      )}
     </>
+  );
+}
+
+// The hoodie's hood, lying on the back below the neck.
+function Hood({ color }: { color: string }) {
+  return (
+    <mesh position={[0, 0.47, -0.13]} rotation={[Math.PI / 2 - 0.5, 0, 0]} scale={[1, 1, 0.7]}>
+      <torusGeometry args={[0.15, 0.065, 8, 18]} />
+      <meshStandardMaterial color={color} roughness={0.85} />
+    </mesh>
   );
 }
 
@@ -209,22 +228,37 @@ function Accessories({ look }: { look: CharacterLook }) {
           ))}
         </>
       );
-    case "captain":
+    case "ponytail":
+      // Matko's "Course girl": hair over the top and back, side-swept bangs,
+      // and a high ponytail with a scrunchie, swinging out behind.
       return (
         <>
-          {/* A wide brimmed hat, and long dark hair behind. */}
-          <mesh position={[0, 0.2, 0]}>
-            <cylinderGeometry args={[0.42, 0.42, 0.03, 16]} />
-            <meshStandardMaterial color={DETAIL_COLORS.captainHat} flatShading />
+          <mesh rotation={[-0.45, 0, 0]}>
+            <sphereGeometry args={[0.318, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
+            <meshStandardMaterial color={DETAIL_COLORS.ponytailHair} roughness={0.75} />
           </mesh>
-          <mesh position={[0, 0.3, 0]}>
-            <coneGeometry args={[0.26, 0.24, 12]} />
-            <meshStandardMaterial color={DETAIL_COLORS.captainHat} flatShading />
+          <mesh position={[0.06, 0.17, 0.16]} rotation={[0.55, 0, -0.35]} scale={[1.05, 0.32, 0.55]}>
+            <sphereGeometry args={[0.24, 20, 14]} />
+            <meshStandardMaterial color={DETAIL_COLORS.ponytailHair} roughness={0.75} />
           </mesh>
-          {[-0.18, -0.06, 0.06, 0.18].map((x) => (
-            <mesh key={x} position={[x, -0.18, -0.2]}>
-              <capsuleGeometry args={[0.04, 0.3, 4, 6]} />
-              <meshStandardMaterial color={DETAIL_COLORS.captainHair} flatShading />
+          {/* Locks framing the face, down to the cheeks. */}
+          {[1, -1].map((side) => (
+            <mesh key={side} position={[side * 0.255, -0.02, 0.1]} rotation={[0.15, 0, side * -0.12]}>
+              <capsuleGeometry args={[0.055, 0.2, 8, 12]} />
+              <meshStandardMaterial color={DETAIL_COLORS.ponytailHair} roughness={0.75} />
+            </mesh>
+          ))}
+          {/* The scrunchie, high at the back, and the ponytail curving out
+              beside the head and down: a chain of shrinking spheres, so it
+              shows from the front and from behind. */}
+          <mesh position={[0.17, 0.21, -0.2]} rotation={[0.5, 0.9, 0]}>
+            <torusGeometry args={[0.065, 0.03, 8, 16]} />
+            <meshStandardMaterial color={DETAIL_COLORS.scrunchie} roughness={0.6} />
+          </mesh>
+          {PONYTAIL.map(([x, y, z, radius]) => (
+            <mesh key={`${x}-${y}`} position={[x, y, z]}>
+              <sphereGeometry args={[radius, 16, 12]} />
+              <meshStandardMaterial color={DETAIL_COLORS.ponytailHair} roughness={0.75} />
             </mesh>
           ))}
         </>
@@ -266,6 +300,16 @@ function Accessories({ look }: { look: CharacterLook }) {
       );
   }
 }
+
+// The ponytail's spheres, from the scrunchie out and down: [x, y, z, radius].
+const PONYTAIL: [number, number, number, number][] = [
+  [0.26, 0.2, -0.24, 0.1],
+  [0.35, 0.14, -0.25, 0.098],
+  [0.42, 0.05, -0.23, 0.088],
+  [0.45, -0.06, -0.2, 0.074],
+  [0.45, -0.16, -0.16, 0.058],
+  [0.43, -0.24, -0.13, 0.04],
+];
 
 function Backpack({ look }: { look: CharacterLook }) {
   if (look !== "astronaut" && look !== "buns") return null;

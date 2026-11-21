@@ -65,8 +65,8 @@ export function useClassroomPalette(): ClassroomPalette {
 // colors, not in the scene's markup.
 export const DETAIL_COLORS = {
   book: "#c0392b",
-  captainHair: "#231a14",
-  captainHat: "#6b4a2f",
+  ponytailHair: "#6b4226",
+  scrunchie: "#e2557f",
   eyes: "#1b1b1f",
   helmetEar: "#d9d6d1",
   shadow: "#000000",

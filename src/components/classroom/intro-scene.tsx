@@ -14,7 +14,7 @@ import { Sparkles } from "@/components/classroom/sparkles";
 
 const STUDENTS: { look: CharacterLook; x: number; phase: number; waveEvery?: number }[] = [
   { look: "astronaut", phase: 0, x: -2.15 },
-  { look: "captain", phase: 1.3, waveEvery: 11, x: -1.15 },
+  { look: "ponytail", phase: 1.3, waveEvery: 11, x: -1.15 },
   { look: "buns", phase: 2.1, x: 1.15 },
   { look: "spiky", phase: 3.4, waveEvery: 13, x: 2.15 },
 ];
