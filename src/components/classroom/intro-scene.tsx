@@ -31,14 +31,14 @@ function LookAt({ target }: { target: [number, number, number] }) {
 
 // Looking a little up and over the students, so they sit along the bottom
 // edge and the card (in the middle of the window) covers the stage, not them.
-const TARGET: [number, number, number] = [0, 2.1, -3];
+const TARGET: [number, number, number] = [0, 2.85, -3];
 
 export default function IntroScene({ moving }: { moving: boolean }) {
   const palette = useClassroomPalette();
 
   return (
     <Canvas
-      camera={{ fov: 50, position: [0, 1.55, 4.6] }}
+      camera={{ fov: 50, position: [0, 1.45, 4.6] }}
       dpr={[1, 1.5]}
       frameloop="demand"
       gl={{ antialias: true, powerPreference: "low-power" }}

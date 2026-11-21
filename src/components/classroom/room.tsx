@@ -138,8 +138,8 @@ export function Room({ palette }: { palette: ClassroomPalette }) {
       </group>
 
       {/* The back wall, with two soft stripes of light. */}
-      <mesh position={[0, 4, -5.2]}>
-        <planeGeometry args={[30, 10]} />
+      <mesh position={[0, 7, -5.2]}>
+        <planeGeometry args={[30, 16]} />
         <meshStandardMaterial color={palette.wall} roughness={1} />
       </mesh>
       {[-3.5, 3.2].map((x, index) => (

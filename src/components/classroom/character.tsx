@@ -56,7 +56,9 @@ export function Character({ action, look, moving, phase = 0, position, rotationY
     invalidate();
   }, [action, invalidate]);
 
-  const baseY = standing ? 0.42 : 0;
+  // The height it was placed at (on the seat), which the hops and the
+  // standing pose add to; never replaced, or the figure would sink to the floor.
+  const baseY = (position?.[1] ?? 0) + (standing ? 0.42 : 0);
 
   useFrame(({ clock }) => {
     if (!root.current || !torso.current || !head.current || !leftArm.current || !rightArm.current) return;
