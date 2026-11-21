@@ -27,6 +27,7 @@ import { usePreviousVersionsToKeep } from "@/lib/previous-versions-queries";
 import { PERSONAS } from "@/lib/personas";
 import type { Persona, Theme, UserRole } from "@/lib/preferences";
 import { useProgramThemesPreference } from "@/lib/program-themes-preference";
+import { useReduceMotion } from "@/lib/reduced-motion";
 import { useShowBundledCourses } from "@/lib/show-bundled-courses-queries";
 import { useStartTestsInteractivePreference } from "@/lib/start-tests-interactive-preference";
 import { useAppState } from "@/lib/use-app-state";
@@ -47,6 +48,7 @@ export const SettingsPage = () => {
   const { persona, role, setPersona, setRole, setTheme, theme } = useAppState();
   const [showBundledCourses, setShowBundledCourses] = useShowBundledCourses();
   const [useProgramThemes, setUseProgramThemes] = useProgramThemesPreference();
+  const { reduce: reduceMotion, setReduce: setReduceMotion } = useReduceMotion();
   const { setStartInteractive, startInteractive } = useStartTestsInteractivePreference();
   const [previousVersionsToKeep, setPreviousVersionsToKeep] = usePreviousVersionsToKeep();
 
@@ -145,6 +147,20 @@ export const SettingsPage = () => {
             <FieldContent>
               <FieldTitle>{t("settings.interface.useProgramThemes")}</FieldTitle>
               <FieldDescription>{t("settings.interface.useProgramThemesDescription")}</FieldDescription>
+            </FieldContent>
+          </Field>
+        </FieldLabel>
+        <FieldLabel htmlFor="settings-reduce-motion">
+          <Field orientation="horizontal">
+            <Checkbox
+              checked={reduceMotion}
+              data-testid="settings-reduce-motion"
+              id="settings-reduce-motion"
+              onCheckedChange={(checked) => setReduceMotion(checked === true)}
+            />
+            <FieldContent>
+              <FieldTitle>{t("settings.interface.reduceMotion")}</FieldTitle>
+              <FieldDescription>{t("settings.interface.reduceMotionDescription")}</FieldDescription>
             </FieldContent>
           </Field>
         </FieldLabel>

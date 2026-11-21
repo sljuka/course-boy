@@ -52,6 +52,44 @@ describe('launch', () => {
     expect(childCount).toBeGreaterThan(0)
   })
 
+  // The classroom (the 3D prototype) behind the intro's card: drawn, and
+  // stopped and started by the corner button, which is Reduce motion, saved
+  // in the profile's preferences.
+  it('shows the classroom behind the intro, and its button stops and plays it', async () => {
+    const { page } = harness
+    const background = page.locator('[data-testid="classroom-background"]')
+    await background.locator('canvas').waitFor({ timeout: 20_000 })
+    // Drawn: a screenshot of it holds many colors. (A WebGL canvas can't be
+    // read back by the page itself once shown, so the screenshot is decoded
+    // in the page from a data: URL.)
+    await page.waitForTimeout(1000)
+    const shot = (await background.screenshot()).toString('base64')
+    const colors = await page.evaluate(async (base64) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${base64}`
+      await image.decode()
+      const copy = document.createElement('canvas')
+      copy.width = 64
+      copy.height = 64
+      const context = copy.getContext('2d')
+      context.drawImage(image, 0, 0, 64, 64)
+      const { data } = context.getImageData(0, 0, 64, 64)
+      const seen = new Set()
+      for (let index = 0; index < data.length; index += 4) seen.add(`${data[index] >> 4},${data[index + 1] >> 4},${data[index + 2] >> 4}`)
+      return seen.size
+    }, shot)
+    expect(colors).toBeGreaterThan(8)
+
+    const toggle = page.locator('[data-testid="classroom-motion-toggle"]')
+    const startedStill = (await background.getAttribute('data-motion')) === 'still'
+    await toggle.click()
+    await page.waitForFunction((still) => document.documentElement.hasAttribute('data-reduce-motion') === !still, startedStill)
+    expect(await background.getAttribute('data-motion')).toBe(startedStill ? 'moving' : 'still')
+    expect((await page.evaluate(() => window.preferences.get())).reduceMotion).toBe(!startedStill)
+    await toggle.click()
+    await page.waitForFunction((still) => document.documentElement.hasAttribute('data-reduce-motion') === still, startedStill)
+  })
+
   // The bundled emoji font (src/assets/fonts/noto-color-emoji) must be one
   // Chromium can draw: a font it picks but can't draw (OpenType-SVG) leaves
   // every emoji blank while still taking its space. So draw a flag with it
@@ -823,10 +861,17 @@ describe('learner flow: attend a course and complete its test', () => {
     expect(answerIdx).toBeGreaterThanOrEqual(0)
     expect(await fillIndex(harness.page, answerIdx, '7')).toBe('OK')
 
+    // The classroom student beside a practice test (the 3D prototype), where
+    // the window is wide enough for it: waiting, then cheering.
+    const reaction = harness.page.locator('[data-testid="classroom-reaction"]')
+    const wide = await harness.page.evaluate(() => window.innerWidth >= 1280)
+    if (wide) expect(await reaction.getAttribute('data-reaction')).toBe('idle')
+
     // Tests open in interactive mode (SLJ-132): a right answer turns
     // "Check answer" into "Continue".
     expect(await clickText(harness.page, 'Check answer')).toContain('OK')
     await harness.page.getByRole('button', { name: 'Continue' }).waitFor({ timeout: 15_000 })
+    if (wide) expect(await reaction.getAttribute('data-reaction')).toBe('right')
 
     // The practice test's card (SLJ-135 follow-up): a pep talk, the run's
     // longest streak and first-try score; no "New best" on a first attempt.
@@ -894,6 +939,16 @@ describe('learner flow: attend a course and complete its test', () => {
     })
     const setting = page.getByRole('checkbox', { name: /Start tests in interactive mode/ })
     await setting.waitFor({ timeout: 15_000 })
+
+    // Reduce motion (the classroom prototype) is here too, and saved.
+    const reduceMotion = page.locator('[data-testid="settings-reduce-motion"]')
+    const reducing = (await reduceMotion.getAttribute('aria-checked')) === 'true'
+    await reduceMotion.click()
+    await page.waitForFunction(async (expected) => (await window.preferences.get()).reduceMotion === expected, !reducing)
+    expect(await page.evaluate(() => document.documentElement.hasAttribute('data-reduce-motion'))).toBe(!reducing)
+    await reduceMotion.click()
+    await page.waitForFunction(async (expected) => (await window.preferences.get()).reduceMotion === expected, reducing)
+
     expect(await setting.getAttribute('aria-checked')).toBe('true')
     await setting.click()
     await page.waitForFunction(async () => (await window.preferences.get()).startTestsInteractive === false)

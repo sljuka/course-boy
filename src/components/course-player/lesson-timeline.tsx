@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { isMotionReduced } from "@/lib/reduced-motion";
 
 import {
   Timeline,
@@ -115,8 +116,7 @@ export function LessonTimeline({
     const { top } = visibleText(bar);
     const line = readingLine({ ...visibleText(bar), remaining: Infinity });
     place.style.scrollMarginTop = `${line - top + bar.offsetHeight - 8}px`;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    place.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    place.scrollIntoView({ behavior: isMotionReduced() ? "auto" : "smooth", block: "start" });
   }
 
   const active = progress < 0 ? -1 : Math.floor(progress);

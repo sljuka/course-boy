@@ -250,6 +250,8 @@ type UserPreferences = {
   courseIndexPanel?: ExplorerPanelPreference
   showBundledCourses?: boolean
   useProgramThemes?: boolean
+  // No animation (the classroom prototype); unset: the system's setting.
+  reduceMotion?: boolean
   startTestsInteractive?: boolean
   showMnemonics?: boolean
   // SLJ-147: sound effects in tests, and their volume.
@@ -948,6 +950,9 @@ ipcMain.handle(
 
     if (typeof preferences.useProgramThemes === 'boolean') {
       profile.preferencesStore.set('useProgramThemes', preferences.useProgramThemes)
+    }
+    if (typeof preferences.reduceMotion === 'boolean') {
+      profile.preferencesStore.set('reduceMotion', preferences.reduceMotion)
     }
     if (typeof preferences.startTestsInteractive === 'boolean') {
       profile.preferencesStore.set('startTestsInteractive', preferences.startTestsInteractive)

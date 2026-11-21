@@ -48,6 +48,7 @@ import { useProfilesStateQuery } from "@/lib/profiles-queries";
 import { useRefreshOnAgentChanges } from "@/lib/mcp-queries";
 import { useRefreshOnBoardChanges } from "@/lib/board-queries";
 import { useRefreshOnActivityChanges } from "@/lib/activity-queries";
+import { useReduceMotionAttribute } from "@/lib/reduced-motion";
 
 const AppRoutes = () => {
   const { isLoaded } = useAppState();
@@ -161,6 +162,7 @@ const AppFrame = () => {
         {/* Asked by main when the window is closed (SLJ-129). */}
         <KeepSharingDialog />
         <AgentChangesRefresher />
+        <ReduceMotionAttribute />
         {hasTabs && <AppLinkOpener />}
       </AppShell>
     </AppTabsProvider>
@@ -170,6 +172,12 @@ const AppFrame = () => {
 // `matko://` links clicked in lessons (SLJ-60), with a profile open.
 const AppLinkOpener = () => {
   useAppLinks();
+  return null;
+};
+
+// Reduce motion (src/lib/reduced-motion.ts), on <html> for index.css.
+const ReduceMotionAttribute = () => {
+  useReduceMotionAttribute();
   return null;
 };
 

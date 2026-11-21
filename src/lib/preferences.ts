@@ -66,6 +66,10 @@ export type UserPreferences = {
   // Programs recolor the app with their theme on their page and in their
   // courses (SLJ-32); on when unset.
   useProgramThemes?: boolean
+  // No animation: the classroom scene stands still, and the app's other
+  // animations stop. Unset: as the computer's own setting says
+  // (src/lib/reduced-motion.ts).
+  reduceMotion?: boolean
   // The course editor's right panel (Versions): open or closed.
   versionsPanel?: ExplorerPanelPreference
   theme?: Theme

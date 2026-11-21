@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { exerciseSpeechLanguage } from "@/lib/exercise-speech";
 
 import { ExerciseMediaView } from "@/components/course-player/exercise-media-view";
+import { ClassroomReaction } from "@/components/classroom/classroom-reaction";
+import { useIsCompactSidePanels } from "@/hooks/use-mobile";
 import { getExerciseMedia } from "@/lib/exercise-media";
 import { ExercisePromptHeader } from "@/components/course-player/exercise-prompt-header";
 import { ExerciseSolution } from "@/components/test-player/exercise-solution";
@@ -12,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import type { ExerciseResult } from "@/components/test-player/use-test-player-state";
 import type { CourseExercise } from "@/lib/course-package";
 import { getExercisePromptSource, type ExerciseInstance } from "@/lib/course-player-utils";
+import { isMotionReduced } from "@/lib/reduced-motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -103,11 +106,17 @@ export function InteractiveTestPlayer({
   // back to a question answered wrong earlier don't.
   const isWrongAnswer = !graded && result != null && result.isAnswered && !result.isIncomplete && !result.isCorrect;
   const shownIndexRef = useRef(currentIndex);
+  // Every answer checked on the question shown: the classroom student
+  // (the 3D prototype) reacts again, not on arriving at a question answered
+  // earlier.
+  const [checks, setChecks] = useState(0);
   useEffect(() => {
     const isSameQuestion = shownIndexRef.current === currentIndex;
     shownIndexRef.current = currentIndex;
     if (isWrongAnswer && isSameQuestion) shake(answerContainerRef.current);
-  }, [currentIndex, isWrongAnswer, result]);
+    if (hasSubmitted && isSameQuestion) setChecks((count) => count + 1);
+  }, [currentIndex, hasSubmitted, isWrongAnswer, result]);
+  const isCompactSidePanels = useIsCompactSidePanels();
 
   function handlePrimaryAction() {
     // Enter too, not only the (disabled) button: after a wrong answer a
@@ -156,7 +165,7 @@ export function InteractiveTestPlayer({
         // flex-1 fills the page body's height (the page gives it `min-h-full`
         // in interactive mode) so the card is centred without a viewport-based
         // min height, which overflowed the body and showed a needless scrollbar.
-        "page-fade-in mx-auto flex w-full flex-1 flex-col items-center justify-center gap-6 py-6 print:hidden",
+        "page-fade-in relative mx-auto flex w-full flex-1 flex-col items-center justify-center gap-6 py-6 print:hidden",
         isRegionExercise ? "max-w-none" : "max-w-2xl",
       )}
       onKeyDown={(event) => {
@@ -310,14 +319,23 @@ export function InteractiveTestPlayer({
               : t("courseDetails.checkAnswer")}
         </Button>
       </div>
+      {/* Beside the card, in a practice test only (a graded one says
+          nothing until the end), where the window has room for it. */}
+      {!graded && !isCompactSidePanels && (
+        <div className="absolute top-1/2 left-full -translate-y-1/2">
+          <ClassroomReaction
+            attempt={checks}
+            reaction={hasSubmitted ? (result.isCorrect ? "right" : isWrongAnswer ? "wrong" : "idle") : "idle"}
+          />
+        </div>
+      )}
     </form>
   );
 }
 
-// A short side-to-side shake, settling quickly. Not for anyone who asked
-// their system for less motion.
+// A short side-to-side shake, settling quickly. Not with Reduce motion on.
 function shake(element: HTMLElement | null) {
-  if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!element || isMotionReduced()) return;
   element.animate(
     [
       { transform: "translateX(0)" },

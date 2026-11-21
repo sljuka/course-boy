@@ -240,13 +240,10 @@ button:disabled {
     tracing-border-glow 700ms cubic-bezier(0.22, 1, 0.36, 1) 1100ms both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .page-fade-in,
-  .streak-counter-pulse,
-  .tracing-border-draw,
-  .tracing-border-draw.tracing-border-glow {
-    animation: none;
-  }
+/* Reduce motion: the computer's setting, unless the person chose otherwise in
+   the app (src/lib/reduced-motion.ts sets the attribute either way). */
+[data-reduce-motion] :is(.page-fade-in, .streak-counter-pulse, .tracing-border-draw) {
+  animation: none;
 }
 
 /* Printed tests' spacing (course-test-content.tsx, the print answer areas),

@@ -701,6 +701,8 @@
       "dark": "Tamna",
       "useProgramThemes": "Koristi boje programa",
       "useProgramThemesDescription": "Programi mogu da oboje aplikaciju svojom temom na svojoj stranici i u svojim kursevima. Isključi da svuda zadržiš svoje boje.",
+      "reduceMotion": "Smanji pokrete",
+      "reduceMotionDescription": "Bez animacija: učionica miruje i ništa se ne pomera samo od sebe. Dok ovo ne promeniš, Matko prati podešavanje tvog računara.",
       "startTestsInteractive": "Pokreći testove u interaktivnom režimu",
       "startTestsInteractiveDescription": "Testovi se otvaraju sa jednim zadatkom u isto vreme. Isključi da se otvaraju kao jedna stranica koju možeš da odštampaš.",
       "soundEffects": "Zvučni efekti",
@@ -2216,5 +2218,9 @@
   },
   "slashMenu": {
     "courseGroup": "Kurs"
+  },
+  "classroom": {
+    "stopMotion": "Zaustavi animaciju",
+    "startMotion": "Pusti animaciju"
   }
 }
