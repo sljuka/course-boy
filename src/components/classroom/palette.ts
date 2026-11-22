@@ -12,8 +12,6 @@ export type ClassroomPalette = {
   wallLight: string;
   wood: string;
   metal: string;
-  pot: string;
-  leaf: string;
   sparkles: string[];
   ambient: number;
 };
@@ -22,9 +20,7 @@ const LIGHT: ClassroomPalette = {
   ambient: 1.4,
   background: "#efe9e1",
   floor: "#d9d1c6",
-  leaf: "#5f8f4e",
   metal: "#b9b6b1",
-  pot: "#b8664a",
   sparkles: ["#ffffff", "#ffd6ec", "#cfe3ff", "#fff3c4"],
   stage: "#e7e0d7",
   stageEdge: "#ffffff",
@@ -37,9 +33,7 @@ const DARK: ClassroomPalette = {
   ambient: 0.9,
   background: "#1d1b19",
   floor: "#2a2725",
-  leaf: "#4f7a40",
   metal: "#c9c7c2",
-  pot: "#9a5039",
   sparkles: ["#ffffff", "#ff9fd2", "#9fc4ff", "#fff0b0"],
   stage: "#3a3532",
   stageEdge: "#f4eee8",

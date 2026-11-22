@@ -2,10 +2,12 @@ import { useMemo } from "react";
 import { Shape } from "three";
 
 import { DETAIL_COLORS, type ClassroomPalette } from "@/components/classroom/palette";
+import { Prop } from "@/components/classroom/prop";
 
 // The calm classroom around the students (the 3D prototype), from simple
 // shapes: a floor, a low rounded stage with a glowing edge, a dark back wall
-// with two soft light stripes, benches, potted plants and a low shelf.
+// with two soft light stripes, benches and a low shelf; the plants are
+// Kenney's (prop.tsx).
 // Faces +z toward the camera; the stage is at the back (−z).
 
 function roundedRect(width: number, depth: number, radius: number): Shape {
@@ -61,26 +63,6 @@ export function Bench({ palette, position, width = 2 }: { palette: ClassroomPale
   );
 }
 
-function Plant({ palette, position, scale = 1 }: { palette: ClassroomPalette; position: [number, number, number]; scale?: number }) {
-  // Long leaves fanning out of the pot, like a snake plant.
-  const leaves = [-0.5, -0.25, 0, 0.25, 0.5, 0.15, -0.15];
-  return (
-    <group position={position} scale={scale}>
-      <mesh position={[0, 0.25, 0]}>
-        <cylinderGeometry args={[0.3, 0.22, 0.5, 14]} />
-        <meshStandardMaterial color={palette.pot} flatShading roughness={0.8} />
-      </mesh>
-      {leaves.map((tilt, index) => (
-        <mesh key={index} position={[tilt * 0.3, 0.85 + (index % 3) * 0.08, (index % 2 ? 0.06 : -0.06)]} rotation={[index % 2 ? 0.15 : -0.15, 0, tilt]}>
-          <coneGeometry args={[0.07, 1.05 - (index % 3) * 0.15, 4]} />
-          <meshStandardMaterial color={palette.leaf} flatShading roughness={0.7} />
-        </mesh>
-      ))}
-      <ContactShadow position={[0, 0.005, 0]} size={[0.8, 0.8]} />
-    </group>
-  );
-}
-
 function Shelf({ palette, position }: { palette: ClassroomPalette; position: [number, number, number] }) {
   const width = 1.8;
   const height = 0.9;
@@ -108,12 +90,17 @@ function Shelf({ palette, position }: { palette: ClassroomPalette; position: [nu
         <boxGeometry args={[0.22, 0.05, 0.16]} />
         <meshStandardMaterial color={DETAIL_COLORS.book} flatShading />
       </mesh>
-      <Plant palette={palette} position={[-0.5, height + 0.04, 0]} scale={0.35} />
-      <Plant palette={palette} position={[0.55, height + 0.04, 0]} scale={0.3} />
+      {/* Three small plants on top. */}
+      <Prop height={0.42} model="plant-small-1" position={[-0.6, height + 0.04, 0]} rotationY={0.4} />
+      <Prop height={0.38} model="plant-small-2" position={[0, height + 0.04, 0.02]} />
+      <Prop height={0.4} model="plant-small-3" position={[0.6, height + 0.04, 0]} rotationY={-0.3} />
       <ContactShadow position={[0, 0.005, 0]} size={[width * 1.1, 0.7]} />
     </group>
   );
 }
+
+// The stage's top, where things standing on it go.
+const STAGE_HEIGHT = 0.47;
 
 export function Room({ palette }: { palette: ClassroomPalette }) {
   const stage = useMemo(() => roundedRect(9, 2.6, 0.9), []);
@@ -149,7 +136,11 @@ export function Room({ palette }: { palette: ClassroomPalette }) {
         </mesh>
       ))}
 
-      <Plant palette={palette} position={[-4.3, 0, 1.6]} scale={1.15} />
+      {/* Tall potted plants on the stage's two corners, framing it. */}
+      <Prop height={1.5} model="potted-plant" position={[-3.5, STAGE_HEIGHT, -3.5]} rotationY={0.6} />
+      <ContactShadow position={[-3.5, STAGE_HEIGHT + 0.005, -3.5]} size={[0.8, 0.8]} />
+      <Prop height={1.5} model="potted-plant" position={[3.5, STAGE_HEIGHT, -3.5]} rotationY={-0.8} />
+      <ContactShadow position={[3.5, STAGE_HEIGHT + 0.005, -3.5]} size={[0.8, 0.8]} />
       <Shelf palette={palette} position={[4.6, 0, -0.6]} />
     </group>
   );
