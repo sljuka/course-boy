@@ -155,6 +155,8 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
   }, [body, outfit, skin]);
 
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
+  // Where the hips rest, before the idle clip moves them.
+  const restHips = useMemo(() => bones.hips?.position.clone() ?? null, [bones]);
   useEffect(() => {
     const clip = idle.animations[0];
     if (clip) mixer.clipAction(clip).play();
@@ -171,6 +173,9 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
     const t = moving ? clock.elapsedTime : 0;
     // The idle clip breathes; still, it holds one moment of it.
     mixer.setTime(moving ? t + phase : phase);
+    // The idle clip is a standing one: its hips bob, which seated reads as
+    // the whole body pulsing on the seat. Seated, a quarter of it is kept.
+    if (!standing && restHips && bones.hips) bones.hips.position.lerpVectors(restHips, bones.hips.position, SEATED_IDLE);
     const { name, progress } = step(t);
     pose(model, bones, name, progress, t, standing);
     if (headShape) bones.head?.scale.copy(headShape);
@@ -185,6 +190,9 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
     </group>
   );
 }
+
+// The share of the idle clip's hip movement kept while seated.
+const SEATED_IDLE = 0.25;
 
 // How far the body sinks so its hips (at about half its height, standing)
 // rest on the seat when its legs bend, as a share of its height.
