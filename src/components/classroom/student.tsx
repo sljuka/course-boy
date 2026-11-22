@@ -188,7 +188,7 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
 
 // How far the body sinks so its hips (at about half its height, standing)
 // rest on the seat when its legs bend, as a share of its height.
-const SEAT_DROP = -0.33;
+const SEAT_DROP = -0.29;
 
 
 type Bones = {
