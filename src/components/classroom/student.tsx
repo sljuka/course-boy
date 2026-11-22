@@ -84,13 +84,18 @@ type Props = {
   position?: [number, number, number];
   rotationY?: number;
   standing?: boolean;
+  // Now and then turns its head towards something (a point in the scene):
+  // first after `first` seconds, then every `every` seconds.
+  glance?: Glance;
 };
+
+export type Glance = { at: [number, number, number]; every: number; first: number };
 
 export function Student(props: Props) {
   return props.outfit === "course-monster" ? <RoundMonster {...props} /> : <HumanoidStudent {...props} outfit={props.outfit} />;
 }
 
-function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, position, rotationY = 0, standing = false }: Props & { outfit: HumanoidPersona }) {
+function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0, position, rotationY = 0, standing = false }: Props & { outfit: HumanoidPersona }) {
   const [body, idle] = useLoader(FBXLoader, [bodyUrl, idleUrl]);
   const skin = useLoader(TextureLoader, OUTFITS[outfit]);
 
@@ -180,6 +185,7 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
     const { name, progress } = step(t);
     pose(model, bones, name, progress, t, standing);
     if (headShape) bones.head?.scale.copy(headShape);
+    if (glance && moving) lookTowards(model, bones, glance, t);
     if (figure.current) figure.current.position.y = (standing ? 0 : SEAT_DROP * HEIGHT) + (name === "cheer" ? hop(progress, moving) : 0);
   });
 
@@ -242,6 +248,30 @@ function raiseArm(model: Group, arm: Bone | undefined, angle: number) {
   model.getWorldPosition(CENTER);
   const side = Math.sign(ARM.sub(CENTER).dot(SIDE)) || 1;
   turnAroundWorldAxis(arm, FORWARD, side * angle);
+}
+
+const UP = new Vector3(0, 1, 0);
+const TOWARDS = new Vector3();
+// How long a glance lasts, and how far the head and the upper body may turn.
+const GLANCE_SECONDS = 3.2;
+const GLANCE_MAX_TURN = 1.2;
+
+// A glance (see Glance): the head, helped a little by the spine, turns round
+// the vertical towards the point, holds, and turns back.
+function lookTowards(model: Group, bones: Bones, glance: Glance, t: number) {
+  if (t < glance.first || !bones.head) return;
+  const since = (t - glance.first) % glance.every;
+  if (since > GLANCE_SECONDS) return;
+  const amount = envelope(since / GLANCE_SECONDS);
+  model.updateMatrixWorld(true);
+  FORWARD.set(0, 0, 1).transformDirection(model.matrixWorld);
+  bones.head.getWorldPosition(CENTER);
+  TOWARDS.set(...glance.at).sub(CENTER);
+  // The turn round the vertical from where it faces to the point.
+  const angle = Math.atan2(FORWARD.z * TOWARDS.x - FORWARD.x * TOWARDS.z, FORWARD.x * TOWARDS.x + FORWARD.z * TOWARDS.z);
+  const turn = Math.max(-GLANCE_MAX_TURN, Math.min(GLANCE_MAX_TURN, angle)) * amount;
+  if (bones.spine) turnAroundWorldAxis(bones.spine, UP, turn * 0.3);
+  turnAroundWorldAxis(bones.head, UP, turn * 0.7);
 }
 
 // Sitting, and the action on top, written over the idle clip's pose each

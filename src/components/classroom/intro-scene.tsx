@@ -10,14 +10,23 @@ import { Board } from "@/components/classroom/board";
 import { Bench, Couch, Room, SEAT_HEIGHT, STAGE_TOP } from "@/components/classroom/room";
 import { Sparkles } from "@/components/classroom/sparkles";
 import { StageLight } from "@/components/classroom/stage-light";
-import { Student, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
+import { Student, type Glance, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
 
 // The intro's classroom (the 3D prototype): four students on two benches,
 // seen from behind, facing the stage, with sparkles drifting above it. Loaded
 // on its own (classroom-background.tsx), so Three.js is only downloaded where
 // a classroom is shown.
 
-type Seated = { outfit: StudentOutfit; phase: number; liveliness?: { every: number; name: StudentActionName }; x: number };
+type Seated = {
+  glance?: Glance;
+  liveliness?: { every: number; name: StudentActionName };
+  outfit: StudentOutfit;
+  phase: number;
+  x: number;
+};
+
+// About where the course monster's head is, on the couch.
+const MONSTER_HEAD: [number, number, number] = [1.85, 0.9, 0];
 
 // Matko's four personas (student.tsx): the course girl presents on the stage,
 // at a board; the course boy, bot and monster listen from their seats. Now and then one waves, nods
@@ -32,7 +41,14 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     position: [-1.75, 0, 0.75],
     students: [
       { liveliness: { every: 9, name: "encourage" }, outfit: "course-boy", phase: 0, x: -0.5 },
-      { liveliness: { every: 11, name: "wave" }, outfit: "course-bot", phase: 1.3, x: 0.5 },
+      {
+        // Now and then looks over at the monster.
+        glance: { at: MONSTER_HEAD, every: 22, first: 6 },
+        liveliness: { every: 11, name: "wave" },
+        outfit: "course-bot",
+        phase: 1.3,
+        x: 0.5,
+      },
     ],
     turn: -0.4,
   },
@@ -190,8 +206,9 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       {SEATS.map(({ kind, position, students, turn }) => (
         <group key={kind} position={position} rotation={[0, turn, 0]}>
           {kind === "bench" ? <Bench position={[0, 0, 0]} /> : <Couch position={[0, 0, 0]} />}
-          {students.map(({ liveliness, outfit, phase, x }) => (
+          {students.map(({ glance, liveliness, outfit, phase, x }) => (
             <Student
+              glance={glance}
               key={outfit}
               liveliness={liveliness}
               moving={moving}
