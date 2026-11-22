@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import benchCushionLow from "@/assets/classroom/kenney-furniture/benchCushionLow.glb?url";
 import bookcaseClosedWide from "@/assets/classroom/kenney-furniture/bookcaseClosedWide.glb?url";
+import loungeDesignSofa from "@/assets/classroom/kenney-furniture/loungeDesignSofa.glb?url";
 import plantSmall1 from "@/assets/classroom/kenney-furniture/plantSmall1.glb?url";
 import plantSmall2 from "@/assets/classroom/kenney-furniture/plantSmall2.glb?url";
 import plantSmall3 from "@/assets/classroom/kenney-furniture/plantSmall3.glb?url";
@@ -13,11 +14,12 @@ import pottedPlant from "@/assets/classroom/kenney-furniture/pottedPlant.glb?url
 // A piece of the room from Kenney's Furniture Kit (CC0;
 // src/assets/classroom/kenney-furniture), as self-contained GLB files.
 
-export type PropModel = "bench" | "bookcase" | "potted-plant" | "plant-small-1" | "plant-small-2" | "plant-small-3";
+export type PropModel = "bench" | "bookcase" | "couch" | "potted-plant" | "plant-small-1" | "plant-small-2" | "plant-small-3";
 
 const MODELS: Record<PropModel, string> = {
   bench: benchCushionLow,
   bookcase: bookcaseClosedWide,
+  couch: loungeDesignSofa,
   "plant-small-1": plantSmall1,
   "plant-small-2": plantSmall2,
   "plant-small-3": plantSmall3,

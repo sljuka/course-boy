@@ -51,6 +51,20 @@ export function Bench({ position, width = 2 }: { position: [number, number, numb
   );
 }
 
+// A couch for two: Kenney's design sofa, sized so its seat is at SEAT_HEIGHT
+// (its seat is at 0.23 of its 0.40 height), its back to the camera and its
+// front to the stage. Its backrest is low for a couch, so the students show
+// over it from behind; Kenney's lounge sofa's (twice its seat) hid them.
+const COUCH_SEAT_SHARE = 0.23 / 0.4;
+export function Couch({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <Prop height={SEAT_HEIGHT / COUCH_SEAT_SHARE} model="couch" position={[0, 0, 0]} rotationY={Math.PI} />
+      <ContactShadow position={[0, 0.005, 0]} size={[2.2, 0.95]} />
+    </group>
+  );
+}
+
 // Kenney's wide bookcase, three small plants on top.
 function Bookcase({ position }: { position: [number, number, number] }) {
   const height = 1.05;
