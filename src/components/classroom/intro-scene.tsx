@@ -6,7 +6,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Ticker } from "@/components/classroom/motion";
 import { useClassroomPalette } from "@/components/classroom/palette";
 import { NeonSign } from "@/components/classroom/neon-sign";
-import { Bench, Couch, Room, SEAT_HEIGHT } from "@/components/classroom/room";
+import { Board } from "@/components/classroom/board";
+import { Bench, Couch, Room, SEAT_HEIGHT, STAGE_TOP } from "@/components/classroom/room";
 import { Sparkles } from "@/components/classroom/sparkles";
 import { Student, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
 
@@ -15,23 +16,22 @@ import { Student, type StudentActionName, type StudentOutfit } from "@/component
 // on its own (classroom-background.tsx), so Three.js is only downloaded where
 // a classroom is shown.
 
-type Seated = { outfit: StudentOutfit; phase: number; liveliness?: { every: number; name: StudentActionName } };
+type Seated = { outfit: StudentOutfit; phase: number; liveliness?: { every: number; name: StudentActionName }; x: number };
 
-// Matko's four personas on Kenney's Animated Characters body
-// (src/assets/classroom/kenney-animated, student.tsx): the course boy, bot,
-// monster and girl, two to a seat. Now and then one waves, nods
+// Matko's four personas (student.tsx): the course girl presents on the stage,
+// at a board; the course boy, bot and monster listen from their seats. Now and then one waves, nods
 // or cheers, so the class feels alive.
 //
 // Laid out like a lounge, not a classroom: each seat is turned a little
 // towards the stage's middle and set at its own depth. A seat's students are
 // placed in the seat's own frame and turn with it.
-const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn: number; students: [Seated, Seated] }[] = [
+const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn: number; students: Seated[] }[] = [
   {
     kind: "bench",
     position: [-1.75, 0, 0.75],
     students: [
-      { liveliness: { every: 9, name: "encourage" }, outfit: "course-boy", phase: 0 },
-      { liveliness: { every: 11, name: "wave" }, outfit: "course-bot", phase: 1.3 },
+      { liveliness: { every: 9, name: "encourage" }, outfit: "course-boy", phase: 0, x: -0.5 },
+      { liveliness: { every: 11, name: "wave" }, outfit: "course-bot", phase: 1.3, x: 0.5 },
     ],
     turn: -0.4,
   },
@@ -39,16 +39,14 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     kind: "couch",
     position: [1.8, 0, 0.1],
     students: [
-      { liveliness: { every: 12, name: "cheer" }, outfit: "course-monster", phase: 2.1 },
-      { liveliness: { every: 13, name: "wave" }, outfit: "course-girl", phase: 3.4 },
+      { liveliness: { every: 12, name: "cheer" }, outfit: "course-monster", phase: 2.1, x: 0 },
     ],
     turn: 0.4,
   },
 ];
 
-// Where the two students sit on a seat, in its own frame: either side of the
-// middle, towards its front edge (the stage side), as people sit.
-const PLACES: [number, number] = [-0.5, 0.5];
+// How far towards a seat's front edge (the stage side) its students sit, in
+// its own frame, as people do.
 const FRONT: Record<"bench" | "couch", number> = { bench: -0.13, couch: -0.18 };
 
 
@@ -141,19 +139,30 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       {SEATS.map(({ kind, position, students, turn }) => (
         <group key={kind} position={position} rotation={[0, turn, 0]}>
           {kind === "bench" ? <Bench position={[0, 0, 0]} /> : <Couch position={[0, 0, 0]} />}
-          {students.map(({ liveliness, outfit, phase }, index) => (
+          {students.map(({ liveliness, outfit, phase, x }) => (
             <Student
               key={outfit}
               liveliness={liveliness}
               moving={moving}
               outfit={outfit}
               phase={phase}
-              position={[PLACES[index], SEAT_HEIGHT, FRONT[kind]]}
+              position={[x, SEAT_HEIGHT, FRONT[kind]]}
               rotationY={Math.PI}
             />
           ))}
         </group>
       ))}
+      {/* The presenter, facing the audience, the board on her right. */}
+      <Board position={[-0.75, STAGE_TOP, -3.35]} rotationY={0.25} />
+      <Student
+        liveliness={{ every: 4.5, name: "present" }}
+        moving={moving}
+        outfit="course-girl"
+        phase={0.6}
+        position={[0.55, STAGE_TOP, -2.75]}
+        rotationY={-0.2}
+        standing
+      />
       <Sparkles colors={palette.sparkles} moving={moving} />
     </Canvas>
   );

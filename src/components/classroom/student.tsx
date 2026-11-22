@@ -79,16 +79,18 @@ type Props = {
   outfit: StudentOutfit;
   // Offsets this one's idle and own actions from the others'.
   phase?: number;
-  // Where the seat is: the hips are placed on it.
+  // Where the seat is: the hips are placed on it. Standing: where the feet
+  // are (the presenter on the stage).
   position?: [number, number, number];
   rotationY?: number;
+  standing?: boolean;
 };
 
 export function Student(props: Props) {
   return props.outfit === "course-monster" ? <RoundMonster {...props} /> : <HumanoidStudent {...props} outfit={props.outfit} />;
 }
 
-function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, position, rotationY = 0 }: Props & { outfit: HumanoidPersona }) {
+function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, position, rotationY = 0, standing = false }: Props & { outfit: HumanoidPersona }) {
   const [body, idle] = useLoader(FBXLoader, [bodyUrl, idleUrl]);
   const skin = useLoader(TextureLoader, OUTFITS[outfit]);
 
@@ -170,14 +172,14 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
     // The idle clip breathes; still, it holds one moment of it.
     mixer.setTime(moving ? t + phase : phase);
     const { name, progress } = step(t);
-    pose(model, bones, name, progress, t);
+    pose(model, bones, name, progress, t, standing);
     if (headShape) bones.head?.scale.copy(headShape);
-    if (figure.current) figure.current.position.y = SEAT_DROP * HEIGHT + (name === "cheer" ? hop(progress, moving) : 0);
+    if (figure.current) figure.current.position.y = (standing ? 0 : SEAT_DROP * HEIGHT) + (name === "cheer" ? hop(progress, moving) : 0);
   });
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <group position={[0, SEAT_DROP * HEIGHT, 0]} ref={figure}>
+      <group position={[0, standing ? 0 : SEAT_DROP * HEIGHT, 0]} ref={figure}>
         <primitive object={model} scale={scale} />
       </group>
     </group>
@@ -234,12 +236,14 @@ function raiseArm(model: Group, arm: Bone | undefined, angle: number) {
 // Sitting, and the action on top, written over the idle clip's pose each
 // frame. The legs bend around their own axes (the same for both); the arms
 // around the figure's forward axis (raiseArm).
-function pose(model: Group, bones: Bones, name: StudentActionName | null, progress: number, t: number) {
-  // Thighs forward, shins down.
-  bones.leftUpLeg?.rotateX(-Math.PI / 2);
-  bones.rightUpLeg?.rotateX(-Math.PI / 2);
-  bones.leftLeg?.rotateX(Math.PI / 2);
-  bones.rightLeg?.rotateX(Math.PI / 2);
+function pose(model: Group, bones: Bones, name: StudentActionName | null, progress: number, t: number, standing: boolean) {
+  if (!standing) {
+    // Thighs forward, shins down.
+    bones.leftUpLeg?.rotateX(-Math.PI / 2);
+    bones.rightUpLeg?.rotateX(-Math.PI / 2);
+    bones.leftLeg?.rotateX(Math.PI / 2);
+    bones.rightLeg?.rotateX(Math.PI / 2);
+  }
 
   if (!name) return;
   model.updateMatrixWorld(true);
@@ -253,6 +257,10 @@ function pose(model: Group, bones: Bones, name: StudentActionName | null, progre
   } else if (name === "cheer") {
     raiseArm(model, bones.leftArm, amount * 2.4);
     raiseArm(model, bones.rightArm, amount * 2.4);
+  } else if (name === "present") {
+    // The right arm out towards the board (on the presenter's right), the
+    // hand moving a little as if pointing things out.
+    raiseArm(model, bones.rightArm, amount * (1.35 + 0.1 * Math.sin(t * 3)));
   } else if (name === "encourage") {
     bones.head?.rotateX(amount * 0.35 * Math.sin(progress * Math.PI * 4));
     bones.spine?.rotateX(amount * 0.08);

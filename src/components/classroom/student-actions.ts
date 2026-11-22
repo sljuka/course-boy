@@ -5,12 +5,13 @@ import { useThree } from "@react-three/fiber";
 // shared by the humanoid students (student.tsx) and the round monster
 // (round-monster.tsx).
 
-export type StudentActionName = "cheer" | "encourage" | "wave";
+// `present`: an arm out towards the board, as if pointing at it (the presenter).
+export type StudentActionName = "cheer" | "encourage" | "present" | "wave";
 // `key` changes to play the action again (e.g. every answer).
 export type StudentAction = { key: number; name: StudentActionName };
 export type Liveliness = { every: number; name: StudentActionName };
 
-const ACTION_SECONDS: Record<StudentActionName, number> = { cheer: 1.4, encourage: 1.4, wave: 1.8 };
+const ACTION_SECONDS: Record<StudentActionName, number> = { cheer: 1.4, encourage: 1.4, present: 2.8, wave: 1.8 };
 
 const ease = (p: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(Math.max(p, 0), 1));
 // Up quickly, held, and back down: 0 → 1 → 0 over an action.

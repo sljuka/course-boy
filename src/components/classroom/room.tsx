@@ -40,6 +40,10 @@ function ContactShadow({ position, size }: { position: [number, number, number];
 // The benches' seat height: where the students' hips go (intro-scene.tsx).
 export const SEAT_HEIGHT = 0.485;
 
+// The top of the stage (its body and its glowing edge): where the presenter
+// and the board stand (intro-scene.tsx).
+export const STAGE_TOP = 0.475;
+
 // A bench for two: Kenney's cushioned bench, stretched to the width given,
 // with its cushion at SEAT_HEIGHT.
 export function Bench({ position, width = 2 }: { position: [number, number, number]; width?: number }) {
