@@ -5,6 +5,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 import { Ticker } from "@/components/classroom/motion";
 import { useClassroomPalette } from "@/components/classroom/palette";
+import { NeonSign } from "@/components/classroom/neon-sign";
 import { Bench, Room, SEAT_HEIGHT } from "@/components/classroom/room";
 import { Sparkles } from "@/components/classroom/sparkles";
 import { Student, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
@@ -108,6 +109,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       <pointLight color={palette.stageEdge} distance={8} intensity={6} position={[0, 1.4, -2]} />
 
       <Room palette={palette} />
+      <NeonSign moving={moving} palette={palette} position={[0, 3.1, -5.1]} />
       <Bench position={[-1.65, 0, 0.4]} />
       <Bench position={[1.65, 0, 0.4]} />
       {STUDENTS.map(({ liveliness, outfit, phase, x }) => (
