@@ -115,7 +115,9 @@ export function Room({ palette }: { palette: ClassroomPalette }) {
       {/* A potted succulent on the floor, just behind the left bench's end.
           No shadow disc: on a light floor it reads as a grey ring. */}
       <Prop height={0.85} model="potted-plant" position={[-3.15, 0, -0.15]} rotationY={0.6} />
-      <Bookcase position={[4.4, 0, -0.8]} />
+      <group position={[4.4, 0, -0.8]} rotation={[0, -0.35, 0]}>
+        <Bookcase position={[0, 0, 0]} />
+      </group>
     </group>
   );
 }

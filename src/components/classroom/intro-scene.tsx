@@ -15,15 +15,40 @@ import { Student, type StudentActionName, type StudentOutfit } from "@/component
 // on its own (classroom-background.tsx), so Three.js is only downloaded where
 // a classroom is shown.
 
-// Kenney's Animated Characters (src/assets/classroom/kenney-animated), two to
-// a bench: two skaters, a cyborg and a zombie. Now and then one waves, nods or
-// cheers, so the class feels alive.
-const STUDENTS: { outfit: StudentOutfit; x: number; phase: number; liveliness?: { every: number; name: StudentActionName } }[] = [
-  { outfit: "skater-boy", phase: 0, x: -2.15, liveliness: { every: 9, name: "encourage" } },
-  { outfit: "cyborg", phase: 1.3, x: -1.15, liveliness: { every: 11, name: "wave" } },
-  { outfit: "zombie", phase: 2.1, x: 1.15, liveliness: { every: 12, name: "cheer" } },
-  { outfit: "skater-girl", phase: 3.4, x: 2.15, liveliness: { every: 13, name: "wave" } },
+type Seated = { outfit: StudentOutfit; phase: number; liveliness?: { every: number; name: StudentActionName } };
+
+// Kenney's Animated Characters (src/assets/classroom/kenney-animated): two
+// skaters, a cyborg and a zombie, two to a seat. Now and then one waves, nods
+// or cheers, so the class feels alive.
+//
+// Laid out like a lounge, not a classroom: each seat is turned a little
+// towards the stage's middle and set at its own depth. A seat's students are
+// placed in the seat's own frame and turn with it.
+const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn: number; students: [Seated, Seated] }[] = [
+  {
+    kind: "bench",
+    position: [-1.75, 0, 0.75],
+    students: [
+      { liveliness: { every: 9, name: "encourage" }, outfit: "skater-boy", phase: 0 },
+      { liveliness: { every: 11, name: "wave" }, outfit: "cyborg", phase: 1.3 },
+    ],
+    turn: -0.4,
+  },
+  {
+    kind: "couch",
+    position: [1.8, 0, 0.1],
+    students: [
+      { liveliness: { every: 12, name: "cheer" }, outfit: "zombie", phase: 2.1 },
+      { liveliness: { every: 13, name: "wave" }, outfit: "skater-girl", phase: 3.4 },
+    ],
+    turn: 0.4,
+  },
 ];
+
+// Where the two students sit on a seat, in its own frame: either side of the
+// middle, towards its front edge (the stage side), as people sit.
+const PLACES: [number, number] = [-0.5, 0.5];
+const FRONT: Record<"bench" | "couch", number> = { bench: -0.13, couch: -0.18 };
 
 
 
@@ -112,21 +137,21 @@ export default function IntroScene({ moving }: { moving: boolean }) {
 
       <Room palette={palette} />
       <NeonSign moving={moving} palette={palette} position={[0, 3.1, -5.1]} />
-      <Bench position={[-1.65, 0, 0.4]} />
-      {/* The right pair sits on a couch: its middle a little further back,
-          so its seat lines up with the bench's. */}
-      <Couch position={[1.65, 0, 0.45]} />
-      {STUDENTS.map(({ liveliness, outfit, phase, x }) => (
-        <Student
-          key={outfit}
-          liveliness={liveliness}
-          moving={moving}
-          outfit={outfit}
-          phase={phase}
-          // Towards the bench's front edge (the stage side), as people sit.
-          position={[x, SEAT_HEIGHT, 0.27]}
-          rotationY={Math.PI}
-        />
+      {SEATS.map(({ kind, position, students, turn }) => (
+        <group key={kind} position={position} rotation={[0, turn, 0]}>
+          {kind === "bench" ? <Bench position={[0, 0, 0]} /> : <Couch position={[0, 0, 0]} />}
+          {students.map(({ liveliness, outfit, phase }, index) => (
+            <Student
+              key={outfit}
+              liveliness={liveliness}
+              moving={moving}
+              outfit={outfit}
+              phase={phase}
+              position={[PLACES[index], SEAT_HEIGHT, FRONT[kind]]}
+              rotationY={Math.PI}
+            />
+          ))}
+        </group>
       ))}
       <Sparkles colors={palette.sparkles} moving={moving} />
     </Canvas>
