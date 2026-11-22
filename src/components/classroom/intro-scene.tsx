@@ -17,8 +17,9 @@ import { Student, type StudentActionName, type StudentOutfit } from "@/component
 
 type Seated = { outfit: StudentOutfit; phase: number; liveliness?: { every: number; name: StudentActionName } };
 
-// Kenney's Animated Characters (src/assets/classroom/kenney-animated): two
-// skaters, a cyborg and a zombie, two to a seat. Now and then one waves, nods
+// Matko's four personas on Kenney's Animated Characters body
+// (src/assets/classroom/kenney-animated, student.tsx): the course boy, bot,
+// monster and girl, two to a seat. Now and then one waves, nods
 // or cheers, so the class feels alive.
 //
 // Laid out like a lounge, not a classroom: each seat is turned a little
@@ -29,8 +30,8 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     kind: "bench",
     position: [-1.75, 0, 0.75],
     students: [
-      { liveliness: { every: 9, name: "encourage" }, outfit: "skater-boy", phase: 0 },
-      { liveliness: { every: 11, name: "wave" }, outfit: "cyborg", phase: 1.3 },
+      { liveliness: { every: 9, name: "encourage" }, outfit: "course-boy", phase: 0 },
+      { liveliness: { every: 11, name: "wave" }, outfit: "course-bot", phase: 1.3 },
     ],
     turn: -0.4,
   },
@@ -38,8 +39,8 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     kind: "couch",
     position: [1.8, 0, 0.1],
     students: [
-      { liveliness: { every: 12, name: "cheer" }, outfit: "zombie", phase: 2.1 },
-      { liveliness: { every: 13, name: "wave" }, outfit: "skater-girl", phase: 3.4 },
+      { liveliness: { every: 12, name: "cheer" }, outfit: "course-monster", phase: 2.1 },
+      { liveliness: { every: 13, name: "wave" }, outfit: "course-girl", phase: 3.4 },
     ],
     turn: 0.4,
   },

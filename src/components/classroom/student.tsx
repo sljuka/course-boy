@@ -17,10 +17,11 @@ import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 import bodyUrl from "@/assets/classroom/kenney-animated/character.fbx?url";
 import idleUrl from "@/assets/classroom/kenney-animated/idle.fbx?url";
-import cyborgFemale from "@/assets/classroom/kenney-animated/skins/cyborgFemaleA.png?url";
-import skaterFemale from "@/assets/classroom/kenney-animated/skins/skaterFemaleA.png?url";
-import skaterMale from "@/assets/classroom/kenney-animated/skins/skaterMaleA.png?url";
-import zombie from "@/assets/classroom/kenney-animated/skins/zombieA.png?url";
+import courseBot from "@/assets/classroom/kenney-animated/skins/courseBot.png?url";
+import courseBoy from "@/assets/classroom/kenney-animated/skins/courseBoy.png?url";
+import courseGirl from "@/assets/classroom/kenney-animated/skins/courseGirl.png?url";
+import courseMonster from "@/assets/classroom/kenney-animated/skins/courseMonster.png?url";
+import { personaParts, type Persona } from "@/components/classroom/persona-parts";
 
 // A student from Kenney's Animated Characters (CC0;
 // src/assets/classroom/kenney-animated): one shared body with an outfit as its
@@ -28,17 +29,21 @@ import zombie from "@/assets/classroom/kenney-animated/skins/zombieA.png?url";
 // waving or cheering, so those are posed here, on the rig's bones, over the
 // idle clip each frame: sitting always, and now and then a wave, a nod
 // (encouragement) or a cheer (arms up, a little hop).
+//
+// Each student is one of Matko's personas: an outfit texture made from
+// Kenney's (scripts/classroom-outfits.mjs) and, where the body has no such
+// shape, 3D parts on its head bone (persona-parts.ts).
 
-export type StudentOutfit = "skater-boy" | "skater-girl" | "cyborg" | "zombie";
+export type StudentOutfit = Persona;
 export type StudentActionName = "cheer" | "encourage" | "wave";
 // `key` changes to play the action again (e.g. every answer).
 export type StudentAction = { key: number; name: StudentActionName };
 
 const OUTFITS: Record<StudentOutfit, string> = {
-  cyborg: cyborgFemale,
-  "skater-boy": skaterMale,
-  "skater-girl": skaterFemale,
-  zombie,
+  "course-bot": courseBot,
+  "course-boy": courseBoy,
+  "course-girl": courseGirl,
+  "course-monster": courseMonster,
 };
 
 // Standing height, in the scene's units; the body is scaled to it.
@@ -81,6 +86,19 @@ export function Student({ action, liveliness, moving, outfit, phase = 0, positio
     });
     const size = new Box3().setFromObject(copy).getSize(new Vector3());
     const named = (name: string) => copy.getObjectByName(name) as Bone | undefined;
+    const scale = HEIGHT / size.y;
+    // The persona's parts, on the head bone so they move with it: turned and
+    // scaled back so they keep the body's axes and the scene's units.
+    const head = named("Head");
+    const parts = personaParts(outfit);
+    if (head && parts) {
+      copy.updateMatrixWorld(true);
+      const headRotation = head.getWorldQuaternion(new Quaternion());
+      const headScale = head.getWorldScale(new Vector3()).x;
+      parts.quaternion.copy(headRotation.invert());
+      parts.scale.setScalar(1 / (headScale * scale));
+      head.add(parts);
+    }
     return {
       bones: {
         head: named("Head"),
@@ -96,9 +114,9 @@ export function Student({ action, liveliness, moving, outfit, phase = 0, positio
         spine: named("Spine"),
       },
       model: copy,
-      scale: HEIGHT / size.y,
+      scale,
     };
-  }, [body, skin]);
+  }, [body, outfit, skin]);
 
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
   useEffect(() => {

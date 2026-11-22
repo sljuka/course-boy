@@ -25,7 +25,7 @@ export default function ReactionScene({ action, moving }: { action?: StudentActi
       <hemisphereLight args={["#ffffff", palette.floor, 0.6]} />
       <directionalLight intensity={1.3} position={[2, 4, 4]} />
       <Bench position={[0, 0, 0]} width={1.1} />
-      <Student action={action} moving={moving} outfit="skater-girl" position={[0, SEAT_HEIGHT, 0.12]} />
+      <Student action={action} moving={moving} outfit="course-girl" position={[0, SEAT_HEIGHT, 0.12]} />
     </Canvas>
   );
 }
