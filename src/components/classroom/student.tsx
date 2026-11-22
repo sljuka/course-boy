@@ -149,7 +149,7 @@ export function Student({ action, liveliness, moving, outfit, phase = 0, positio
 
 // How far the body sinks so its hips (at about half its height, standing)
 // rest on the seat when its legs bend, as a share of its height.
-const SEAT_DROP = -0.42;
+const SEAT_DROP = -0.33;
 
 // A cheer's two little hops; still, half way up.
 function hop(progress: number, moving: boolean): number {

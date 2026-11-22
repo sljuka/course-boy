@@ -37,64 +37,29 @@ function ContactShadow({ position, size }: { position: [number, number, number];
   );
 }
 
-export function Bench({ palette, position, width = 2 }: { palette: ClassroomPalette; position: [number, number, number]; width?: number }) {
+// The benches' seat height: where the students' hips go (intro-scene.tsx).
+export const SEAT_HEIGHT = 0.485;
+
+// A bench for two: Kenney's cushioned bench, stretched to the width given,
+// with its cushion at SEAT_HEIGHT.
+export function Bench({ position, width = 2 }: { position: [number, number, number]; width?: number }) {
   return (
     <group position={position}>
-      <mesh position={[0, 0.45, 0]}>
-        <boxGeometry args={[width, 0.07, 0.42]} />
-        <meshStandardMaterial color={palette.wood} flatShading roughness={0.7} />
-      </mesh>
-      {[1, -1].map((side) => (
-        <group key={side} position={[side * (width / 2 - 0.12), 0, 0]}>
-          {[0.17, -0.17].map((z) => (
-            <mesh key={z} position={[0, 0.21, z]}>
-              <boxGeometry args={[0.04, 0.42, 0.04]} />
-              <meshStandardMaterial color={palette.metal} metalness={0.5} roughness={0.35} />
-            </mesh>
-          ))}
-          <mesh position={[0, 0.02, 0]}>
-            <boxGeometry args={[0.04, 0.04, 0.38]} />
-            <meshStandardMaterial color={palette.metal} metalness={0.5} roughness={0.35} />
-          </mesh>
-        </group>
-      ))}
+      <Prop model="bench" position={[0, 0, 0]} size={[width, SEAT_HEIGHT, 0.46]} />
       <ContactShadow position={[0, 0.005, 0]} size={[width * 1.05, 0.7]} />
     </group>
   );
 }
 
-function Shelf({ palette, position }: { palette: ClassroomPalette; position: [number, number, number] }) {
-  const width = 1.8;
-  const height = 0.9;
+// Kenney's wide bookcase, three small plants on top.
+function Bookcase({ position }: { position: [number, number, number] }) {
+  const height = 1.05;
   return (
     <group position={position}>
-      {/* The frame and its cubbies. */}
-      {[0, height / 2, height].map((y) => (
-        <mesh key={y} position={[0, y + 0.02, 0]}>
-          <boxGeometry args={[width, 0.04, 0.4]} />
-          <meshStandardMaterial color={palette.wood} flatShading roughness={0.7} />
-        </mesh>
-      ))}
-      {[-width / 2, -width / 6, width / 6, width / 2].map((x) => (
-        <mesh key={x} position={[x, height / 2, 0]}>
-          <boxGeometry args={[0.04, height, 0.4]} />
-          <meshStandardMaterial color={palette.wood} flatShading roughness={0.7} />
-        </mesh>
-      ))}
-      <mesh position={[0, height / 2, -0.19]}>
-        <boxGeometry args={[width, height, 0.02]} />
-        <meshStandardMaterial color={palette.wood} flatShading roughness={0.8} />
-      </mesh>
-      {/* A book lying in one cubby, and two small plants on top. */}
-      <mesh position={[0.3, 0.07, 0.05]} rotation={[0, 0.4, 0]}>
-        <boxGeometry args={[0.22, 0.05, 0.16]} />
-        <meshStandardMaterial color={DETAIL_COLORS.book} flatShading />
-      </mesh>
-      {/* Three small plants on top. */}
-      <Prop height={0.42} model="plant-small-1" position={[-0.6, height + 0.04, 0]} rotationY={0.4} />
-      <Prop height={0.38} model="plant-small-2" position={[0, height + 0.04, 0.02]} />
-      <Prop height={0.4} model="plant-small-3" position={[0.6, height + 0.04, 0]} rotationY={-0.3} />
-      <ContactShadow position={[0, 0.005, 0]} size={[width * 1.1, 0.7]} />
+      <Prop height={height} model="bookcase" position={[0, 0, 0]} />
+      <Prop height={0.34} model="plant-small-1" position={[-0.32, height, 0]} rotationY={0.4} />
+      <Prop height={0.3} model="plant-small-2" position={[0, height, 0.02]} />
+      <Prop height={0.32} model="plant-small-3" position={[0.32, height, 0]} rotationY={-0.3} />
     </group>
   );
 }
@@ -136,7 +101,7 @@ export function Room({ palette }: { palette: ClassroomPalette }) {
       {/* A tall potted plant on the floor, just behind the left bench's end.
           No shadow disc: on a light floor it reads as a grey ring. */}
       <Prop height={1.4} model="potted-plant" position={[-3.15, 0, -0.15]} rotationY={0.6} />
-      <Shelf palette={palette} position={[4.6, 0, -0.6]} />
+      <Bookcase position={[4.4, 0, -0.8]} />
     </group>
   );
 }

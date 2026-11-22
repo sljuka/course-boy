@@ -10,8 +10,6 @@ export type ClassroomPalette = {
   stageEdge: string;
   wall: string;
   wallLight: string;
-  wood: string;
-  metal: string;
   sparkles: string[];
   ambient: number;
 };
@@ -20,26 +18,22 @@ const LIGHT: ClassroomPalette = {
   ambient: 1.4,
   background: "#efe9e1",
   floor: "#d9d1c6",
-  metal: "#b9b6b1",
   sparkles: ["#ffffff", "#ffd6ec", "#cfe3ff", "#fff3c4"],
   stage: "#e7e0d7",
   stageEdge: "#ffffff",
   wall: "#e2dacf",
   wallLight: "#fffaf0",
-  wood: "#c98f62",
 };
 
 const DARK: ClassroomPalette = {
   ambient: 0.9,
   background: "#1d1b19",
   floor: "#2a2725",
-  metal: "#c9c7c2",
   sparkles: ["#ffffff", "#ff9fd2", "#9fc4ff", "#fff0b0"],
   stage: "#3a3532",
   stageEdge: "#f4eee8",
   wall: "#252220",
   wallLight: "#fff6ea",
-  wood: "#c58a64",
 };
 
 function subscribeToTheme(onChange: () => void) {
@@ -57,6 +51,5 @@ export function useClassroomPalette(): ClassroomPalette {
 // The props' own colors, the same in both themes. Kept here with the rest of
 // the classroom's colors, not in the scene's markup.
 export const DETAIL_COLORS = {
-  book: "#c0392b",
   shadow: "#000000",
 } as const;

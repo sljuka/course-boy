@@ -5,7 +5,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 import { Ticker } from "@/components/classroom/motion";
 import { useClassroomPalette } from "@/components/classroom/palette";
-import { Bench, Room } from "@/components/classroom/room";
+import { Bench, Room, SEAT_HEIGHT } from "@/components/classroom/room";
 import { Sparkles } from "@/components/classroom/sparkles";
 import { Student, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
 
@@ -24,8 +24,7 @@ const STUDENTS: { outfit: StudentOutfit; x: number; phase: number; liveliness?: 
   { outfit: "skater-girl", phase: 3.4, x: 2.15, liveliness: { every: 13, name: "wave" } },
 ];
 
-// The benches' seat height (room.tsx): the students' hips go on it.
-const SEAT_Y = 0.485;
+
 
 // The camera looks at the middle of the class; the picture is shifted
 // sideways with the lens (filmOffset, in mm of the 35 mm film) rather than by
@@ -109,8 +108,8 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       <pointLight color={palette.stageEdge} distance={8} intensity={6} position={[0, 1.4, -2]} />
 
       <Room palette={palette} />
-      <Bench palette={palette} position={[-1.65, 0, 0.4]} />
-      <Bench palette={palette} position={[1.65, 0, 0.4]} />
+      <Bench position={[-1.65, 0, 0.4]} />
+      <Bench position={[1.65, 0, 0.4]} />
       {STUDENTS.map(({ liveliness, outfit, phase, x }) => (
         <Student
           key={outfit}
@@ -118,7 +117,8 @@ export default function IntroScene({ moving }: { moving: boolean }) {
           moving={moving}
           outfit={outfit}
           phase={phase}
-          position={[x, SEAT_Y, 0.42]}
+          // Towards the bench's front edge (the stage side), as people sit.
+          position={[x, SEAT_HEIGHT, 0.27]}
           rotationY={Math.PI}
         />
       ))}
