@@ -57,29 +57,7 @@ const OUTFITS = [
       <path d="M 274 246 Q 293 222 312 246 M 332 246 Q 351 222 370 246" fill="none" stroke="#7FE6FF" stroke-width="9" stroke-linecap="round"/>
       <circle cx="322" cy="845" r="44" fill="#C9CED4" stroke="#8E969F" stroke-width="7"/>
       <circle cx="322" cy="845" r="16" fill="#F08A3C"/>`,
-  },
-  {
-    // Green and spotted, one big eye, a smile with two fangs (the antennae
-    // are 3D, student.tsx).
-    file: 'courseMonster.png',
-    from: 'skaterMaleA.svg',
-    map: {
-      ...all(SKIN, '79C46F'),
-      '4D160E': '5FAE56',
-      ...all(['EA3031', 'F2664C', 'EF4A37'], '6BB863'),
-      ...all(['195C86', '165279', '124163'], '4E8F48'),
-    },
-    over: `
-      <rect x="240" y="182" width="164" height="120" fill="#79C46F"/>
-      <circle cx="322" cy="222" r="40" fill="#FFFFFF" stroke="#2B4A27" stroke-width="6"/>
-      <circle cx="326" cy="226" r="18" fill="#1B1B1F"/><circle cx="333" cy="218" r="6" fill="#FFFFFF"/>
-      <path d="M 288 276 Q 322 304 356 276" fill="#2B1414" stroke="#2B1414" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M 296 279 L 302 292 L 308 282 Z M 336 282 L 342 292 L 348 279 Z" fill="#FFFFFF"/>
-      ${[[180, 150, 18], [470, 170, 14], [230, 330, 12], [420, 340, 16], [210, 600, 22], [430, 700, 18], [290, 840, 20], [400, 560, 14]]
-        .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#5FAE56"/>`)
-        .join('')}
-      <circle cx="322" cy="845" r="40" fill="#5FAE56"/>`,
-  },
+  }
 ]
 
 const browser = await chromium.launch()

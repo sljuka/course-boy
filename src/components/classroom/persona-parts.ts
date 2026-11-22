@@ -11,7 +11,8 @@ import {
 // The 3D parts that make a student one of Matko's personas, where the shared
 // body has no such shape (the rest is its outfit texture,
 // scripts/classroom-outfits.mjs): the course girl's ponytail, the course
-// bot's antenna and ear discs, the course monster's antennae.
+// bot's antenna and ear discs. (The course monster has a body of its own,
+// round-monster.tsx.)
 //
 // Built in the scene's units, with +y up and +z the face's direction, from the
 // head bone's origin at the base of the head (student.tsx attaches them).
@@ -23,7 +24,6 @@ const PART_COLORS = {
   botBody: "#aeb5bd",
   botLight: "#f08a3c",
   girlHair: "#6b4226",
-  monster: "#5fae56",
   scrunchie: "#e2557f",
 } as const;
 
@@ -61,15 +61,11 @@ export function personaParts(persona: Persona): Group | null {
         group.add(part(new CylinderGeometry(0.075, 0.075, 0.05, 18), PART_COLORS.botBody, [side * 0.22, 0.22, 0], [0, 0, Math.PI / 2]));
       }
       return group;
-    case "course-monster":
-      // Two antennae leaning out, each with a knob.
-      for (const side of [1, -1]) {
-        group.add(part(new CylinderGeometry(0.014, 0.018, 0.2, 8), PART_COLORS.monster, [side * 0.12, 0.52, 0], [0, 0, side * -0.4]));
-        group.add(part(new SphereGeometry(0.045, 12, 10), PART_COLORS.monster, [side * 0.16, 0.62, 0]));
-      }
-      return group;
     case "course-boy":
       // All in the outfit: hoodie, messy hair, a wink.
+      return null;
+    case "course-monster":
+      // Its own body (round-monster.tsx).
       return null;
   }
 }

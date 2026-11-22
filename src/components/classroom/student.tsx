@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame, useLoader, useThree } from "@react-three/fiber";
+import { useFrame, useLoader } from "@react-three/fiber";
 import {
   AnimationMixer,
   Box3,
@@ -20,8 +20,16 @@ import idleUrl from "@/assets/classroom/kenney-animated/idle.fbx?url";
 import courseBot from "@/assets/classroom/kenney-animated/skins/courseBot.png?url";
 import courseBoy from "@/assets/classroom/kenney-animated/skins/courseBoy.png?url";
 import courseGirl from "@/assets/classroom/kenney-animated/skins/courseGirl.png?url";
-import courseMonster from "@/assets/classroom/kenney-animated/skins/courseMonster.png?url";
 import { personaParts, type Persona } from "@/components/classroom/persona-parts";
+import { RoundMonster } from "@/components/classroom/round-monster";
+import {
+  envelope,
+  hop,
+  useStudentAction,
+  type Liveliness,
+  type StudentAction,
+  type StudentActionName,
+} from "@/components/classroom/student-actions";
 
 // A student from Kenney's Animated Characters (CC0;
 // src/assets/classroom/kenney-animated): one shared body with an outfit as its
@@ -32,32 +40,26 @@ import { personaParts, type Persona } from "@/components/classroom/persona-parts
 //
 // Each student is one of Matko's personas: an outfit texture made from
 // Kenney's (scripts/classroom-outfits.mjs) and, where the body has no such
-// shape, 3D parts on its head bone (persona-parts.ts).
+// shape, 3D parts on its head bone (persona-parts.ts). The course monster is
+// round, like its avatar: a body of its own (round-monster.tsx).
 
 export type StudentOutfit = Persona;
-export type StudentActionName = "cheer" | "encourage" | "wave";
-// `key` changes to play the action again (e.g. every answer).
-export type StudentAction = { key: number; name: StudentActionName };
+export type { StudentAction, StudentActionName } from "@/components/classroom/student-actions";
 
-const OUTFITS: Record<StudentOutfit, string> = {
+type HumanoidPersona = Exclude<Persona, "course-monster">;
+const OUTFITS: Record<HumanoidPersona, string> = {
   "course-bot": courseBot,
   "course-boy": courseBoy,
   "course-girl": courseGirl,
-  "course-monster": courseMonster,
 };
 
 // Standing height, in the scene's units; the body is scaled to it.
 const HEIGHT = 1.45;
-const ACTION_SECONDS: Record<StudentActionName, number> = { cheer: 1.4, encourage: 1.4, wave: 1.8 };
-
-const ease = (p: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(Math.max(p, 0), 1));
-// Up quickly, held, and back down: 0 → 1 → 0 over an action.
-const envelope = (p: number) => ease(Math.min(p * 5, 1)) * ease(Math.min((1 - p) * 4, 1));
 
 type Props = {
   action?: StudentAction;
   // Nods, waves or cheers on its own every so many seconds (the intro).
-  liveliness?: { every: number; name: StudentActionName };
+  liveliness?: Liveliness;
   // Whether time passes: false shows one still pose (Reduce motion).
   moving: boolean;
   outfit: StudentOutfit;
@@ -68,10 +70,13 @@ type Props = {
   rotationY?: number;
 };
 
-export function Student({ action, liveliness, moving, outfit, phase = 0, position, rotationY = 0 }: Props) {
+export function Student(props: Props) {
+  return props.outfit === "course-monster" ? <RoundMonster {...props} /> : <HumanoidStudent {...props} outfit={props.outfit} />;
+}
+
+function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, position, rotationY = 0 }: Props & { outfit: HumanoidPersona }) {
   const [body, idle] = useLoader(FBXLoader, [bodyUrl, idleUrl]);
   const skin = useLoader(TextureLoader, OUTFITS[outfit]);
-  const invalidate = useThree((state) => state.invalidate);
 
   // This student's own copy of the body, in its outfit, scaled to HEIGHT.
   const { bones, scale, model } = useMemo(() => {
@@ -127,34 +132,15 @@ export function Student({ action, liveliness, moving, outfit, phase = 0, positio
     };
   }, [idle, mixer]);
 
-  // The action playing and when it started (−1: at the next frame).
-  const current = useRef<{ name: StudentActionName; start: number } | null>(null);
-  const nextLively = useRef(phase * 3 + 2);
+  const step = useStudentAction({ action, liveliness, moving, phase });
   // The figure, raised for a cheer's hop (in the scene's units).
   const figure = useRef<Group>(null);
-  useEffect(() => {
-    if (action) current.current = { name: action.name, start: -1 };
-    invalidate();
-  }, [action, invalidate]);
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock }) => {
     const t = moving ? clock.elapsedTime : 0;
     // The idle clip breathes; still, it holds one moment of it.
     mixer.setTime(moving ? t + phase : phase);
-
-    if (moving && liveliness && !current.current && t > nextLively.current) {
-      current.current = { name: liveliness.name, start: t };
-      nextLively.current = t + liveliness.every;
-    }
-    let name: StudentActionName | null = null;
-    let progress = 0;
-    if (current.current) {
-      if (current.current.start === -1) current.current.start = t;
-      progress = moving ? (t - current.current.start) / ACTION_SECONDS[current.current.name] : 0.3;
-      if (progress <= 1) name = current.current.name;
-      else current.current = null;
-    }
-    void delta;
+    const { name, progress } = step(t);
     pose(model, bones, name, progress, t);
     if (figure.current) figure.current.position.y = SEAT_DROP * HEIGHT + (name === "cheer" ? hop(progress, moving) : 0);
   });
@@ -172,10 +158,6 @@ export function Student({ action, liveliness, moving, outfit, phase = 0, positio
 // rest on the seat when its legs bend, as a share of its height.
 const SEAT_DROP = -0.33;
 
-// A cheer's two little hops; still, half way up.
-function hop(progress: number, moving: boolean): number {
-  return moving ? 0.18 * envelope(progress) * Math.abs(Math.sin(progress * Math.PI * 2)) : 0.08;
-}
 
 type Bones = {
   head?: Bone;
