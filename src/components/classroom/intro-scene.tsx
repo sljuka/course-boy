@@ -58,9 +58,30 @@ const FRONT: Record<"bench" | "couch", number> = { bench: -0.13, couch: -0.18 };
 const TARGET: [number, number, number] = [0, 0.85, -1.5];
 const CAMERA: [number, number, number] = [0, 2.9, 9.2];
 const FILM_OFFSET = -10;
-// How far a drag may turn the view, each way: sideways and up or down.
-const TURN_SIDEWAYS = 0.5;
+// How far a drag may turn the view, each way: sideways (about 150°, round to
+// the audience's faces) and up or down.
+const TURN_SIDEWAYS = 2.6;
 const TURN_UP_DOWN = 0.18;
+// Turned further than NEAR_FROM, the camera eases in towards the audience
+// until FULLY_NEAR: it turns around them (AUDIENCE) at NEAR_DISTANCE, standing
+// on the stage beside the presenter, instead of around the whole class from
+// afar, which would take it through the back wall. The lens shift (which keeps
+// the class clear of the intro's text) fades out on the way.
+const AUDIENCE = new Vector3(0, 0.85, 0.4);
+const NEAR_DISTANCE = 5.6;
+// Near, the camera turns around a point this much higher than the audience
+// and looks down at them: over the presenter's head, not beside her.
+const NEAR_RAISE = 1.6;
+// The share of the lens shift kept near, so the audience stays right of the
+// intro's text.
+const NEAR_FILM = 0.95;
+const NEAR_FROM = 0.5;
+const FULLY_NEAR = 2.2;
+
+const smoothstep = (x: number) => {
+  const clamped = Math.min(Math.max(x, 0), 1);
+  return clamped * clamped * (3 - 2 * clamped);
+};
 
 // Dragging on the scene turns the camera around the class (Three's
 // OrbitControls), within limits, easing out after the drag; no zoom (the wheel
@@ -71,6 +92,11 @@ function DragToTurn({ moving }: { moving: boolean }) {
   const element = useThree((state) => state.gl.domElement);
   const invalidate = useThree((state) => state.invalidate);
   const controls = useRef<OrbitControls | null>(null);
+  // Where the view starts: its turn, its centre and distance.
+  const start = useRef({ distance: 0, theta: 0 });
+  const center = useRef(new Vector3());
+  const look = useRef(new Vector3());
+  const offset = useRef(new Spherical());
 
   useEffect(() => {
     camera.filmOffset = FILM_OFFSET;
@@ -80,11 +106,12 @@ function DragToTurn({ moving }: { moving: boolean }) {
     orbit.enableZoom = false;
     orbit.enablePan = false;
     orbit.rotateSpeed = 0.5;
-    const start = new Spherical().setFromVector3(new Vector3().subVectors(camera.position, orbit.target));
-    orbit.minAzimuthAngle = start.theta - TURN_SIDEWAYS;
-    orbit.maxAzimuthAngle = start.theta + TURN_SIDEWAYS;
-    orbit.minPolarAngle = start.phi - TURN_UP_DOWN;
-    orbit.maxPolarAngle = start.phi + TURN_UP_DOWN;
+    const initial = new Spherical().setFromVector3(new Vector3().subVectors(camera.position, orbit.target));
+    start.current = { distance: initial.radius, theta: initial.theta };
+    orbit.minAzimuthAngle = initial.theta - TURN_SIDEWAYS;
+    orbit.maxAzimuthAngle = initial.theta + TURN_SIDEWAYS;
+    orbit.minPolarAngle = initial.phi - TURN_UP_DOWN;
+    orbit.maxPolarAngle = initial.phi + TURN_UP_DOWN;
     const onChange = () => invalidate();
     orbit.addEventListener("change", onChange);
     orbit.update();
@@ -104,9 +131,31 @@ function DragToTurn({ moving }: { moving: boolean }) {
     controls.current.dampingFactor = 0.18;
   }, [moving]);
 
-  // Easing out after a drag needs frames of its own.
+  // Easing out after a drag needs frames of its own. After each update, the
+  // camera is placed again at the same turn and height, around the centre and
+  // at the distance that turn calls for (see AUDIENCE).
   useFrame(() => {
-    if (controls.current?.update()) invalidate();
+    const orbit = controls.current;
+    if (!orbit) return;
+    const changed = orbit.update();
+    const turned = Math.abs(orbit.getAzimuthalAngle() - start.current.theta);
+    const near = smoothstep((turned - NEAR_FROM) / (FULLY_NEAR - NEAR_FROM));
+    look.current.set(...TARGET).lerp(AUDIENCE, near);
+    center.current.copy(look.current).setY(look.current.y + NEAR_RAISE * near);
+    offset.current.set(
+      start.current.distance + (NEAR_DISTANCE - start.current.distance) * near,
+      orbit.getPolarAngle(),
+      orbit.getAzimuthalAngle(),
+    );
+    orbit.target.copy(center.current);
+    camera.position.setFromSpherical(offset.current).add(center.current);
+    camera.lookAt(look.current);
+    const film = FILM_OFFSET * (1 - (1 - NEAR_FILM) * near);
+    if (camera.filmOffset !== film) {
+      camera.filmOffset = film;
+      camera.updateProjectionMatrix();
+    }
+    if (changed) invalidate();
   });
 
   return null;
