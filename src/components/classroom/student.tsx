@@ -3,13 +3,13 @@ import { useFrame, useLoader } from "@react-three/fiber";
 import {
   AnimationMixer,
   Box3,
+  Group,
   MeshStandardMaterial,
   Quaternion,
   SRGBColorSpace,
   TextureLoader,
   Vector3,
   type Bone,
-  type Group,
   type Mesh,
 } from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
@@ -56,6 +56,20 @@ const OUTFITS: Record<HumanoidPersona, string> = {
 // Standing height, in the scene's units; the body is scaled to it.
 const HEIGHT = 1.45;
 
+// A persona's head reshaped, in the body's own directions (sideways, up,
+// front to back): the course bot's is wide and short, like its avatar's.
+const HEAD_SHAPE: Partial<Record<HumanoidPersona, [number, number, number]>> = {
+  "course-bot": [1.15, 0.78, 1],
+};
+
+// The bone's own axis that points most nearly along `direction` (given in the
+// model's space), as 0 (x), 1 (y) or 2 (z), from its rotation in the model.
+function boneAxisAlong(boneRotation: Quaternion, direction: Vector3): 0 | 1 | 2 {
+  const local = direction.clone().applyQuaternion(boneRotation.clone().invert());
+  const sizes = [Math.abs(local.x), Math.abs(local.y), Math.abs(local.z)];
+  return sizes.indexOf(Math.max(...sizes)) as 0 | 1 | 2;
+}
+
 type Props = {
   action?: StudentAction;
   // Nods, waves or cheers on its own every so many seconds (the intro).
@@ -79,7 +93,7 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
   const skin = useLoader(TextureLoader, OUTFITS[outfit]);
 
   // This student's own copy of the body, in its outfit, scaled to HEIGHT.
-  const { bones, scale, model } = useMemo(() => {
+  const { bones, headShape, scale, model } = useMemo(() => {
     skin.colorSpace = SRGBColorSpace;
     const copy = clone(body) as Group;
     const material = new MeshStandardMaterial({ map: skin, roughness: 0.85 });
@@ -96,13 +110,27 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
     // scaled back so they keep the body's axes and the scene's units.
     const head = named("Head");
     const parts = personaParts(outfit);
+    // The head's reshaping, turned into the bone's own axes (set each frame,
+    // after the idle clip, in `pose`).
+    let headShape: Vector3 | null = null;
+    copy.updateMatrixWorld(true);
+    const headRotation = head ? head.getWorldQuaternion(new Quaternion()) : new Quaternion();
+    const shape = HEAD_SHAPE[outfit];
+    if (head && shape) {
+      headShape = new Vector3(1, 1, 1);
+      const directions = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
+      directions.forEach((direction, index) => headShape?.setComponent(boneAxisAlong(headRotation, direction), shape[index]));
+      headShape.multiply(head.scale);
+    }
     if (head && parts) {
-      copy.updateMatrixWorld(true);
-      const headRotation = head.getWorldQuaternion(new Quaternion());
       const headScale = head.getWorldScale(new Vector3()).x;
-      parts.quaternion.copy(headRotation.invert());
+      parts.quaternion.copy(headRotation.clone().invert());
       parts.scale.setScalar(1 / (headScale * scale));
-      head.add(parts);
+      // Undoes the head's reshaping, so the parts keep their own shape.
+      const holder = new Group();
+      if (headShape) holder.scale.set(head.scale.x / headShape.x, head.scale.y / headShape.y, head.scale.z / headShape.z);
+      holder.add(parts);
+      head.add(holder);
     }
     return {
       bones: {
@@ -118,6 +146,7 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
         rightUpLeg: named("RightUpLeg"),
         spine: named("Spine"),
       },
+      headShape,
       model: copy,
       scale,
     };
@@ -142,6 +171,7 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
     mixer.setTime(moving ? t + phase : phase);
     const { name, progress } = step(t);
     pose(model, bones, name, progress, t);
+    if (headShape) bones.head?.scale.copy(headShape);
     if (figure.current) figure.current.position.y = SEAT_DROP * HEIGHT + (name === "cheer" ? hop(progress, moving) : 0);
   });
 
