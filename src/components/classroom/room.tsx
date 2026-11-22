@@ -45,17 +45,17 @@ export const SEAT_HEIGHT = 0.485;
 export function Bench({ position, width = 2 }: { position: [number, number, number]; width?: number }) {
   return (
     <group position={position}>
-      <Prop model="bench" position={[0, 0, 0]} size={[width, SEAT_HEIGHT, 0.46]} />
+      <Prop model="bench" position={[0, 0, 0]} size={[width, SEAT_HEIGHT, 0.46]} smooth />
       <ContactShadow position={[0, 0.005, 0]} size={[width * 1.05, 0.7]} />
     </group>
   );
 }
 
-// A couch for two: Kenney's design sofa, sized so its seat is at SEAT_HEIGHT
-// (its seat is at 0.23 of its 0.40 height), its back to the camera and its
-// front to the stage. Its backrest is low for a couch, so the students show
-// over it from behind; Kenney's lounge sofa's (twice its seat) hid them.
-const COUCH_SEAT_SHARE = 0.23 / 0.4;
+// A couch for two: Poly Haven's leather sofa, sized so its seat is at
+// SEAT_HEIGHT (its seat cushion's top is at 0.411 of its 0.71 m), its back to
+// the camera and its front to the stage. Its back is low for its seat, so the
+// students show over it from behind (Kenney's lounge sofa's hid them).
+const COUCH_SEAT_SHARE = 0.411 / 0.71;
 export function Couch({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
@@ -112,9 +112,9 @@ export function Room({ palette }: { palette: ClassroomPalette }) {
         </mesh>
       ))}
 
-      {/* A tall potted plant on the floor, just behind the left bench's end.
+      {/* A potted succulent on the floor, just behind the left bench's end.
           No shadow disc: on a light floor it reads as a grey ring. */}
-      <Prop height={1.4} model="potted-plant" position={[-3.15, 0, -0.15]} rotationY={0.6} />
+      <Prop height={0.85} model="potted-plant" position={[-3.15, 0, -0.15]} rotationY={0.6} />
       <Bookcase position={[4.4, 0, -0.8]} />
     </group>
   );
