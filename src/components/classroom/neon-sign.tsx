@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { AdditiveBlending, CanvasTexture, NormalBlending, SRGBColorSpace, type Mesh, type MeshBasicMaterial, type PointLight } from "three";
+import {
+  AdditiveBlending,
+  CanvasTexture,
+  NormalBlending,
+  SRGBColorSpace,
+  type Mesh,
+  type MeshBasicMaterial,
+  type PointLight,
+  type SpotLight,
+} from "three";
 
 import pacifico from "@/assets/fonts/pacifico/Pacifico-Regular.ttf?url";
 import type { ClassroomPalette } from "@/components/classroom/palette";
@@ -10,6 +19,11 @@ import type { ClassroomPalette } from "@/components/classroom/palette";
 // way CSS neon text is: a pale core, then layers of coloured glow, in Pacifico
 // (OFL; src/assets/fonts/pacifico). Now and then it flickers, as neon does;
 // never under Reduce motion.
+//
+// Two lights: a soft point light for the glow on the room, and a spotlight
+// aimed at the class that casts the scene's only shadows (the students' fall
+// towards the camera, across the benches). One shadow map, rendered only on
+// the frames the scene draws anyway.
 
 const FAMILY = "MatkoNeon";
 const WORD = "Matko";
@@ -17,7 +31,10 @@ const CANVAS = { height: 640, width: 2048 };
 // Its size on the wall, in the scene's units (keeping the canvas's shape).
 const WIDTH = 6;
 const HEIGHT = (WIDTH * CANVAS.height) / CANVAS.width;
-const LIGHT_INTENSITY = 9;
+const LIGHT_INTENSITY = 6;
+const SPOT_INTENSITY = 22;
+// Where the spotlight points, in the scene: the middle of the class.
+const SPOT_TARGET: [number, number, number] = [0, 0.4, 0.4];
 
 let fontLoading: Promise<void> | null = null;
 function loadFont(): Promise<void> {
@@ -64,6 +81,20 @@ export function NeonSign({ moving, palette, position }: { moving: boolean; palet
   const [fontReady, setFontReady] = useState(false);
   const sign = useRef<Mesh>(null);
   const light = useRef<PointLight>(null);
+  const spot = useRef<SpotLight>(null);
+  const scene = useThree((state) => state.scene);
+
+  // A spotlight aims at its target, which must be in the scene.
+  useEffect(() => {
+    const target = spot.current?.target;
+    if (!target) return;
+    target.position.set(...SPOT_TARGET);
+    scene.add(target);
+    invalidate();
+    return () => {
+      scene.remove(target);
+    };
+  }, [invalidate, scene]);
   const nextFlicker = useRef(6);
 
   useEffect(() => {
@@ -104,6 +135,7 @@ export function NeonSign({ moving, palette, position }: { moving: boolean; palet
     }
     material.opacity = brightness;
     light.current.intensity = LIGHT_INTENSITY * brightness;
+    if (spot.current) spot.current.intensity = SPOT_INTENSITY * brightness;
   });
 
   return (
@@ -122,6 +154,23 @@ export function NeonSign({ moving, palette, position }: { moving: boolean; palet
       )}
       {/* The room lit pink from the sign: the stage and the class's backs. */}
       <pointLight color={palette.neonGlow} decay={1.6} distance={10} intensity={texture ? LIGHT_INTENSITY : 0} position={[0, -0.6, 1.2]} ref={light} />
+      <spotLight
+        angle={0.75}
+        castShadow
+        color={palette.neonGlow}
+        decay={1.2}
+        distance={16}
+        intensity={texture ? SPOT_INTENSITY : 0}
+        penumbra={0.7}
+        position={[0, -0.3, 0.9]}
+        ref={spot}
+        shadow-bias={-0.0004}
+        shadow-camera-far={16}
+        shadow-camera-near={0.5}
+        shadow-mapSize={[1024, 1024]}
+        shadow-normalBias={0.02}
+        shadow-radius={4}
+      />
     </group>
   );
 }

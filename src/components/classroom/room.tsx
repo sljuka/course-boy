@@ -69,14 +69,14 @@ export function Room({ palette }: { palette: ClassroomPalette }) {
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[40, 40]} />
         <meshStandardMaterial color={palette.floor} roughness={0.95} />
       </mesh>
 
       {/* The stage, and its glowing edge. */}
       <group position={[0, 0, -3.2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <mesh>
+        <mesh receiveShadow>
           <extrudeGeometry args={[stage, { bevelEnabled: false, curveSegments: 16, depth: 0.45 }]} />
           <meshStandardMaterial color={palette.stage} roughness={0.9} />
         </mesh>

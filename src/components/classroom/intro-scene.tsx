@@ -97,6 +97,8 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       dpr={[1, 1.5]}
       frameloop="demand"
       gl={{ antialias: true, powerPreference: "low-power" }}
+      // Soft shadows, cast only by the neon sign's spotlight (neon-sign.tsx).
+      shadows="soft"
     >
       <color args={[palette.background]} attach="background" />
       <fog args={[palette.background, 9, 22]} attach="fog" />

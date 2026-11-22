@@ -42,6 +42,11 @@ export function Prop({ height, model, position, rotationY = 0, size }: Props) {
   // so its base's middle sits at the origin, then scaled.
   const object = useMemo(() => {
     const copy = gltf.scene.clone(true);
+    // Furniture casts shadows and catches the students' (neon-sign.tsx).
+    copy.traverse((object) => {
+      object.castShadow = true;
+      object.receiveShadow = true;
+    });
     const box = new Box3().setFromObject(copy);
     const center = box.getCenter(new Vector3());
     copy.position.set(-center.x, -box.min.y, -center.z);

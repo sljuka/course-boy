@@ -74,7 +74,10 @@ export function Student({ action, liveliness, moving, outfit, phase = 0, positio
     const copy = clone(body) as Group;
     const material = new MeshStandardMaterial({ map: skin, roughness: 0.85 });
     copy.traverse((object) => {
-      if ((object as Mesh).isMesh) (object as Mesh).material = material;
+      if (!(object as Mesh).isMesh) return;
+      (object as Mesh).material = material;
+      // Casts a shadow from the neon sign's spotlight (neon-sign.tsx).
+      object.castShadow = true;
     });
     const size = new Box3().setFromObject(copy).getSize(new Vector3());
     const named = (name: string) => copy.getObjectByName(name) as Bone | undefined;
