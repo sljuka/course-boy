@@ -39,15 +39,17 @@ export function personaParts(persona: Persona): Group | null {
   const group = new Group();
   switch (persona) {
     case "course-girl": {
-      // A high ponytail: a scrunchie at the back of the crown, then shrinking
-      // spheres swinging back and down.
-      group.add(part(new TorusGeometry(0.05, 0.022, 8, 16), PART_COLORS.scrunchie, [0, 0.41, -0.19], [0.6, 0, 0]));
+      // A high ponytail: a tuft growing out of the back of the crown, a
+      // scrunchie, then shrinking spheres swinging back and down, close to
+      // the head so it reads as attached from every side.
+      group.add(part(new SphereGeometry(0.075, 14, 10), PART_COLORS.girlHair, [0, 0.39, -0.1]));
+      group.add(part(new TorusGeometry(0.05, 0.022, 8, 16), PART_COLORS.scrunchie, [0, 0.39, -0.15], [0.9, 0, 0]));
       for (const [y, z, radius] of [
-        [0.42, -0.25, 0.075],
-        [0.37, -0.31, 0.07],
-        [0.3, -0.34, 0.062],
-        [0.22, -0.35, 0.052],
-        [0.14, -0.33, 0.04],
+        [0.38, -0.19, 0.072],
+        [0.33, -0.24, 0.068],
+        [0.26, -0.27, 0.06],
+        [0.18, -0.28, 0.05],
+        [0.11, -0.26, 0.04],
       ]) {
         group.add(part(new SphereGeometry(radius, 14, 10), PART_COLORS.girlHair, [0, y, z]));
       }
