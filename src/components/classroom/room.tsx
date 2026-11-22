@@ -105,7 +105,7 @@ export function Room({ palette }: { palette: ClassroomPalette }) {
       </group>
 
       {/* The back wall, with two soft stripes of light. */}
-      <mesh position={[0, 7, -5.2]}>
+      <mesh position={[0, 7, -5.2]} receiveShadow>
         <planeGeometry args={[30, 16]} />
         <meshStandardMaterial color={palette.wall} roughness={1} />
       </mesh>

@@ -91,7 +91,7 @@ export function Prop({ height, model, position, rotationY = 0, size, smooth = fa
   // so its base's middle sits at the origin, then scaled.
   const object = useMemo(() => {
     const copy = gltf.scene.clone(true);
-    // Furniture casts shadows and catches the students' (neon-sign.tsx).
+    // Furniture casts shadows and catches the students' (stage-light.tsx).
     copy.traverse((object) => {
       object.castShadow = true;
       object.receiveShadow = true;

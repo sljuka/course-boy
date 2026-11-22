@@ -102,7 +102,7 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
     copy.traverse((object) => {
       if (!(object as Mesh).isMesh) return;
       (object as Mesh).material = material;
-      // Casts a shadow from the neon sign's spotlight (neon-sign.tsx).
+      // Casts a shadow from the stage light (stage-light.tsx).
       object.castShadow = true;
     });
     const size = new Box3().setFromObject(copy).getSize(new Vector3());

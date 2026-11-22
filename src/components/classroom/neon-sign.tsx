@@ -21,9 +21,8 @@ import type { ClassroomPalette } from "@/components/classroom/palette";
 // never under Reduce motion.
 //
 // Two lights: a soft point light for the glow on the room, and a spotlight
-// aimed at the class that casts the scene's only shadows (the students' fall
-// towards the camera, across the benches). One shadow map, rendered only on
-// the frames the scene draws anyway.
+// that washes the class pink. Neither casts shadows: the stage light does
+// (stage-light.tsx).
 
 const FAMILY = "MatkoNeon";
 const WORD = "Matko";
@@ -156,7 +155,6 @@ export function NeonSign({ moving, palette, position }: { moving: boolean; palet
       <pointLight color={palette.neonGlow} decay={1.6} distance={10} intensity={texture ? LIGHT_INTENSITY : 0} position={[0, -0.6, 1.2]} ref={light} />
       <spotLight
         angle={0.75}
-        castShadow
         color={palette.neonGlow}
         decay={1.2}
         distance={16}
@@ -164,12 +162,6 @@ export function NeonSign({ moving, palette, position }: { moving: boolean; palet
         penumbra={0.7}
         position={[0, -0.3, 0.9]}
         ref={spot}
-        shadow-bias={-0.0004}
-        shadow-camera-far={16}
-        shadow-camera-near={0.5}
-        shadow-mapSize={[1024, 1024]}
-        shadow-normalBias={0.02}
-        shadow-radius={4}
       />
     </group>
   );

@@ -9,6 +9,7 @@ import { NeonSign } from "@/components/classroom/neon-sign";
 import { Board } from "@/components/classroom/board";
 import { Bench, Couch, Room, SEAT_HEIGHT, STAGE_TOP } from "@/components/classroom/room";
 import { Sparkles } from "@/components/classroom/sparkles";
+import { StageLight } from "@/components/classroom/stage-light";
 import { Student, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
 
 // The intro's classroom (the 3D prototype): four students on two benches,
@@ -170,7 +171,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       dpr={[1, 1.5]}
       frameloop="demand"
       gl={{ antialias: true, powerPreference: "low-power" }}
-      // Soft shadows, cast only by the neon sign's spotlight (neon-sign.tsx).
+      // Soft shadows, cast only by the stage light (stage-light.tsx).
       shadows="soft"
     >
       <color args={[palette.background]} attach="background" />
@@ -180,11 +181,12 @@ export default function IntroScene({ moving }: { moving: boolean }) {
 
       <ambientLight intensity={palette.ambient * 0.6} />
       <hemisphereLight args={["#ffffff", palette.floor, 0.6]} />
-      <directionalLight intensity={1.4} position={[4, 7, 5]} />
+      <directionalLight intensity={0.6} position={[4, 7, 5]} />
       <pointLight color={palette.stageEdge} distance={8} intensity={6} position={[0, 1.4, -2]} />
 
       <Room palette={palette} />
       <NeonSign moving={moving} palette={palette} position={[0, 3.1, -5.1]} />
+      <StageLight />
       {SEATS.map(({ kind, position, students, turn }) => (
         <group key={kind} position={position} rotation={[0, turn, 0]}>
           {kind === "bench" ? <Bench position={[0, 0, 0]} /> : <Couch position={[0, 0, 0]} />}
