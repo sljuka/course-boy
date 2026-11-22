@@ -5,10 +5,10 @@ import type { SpotLight } from "three";
 import { DETAIL_COLORS } from "@/components/classroom/palette";
 
 // A warm spotlight high and well in front of the stage, from the left, wide
-// and soft, aimed at the
-// stage (the 3D prototype): the scene's only shadows. The presenter's and the
-// board's fall across the stage towards the back wall, the audience's towards
-// the stage. One shadow map, drawn only on the frames the scene draws anyway.
+// and soft, aimed at the stage (the 3D prototype): the scene's only shadows.
+// The presenter's and the board's fall across the stage towards the back
+// wall, the audience's towards the stage. One shadow map, drawn only on the
+// frames the scene draws anyway.
 
 const POSITION: [number, number, number] = [-6.5, 7, 7.5];
 const TARGET: [number, number, number] = [0, 0.9, -2.8];

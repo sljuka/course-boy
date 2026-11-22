@@ -172,7 +172,8 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
   useFrame(({ clock }) => {
     const t = moving ? clock.elapsedTime : 0;
     // The idle clip breathes; still, it holds one moment of it.
-    mixer.setTime(moving ? t + phase : phase);
+    // Seated, the idle clip plays slower (SEATED_PACE): calmer breathing.
+    mixer.setTime(moving ? (t + phase) * (standing ? 1 : SEATED_PACE) : phase);
     // The idle clip is a standing one: its hips bob, which seated reads as
     // the whole body pulsing on the seat. Seated, a quarter of it is kept.
     if (!standing && restHips && bones.hips) bones.hips.position.lerpVectors(restHips, bones.hips.position, SEATED_IDLE);
@@ -191,8 +192,10 @@ function HumanoidStudent({ action, liveliness, moving, outfit, phase = 0, positi
   );
 }
 
-// The share of the idle clip's hip movement kept while seated.
-const SEATED_IDLE = 0.25;
+// The share of the idle clip's hip movement kept while seated, and how fast
+// the clip plays then.
+const SEATED_IDLE = 0.1;
+const SEATED_PACE = 0.45;
 
 // How far the body sinks so its hips (at about half its height, standing)
 // rest on the seat when its legs bend, as a share of its height.

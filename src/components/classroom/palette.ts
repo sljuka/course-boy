@@ -63,7 +63,6 @@ export function useClassroomPalette(): ClassroomPalette {
 // The props' own colors, the same in both themes. Kept here with the rest of
 // the classroom's colors, not in the scene's markup.
 export const DETAIL_COLORS = {
-  shadow: "#000000",
   // The stage light (stage-light.tsx): warm white.
   stageLight: "#fff1dc",
 } as const;

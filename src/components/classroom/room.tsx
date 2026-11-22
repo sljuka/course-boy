@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Shape } from "three";
 
-import { DETAIL_COLORS, type ClassroomPalette } from "@/components/classroom/palette";
+import type { ClassroomPalette } from "@/components/classroom/palette";
 import { Prop } from "@/components/classroom/prop";
 
 // The calm classroom around the students (the 3D prototype), from simple
@@ -26,17 +26,6 @@ function roundedRect(width: number, depth: number, radius: number): Shape {
   return shape;
 }
 
-// A soft dark disc on the floor under something: a shadow without the cost of
-// real shadows.
-function ContactShadow({ position, size }: { position: [number, number, number]; size: [number, number] }) {
-  return (
-    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]} scale={[size[0], size[1], 1]}>
-      <circleGeometry args={[0.5, 24]} />
-      <meshBasicMaterial color={DETAIL_COLORS.shadow} opacity={0.22} transparent depthWrite={false} />
-    </mesh>
-  );
-}
-
 // The benches' seat height: where the students' hips go (intro-scene.tsx).
 export const SEAT_HEIGHT = 0.485;
 
@@ -50,7 +39,6 @@ export function Bench({ position, width = 2 }: { position: [number, number, numb
   return (
     <group position={position}>
       <Prop model="bench" position={[0, 0, 0]} size={[width, SEAT_HEIGHT, 0.46]} smooth />
-      <ContactShadow position={[0, 0.005, 0]} size={[width * 1.05, 0.7]} />
     </group>
   );
 }
@@ -64,7 +52,6 @@ export function Couch({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
       <Prop height={SEAT_HEIGHT / COUCH_SEAT_SHARE} model="couch" position={[0, 0, 0]} rotationY={Math.PI} />
-      <ContactShadow position={[0, 0.005, 0]} size={[2.2, 0.95]} />
     </group>
   );
 }
