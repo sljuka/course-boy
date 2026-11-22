@@ -99,9 +99,6 @@ function Shelf({ palette, position }: { palette: ClassroomPalette; position: [nu
   );
 }
 
-// The stage's top, where things standing on it go.
-const STAGE_HEIGHT = 0.47;
-
 export function Room({ palette }: { palette: ClassroomPalette }) {
   const stage = useMemo(() => roundedRect(9, 2.6, 0.9), []);
 
@@ -136,11 +133,9 @@ export function Room({ palette }: { palette: ClassroomPalette }) {
         </mesh>
       ))}
 
-      {/* Tall potted plants on the stage's two corners, framing it. */}
-      <Prop height={1.5} model="potted-plant" position={[-3.5, STAGE_HEIGHT, -3.5]} rotationY={0.6} />
-      <ContactShadow position={[-3.5, STAGE_HEIGHT + 0.005, -3.5]} size={[0.8, 0.8]} />
-      <Prop height={1.5} model="potted-plant" position={[3.5, STAGE_HEIGHT, -3.5]} rotationY={-0.8} />
-      <ContactShadow position={[3.5, STAGE_HEIGHT + 0.005, -3.5]} size={[0.8, 0.8]} />
+      {/* A tall potted plant on the floor, just behind the left bench's end.
+          No shadow disc: on a light floor it reads as a grey ring. */}
+      <Prop height={1.4} model="potted-plant" position={[-3.15, 0, -0.15]} rotationY={0.6} />
       <Shelf palette={palette} position={[4.6, 0, -0.6]} />
     </group>
   );

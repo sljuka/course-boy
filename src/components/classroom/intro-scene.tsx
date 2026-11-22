@@ -33,7 +33,7 @@ const SEAT_Y = 0.485;
 // of the intro's content on the left, and dragging turns around the class.
 const TARGET: [number, number, number] = [0, 0.85, -1.5];
 const CAMERA: [number, number, number] = [0, 2.9, 9.2];
-const FILM_OFFSET = -8.5;
+const FILM_OFFSET = -10;
 // How far a drag may turn the view, each way: sideways and up or down.
 const TURN_SIDEWAYS = 0.5;
 const TURN_UP_DOWN = 0.18;
