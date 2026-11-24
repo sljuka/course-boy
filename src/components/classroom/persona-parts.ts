@@ -21,6 +21,8 @@ import {
 export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-monster";
 
 const PART_COLORS = {
+  boyHood: "#3566c4",
+  boyHoodInside: "#2a529e",
   botBody: "#aeb5bd",
   botLight: "#f08a3c",
   girlHair: "#6b4226",
@@ -65,10 +67,30 @@ export function personaParts(persona: Persona): Group | null {
       }
       return group;
     case "course-boy":
-      // All in the outfit: hoodie, messy hair, a wink.
+      // All in the outfit (hoodie, messy hair); the hood is on the neck
+      // (personaNeckParts).
       return null;
     case "course-monster":
       // Its own body (round-monster.tsx).
       return null;
   }
+}
+
+// Parts on the neck bone, which follow the body rather than the head (a hood
+// stays put when the head turns). Same units and axes as above, from the
+// neck bone's origin, at the top of the shoulders.
+export function personaNeckParts(persona: Persona): Group | null {
+  if (persona !== "course-boy") return null;
+  const group = new Group();
+  // The hood, down on his back: a thick roll round the back of the neck, and
+  // the hood's bag hanging below it, its opening a darker blue.
+  const roll = part(new TorusGeometry(0.14, 0.055, 10, 24, Math.PI), PART_COLORS.boyHood, [0, 0.03, -0.01], [-Math.PI / 2, 0, 0]);
+  group.add(roll);
+  const bag = part(new SphereGeometry(0.15, 18, 14), PART_COLORS.boyHood, [0, -0.06, -0.15]);
+  bag.scale.set(1.15, 0.9, 0.5);
+  group.add(bag);
+  const opening = part(new SphereGeometry(0.11, 16, 12), PART_COLORS.boyHoodInside, [0, -0.02, -0.12]);
+  opening.scale.set(1.1, 0.75, 0.45);
+  group.add(opening);
+  return group;
 }

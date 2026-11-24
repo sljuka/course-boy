@@ -20,7 +20,7 @@ import idleUrl from "@/assets/classroom/kenney-animated/idle.fbx?url";
 import courseBot from "@/assets/classroom/kenney-animated/skins/courseBot.png?url";
 import courseBoy from "@/assets/classroom/kenney-animated/skins/courseBoy.png?url";
 import courseGirl from "@/assets/classroom/kenney-animated/skins/courseGirl.png?url";
-import { personaParts, type Persona } from "@/components/classroom/persona-parts";
+import { personaNeckParts, personaParts, type Persona } from "@/components/classroom/persona-parts";
 import { RoundMonster } from "@/components/classroom/round-monster";
 import {
   envelope,
@@ -138,6 +138,14 @@ function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0
       if (headShape) holder.scale.set(head.scale.x / headShape.x, head.scale.y / headShape.y, head.scale.z / headShape.z);
       holder.add(parts);
       head.add(holder);
+    }
+    // Parts on the neck (the boy's hood), turned and scaled back the same way.
+    const neck = named("Neck");
+    const neckParts = personaNeckParts(outfit);
+    if (neck && neckParts) {
+      neckParts.quaternion.copy(neck.getWorldQuaternion(new Quaternion()).invert());
+      neckParts.scale.setScalar(1 / (neck.getWorldScale(new Vector3()).x * scale));
+      neck.add(neckParts);
     }
     return {
       bones: {
