@@ -35,8 +35,11 @@ const OUTFITS = [
   },
   {
     // A purple hoodie, brown hair (the ponytail is 3D, student.tsx), a wink.
+    // The teal streak in Kenney's hair is brown like the rest (the heart on
+    // the shirt keeps the teal).
     file: 'courseGirl.png',
     from: 'skaterFemaleA.svg',
+    shapes: { 'fill="#38BB96" d="M332.2 182.6': 'fill="#6B4226" d="M332.2 182.6' },
     map: { EA3031: '8A63D8', D22223: '7550C4', '220F0F': '6B4226' },
     over: wink(287, 'F69878'),
   },
@@ -62,8 +65,14 @@ const OUTFITS = [
 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { height: 1024, width: 1024 } })
-for (const { file, from, map, over } of OUTFITS) {
+for (const { file, from, map, over, shapes = {} } of OUTFITS) {
   let svg = fs.readFileSync(path.join(SOURCE, from), 'utf8')
+  // One shape recoloured on its own (`shapes`, its markup before and after),
+  // before the colour swaps.
+  for (const [before, after] of Object.entries(shapes)) {
+    if (!svg.includes(before)) throw new Error(`${file}: no shape ${before}`)
+    svg = svg.replace(before, after)
+  }
   for (const [colour, to] of Object.entries(map)) svg = svg.replace(new RegExp(`#${colour}`, 'gi'), `#${to}`)
   svg = svg.replace('<svg ', '<svg width="1024" height="1024" viewBox="0 0 1024 1024" ').replace(/<\/svg>\s*$/, `${over}</svg>`)
   await page.setContent(`<html><body style="margin:0">${svg}</body></html>`)
