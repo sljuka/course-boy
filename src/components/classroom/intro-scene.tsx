@@ -8,12 +8,11 @@ import { useClassroomPalette } from "@/components/classroom/palette";
 import { NeonSign } from "@/components/classroom/neon-sign";
 import { Board } from "@/components/classroom/board";
 import { Bench, Couch, Room, SEAT_HEIGHT, STAGE_TOP } from "@/components/classroom/room";
-import { Sparkles } from "@/components/classroom/sparkles";
 import { StageLight } from "@/components/classroom/stage-light";
 import { Student, type Glance, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
 
-// The intro's classroom (the 3D prototype): four students on two benches,
-// seen from behind, facing the stage, with sparkles drifting above it. Loaded
+// The intro's classroom (the 3D prototype): a presenter on the stage and three
+// students in a lounge's seats, seen from behind, facing her. Loaded
 // on its own (classroom-background.tsx), so Three.js is only downloaded where
 // a classroom is shown.
 
@@ -231,7 +230,6 @@ export default function IntroScene({ moving }: { moving: boolean }) {
         rotationY={-0.2}
         standing
       />
-      <Sparkles colors={palette.sparkles} moving={moving} />
     </Canvas>
   );
 }

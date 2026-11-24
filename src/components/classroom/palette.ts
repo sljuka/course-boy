@@ -10,7 +10,6 @@ export type ClassroomPalette = {
   stageEdge: string;
   wall: string;
   wallLight: string;
-  sparkles: string[];
   ambient: number;
   // The neon sign (neon-sign.tsx): its tube's core, its glow (also its light's
   // colour), and whether it adds light to the wall (dark) or is painted over
@@ -27,7 +26,6 @@ const LIGHT: ClassroomPalette = {
   neonAdditive: false,
   neonCore: "#ff7fc4",
   neonGlow: "#e0368f",
-  sparkles: ["#ffffff", "#ffd6ec", "#cfe3ff", "#fff3c4"],
   stage: "#e7e0d7",
   stageEdge: "#ffffff",
   wall: "#e2dacf",
@@ -41,7 +39,6 @@ const DARK: ClassroomPalette = {
   neonAdditive: true,
   neonCore: "#ffe9f6",
   neonGlow: "#ff3fae",
-  sparkles: ["#ffffff", "#ff9fd2", "#9fc4ff", "#fff0b0"],
   stage: "#3a3532",
   stageEdge: "#f4eee8",
   wall: "#252220",
