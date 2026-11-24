@@ -61,7 +61,7 @@ export function personaParts(persona: Persona): Group | null {
       group.add(part(new CylinderGeometry(0.012, 0.012, 0.14, 8), PART_COLORS.botBody, [0, 0.41, 0]));
       group.add(part(new SphereGeometry(0.035, 12, 10), PART_COLORS.botLight, [0, 0.49, 0]));
       for (const side of [1, -1]) {
-        group.add(part(new CylinderGeometry(0.075, 0.075, 0.05, 18), PART_COLORS.botBody, [side * 0.25, 0.17, 0], [0, 0, Math.PI / 2]));
+        group.add(part(new CylinderGeometry(0.075, 0.075, 0.05, 18), PART_COLORS.botBody, [side * 0.2, 0.17, 0], [0, 0, Math.PI / 2]));
       }
       return group;
     case "course-boy":
