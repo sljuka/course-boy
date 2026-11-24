@@ -41,7 +41,11 @@ const OUTFITS = [
     from: 'skaterFemaleA.svg',
     shapes: { 'fill="#38BB96" d="M332.2 182.6': 'fill="#6B4226" d="M332.2 182.6' },
     map: { EA3031: '8A63D8', D22223: '7550C4', '220F0F': '6B4226' },
-    over: wink(287, 'F69878'),
+    // Kenney's dark lips (brown with the hair's swap) and lip piercing are
+    // covered with skin, and a plain smile drawn, like the boy's mouth.
+    over: `${wink(287, 'F69878')}
+      <ellipse cx="321" cy="265" rx="23" ry="19" fill="#F59473"/><circle cx="322" cy="283" r="7" fill="#F69474"/>
+      <path d="M 309 262 Q 321 273 333 262" fill="none" stroke="#4D160E" stroke-width="6" stroke-linecap="round"/>`,
   },
   {
     // Light metal all over, a dark visor with happy eyes (the antenna and
