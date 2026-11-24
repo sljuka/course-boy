@@ -25,11 +25,11 @@ const wink = (x, skin) => `
 
 const OUTFITS = [
   {
-    // A blue hoodie with drawstrings, brown hair, a wink.
+    // A blue hoodie with drawstrings, brown hair, both eyes open.
     file: 'courseBoy.png',
     from: 'skaterMaleA.svg',
     map: { EA3031: '3B6FD0', F2654C: '4A80DA', F2664C: '4A80DA', EF4A37: '3F76D4', '4D160E': '5A3A22' },
-    over: `${wink(357, 'F69878')}
+    over: `
       <path d="M 300 505 L 296 610 M 342 505 L 346 610" stroke="#F4F6FA" stroke-width="7" stroke-linecap="round"/>
       <circle cx="296" cy="614" r="7" fill="#F4F6FA"/><circle cx="346" cy="614" r="7" fill="#F4F6FA"/>`,
   },
