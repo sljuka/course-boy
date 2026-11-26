@@ -11,7 +11,8 @@ shared skeleton, the classroom's standard, so every clip plays on every body.
     timing and poses; none of their keyframes are used): `point` (points ahead and up, 3 s),
     `disapprove` (wags an index finger and shakes the head, 4 s), `clap` (claps in front of the
     chest, 5 s; the app stands a seated student up for it), `sit-crossed` (rests cross-legged,
-    breathing; a 4 s loop) and `talk` (cross-legged, chats, 6 s).
+    breathing; a 4 s loop), `talk` (cross-legged, chats, 6 s) and `stand-talk` (stands and talks to
+    the class: a hand on the hip, open-handed gestures; a 6 s loop, the presenter's).
 - `clips-mixamo.glb`: clips from **Mixamo** (Adobe), moved onto the skeleton in Blender:
   `stand-idle` (Breathing Idle, 10 s), `stand-pointing` (Pointing, 2.8 s) and `hip-hop-dance-1`
   (Tut Hip Hop Dance, 17 s), for the presenter. **Not CC0**: under Adobe's terms, as read here,

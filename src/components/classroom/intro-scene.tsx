@@ -79,8 +79,9 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
   },
 ];
 
-// The presenter breathes on the stage, now and then points (at the board, the
-// class) and once in a while dances; timed so the two never overlap.
+// The presenter talks to the class on the stage (`stand-talk`), now and then
+// points (at the board, the class) and once in a while dances; timed so the
+// two never overlap.
 const PRESENTER_ROUTINES: Routine[] = [
   { clip: "stand-pointing", every: 30, first: 8 },
   { clip: "hip-hop-dance-1", every: 90, first: 20 },
@@ -250,7 +251,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       {/* The presenter, facing the audience, the board on her right. */}
       <Board position={[-0.75, STAGE_TOP, -3.35]} rotationY={0.25} />
       <Student
-        loop="stand-idle"
+        loop="stand-talk"
         moving={moving}
         outfit="course-girl"
         phase={0.6}
