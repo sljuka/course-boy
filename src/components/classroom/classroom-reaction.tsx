@@ -11,9 +11,9 @@ const DANCES: StudentClip[] = ["hip-hop-dance-2", "breakdance-freeze", "hip-hop-
 
 export type ClassroomReactionKind = "idle" | "right" | "wrong";
 
-// A student beside a practice test's exercise (the 3D prototype): dances at a
-// right answer for as long as it's shown, easing back to her idle when the
-// student moves on (a still cheer under Reduce motion), and encourages at a
+// A student beside a practice test's exercise (the 3D prototype): dances once
+// at a right answer, then eases back to her idle (also if the student moves
+// on sooner) (a still cheer under Reduce motion), and encourages at a
 // wrong one. `attempt` changes with every answer checked, so the same
 // reaction plays again for the next one.
 // Decorative (the test says right or wrong in words); not printed.

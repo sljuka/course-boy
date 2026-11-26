@@ -87,6 +87,9 @@ type Props = {
   // unset blends slowly back out (HOLD_IN, HOLD_OUT); the practice test's
   // dance at a right answer, until the student moves on.
   hold?: StudentClip;
+  // Plays the held clip once, then eases back out even while it's still set
+  // (the practice test: one dance per right answer).
+  holdOnce?: boolean;
 };
 
 export type StudentClip =
@@ -123,6 +126,7 @@ export function Student({
   rotationY = 0,
   routines,
   hold,
+  holdOnce = false,
   standing = false,
   stretched = false,
 }: Props) {
@@ -296,13 +300,17 @@ export function Student({
         state.start = t;
         state.sample = clipSampler(model, findClip(clips, hold));
       }
-      const goal = hold && state.name === hold ? 1 : 0;
+      // Played once: out as it nears its end (HOLD_OUT before).
+      const finished = holdOnce && state.sample !== null && t - state.start > state.sample.duration - HOLD_OUT;
+      const goal = hold && state.name === hold && !finished ? 1 : 0;
       const step = dt / (goal > state.weight ? HOLD_IN : HOLD_OUT);
       state.weight = goal > state.weight ? Math.min(goal, state.weight + step) : Math.max(goal, state.weight - step);
       if (state.weight > 0 && state.sample) {
         const eased = state.weight * state.weight * (3 - 2 * state.weight);
         state.sample.write((t - state.start) % state.sample.duration, eased);
-      } else if (state.weight === 0) {
+      } else if (state.weight === 0 && !(holdOnce && state.name === hold)) {
+        // (A clip played once stays named until `hold` changes, so it
+        // doesn't start over.)
         state.name = null;
         state.sample = null;
       }
