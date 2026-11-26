@@ -12,11 +12,14 @@ three-jointed fingers and a two-jointed thumb, on new finger bones (`*HandMiddle
 one point of each outfit texture (930, 220): skin, or the bot's black glove.
 
 - `idle`: Kenney's idle, moved onto the body's skeleton in Blender.
-- `point` (points ahead and up, 3 s), `disapprove` (the course boy wags his hand and shakes his
-  head at what the bot says, 4 s), `clap` (claps in front of his chest, 5 s; the app stands him
-  up for it and sits him back down) and `talk` (the course bot sits cross-legged, chatting with the
-  boy, a 6 s loop): Matko's own, keyframed by hand in Blender. Mixamo clips
-  served only as a reference for the timing and poses; none of their keyframes are used.
+- Matko's own, keyframed by hand in Blender (Mixamo clips served only as a reference for the
+  timing and poses; none of their keyframes are used):
+  - `point`: points ahead and up, 3 s.
+  - `disapprove`: the course boy wags his index finger and shakes his head at what the bot
+    says, 4 s.
+  - `clap`: claps in front of his chest, 5 s; the app stands him up for it and sits him back down.
+  - `sit-crossed`: the course bot rests cross-legged, turned to the boy, breathing; a 4 s loop.
+  - `talk`: the bot, cross-legged, chats with the boy, 6 s.
 
 Their source is `source/student.blend` (scene "Matko classroom clips", with a stand-in bench).
 To change a clip, edit it there, then export `student.glb` from Blender as glTF binary with the

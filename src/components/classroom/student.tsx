@@ -103,7 +103,7 @@ type Props = {
   routines?: Routine[];
 };
 
-export type StudentClip = "clap" | "disapprove" | "idle" | "point" | "talk";
+export type StudentClip = "clap" | "disapprove" | "idle" | "point" | "sit-crossed" | "talk";
 // `standing`: a seated student stands up for it (in front of the seat) and
 // sits back down at its end.
 export type Routine = { clip: StudentClip; every: number; first: number; standing?: boolean };
@@ -301,7 +301,7 @@ const KNEES_APART = 0.18;
 
 // The clips made seated, which pose the legs themselves (the idle, made
 // standing, animates them too, but the student is seated in code).
-const SEATED_CLIPS: StudentClip[] = ["talk"];
+const SEATED_CLIPS: StudentClip[] = ["sit-crossed", "talk"];
 
 // Standing up from the seat: how long it takes (s), how far forward of it he
 // stands (scene units), and how far he leans forward on the way (radians).

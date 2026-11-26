@@ -57,8 +57,15 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
         ],
         x: -0.5,
       },
-      // Sits cross-legged, chatting with the boy (`talk`, which seats it).
-      { loop: "talk", outfit: "course-bot", phase: 1.3, x: 0.5 },
+      // Sits cross-legged, turned to the boy, breathing (`sit-crossed`, which
+      // seats it), and now and then chats with him (`talk`).
+      {
+        loop: "sit-crossed",
+        outfit: "course-bot",
+        phase: 1.3,
+        routines: [{ clip: "talk", every: 30, first: 3 }],
+        x: 0.5,
+      },
     ],
     turn: -0.4,
   },
