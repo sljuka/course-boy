@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import {
-  type AnimationClip,
+  AnimationClip,
   AnimationMixer,
   Box3,
   type Group,
@@ -113,7 +113,15 @@ export function Student({
   const body = BODIES[outfit];
   // The clips: Matko's own (CC0) and those from Mixamo (characters/README.md).
   const [clipFile, mixamoClipFile, character] = useLoader(GLTFLoader, [clipsUrl, clipsMixamoUrl, body.url]);
-  const clips = useMemo(() => [...clipFile.animations, ...mixamoClipFile.animations], [clipFile, mixamoClipFile]);
+  // Only their rotations: a clip may carry the positions and scales of the
+  // body it was made on, which would force that body's proportions on this one.
+  const clips = useMemo(
+    () =>
+      [...clipFile.animations, ...mixamoClipFile.animations].map(
+        (clip) => new AnimationClip(clip.name, clip.duration, clip.tracks.filter((track) => track.name.endsWith(".quaternion"))),
+      ),
+    [clipFile, mixamoClipFile],
+  );
 
   // This student's own copy of its body, scaled to its height.
   const { bones, footPitch, scale, model, seatDrop, standDrop } = useMemo(() => {
