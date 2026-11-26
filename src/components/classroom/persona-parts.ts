@@ -1,5 +1,4 @@
 import {
-  ConeGeometry,
   CylinderGeometry,
   Group,
   Mesh,
@@ -22,8 +21,6 @@ import {
 export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-monster";
 
 const PART_COLORS = {
-  boyHood: "#3566c4",
-  boyHoodInside: "#2a529e",
   botBody: "#aeb5bd",
   botLight: "#f08a3c",
   girlHair: "#6b4226",
@@ -68,34 +65,10 @@ export function personaParts(persona: Persona): Group | null {
       }
       return group;
     case "course-boy":
-      // All in the outfit (hoodie, messy hair); the hood is on the neck
-      // (personaNeckParts).
+      // All in the outfit (hoodie, messy hair).
       return null;
     case "course-monster":
       // Its own body (monster.glb).
       return null;
   }
-}
-
-// Parts on the neck bone, which follow the body rather than the head (a hood
-// stays put when the head turns). Same units and axes as above, from the
-// neck bone's origin, at the top of the shoulders.
-export function personaNeckParts(persona: Persona): Group | null {
-  if (persona !== "course-boy") return null;
-  const group = new Group();
-  // The hood, down on his back, lying flat on it: a slim rolled edge round
-  // the back of the neck, the hood's bag below it, tapering to a point, its
-  // opening a darker blue, and a seam down its middle.
-  group.add(part(new TorusGeometry(0.13, 0.03, 8, 24, Math.PI), PART_COLORS.boyHood, [0, 0.02, -0.01], [-Math.PI / 2, 0, 0]));
-  const bag = part(new SphereGeometry(0.13, 18, 14), PART_COLORS.boyHood, [0, -0.08, -0.12], [0.25, 0, 0]);
-  bag.scale.set(1, 1.05, 0.3);
-  group.add(bag);
-  const tip = part(new ConeGeometry(0.06, 0.1, 12), PART_COLORS.boyHood, [0, -0.2, -0.105], [Math.PI + 0.25, 0, 0]);
-  tip.scale.set(1, 1, 0.45);
-  group.add(tip);
-  const opening = part(new SphereGeometry(0.1, 16, 12), PART_COLORS.boyHoodInside, [0, -0.015, -0.1], [0.25, 0, 0]);
-  opening.scale.set(1, 0.6, 0.3);
-  group.add(opening);
-  group.add(part(new CylinderGeometry(0.006, 0.006, 0.22, 6), PART_COLORS.boyHoodInside, [0, -0.11, -0.16], [0.25, 0, 0]));
-  return group;
 }

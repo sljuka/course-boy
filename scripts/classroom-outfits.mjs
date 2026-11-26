@@ -26,8 +26,7 @@ const wink = (x, skin) => `
 const OUTFITS = [
   {
     // A blue hoodie with drawstrings, brown hair, both eyes open: the sleeves
-    // and their elbow pads covered in a deeper blue (the hood is 3D,
-    // persona-parts.ts). Kenney's small beard and gloves are skin, and the
+    // and their elbow pads covered in a deeper blue. Kenney's small beard and gloves are skin, and the
     // knee pads and their strap are gone.
     file: 'courseBoy.png',
     from: 'skaterMaleA.svg',
