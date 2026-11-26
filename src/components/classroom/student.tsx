@@ -48,7 +48,8 @@ export type { StudentAction, StudentActionName } from "@/components/classroom/st
 // hands' size (the human bodies' are a little big as they come).
 const BODIES: Record<Persona, { hands: number; height: number; url: string }> = {
   "course-bot": { hands: 0.82, height: 1.5, url: courseBotUrl },
-  "course-boy": { hands: 0.82, height: 1.5, url: courseBoyUrl },
+  // A teenager: shorter, with teen proportions (modelled in Blender).
+  "course-boy": { hands: 0.82, height: 1.35, url: courseBoyUrl },
   "course-girl": { hands: 0.82, height: 1.5, url: courseGirlUrl },
   // Short and round.
   "course-monster": { hands: 1, height: 1.2, url: courseMonsterUrl },
@@ -138,9 +139,15 @@ export function Student({
       }),
     [clipFile, mixamoClipFile],
   );
+  // How high the hips are on the body the clips were made on (both files
+  // share it): their movement is scaled to this body's.
+  const clipHips = useMemo(() => {
+    clipFile.scene.updateMatrixWorld(true);
+    return clipFile.scene.getObjectByName("Hips")?.getWorldPosition(new Vector3()).y ?? 1;
+  }, [clipFile]);
 
   // This student's own copy of its body, scaled to its height.
-  const { bones, footPitch, scale, model, seatDrop, standDrop } = useMemo(() => {
+  const { bones, footPitch, hipsHeight, scale, model, seatDrop, standDrop } = useMemo(() => {
     const copy = clone(character.scene) as Group;
     copy.traverse((object) => {
       // Casts a shadow from the stage light (stage-light.tsx).
@@ -183,6 +190,7 @@ export function Student({
         spine: named("Spine"),
       },
       footPitch,
+      hipsHeight: hipsY,
       model: copy,
       scale,
       seatDrop,
@@ -203,10 +211,12 @@ export function Student({
           new AnimationClip(
             clip.name,
             clip.duration,
-            clip.tracks.map((track) => (track.name === BODY_POSITION && restBody ? shiftTrack(track, restBody, 1) : track)),
+            clip.tracks.map((track) =>
+              track.name === BODY_POSITION && restBody ? shiftTrack(track, restBody, 1, hipsHeight / clipHips) : track,
+            ),
           ),
       ),
-    [clipMoves, restBody],
+    [clipHips, clipMoves, hipsHeight, restBody],
   );
   const base = useMemo(() => findClip(clips, loop), [clips, loop]);
   // A base clip made seated (SEATED_CLIPS) seats the student itself.
@@ -386,13 +396,14 @@ const ROUTINE_FADE = 0.3;
 // doesn't animate back towards the rest pose.)
 const BODY_POSITION = "Body.position";
 
-// A copy of a position track, moved by `by` (times `sign`).
-function shiftTrack(track: KeyframeTrack, by: Vector3, sign: 1 | -1): KeyframeTrack {
+// A copy of a position track, scaled by `scale` and then moved by `by`
+// (times `sign`).
+function shiftTrack(track: KeyframeTrack, by: Vector3, sign: 1 | -1, scale = 1): KeyframeTrack {
   const copy = track.clone();
   for (let index = 0; index < copy.values.length; index += 3) {
-    copy.values[index] += sign * by.x;
-    copy.values[index + 1] += sign * by.y;
-    copy.values[index + 2] += sign * by.z;
+    copy.values[index] = copy.values[index] * scale + sign * by.x;
+    copy.values[index + 1] = copy.values[index + 1] * scale + sign * by.y;
+    copy.values[index + 2] = copy.values[index + 2] * scale + sign * by.z;
   }
   return copy;
 }
