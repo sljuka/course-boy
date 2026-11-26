@@ -79,6 +79,13 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
   },
 ];
 
+// The presenter breathes on the stage, now and then points (at the board, the
+// class) and once in a while dances; timed so the two never overlap.
+const PRESENTER_ROUTINES: Routine[] = [
+  { clip: "stand-pointing", every: 30, first: 8 },
+  { clip: "hip-hop-dance-1", every: 90, first: 20 },
+];
+
 // How far towards a seat's front edge (the stage side) its students sit, in
 // its own frame, as people do.
 const FRONT: Record<"bench" | "couch", number> = { bench: -0.13, couch: -0.18 };
@@ -243,12 +250,13 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       {/* The presenter, facing the audience, the board on her right. */}
       <Board position={[-0.75, STAGE_TOP, -3.35]} rotationY={0.25} />
       <Student
-        liveliness={{ every: 4.5, name: "present" }}
+        loop="stand-idle"
         moving={moving}
         outfit="course-girl"
         phase={0.6}
         position={[0.55, STAGE_TOP, -2.75]}
         rotationY={-0.2}
+        routines={PRESENTER_ROUTINES}
         standing
       />
     </Canvas>

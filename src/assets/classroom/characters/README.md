@@ -12,6 +12,12 @@ shared skeleton, the classroom's standard, so every clip plays on every body.
     `disapprove` (wags an index finger and shakes the head, 4 s), `clap` (claps in front of the
     chest, 5 s; the app stands a seated student up for it), `sit-crossed` (rests cross-legged,
     breathing; a 4 s loop) and `talk` (cross-legged, chats, 6 s).
+- `clips-mixamo.glb`: clips from **Mixamo** (Adobe), moved onto the skeleton in Blender:
+  `stand-idle` (Breathing Idle, 10 s), `stand-pointing` (Pointing, 2.8 s) and `hip-hop-dance-1`
+  (Tut Hip Hop Dance, 17 s), for the presenter. **Not CC0**: under Adobe's terms, as read here,
+  Mixamo animations may be used in a project but not redistributed on their own, so they're kept
+  apart from the CC0 clips, and must not go into shared packs. Replace them with Matko's own before
+  relying on them.
 - `source/characters.blend`: the editable source (scene "Matko characters"; one collection per
   persona, `Rig man` with the clips).
 
@@ -36,4 +42,5 @@ joints may move (the monster's limbs are shorter and its shoulders at its sides)
   published as **CC0** (public domain) on Poly Pizza, recoloured; the girl's ponytail and the bot's
   head and chest light are Matko's own.
 - The monster: Matko's own, modelled in Blender.
-- Everything here is CC0 1.0. Credit isn't required; Matko credits Quaternius anyway.
+- Everything here is CC0 1.0 except `clips-mixamo.glb` (above). Credit isn't required; Matko
+  credits Quaternius anyway.

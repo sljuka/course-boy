@@ -15,6 +15,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
+import clipsMixamoUrl from "@/assets/classroom/characters/clips-mixamo.glb?url";
 import clipsUrl from "@/assets/classroom/characters/clips.glb?url";
 import courseBotUrl from "@/assets/classroom/characters/course-bot.glb?url";
 import courseBoyUrl from "@/assets/classroom/characters/course-boy.glb?url";
@@ -79,7 +80,16 @@ type Props = {
   routines?: Routine[];
 };
 
-export type StudentClip = "clap" | "disapprove" | "idle" | "point" | "sit-crossed" | "talk";
+export type StudentClip =
+  | "clap"
+  | "disapprove"
+  | "hip-hop-dance-1"
+  | "idle"
+  | "point"
+  | "sit-crossed"
+  | "stand-idle"
+  | "stand-pointing"
+  | "talk";
 // `standing`: a seated student stands up for it (in front of the seat) and
 // sits back down at its end.
 export type Routine = { clip: StudentClip; every: number; first: number; standing?: boolean };
@@ -101,7 +111,9 @@ export function Student({
   stretched = false,
 }: Props) {
   const body = BODIES[outfit];
-  const [clips, character] = useLoader(GLTFLoader, [clipsUrl, body.url]);
+  // The clips: Matko's own (CC0) and those from Mixamo (characters/README.md).
+  const [clipFile, mixamoClipFile, character] = useLoader(GLTFLoader, [clipsUrl, clipsMixamoUrl, body.url]);
+  const clips = useMemo(() => [...clipFile.animations, ...mixamoClipFile.animations], [clipFile, mixamoClipFile]);
 
   // This student's own copy of its body, scaled to its height.
   const { bones, footPitch, scale, model, seatDrop, standDrop } = useMemo(() => {
@@ -154,11 +166,11 @@ export function Student({
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
   // Where the hips rest, before the idle clip moves them.
   const restHips = useMemo(() => bones.hips?.position.clone() ?? null, [bones]);
-  const base = useMemo(() => findClip(clips.animations, loop), [clips, loop]);
+  const base = useMemo(() => findClip(clips, loop), [clips, loop]);
   // A base clip made seated (SEATED_CLIPS) seats the student itself.
   const legsFromClip = SEATED_CLIPS.includes(loop);
   const overlays = useMemo(
-    () => (routines ?? []).flatMap((routine) => clipOverlay(model, findClip(clips.animations, routine.clip), routine) ?? []),
+    () => (routines ?? []).flatMap((routine) => clipOverlay(model, findClip(clips, routine.clip), routine) ?? []),
     [clips, model, routines],
   );
   useEffect(() => {
