@@ -70,16 +70,19 @@ const OUTFITS = [
       <path d="M 309 262 Q 321 273 333 262" fill="none" stroke="#4D160E" stroke-width="6" stroke-linecap="round"/>`,
   },
   {
-    // Light metal all over, a dark visor with happy eyes (the antenna and
-    // ear discs are 3D, student.tsx).
+    // Light metal all over, white legs, white-and-black shoes, a dark visor
+    // with happy eyes (the antenna and ear discs are 3D, persona-parts.ts).
     file: 'courseBot.png',
     from: 'skaterMaleA.svg',
     map: {
       ...all(SKIN, 'C9CED4'),
       '4D160E': 'AEB5BD',
       ...all(['EA3031', 'F2664C', 'EF4A37'], 'E6E9EC'),
-      ...all(['195C86', '165279', '124163'], '8E969F'),
-      '38BB96': 'F08A3C',
+      // White legs, lightly shaded, and white-and-black shoes.
+      '195C86': 'E6E9EC',
+      '165279': 'DCE0E4',
+      '124163': 'CFD4D9',
+      '38BB96': '25282C',
     },
     over: `
       <rect x="238" y="186" width="168" height="104" rx="44" fill="#1E2329"/>
