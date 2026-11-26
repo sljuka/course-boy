@@ -117,21 +117,22 @@ export function Student({
   const body = BODIES[outfit];
   // The clips: Matko's own (CC0) and those from Mixamo (characters/README.md).
   const [clipFile, mixamoClipFile, character] = useLoader(GLTFLoader, [clipsUrl, clipsMixamoUrl, body.url]);
-  // Their rotations, and the hips' movement as an offset from the clip
-  // file's own rest position (HIPS_POSITION); not the other positions and
-  // scales, which would force the body it was made on onto this one.
+  // Their rotations, and the body's movement (BODY_POSITION: `Body` carries
+  // the hips and the legs) as an offset from the clip file's own rest
+  // position; not the other positions and scales, which would force the body
+  // it was made on onto this one.
   const clipMoves = useMemo(
     () =>
       [clipFile, mixamoClipFile].flatMap((file) => {
-        const rest = file.scene.getObjectByName("Hips")?.position ?? new Vector3();
+        const rest = file.scene.getObjectByName("Body")?.position ?? new Vector3();
         return file.animations.map(
           (clip) =>
             new AnimationClip(
               clip.name,
               clip.duration,
               clip.tracks
-                .filter((track) => track.name.endsWith(".quaternion") || track.name === HIPS_POSITION)
-                .map((track) => (track.name === HIPS_POSITION ? shiftTrack(track, rest, -1) : track)),
+                .filter((track) => track.name.endsWith(".quaternion") || track.name === BODY_POSITION)
+                .map((track) => (track.name === BODY_POSITION ? shiftTrack(track, rest, -1) : track)),
             ),
         );
       }),
@@ -192,7 +193,9 @@ export function Student({
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
   // Where the hips rest, before the idle clip moves them.
   const restHips = useMemo(() => bones.hips?.position.clone() ?? null, [bones]);
-  // The clips for this body: the hips' movement around its own rest position.
+  // Where `Body` rests in this body, and the clips for it: the movement
+  // around its own rest position.
+  const restBody = useMemo(() => model.getObjectByName("Body")?.position.clone() ?? null, [model]);
   const clips = useMemo(
     () =>
       clipMoves.map(
@@ -200,10 +203,10 @@ export function Student({
           new AnimationClip(
             clip.name,
             clip.duration,
-            clip.tracks.map((track) => (track.name === HIPS_POSITION && restHips ? shiftTrack(track, restHips, 1) : track)),
+            clip.tracks.map((track) => (track.name === BODY_POSITION && restBody ? shiftTrack(track, restBody, 1) : track)),
           ),
       ),
-    [clipMoves, restHips],
+    [clipMoves, restBody],
   );
   const base = useMemo(() => findClip(clips, loop), [clips, loop]);
   // A base clip made seated (SEATED_CLIPS) seats the student itself.
@@ -381,7 +384,7 @@ const ROUTINE_FADE = 0.3;
 // only the bones it animates, each turned towards the clip's rotation by how
 // far the routine has blended in. (The mixer would blend bones the clip
 // doesn't animate back towards the rest pose.)
-const HIPS_POSITION = "Hips.position";
+const BODY_POSITION = "Body.position";
 
 // A copy of a position track, moved by `by` (times `sign`).
 function shiftTrack(track: KeyframeTrack, by: Vector3, sign: 1 | -1): KeyframeTrack {
