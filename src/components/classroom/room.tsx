@@ -28,17 +28,20 @@ function roundedRect(width: number, depth: number, radius: number): Shape {
 
 // The benches' seat height: where the students' hips go (intro-scene.tsx).
 export const SEAT_HEIGHT = 0.485;
+// The bench's cushion: lower than the couch's seat, so the students on it
+// rest their feet on the floor.
+export const BENCH_HEIGHT = 0.3;
 
 // The top of the stage (its body and its glowing edge): where the presenter
 // and the board stand (intro-scene.tsx).
 export const STAGE_TOP = 0.475;
 
 // A bench for two: Kenney's cushioned bench, stretched to the width given,
-// with its cushion at SEAT_HEIGHT.
+// with its cushion at BENCH_HEIGHT.
 export function Bench({ position, width = 2 }: { position: [number, number, number]; width?: number }) {
   return (
     <group position={position}>
-      <Prop model="bench" position={[0, 0, 0]} size={[width, SEAT_HEIGHT, 0.46]} smooth />
+      <Prop model="bench" position={[0, 0, 0]} size={[width, BENCH_HEIGHT, 0.46]} smooth />
     </group>
   );
 }

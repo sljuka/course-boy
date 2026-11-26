@@ -3,7 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { Student, type StudentAction } from "@/components/classroom/student";
 import { Ticker } from "@/components/classroom/motion";
 import { useClassroomPalette } from "@/components/classroom/palette";
-import { Bench, SEAT_HEIGHT } from "@/components/classroom/room";
+import { BENCH_HEIGHT, Bench } from "@/components/classroom/room";
 
 // One student on a bench, facing the reader, beside a practice test's
 // exercise (the 3D prototype): cheers at a right answer, encourages at a wrong
@@ -25,7 +25,7 @@ export default function ReactionScene({ action, moving }: { action?: StudentActi
       <hemisphereLight args={["#ffffff", palette.floor, 0.6]} />
       <directionalLight intensity={1.3} position={[2, 4, 4]} />
       <Bench position={[0, 0, 0]} width={1.1} />
-      <Student action={action} moving={moving} outfit="course-girl" position={[0, SEAT_HEIGHT, 0.12]} />
+      <Student action={action} moving={moving} outfit="course-girl" position={[0, BENCH_HEIGHT, 0.12]} />
     </Canvas>
   );
 }

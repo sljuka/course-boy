@@ -7,7 +7,7 @@ import { Ticker } from "@/components/classroom/motion";
 import { useClassroomPalette } from "@/components/classroom/palette";
 import { NeonSign } from "@/components/classroom/neon-sign";
 import { Board } from "@/components/classroom/board";
-import { Bench, Couch, Room, SEAT_HEIGHT, STAGE_TOP } from "@/components/classroom/room";
+import { BENCH_HEIGHT, Bench, Couch, Room, SEAT_HEIGHT, STAGE_TOP } from "@/components/classroom/room";
 import { StageLight } from "@/components/classroom/stage-light";
 import { Student, type Glance, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
 
@@ -213,7 +213,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
               moving={moving}
               outfit={outfit}
               phase={phase}
-              position={[x, SEAT_HEIGHT, FRONT[kind]]}
+              position={[x, kind === "bench" ? BENCH_HEIGHT : SEAT_HEIGHT, FRONT[kind]]}
               rotationY={Math.PI}
             />
           ))}

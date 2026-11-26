@@ -211,6 +211,9 @@ function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0
 const SEATED_IDLE = 0.1;
 const SEATED_PACE = 0.45;
 
+// How far each thigh turns out from straight ahead, seated (radians).
+const KNEES_APART = 0.18;
+
 // How far the body sinks so its hips (at about half its height, standing)
 // rest on the seat when its legs bend, as a share of its height.
 const SEAT_DROP = -0.29;
@@ -287,11 +290,23 @@ function lookTowards(model: Group, bones: Bones, glance: Glance, t: number) {
 // around the figure's forward axis (raiseArm).
 function pose(model: Group, bones: Bones, name: StudentActionName | null, progress: number, t: number, standing: boolean) {
   if (!standing) {
-    // Thighs forward, shins down.
+    // Thighs forward, shins down, then the thighs turned a little apart round
+    // the vertical, so the knees and feet don't meet (which reads as
+    // cross-legged) and the shins still hang straight.
     bones.leftUpLeg?.rotateX(-Math.PI / 2);
     bones.rightUpLeg?.rotateX(-Math.PI / 2);
     bones.leftLeg?.rotateX(Math.PI / 2);
     bones.rightLeg?.rotateX(Math.PI / 2);
+    model.updateMatrixWorld(true);
+    FORWARD.set(0, 0, 1).transformDirection(model.matrixWorld);
+    model.getWorldPosition(CENTER);
+    for (const thigh of [bones.leftUpLeg, bones.rightUpLeg]) {
+      if (!thigh) continue;
+      thigh.getWorldPosition(ARM).sub(CENTER);
+      // Which way round the vertical turns the thigh towards its own side.
+      const outward = Math.sign(FORWARD.z * ARM.x - FORWARD.x * ARM.z) || 1;
+      turnAroundWorldAxis(thigh, UP, outward * KNEES_APART);
+    }
   }
 
   if (!name) return;

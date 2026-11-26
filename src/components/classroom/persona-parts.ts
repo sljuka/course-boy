@@ -1,4 +1,5 @@
 import {
+  ConeGeometry,
   CylinderGeometry,
   Group,
   Mesh,
@@ -82,15 +83,19 @@ export function personaParts(persona: Persona): Group | null {
 export function personaNeckParts(persona: Persona): Group | null {
   if (persona !== "course-boy") return null;
   const group = new Group();
-  // The hood, down on his back: a thick roll round the back of the neck, and
-  // the hood's bag hanging below it, its opening a darker blue.
-  const roll = part(new TorusGeometry(0.14, 0.055, 10, 24, Math.PI), PART_COLORS.boyHood, [0, 0.03, -0.01], [-Math.PI / 2, 0, 0]);
-  group.add(roll);
-  const bag = part(new SphereGeometry(0.15, 18, 14), PART_COLORS.boyHood, [0, -0.06, -0.15]);
-  bag.scale.set(1.15, 0.9, 0.5);
+  // The hood, down on his back, lying flat on it: a slim rolled edge round
+  // the back of the neck, the hood's bag below it, tapering to a point, its
+  // opening a darker blue, and a seam down its middle.
+  group.add(part(new TorusGeometry(0.13, 0.03, 8, 24, Math.PI), PART_COLORS.boyHood, [0, 0.02, -0.01], [-Math.PI / 2, 0, 0]));
+  const bag = part(new SphereGeometry(0.13, 18, 14), PART_COLORS.boyHood, [0, -0.08, -0.12], [0.25, 0, 0]);
+  bag.scale.set(1, 1.05, 0.3);
   group.add(bag);
-  const opening = part(new SphereGeometry(0.11, 16, 12), PART_COLORS.boyHoodInside, [0, -0.02, -0.12]);
-  opening.scale.set(1.1, 0.75, 0.45);
+  const tip = part(new ConeGeometry(0.06, 0.1, 12), PART_COLORS.boyHood, [0, -0.2, -0.105], [Math.PI + 0.25, 0, 0]);
+  tip.scale.set(1, 1, 0.45);
+  group.add(tip);
+  const opening = part(new SphereGeometry(0.1, 16, 12), PART_COLORS.boyHoodInside, [0, -0.015, -0.1], [0.25, 0, 0]);
+  opening.scale.set(1, 0.6, 0.3);
   group.add(opening);
+  group.add(part(new CylinderGeometry(0.006, 0.006, 0.22, 6), PART_COLORS.boyHoodInside, [0, -0.11, -0.16], [0.25, 0, 0]));
   return group;
 }
