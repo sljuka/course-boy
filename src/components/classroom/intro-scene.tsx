@@ -215,6 +215,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
               phase={phase}
               position={[x, kind === "bench" ? BENCH_HEIGHT : SEAT_HEIGHT, FRONT[kind]]}
               rotationY={Math.PI}
+              stretched={kind === "bench"}
             />
           ))}
         </group>

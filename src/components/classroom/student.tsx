@@ -84,6 +84,8 @@ type Props = {
   position?: [number, number, number];
   rotationY?: number;
   standing?: boolean;
+  // Seated with legs stretched out, feet on the floor ahead (lounging).
+  stretched?: boolean;
   // Now and then turns its head towards something (a point in the scene):
   // first after `first` seconds, then every `every` seconds.
   glance?: Glance;
@@ -95,7 +97,7 @@ export function Student(props: Props) {
   return props.outfit === "course-monster" ? <RoundMonster {...props} /> : <HumanoidStudent {...props} outfit={props.outfit} />;
 }
 
-function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0, position, rotationY = 0, standing = false }: Props & { outfit: HumanoidPersona }) {
+function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0, position, rotationY = 0, standing = false, stretched = false }: Props & { outfit: HumanoidPersona }) {
   const [body, idle] = useLoader(FBXLoader, [bodyUrl, idleUrl]);
   const skin = useLoader(TextureLoader, OUTFITS[outfit]);
 
@@ -191,7 +193,7 @@ function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0
     // the whole body pulsing on the seat. Seated, a quarter of it is kept.
     if (!standing && restHips && bones.hips) bones.hips.position.lerpVectors(restHips, bones.hips.position, SEATED_IDLE);
     const { name, progress } = step(t);
-    pose(model, bones, name, progress, t, standing);
+    pose(model, bones, name, progress, t, standing, stretched);
     if (headShape) bones.head?.scale.copy(headShape);
     if (glance && moving) lookTowards(model, bones, glance, t);
     if (figure.current) figure.current.position.y = (standing ? 0 : SEAT_DROP * HEIGHT) + (name === "cheer" ? hop(progress, moving) : 0);
@@ -210,6 +212,10 @@ function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0
 // the clip plays then.
 const SEATED_IDLE = 0.1;
 const SEATED_PACE = 0.45;
+
+// Seated and stretched: how far the thighs tip down from level, and the shins
+// reach forward from straight down (radians).
+const STRETCH = { shinForward: 0.85, thighDrop: 0.34 };
 
 // How far each thigh turns out from straight ahead, seated (radians).
 const KNEES_APART = 0.18;
@@ -288,15 +294,19 @@ function lookTowards(model: Group, bones: Bones, glance: Glance, t: number) {
 // Sitting, and the action on top, written over the idle clip's pose each
 // frame. The legs bend around their own axes (the same for both); the arms
 // around the figure's forward axis (raiseArm).
-function pose(model: Group, bones: Bones, name: StudentActionName | null, progress: number, t: number, standing: boolean) {
+function pose(model: Group, bones: Bones, name: StudentActionName | null, progress: number, t: number, standing: boolean, stretched: boolean) {
   if (!standing) {
     // Thighs forward, shins down, then the thighs turned a little apart round
     // the vertical, so the knees and feet don't meet (which reads as
     // cross-legged) and the shins still hang straight.
-    bones.leftUpLeg?.rotateX(-Math.PI / 2);
-    bones.rightUpLeg?.rotateX(-Math.PI / 2);
-    bones.leftLeg?.rotateX(Math.PI / 2);
-    bones.rightLeg?.rotateX(Math.PI / 2);
+    // Stretched: the thighs tip down a little and the shins reach forward, so
+    // the feet still rest on the floor, further ahead.
+    const thighDrop = stretched ? STRETCH.thighDrop : 0;
+    const knee = Math.PI / 2 - (stretched ? STRETCH.shinForward + STRETCH.thighDrop : 0);
+    bones.leftUpLeg?.rotateX(-Math.PI / 2 + thighDrop);
+    bones.rightUpLeg?.rotateX(-Math.PI / 2 + thighDrop);
+    bones.leftLeg?.rotateX(knee);
+    bones.rightLeg?.rotateX(knee);
     model.updateMatrixWorld(true);
     FORWARD.set(0, 0, 1).transformDirection(model.matrixWorld);
     model.getWorldPosition(CENTER);
