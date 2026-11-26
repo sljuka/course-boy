@@ -35,7 +35,7 @@ the feet flat), every bone pointing at its child. Bone names follow Mixamo's, wi
 
 A body for it keeps each bone's rest orientation (the clips are rotations relative to it); its
 joints may move (the monster's limbs are shorter and its shoulders at its sides; the course boy
-has teen proportions: legs 14% and torso 10% shorter, shoulders 8% narrower, arms 12% shorter,
+and girl have teen proportions: legs 14% and torso 10% shorter, shoulders 8% narrower, arms 12% shorter,
 head 12% larger). The app scales a clip's hip movement to each body's hip height.
 
 ## Sources and licences

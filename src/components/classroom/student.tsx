@@ -48,9 +48,10 @@ export type { StudentAction, StudentActionName } from "@/components/classroom/st
 // hands' size (the human bodies' are a little big as they come).
 const BODIES: Record<Persona, { hands: number; height: number; url: string }> = {
   "course-bot": { hands: 0.82, height: 1.5, url: courseBotUrl },
-  // A teenager: shorter, with teen proportions (modelled in Blender).
+  // The boy and the girl are teenagers: shorter, with teen proportions
+  // (modelled in Blender).
   "course-boy": { hands: 0.82, height: 1.35, url: courseBoyUrl },
-  "course-girl": { hands: 0.82, height: 1.5, url: courseGirlUrl },
+  "course-girl": { hands: 0.82, height: 1.35, url: courseGirlUrl },
   // Short and round.
   "course-monster": { hands: 1, height: 1.2, url: courseMonsterUrl },
 };
