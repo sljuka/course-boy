@@ -10,6 +10,7 @@ import {
   PropertyBinding,
   type Bone,
   type Interpolant,
+  type KeyframeTrack,
   type Mesh,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -116,13 +117,24 @@ export function Student({
   const body = BODIES[outfit];
   // The clips: Matko's own (CC0) and those from Mixamo (characters/README.md).
   const [clipFile, mixamoClipFile, character] = useLoader(GLTFLoader, [clipsUrl, clipsMixamoUrl, body.url]);
-  // Only their rotations: a clip may carry the positions and scales of the
-  // body it was made on, which would force that body's proportions on this one.
-  const clips = useMemo(
+  // Their rotations, and the hips' movement as an offset from the clip
+  // file's own rest position (HIPS_POSITION); not the other positions and
+  // scales, which would force the body it was made on onto this one.
+  const clipMoves = useMemo(
     () =>
-      [...clipFile.animations, ...mixamoClipFile.animations].map(
-        (clip) => new AnimationClip(clip.name, clip.duration, clip.tracks.filter((track) => track.name.endsWith(".quaternion"))),
-      ),
+      [clipFile, mixamoClipFile].flatMap((file) => {
+        const rest = file.scene.getObjectByName("Hips")?.position ?? new Vector3();
+        return file.animations.map(
+          (clip) =>
+            new AnimationClip(
+              clip.name,
+              clip.duration,
+              clip.tracks
+                .filter((track) => track.name.endsWith(".quaternion") || track.name === HIPS_POSITION)
+                .map((track) => (track.name === HIPS_POSITION ? shiftTrack(track, rest, -1) : track)),
+            ),
+        );
+      }),
     [clipFile, mixamoClipFile],
   );
 
@@ -180,6 +192,19 @@ export function Student({
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
   // Where the hips rest, before the idle clip moves them.
   const restHips = useMemo(() => bones.hips?.position.clone() ?? null, [bones]);
+  // The clips for this body: the hips' movement around its own rest position.
+  const clips = useMemo(
+    () =>
+      clipMoves.map(
+        (clip) =>
+          new AnimationClip(
+            clip.name,
+            clip.duration,
+            clip.tracks.map((track) => (track.name === HIPS_POSITION && restHips ? shiftTrack(track, restHips, 1) : track)),
+          ),
+      ),
+    [clipMoves, restHips],
+  );
   const base = useMemo(() => findClip(clips, loop), [clips, loop]);
   // A base clip made seated (SEATED_CLIPS) seats the student itself.
   const legsFromClip = SEATED_CLIPS.includes(loop);
@@ -356,9 +381,23 @@ const ROUTINE_FADE = 0.3;
 // only the bones it animates, each turned towards the clip's rotation by how
 // far the routine has blended in. (The mixer would blend bones the clip
 // doesn't animate back towards the rest pose.)
+const HIPS_POSITION = "Hips.position";
+
+// A copy of a position track, moved by `by` (times `sign`).
+function shiftTrack(track: KeyframeTrack, by: Vector3, sign: 1 | -1): KeyframeTrack {
+  const copy = track.clone();
+  for (let index = 0; index < copy.values.length; index += 3) {
+    copy.values[index] += sign * by.x;
+    copy.values[index + 1] += sign * by.y;
+    copy.values[index + 2] += sign * by.z;
+  }
+  return copy;
+}
+
 function clipOverlay(model: Group, clip: AnimationClip | undefined, routine: Routine) {
   if (!clip) return null;
   const channels: { bone: Bone; sample: Interpolant }[] = [];
+  const moves: { bone: Bone; sample: Interpolant }[] = [];
   for (const track of clip.tracks) {
     const { nodeName, propertyName } = PropertyBinding.parseTrackName(track.name);
     const bone = model.getObjectByName(nodeName) as Bone | undefined;
@@ -366,8 +405,10 @@ function clipOverlay(model: Group, clip: AnimationClip | undefined, routine: Rou
     // interpolant, which it sets on the track; Three's types don't list it).
     const sampled = track as typeof track & { createInterpolant: () => Interpolant };
     if (bone && propertyName === "quaternion") channels.push({ bone, sample: sampled.createInterpolant() });
+    if (bone && propertyName === "position") moves.push({ bone, sample: sampled.createInterpolant() });
   }
   const target = new Quaternion();
+  const place = new Vector3();
   return {
     // Writes the clip's pose if it's playing at `t`: null if not, else how
     // far up from the seat for a standing one (0–1, eased), else 0.
@@ -381,6 +422,10 @@ function clipOverlay(model: Group, clip: AnimationClip | undefined, routine: Rou
       for (const { bone, sample } of channels) {
         target.fromArray(sample.evaluate(time) as ArrayLike<number> as number[]);
         bone.quaternion.slerp(target, weight);
+      }
+      for (const { bone, sample } of moves) {
+        place.fromArray(sample.evaluate(time) as ArrayLike<number> as number[]);
+        bone.position.lerp(place, weight);
       }
       return routine.standing ? up * up * (3 - 2 * up) : 0;
     },
