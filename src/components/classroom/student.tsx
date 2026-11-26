@@ -4,11 +4,8 @@ import {
   type AnimationClip,
   AnimationMixer,
   Box3,
-  Group,
-  MeshStandardMaterial,
+  type Group,
   Quaternion,
-  SRGBColorSpace,
-  TextureLoader,
   Vector3,
   PropertyBinding,
   type Bone,
@@ -18,12 +15,11 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
-import monsterUrl from "@/assets/classroom/kenney-animated/monster.glb?url";
-import studentUrl from "@/assets/classroom/kenney-animated/student.glb?url";
-import courseBot from "@/assets/classroom/kenney-animated/skins/courseBot.png?url";
-import courseBoy from "@/assets/classroom/kenney-animated/skins/courseBoy.png?url";
-import courseGirl from "@/assets/classroom/kenney-animated/skins/courseGirl.png?url";
-import { personaParts, type Persona } from "@/components/classroom/persona-parts";
+import clipsUrl from "@/assets/classroom/characters/clips.glb?url";
+import courseBotUrl from "@/assets/classroom/characters/course-bot.glb?url";
+import courseBoyUrl from "@/assets/classroom/characters/course-boy.glb?url";
+import courseGirlUrl from "@/assets/classroom/characters/course-girl.glb?url";
+import courseMonsterUrl from "@/assets/classroom/characters/course-monster.glb?url";
 import {
   envelope,
   hop,
@@ -33,47 +29,27 @@ import {
   type StudentActionName,
 } from "@/components/classroom/student-actions";
 
-// A student from Kenney's Animated Characters (CC0;
-// src/assets/classroom/kenney-animated): one shared body with an outfit as its
-// texture, in `student.glb` with its clips: Kenney's idle and Matko's own
-// (`point`, `talk`; made in Blender, source/student.blend). It plays a base
-// clip (the idle, or `talk` for one who's chatting), now and then a routine
-// clip over it (the boy points), and the rest is posed here, on the rig's
-// bones, each frame: sitting, and now and then a wave, a nod (encouragement)
-// or a cheer (arms up, a little hop).
-//
-// Each student is one of Matko's personas: an outfit texture made from
-// Kenney's (scripts/classroom-outfits.mjs) and, where the body has no such
-// shape, 3D parts on its head bone (persona-parts.ts). The course monster is
-// round, like its avatar: a body of its own (`monster.glb`, with its own
-// colours), on the same skeleton, so it plays the same clips.
+// A student: one of Matko's personas (src/assets/classroom/characters), each
+// its own body (`course-*.glb`) on one shared skeleton, the classroom's
+// standard, so every clip plays on every body. The clips are their own file
+// (`clips.glb`): Quaternius' idle and Matko's own, made in Blender
+// (source/characters.blend). A student plays a base clip (the idle, or one
+// made seated), now and then a routine clip over it, and the rest is posed
+// here, on the skeleton's bones, each frame: sitting, and now and then a
+// wave, a nod (encouragement) or a cheer (arms up, a little hop).
 
+export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-monster";
 export type StudentOutfit = Persona;
 export type { StudentAction, StudentActionName } from "@/components/classroom/student-actions";
 
-// Each persona's body: Kenney's in an outfit texture, or the monster's own.
-type Body = { model: "monster" | "student"; outfit: string | null; height: number };
-const BODIES: Record<Persona, Body> = {
-  "course-bot": { height: 1.45, model: "student", outfit: courseBot },
-  "course-boy": { height: 1.45, model: "student", outfit: courseBoy },
-  "course-girl": { height: 1.45, model: "student", outfit: courseGirl },
-  // Short and round; its own colours.
-  "course-monster": { height: 1.2, model: "monster", outfit: null },
+// Each persona's body, and the height it's scaled to (scene units).
+const BODIES: Record<Persona, { height: number; url: string }> = {
+  "course-bot": { height: 1.5, url: courseBotUrl },
+  "course-boy": { height: 1.5, url: courseBoyUrl },
+  "course-girl": { height: 1.5, url: courseGirlUrl },
+  // Short and round.
+  "course-monster": { height: 1.2, url: courseMonsterUrl },
 };
-
-// A persona's head reshaped, in the body's own directions (sideways, up,
-// front to back): the course bot's is wide and short, like its avatar's.
-const HEAD_SHAPE: Partial<Record<Persona, [number, number, number]>> = {
-  "course-bot": [1.15, 0.78, 1],
-};
-
-// The bone's own axis that points most nearly along `direction` (given in the
-// model's space), as 0 (x), 1 (y) or 2 (z), from its rotation in the model.
-function boneAxisAlong(boneRotation: Quaternion, direction: Vector3): 0 | 1 | 2 {
-  const local = direction.clone().applyQuaternion(boneRotation.clone().invert());
-  const sizes = [Math.abs(local.x), Math.abs(local.y), Math.abs(local.z)];
-  return sizes.indexOf(Math.max(...sizes)) as 0 | 1 | 2;
-}
 
 type Props = {
   action?: StudentAction;
@@ -94,7 +70,7 @@ type Props = {
   // Now and then turns its head towards something (a point in the scene):
   // first after `first` seconds, then every `every` seconds.
   glance?: Glance;
-  // The clip it plays all along (student.glb): `idle` unless chatting
+  // The clip it plays all along (clips.glb): `idle` unless chatting
   // (`talk`). A clip that poses the legs seats them itself.
   loop?: StudentClip;
   // Clips played now and then over the base one: each first after `first`
@@ -125,26 +101,14 @@ export function Student({
   stretched = false,
 }: Props) {
   const body = BODIES[outfit];
-  // Both bodies load (they're small and shared); the clips are student.glb's.
-  const [gltf, monster] = useLoader(GLTFLoader, [studentUrl, monsterUrl]);
-  // (The monster has no outfit; the boy's is loaded in its place, unused.)
-  const skin = useLoader(TextureLoader, body.outfit ?? courseBoy);
+  const [clips, character] = useLoader(GLTFLoader, [clipsUrl, body.url]);
 
-  // This student's own copy of its body, in its outfit, scaled to its height.
-  const { bones, headShape, scale, model, seatDrop, standDrop } = useMemo(() => {
-    const copy = clone((body.model === "monster" ? monster : gltf).scene) as Group;
-    let material: MeshStandardMaterial | null = null;
-    if (body.outfit) {
-      skin.colorSpace = SRGBColorSpace;
-      // glTF's texture coordinates run top-down.
-      skin.flipY = false;
-      material = new MeshStandardMaterial({ map: skin, roughness: 0.85 });
-    }
+  // This student's own copy of its body, scaled to its height.
+  const { bones, footPitch, scale, model, seatDrop, standDrop } = useMemo(() => {
+    const copy = clone(character.scene) as Group;
     copy.traverse((object) => {
-      if (!(object as Mesh).isMesh) return;
-      if (material) (object as Mesh).material = material;
       // Casts a shadow from the stage light (stage-light.tsx).
-      object.castShadow = true;
+      if ((object as Mesh).isMesh) object.castShadow = true;
     });
     const box = new Box3().setFromObject(copy);
     const size = box.getSize(new Vector3());
@@ -156,32 +120,11 @@ export function Student({
     const hipsY = named("Hips")?.getWorldPosition(new Vector3()).y ?? size.y / 2;
     const seatDrop = -hipsY * scale + SEAT_LIFT;
     const standDrop = -box.min.y * scale;
-    // The persona's parts, on the head bone so they move with it: turned and
-    // scaled back so they keep the body's axes and the scene's units.
-    const head = named("Head");
-    const parts = personaParts(outfit);
-    // The head's reshaping, turned into the bone's own axes (set each frame,
-    // after the idle clip, in `pose`).
-    let headShape: Vector3 | null = null;
-    copy.updateMatrixWorld(true);
-    const headRotation = head ? head.getWorldQuaternion(new Quaternion()) : new Quaternion();
-    const shape = HEAD_SHAPE[outfit];
-    if (head && shape) {
-      headShape = new Vector3(1, 1, 1);
-      const directions = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
-      directions.forEach((direction, index) => headShape?.setComponent(boneAxisAlong(headRotation, direction), shape[index]));
-      headShape.multiply(head.scale);
-    }
-    if (head && parts) {
-      const headScale = head.getWorldScale(new Vector3()).x;
-      parts.quaternion.copy(headRotation.clone().invert());
-      parts.scale.setScalar(1 / (headScale * scale));
-      // Undoes the head's reshaping, so the parts keep their own shape.
-      const holder = new Group();
-      if (headShape) holder.scale.set(head.scale.x / headShape.x, head.scale.y / headShape.y, head.scale.z / headShape.z);
-      holder.add(parts);
-      head.add(holder);
-    }
+    // How far the ankle-to-toes bone points below level with the soles flat
+    // (the rest pose): seated, the feet are aimed so again.
+    const foot = named("LeftFoot")?.getWorldPosition(new Vector3());
+    const toes = named("LeftToes")?.getWorldPosition(new Vector3());
+    const footPitch = foot && toes ? Math.atan2(foot.y - toes.y, Math.hypot(toes.x - foot.x, toes.z - foot.z)) : 0;
     return {
       bones: {
         head: named("Head"),
@@ -200,23 +143,23 @@ export function Student({
         rightUpLeg: named("RightUpLeg"),
         spine: named("Spine"),
       },
-      headShape,
+      footPitch,
       model: copy,
       scale,
       seatDrop,
       standDrop,
     };
-  }, [body, gltf, monster, outfit, skin]);
+  }, [body.height, character]);
 
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
   // Where the hips rest, before the idle clip moves them.
   const restHips = useMemo(() => bones.hips?.position.clone() ?? null, [bones]);
-  const base = useMemo(() => findClip(gltf.animations, loop), [gltf, loop]);
+  const base = useMemo(() => findClip(clips.animations, loop), [clips, loop]);
   // A base clip made seated (SEATED_CLIPS) seats the student itself.
   const legsFromClip = SEATED_CLIPS.includes(loop);
   const overlays = useMemo(
-    () => (routines ?? []).flatMap((routine) => clipOverlay(model, findClip(gltf.animations, routine.clip), routine) ?? []),
-    [gltf, model, routines],
+    () => (routines ?? []).flatMap((routine) => clipOverlay(model, findClip(clips.animations, routine.clip), routine) ?? []),
+    [clips, model, routines],
   );
   useEffect(() => {
     if (base) mixer.clipAction(base).play();
@@ -253,7 +196,7 @@ export function Student({
     // Standing up: the legs go from seated back towards the clip's own
     // (standing) pose, and the body leans forward on the way up and down.
     const legs = LEG_BONES.map((key) => bones[key]?.quaternion.clone());
-    pose(model, bones, name, progress, t, standing || legsFromClip, stretched);
+    pose(model, bones, name, progress, t, standing || legsFromClip, stretched, footPitch);
     if (rise > 0) {
       LEG_BONES.forEach((key, index) => {
         const standingLeg = legs[index];
@@ -263,7 +206,6 @@ export function Student({
       SIDE.set(1, 0, 0).transformDirection(model.matrixWorld);
       if (bones.spine) turnAroundWorldAxis(bones.spine, SIDE, Math.sin(Math.PI * rise) * STAND_LEAN);
     }
-    if (headShape) bones.head?.scale.copy(headShape);
     if (glance && moving) lookTowards(model, bones, glance, t);
     if (figure.current) {
       // Up from the seat onto the floor, below it by the seat's height.
@@ -291,10 +233,6 @@ const SEATED_PACE = 0.45;
 // Seated and stretched: how far the thighs tip down from level, and the shins
 // reach forward from straight down (radians).
 const STRETCH = { shinForward: 0.6, thighDrop: 0.15 };
-
-// How far the ankle-to-toes bone points below level with the sole flat
-// (Kenney's rig, measured in Blender: 36.7°).
-const FOOT_PITCH = 0.64;
 
 // How far each thigh turns out from straight ahead, seated (radians).
 const KNEES_APART = 0.18;
@@ -448,7 +386,16 @@ function lookTowards(model: Group, bones: Bones, glance: Glance, t: number) {
 // Sitting, and the action on top, written over the clips' pose each frame,
 // all in the world's directions: the legs aimed (aimBone), the arms turned
 // round the figure's forward axis (raiseArm), the nod round its side axis.
-function pose(model: Group, bones: Bones, name: StudentActionName | null, progress: number, t: number, standing: boolean, stretched: boolean) {
+function pose(
+  model: Group,
+  bones: Bones,
+  name: StudentActionName | null,
+  progress: number,
+  t: number,
+  standing: boolean,
+  stretched: boolean,
+  footPitch: number,
+) {
   if (!standing) {
     // Thighs forward, shins down, feet flat, worked out in the figure's own
     // directions and aimed in the world (so they don't depend on the rig's
@@ -470,8 +417,8 @@ function pose(model: Group, bones: Bones, name: StudentActionName | null, progre
       aimBone(upLeg, leg, ahead.clone().multiplyScalar(Math.cos(thighDrop)).addScaledVector(up, -Math.sin(thighDrop)));
       aimBone(leg, foot, ahead.clone().multiplyScalar(Math.sin(shinForward)).addScaledVector(up, -Math.cos(shinForward)));
       // At rest (standing, soles flat) the ankle-to-toes bone points down by
-      // FOOT_PITCH: aimed so again, the soles rest flat on the floor.
-      aimBone(foot, toes, ahead.clone().multiplyScalar(Math.cos(FOOT_PITCH)).addScaledVector(up, -Math.sin(FOOT_PITCH)));
+      // footPitch (measured on the body): aimed so again, the soles rest flat.
+      aimBone(foot, toes, ahead.clone().multiplyScalar(Math.cos(footPitch)).addScaledVector(up, -Math.sin(footPitch)));
     }
   }
 

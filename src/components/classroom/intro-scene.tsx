@@ -48,7 +48,7 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     students: [
       {
         // Every minute and a half, in turn: stands up and claps, then
-        // (seated) disapproves of what the bot says (student.glb).
+        // (seated) disapproves of what the bot says (clips.glb).
         outfit: "course-boy",
         phase: 0,
         routines: [
