@@ -2,8 +2,20 @@
 
 The classroom's students (the 3D prototype), on one body from Kenney's **Animated Characters
 Protagonists** (https://kenney.nl/assets/animated-characters-1), identical in **Survivors**
-(https://kenney.nl/assets/animated-characters-2): `character.fbx` (the packs' `characterMedium.fbx`)
-and its idle animation (`idle.fbx`).
+(https://kenney.nl/assets/animated-characters-2): the packs' `characterMedium.fbx` and its idle
+animation, kept in `source/` as `character.fbx` and `idle.fbx`.
+
+The app loads them packed into one file, `student.glb`: the body, its skeleton and its clips.
+
+- `idle`: Kenney's idle, moved onto the body's skeleton in Blender.
+- `point` (the course boy points ahead and up, 3 s) and `talk` (the course bot sits cross-legged,
+  chatting with the boy, a 6 s loop): Matko's own, keyframed by hand in Blender. Mixamo clips
+  served only as a reference for the timing and poses; none of their keyframes are used.
+
+Their source is `source/student.blend` (scene "Matko classroom clips", with a stand-in bench).
+To change a clip, edit it there, then export `student.glb` from Blender as glTF binary with the
+body and its skeleton selected: animations as actions, not sampled (each clip keeps only the bones
+it keys), no materials (the app puts on the outfit).
 
 The students are Matko's personas (course boy, girl and bot, as in `src/assets/course-*.png`;
 the course monster is round, a body of its own in `src/components/classroom/round-monster.tsx`),
@@ -16,8 +28,9 @@ each an outfit texture in `skins/`:
 - Shapes the body doesn't have (the girl's ponytail, the bot's antenna and ear discs) are 3D
   parts on the head bone, `src/components/classroom/persona-parts.ts`.
 
-License: CC0 1.0 (public domain) for both packs, see `License.txt`; the outfits made from them are
-Matko's, under the same terms. Credit isn't required; Matko credits Kenney anyway.
+License: CC0 1.0 (public domain) for both packs, see `License.txt`; the outfits, `student.glb` and
+its clips made from them are Matko's, under the same terms. Credit isn't required; Matko credits
+Kenney anyway.
 
 Sitting, waving, nodding and cheering are posed in code on the rig's bones
-(`src/components/classroom/student.tsx`); the idle clip moves the rest.
+(`src/components/classroom/student.tsx`), over the clips.

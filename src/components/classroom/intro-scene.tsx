@@ -9,7 +9,14 @@ import { NeonSign } from "@/components/classroom/neon-sign";
 import { Board } from "@/components/classroom/board";
 import { BENCH_HEIGHT, Bench, Couch, Room, SEAT_HEIGHT, STAGE_TOP } from "@/components/classroom/room";
 import { StageLight } from "@/components/classroom/stage-light";
-import { Student, type Glance, type StudentActionName, type StudentOutfit } from "@/components/classroom/student";
+import {
+  Student,
+  type Glance,
+  type Routine,
+  type StudentActionName,
+  type StudentClip,
+  type StudentOutfit,
+} from "@/components/classroom/student";
 
 // The intro's classroom (the 3D prototype): a presenter on the stage and three
 // students in a lounge's seats, seen from behind, facing her. Loaded
@@ -19,13 +26,13 @@ import { Student, type Glance, type StudentActionName, type StudentOutfit } from
 type Seated = {
   glance?: Glance;
   liveliness?: { every: number; name: StudentActionName };
+  loop?: StudentClip;
+  routine?: Routine;
   outfit: StudentOutfit;
   phase: number;
   x: number;
 };
 
-// About where the course monster's head is, on the couch.
-const MONSTER_HEAD: [number, number, number] = [1.85, 0.9, 0];
 
 // Matko's four personas (student.tsx): the course girl presents on the stage,
 // at a board; the course boy, bot and monster listen from their seats. Now and then one waves, nods
@@ -39,15 +46,16 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     kind: "bench",
     position: [-1.75, 0, 0.75],
     students: [
-      { liveliness: { every: 9, name: "encourage" }, outfit: "course-boy", phase: 0, x: -0.5 },
       {
-        // Now and then looks over at the monster.
-        glance: { at: MONSTER_HEAD, every: 22, first: 6 },
-        liveliness: { every: 11, name: "wave" },
-        outfit: "course-bot",
-        phase: 1.3,
-        x: 0.5,
+        // Now and then points ahead and up (student.glb's `point`).
+        liveliness: { every: 9, name: "encourage" },
+        outfit: "course-boy",
+        phase: 0,
+        routine: { clip: "point", every: 60, first: 8 },
+        x: -0.5,
       },
+      // Sits cross-legged, chatting with the boy (`talk`, which seats it).
+      { loop: "talk", outfit: "course-bot", phase: 1.3, x: 0.5 },
     ],
     turn: -0.4,
   },
@@ -205,11 +213,13 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       {SEATS.map(({ kind, position, students, turn }) => (
         <group key={kind} position={position} rotation={[0, turn, 0]}>
           {kind === "bench" ? <Bench position={[0, 0, 0]} /> : <Couch position={[0, 0, 0]} />}
-          {students.map(({ glance, liveliness, outfit, phase, x }) => (
+          {students.map(({ glance, liveliness, loop, outfit, phase, routine, x }) => (
             <Student
               glance={glance}
               key={outfit}
               liveliness={liveliness}
+              loop={loop}
+              routine={routine}
               moving={moving}
               outfit={outfit}
               phase={phase}

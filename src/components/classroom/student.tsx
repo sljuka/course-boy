@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import {
+  type AnimationClip,
   AnimationMixer,
   Box3,
   Group,
@@ -9,14 +10,15 @@ import {
   SRGBColorSpace,
   TextureLoader,
   Vector3,
+  PropertyBinding,
   type Bone,
+  type Interpolant,
   type Mesh,
 } from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
-import bodyUrl from "@/assets/classroom/kenney-animated/character.fbx?url";
-import idleUrl from "@/assets/classroom/kenney-animated/idle.fbx?url";
+import studentUrl from "@/assets/classroom/kenney-animated/student.glb?url";
 import courseBot from "@/assets/classroom/kenney-animated/skins/courseBot.png?url";
 import courseBoy from "@/assets/classroom/kenney-animated/skins/courseBoy.png?url";
 import courseGirl from "@/assets/classroom/kenney-animated/skins/courseGirl.png?url";
@@ -33,10 +35,12 @@ import {
 
 // A student from Kenney's Animated Characters (CC0;
 // src/assets/classroom/kenney-animated): one shared body with an outfit as its
-// texture, breathing with the pack's idle clip. The pack has no sitting,
-// waving or cheering, so those are posed here, on the rig's bones, over the
-// idle clip each frame: sitting always, and now and then a wave, a nod
-// (encouragement) or a cheer (arms up, a little hop).
+// texture, in `student.glb` with its clips: Kenney's idle and Matko's own
+// (`point`, `talk`; made in Blender, source/student.blend). It plays a base
+// clip (the idle, or `talk` for one who's chatting), now and then a routine
+// clip over it (the boy points), and the rest is posed here, on the rig's
+// bones, each frame: sitting, and now and then a wave, a nod (encouragement)
+// or a cheer (arms up, a little hop).
 //
 // Each student is one of Matko's personas: an outfit texture made from
 // Kenney's (scripts/classroom-outfits.mjs) and, where the body has no such
@@ -89,7 +93,16 @@ type Props = {
   // Now and then turns its head towards something (a point in the scene):
   // first after `first` seconds, then every `every` seconds.
   glance?: Glance;
+  // The clip it plays all along (student.glb): `idle` unless chatting
+  // (`talk`). A clip that poses the legs seats them itself.
+  loop?: StudentClip;
+  // A clip played now and then over the base one: first after `first`
+  // seconds, then every `every` seconds.
+  routine?: Routine;
 };
+
+export type StudentClip = "idle" | "point" | "talk";
+export type Routine = { clip: StudentClip; every: number; first: number };
 
 export type Glance = { at: [number, number, number]; every: number; first: number };
 
@@ -97,14 +110,29 @@ export function Student(props: Props) {
   return props.outfit === "course-monster" ? <RoundMonster {...props} /> : <HumanoidStudent {...props} outfit={props.outfit} />;
 }
 
-function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0, position, rotationY = 0, standing = false, stretched = false }: Props & { outfit: HumanoidPersona }) {
-  const [body, idle] = useLoader(FBXLoader, [bodyUrl, idleUrl]);
+function HumanoidStudent({
+  action,
+  glance,
+  liveliness,
+  loop = "idle",
+  moving,
+  outfit,
+  phase = 0,
+  position,
+  rotationY = 0,
+  routine,
+  standing = false,
+  stretched = false,
+}: Props & { outfit: HumanoidPersona }) {
+  const gltf = useLoader(GLTFLoader, studentUrl);
   const skin = useLoader(TextureLoader, OUTFITS[outfit]);
 
   // This student's own copy of the body, in its outfit, scaled to HEIGHT.
   const { bones, headShape, scale, model } = useMemo(() => {
     skin.colorSpace = SRGBColorSpace;
-    const copy = clone(body) as Group;
+    // glTF's texture coordinates run top-down.
+    skin.flipY = false;
+    const copy = clone(gltf.scene) as Group;
     const material = new MeshStandardMaterial({ map: skin, roughness: 0.85 });
     copy.traverse((object) => {
       if (!(object as Mesh).isMesh) return;
@@ -155,11 +183,13 @@ function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0
         hips: named("Hips"),
         leftArm: named("LeftArm"),
         leftFoot: named("LeftFoot"),
+        leftToes: named("LeftToes"),
         leftForeArm: named("LeftForeArm"),
         leftLeg: named("LeftLeg"),
         leftUpLeg: named("LeftUpLeg"),
         rightArm: named("RightArm"),
         rightFoot: named("RightFoot"),
+        rightToes: named("RightToes"),
         rightForeArm: named("RightForeArm"),
         rightLeg: named("RightLeg"),
         rightUpLeg: named("RightUpLeg"),
@@ -169,18 +199,21 @@ function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0
       model: copy,
       scale,
     };
-  }, [body, outfit, skin]);
+  }, [gltf, outfit, skin]);
 
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
   // Where the hips rest, before the idle clip moves them.
   const restHips = useMemo(() => bones.hips?.position.clone() ?? null, [bones]);
+  const base = useMemo(() => findClip(gltf.animations, loop), [gltf, loop]);
+  // A base clip that poses the legs seats the student itself.
+  const legsFromClip = useMemo(() => base?.tracks.some((track) => track.name.startsWith("LeftUpLeg.")) ?? false, [base]);
+  const overlay = useMemo(() => (routine ? clipOverlay(model, findClip(gltf.animations, routine.clip)) : null), [gltf, model, routine]);
   useEffect(() => {
-    const clip = idle.animations[0];
-    if (clip) mixer.clipAction(clip).play();
+    if (base) mixer.clipAction(base).play();
     return () => {
       mixer.stopAllAction();
     };
-  }, [idle, mixer]);
+  }, [base, mixer]);
 
   const step = useStudentAction({ action, liveliness, moving, phase });
   // The figure, raised for a cheer's hop (in the scene's units).
@@ -190,12 +223,15 @@ function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0
     const t = moving ? clock.elapsedTime : 0;
     // The idle clip breathes; still, it holds one moment of it.
     // Seated, the idle clip plays slower (SEATED_PACE): calmer breathing.
-    mixer.setTime(moving ? (t + phase) * (standing ? 1 : SEATED_PACE) : phase);
+    // (`talk` plays at its own pace.)
+    const pace = standing || loop !== "idle" ? 1 : SEATED_PACE;
+    mixer.setTime(moving ? (t + phase) * pace : phase);
     // The idle clip is a standing one: its hips bob, which seated reads as
-    // the whole body pulsing on the seat. Seated, a quarter of it is kept.
+    // the whole body pulsing on the seat. Seated, a tenth of it is kept.
     if (!standing && restHips && bones.hips) bones.hips.position.lerpVectors(restHips, bones.hips.position, SEATED_IDLE);
+    if (overlay && routine && moving) overlay.apply(t, routine);
     const { name, progress } = step(t);
-    pose(model, bones, name, progress, t, standing, stretched);
+    pose(model, bones, name, progress, t, standing || legsFromClip, stretched);
     if (headShape) bones.head?.scale.copy(headShape);
     if (glance && moving) lookTowards(model, bones, glance, t);
     if (figure.current) figure.current.position.y = (standing ? 0 : SEAT_DROP * HEIGHT) + (name === "cheer" ? hop(progress, moving) : 0);
@@ -232,11 +268,13 @@ type Bones = {
   hips?: Bone;
   leftArm?: Bone;
   leftFoot?: Bone;
+  leftToes?: Bone;
   leftForeArm?: Bone;
   leftLeg?: Bone;
   leftUpLeg?: Bone;
   rightArm?: Bone;
   rightFoot?: Bone;
+  rightToes?: Bone;
   rightForeArm?: Bone;
   rightLeg?: Bone;
   rightUpLeg?: Bone;
@@ -272,6 +310,63 @@ function raiseArm(model: Group, arm: Bone | undefined, angle: number) {
 }
 
 const UP = new Vector3(0, 1, 0);
+const FROM = new Vector3();
+const TO = new Vector3();
+const ROTATE = new Quaternion();
+
+// Turns a bone so the way to its child bone points along `direction` (in the
+// world), whatever the rig's own bone axes are.
+function aimBone(bone: Bone | undefined, child: Bone | undefined, direction: Vector3) {
+  if (!bone || !child) return;
+  bone.parent?.updateMatrixWorld(true);
+  bone.updateMatrixWorld(true);
+  child.getWorldPosition(FROM).sub(bone.getWorldPosition(TO)).normalize();
+  ROTATE.setFromUnitVectors(FROM, TO.copy(direction).normalize());
+  if (bone.parent) bone.parent.getWorldQuaternion(PARENT);
+  else PARENT.identity();
+  // The same turn, in the bone's parent's space.
+  const inverse = PARENT.clone().invert();
+  bone.quaternion.premultiply(inverse.multiply(ROTATE).multiply(PARENT));
+  bone.updateMatrixWorld(true);
+}
+
+function findClip(clips: AnimationClip[], name: StudentClip): AnimationClip | undefined {
+  return clips.find((clip) => clip.name === name);
+}
+
+// How long a routine clip takes to blend in and out of the base one (s).
+const ROUTINE_FADE = 0.3;
+
+// A clip written over the base one's pose, by hand rather than by the mixer:
+// only the bones it animates, each turned towards the clip's rotation by how
+// far the routine has blended in. (The mixer would blend bones the clip
+// doesn't animate back towards the rest pose.)
+function clipOverlay(model: Group, clip: AnimationClip | undefined) {
+  if (!clip) return null;
+  const channels: { bone: Bone; sample: Interpolant }[] = [];
+  for (const track of clip.tracks) {
+    const { nodeName, propertyName } = PropertyBinding.parseTrackName(track.name);
+    const bone = model.getObjectByName(nodeName) as Bone | undefined;
+    // Each track samples itself (glTF's cubic curves need GLTFLoader's own
+    // interpolant, which it sets on the track; Three's types don't list it).
+    const sampled = track as typeof track & { createInterpolant: () => Interpolant };
+    if (bone && propertyName === "quaternion") channels.push({ bone, sample: sampled.createInterpolant() });
+  }
+  const target = new Quaternion();
+  return {
+    apply(t: number, routine: Routine) {
+      if (t < routine.first) return;
+      const time = (t - routine.first) % routine.every;
+      if (time > clip.duration) return;
+      const fade = (x: number) => Math.min(Math.max(x / ROUTINE_FADE, 0), 1);
+      const weight = fade(time) * fade(clip.duration - time);
+      for (const { bone, sample } of channels) {
+        target.fromArray(sample.evaluate(time) as ArrayLike<number> as number[]);
+        bone.quaternion.slerp(target, weight);
+      }
+    },
+  };
+}
 const TOWARDS = new Vector3();
 // How long a glance lasts, and how far the head and the upper body may turn.
 const GLANCE_SECONDS = 3.2;
@@ -295,36 +390,31 @@ function lookTowards(model: Group, bones: Bones, glance: Glance, t: number) {
   turnAroundWorldAxis(bones.head, UP, turn * 0.7);
 }
 
-// Sitting, and the action on top, written over the idle clip's pose each
-// frame. The legs bend around their own axes (the same for both); the arms
-// around the figure's forward axis (raiseArm).
+// Sitting, and the action on top, written over the clips' pose each frame,
+// all in the world's directions: the legs aimed (aimBone), the arms turned
+// round the figure's forward axis (raiseArm), the nod round its side axis.
 function pose(model: Group, bones: Bones, name: StudentActionName | null, progress: number, t: number, standing: boolean, stretched: boolean) {
   if (!standing) {
-    // Thighs forward, shins down, then the thighs turned a little apart round
-    // the vertical, so the knees and feet don't meet (which reads as
-    // cross-legged) and the shins still hang straight.
-    // Stretched: the thighs tip down a little and the shins reach forward, so
-    // the feet still rest on the floor, further ahead.
-    const thighDrop = stretched ? STRETCH.thighDrop : 0;
-    const knee = Math.PI / 2 - (stretched ? STRETCH.shinForward + STRETCH.thighDrop : 0);
-    bones.leftUpLeg?.rotateX(-Math.PI / 2 + thighDrop);
-    bones.rightUpLeg?.rotateX(-Math.PI / 2 + thighDrop);
-    bones.leftLeg?.rotateX(knee);
-    bones.rightLeg?.rotateX(knee);
-    // The ankles turn back by the shins' lean, so the soles rest flat.
-    if (stretched) {
-      bones.leftFoot?.rotateX(STRETCH.shinForward);
-      bones.rightFoot?.rotateX(STRETCH.shinForward);
-    }
+    // Thighs forward, shins down, feet flat, worked out in the figure's own
+    // directions and aimed in the world (so they don't depend on the rig's
+    // bone axes). The thighs turn a little apart, so the knees and feet don't
+    // meet. Stretched: the thighs tip down a little and the shins reach
+    // forward, the feet resting on the floor further ahead.
     model.updateMatrixWorld(true);
     FORWARD.set(0, 0, 1).transformDirection(model.matrixWorld);
-    model.getWorldPosition(CENTER);
-    for (const thigh of [bones.leftUpLeg, bones.rightUpLeg]) {
-      if (!thigh) continue;
-      thigh.getWorldPosition(ARM).sub(CENTER);
-      // Which way round the vertical turns the thigh towards its own side.
-      const outward = Math.sign(FORWARD.z * ARM.x - FORWARD.x * ARM.z) || 1;
-      turnAroundWorldAxis(thigh, UP, outward * KNEES_APART);
+    SIDE.set(1, 0, 0).transformDirection(model.matrixWorld);
+    const up = UP;
+    const thighDrop = stretched ? STRETCH.thighDrop : 0;
+    const shinForward = stretched ? STRETCH.shinForward : 0;
+    for (const [sign, upLeg, leg, foot, toes] of [
+      [1, bones.leftUpLeg, bones.leftLeg, bones.leftFoot, bones.leftToes],
+      [-1, bones.rightUpLeg, bones.rightLeg, bones.rightFoot, bones.rightToes],
+    ] as const) {
+      // Ahead, turned out to its own side (+x is the figure's left).
+      const ahead = FORWARD.clone().multiplyScalar(Math.cos(KNEES_APART)).addScaledVector(SIDE, sign * Math.sin(KNEES_APART));
+      aimBone(upLeg, leg, ahead.clone().multiplyScalar(Math.cos(thighDrop)).addScaledVector(up, -Math.sin(thighDrop)));
+      aimBone(leg, foot, ahead.clone().multiplyScalar(Math.sin(shinForward)).addScaledVector(up, -Math.cos(shinForward)));
+      aimBone(foot, toes, ahead.clone().addScaledVector(up, -0.15));
     }
   }
 
@@ -345,7 +435,9 @@ function pose(model: Group, bones: Bones, name: StudentActionName | null, progre
     // hand moving a little as if pointing things out.
     raiseArm(model, bones.rightArm, amount * (1.35 + 0.1 * Math.sin(t * 3)));
   } else if (name === "encourage") {
-    bones.head?.rotateX(amount * 0.35 * Math.sin(progress * Math.PI * 4));
-    bones.spine?.rotateX(amount * 0.08);
+    // Nods, and leans in a little: round the figure's side axis.
+    if (bones.spine) turnAroundWorldAxis(bones.spine, SIDE, amount * 0.08);
+    model.updateMatrixWorld(true);
+    if (bones.head) turnAroundWorldAxis(bones.head, SIDE, amount * 0.35 * Math.sin(progress * Math.PI * 4));
   }
 }
