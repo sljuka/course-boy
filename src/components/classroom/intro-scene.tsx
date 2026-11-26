@@ -83,7 +83,10 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
 // of these at random (with its length, s), each time after 5 s of talk.
 const PRESENTER_DANCES: { clip: StudentClip; seconds: number }[] = [
   { clip: "hip-hop-dance-1", seconds: 17 },
+  { clip: "hip-hop-dance-2", seconds: 5.2 },
+  { clip: "hip-hop-dance-3", seconds: 6.4 },
   { clip: "breakdance-freeze", seconds: 5 },
+  { clip: "breakdance-footwork", seconds: 3.2 },
 ];
 const TALK_BETWEEN: [number, number] = [5, 5];
 // How long before a dance's end she starts easing out of it (HOLD_OUT in

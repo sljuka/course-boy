@@ -90,10 +90,13 @@ type Props = {
 };
 
 export type StudentClip =
+  | "breakdance-footwork"
   | "breakdance-freeze"
   | "clap"
   | "disapprove"
   | "hip-hop-dance-1"
+  | "hip-hop-dance-2"
+  | "hip-hop-dance-3"
   | "idle"
   | "point"
   | "sit-crossed"
