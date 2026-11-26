@@ -6,6 +6,10 @@ Protagonists** (https://kenney.nl/assets/animated-characters-1), identical in **
 animation, kept in `source/` as `character.fbx` and `idle.fbx`.
 
 The app loads them packed into one file, `student.glb`: the body, its skeleton and its clips.
+Kenney's mitten hands are replaced with hands of Matko's own, with separate fingers: a palm, four
+three-jointed fingers and a two-jointed thumb, on new finger bones (`*HandMiddle*`, `*HandRing*`,
+`*HandPinky*`; Kenney's finger chain is the index finger, all shortened). They take their colour from
+one point of each outfit texture (930, 220): skin, or the bot's black glove.
 
 - `idle`: Kenney's idle, moved onto the body's skeleton in Blender.
 - `point` (points ahead and up, 3 s), `disapprove` (the course boy wags his hand and shakes his
