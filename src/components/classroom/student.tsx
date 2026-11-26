@@ -154,10 +154,12 @@ function HumanoidStudent({ action, glance, liveliness, moving, outfit, phase = 0
         head: named("Head"),
         hips: named("Hips"),
         leftArm: named("LeftArm"),
+        leftFoot: named("LeftFoot"),
         leftForeArm: named("LeftForeArm"),
         leftLeg: named("LeftLeg"),
         leftUpLeg: named("LeftUpLeg"),
         rightArm: named("RightArm"),
+        rightFoot: named("RightFoot"),
         rightForeArm: named("RightForeArm"),
         rightLeg: named("RightLeg"),
         rightUpLeg: named("RightUpLeg"),
@@ -229,10 +231,12 @@ type Bones = {
   head?: Bone;
   hips?: Bone;
   leftArm?: Bone;
+  leftFoot?: Bone;
   leftForeArm?: Bone;
   leftLeg?: Bone;
   leftUpLeg?: Bone;
   rightArm?: Bone;
+  rightFoot?: Bone;
   rightForeArm?: Bone;
   rightLeg?: Bone;
   rightUpLeg?: Bone;
@@ -307,6 +311,11 @@ function pose(model: Group, bones: Bones, name: StudentActionName | null, progre
     bones.rightUpLeg?.rotateX(-Math.PI / 2 + thighDrop);
     bones.leftLeg?.rotateX(knee);
     bones.rightLeg?.rotateX(knee);
+    // The ankles turn back by the shins' lean, so the soles rest flat.
+    if (stretched) {
+      bones.leftFoot?.rotateX(STRETCH.shinForward);
+      bones.rightFoot?.rotateX(STRETCH.shinForward);
+    }
     model.updateMatrixWorld(true);
     FORWARD.set(0, 0, 1).transformDirection(model.matrixWorld);
     model.getWorldPosition(CENTER);
