@@ -27,9 +27,27 @@ const OUTFITS = [
   {
     // A blue hoodie with drawstrings, brown hair, both eyes open: the sleeves
     // and their elbow pads covered in a deeper blue (the hood is 3D,
-    // persona-parts.ts).
+    // persona-parts.ts). Kenney's small beard and gloves are skin, and the
+    // knee pads and their strap are gone.
     file: 'courseBoy.png',
     from: 'skaterMaleA.svg',
+    shapes: {
+      // The beard.
+      'fill="#4D160E" d="M322.45 288.6': 'fill="#F59473" d="M322.45 288.6',
+      // The gloves: backs of the hands, and the fingers.
+      'fill="#252525" d="M908.8 160.5': 'fill="#F69676" d="M908.8 160.5',
+      'fill="#252525" d="M908.8 335 ': 'fill="#F69676" d="M908.8 335 ',
+      'fill="#383838" d="M895.9 225.75': 'fill="#F58C6A" d="M895.9 225.75',
+      'fill="#383838" d="M895.9 400.25': 'fill="#F58C6A" d="M895.9 400.25',
+      'fill="#252525" d="M788.25 641': 'fill="#F69676" d="M788.25 641',
+      'fill="#383838" d="M976.45 654': 'fill="#F58C6A" d="M976.45 654',
+      // The knee pads and the strap across the trousers.
+      'fill="#252525" d="M611 899.65': 'fill="none" d="M611 899.65',
+      'fill="#191919" d="M673.65 891.7': 'fill="none" d="M673.65 891.7',
+      'fill="#383838" d="M652.15 899.65': 'fill="none" d="M652.15 899.65',
+      'fill="#191919" d="M787.65 907.65': 'fill="none" d="M787.65 907.65',
+      'fill="#383838" d="M787.65 899.65': 'fill="none" d="M787.65 899.65',
+    },
     map: { EA3031: '3B6FD0', F2654C: '4A80DA', F2664C: '4A80DA', EF4A37: '3F76D4', '4D160E': '5A3A22' },
     over: `
       <rect x="0" y="490" width="160" height="534" fill="#3566C4"/>
