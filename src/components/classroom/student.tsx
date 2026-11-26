@@ -83,6 +83,10 @@ type Props = {
   // seconds, then every `every` seconds; one at a time (the first listed
   // wins when two are due).
   routines?: Routine[];
+  // A clip held for as long as it's set: it blends in and loops, and when
+  // unset blends slowly back out (HOLD_IN, HOLD_OUT); the practice test's
+  // dance at a right answer, until the student moves on.
+  hold?: StudentClip;
 };
 
 export type StudentClip =
@@ -114,6 +118,7 @@ export function Student({
   position,
   rotationY = 0,
   routines,
+  hold,
   standing = false,
   stretched = false,
 }: Props) {
@@ -243,6 +248,15 @@ export function Student({
   }, [base, mixer]);
 
   const step = useStudentAction({ action, liveliness, moving, phase });
+  // The held clip (`hold`): which, from when, how far blended in (0–1), and
+  // the scene time it was last updated.
+  const held = useRef<{ last: number; name: StudentClip | null; sample: ReturnType<typeof clipSampler>; start: number; weight: number }>({
+    last: 0,
+    name: null,
+    sample: null,
+    start: 0,
+    weight: 0,
+  });
   // The figure, raised for a cheer's hop (in the scene's units).
   const figure = useRef<Group>(null);
 
@@ -253,6 +267,27 @@ export function Student({
     // (`talk` plays at its own pace.)
     const pace = standing || loop !== "idle" ? 1 : SEATED_PACE;
     mixer.setTime(moving ? (t + phase) * pace : phase);
+    // The held clip: blending towards in (set) or out (unset), looping.
+    const dt = Math.min(Math.max(t - held.current.last, 0), 0.1);
+    held.current.last = t;
+    if (moving) {
+      const state = held.current;
+      if (hold && state.name !== hold && state.weight < 0.01) {
+        state.name = hold;
+        state.start = t;
+        state.sample = clipSampler(model, findClip(clips, hold));
+      }
+      const goal = hold && state.name === hold ? 1 : 0;
+      const step = dt / (goal > state.weight ? HOLD_IN : HOLD_OUT);
+      state.weight = goal > state.weight ? Math.min(goal, state.weight + step) : Math.max(goal, state.weight - step);
+      if (state.weight > 0 && state.sample) {
+        const eased = state.weight * state.weight * (3 - 2 * state.weight);
+        state.sample.write((t - state.start) % state.sample.duration, eased);
+      } else if (state.weight === 0) {
+        state.name = null;
+        state.sample = null;
+      }
+    }
     // How far up from the seat, for a routine played standing (0–1).
     let rise = 0;
     if (moving) {
@@ -402,6 +437,33 @@ function findClip(clips: AnimationClip[], name: StudentClip): AnimationClip | un
 
 // How long a routine clip takes to blend in and out of the base one (s).
 const ROUTINE_FADE = 0.3;
+// How long a held clip takes to blend in, and back out to the idle (s).
+const HOLD_IN = 0.4;
+const HOLD_OUT = 1.2;
+
+// Writes a clip's pose at a time over the body's, blended by a weight (0–1):
+// only the bones it animates, their turns and (for `Body`) their place.
+function clipSampler(model: Group, clip: AnimationClip | undefined) {
+  if (!clip) return null;
+  const turns: { bone: Bone; sample: Interpolant }[] = [];
+  const moves: { bone: Bone; sample: Interpolant }[] = [];
+  for (const track of clip.tracks) {
+    const { nodeName, propertyName } = PropertyBinding.parseTrackName(track.name);
+    const bone = model.getObjectByName(nodeName) as Bone | undefined;
+    const sampled = track as typeof track & { createInterpolant: () => Interpolant };
+    if (bone && propertyName === "quaternion") turns.push({ bone, sample: sampled.createInterpolant() });
+    if (bone && propertyName === "position") moves.push({ bone, sample: sampled.createInterpolant() });
+  }
+  const turn = new Quaternion();
+  const place = new Vector3();
+  return {
+    duration: clip.duration,
+    write(time: number, weight: number) {
+      for (const { bone, sample } of turns) bone.quaternion.slerp(turn.fromArray(sample.evaluate(time) as ArrayLike<number> as number[]), weight);
+      for (const { bone, sample } of moves) bone.position.lerp(place.fromArray(sample.evaluate(time) as ArrayLike<number> as number[]), weight);
+    },
+  };
+}
 
 // A clip written over the base one's pose, by hand rather than by the mixer:
 // only the bones it animates, each turned towards the clip's rotation by how
