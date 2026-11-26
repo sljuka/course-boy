@@ -18,12 +18,12 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
+import monsterUrl from "@/assets/classroom/kenney-animated/monster.glb?url";
 import studentUrl from "@/assets/classroom/kenney-animated/student.glb?url";
 import courseBot from "@/assets/classroom/kenney-animated/skins/courseBot.png?url";
 import courseBoy from "@/assets/classroom/kenney-animated/skins/courseBoy.png?url";
 import courseGirl from "@/assets/classroom/kenney-animated/skins/courseGirl.png?url";
 import { personaNeckParts, personaParts, type Persona } from "@/components/classroom/persona-parts";
-import { RoundMonster } from "@/components/classroom/round-monster";
 import {
   envelope,
   hop,
@@ -45,24 +45,25 @@ import {
 // Each student is one of Matko's personas: an outfit texture made from
 // Kenney's (scripts/classroom-outfits.mjs) and, where the body has no such
 // shape, 3D parts on its head bone (persona-parts.ts). The course monster is
-// round, like its avatar: a body of its own (round-monster.tsx).
+// round, like its avatar: a body of its own (`monster.glb`, with its own
+// colours), on the same skeleton, so it plays the same clips.
 
 export type StudentOutfit = Persona;
 export type { StudentAction, StudentActionName } from "@/components/classroom/student-actions";
 
-type HumanoidPersona = Exclude<Persona, "course-monster">;
-const OUTFITS: Record<HumanoidPersona, string> = {
-  "course-bot": courseBot,
-  "course-boy": courseBoy,
-  "course-girl": courseGirl,
+// Each persona's body: Kenney's in an outfit texture, or the monster's own.
+type Body = { model: "monster" | "student"; outfit: string | null; height: number };
+const BODIES: Record<Persona, Body> = {
+  "course-bot": { height: 1.45, model: "student", outfit: courseBot },
+  "course-boy": { height: 1.45, model: "student", outfit: courseBoy },
+  "course-girl": { height: 1.45, model: "student", outfit: courseGirl },
+  // Short and round; its own colours.
+  "course-monster": { height: 1.2, model: "monster", outfit: null },
 };
-
-// Standing height, in the scene's units; the body is scaled to it.
-const HEIGHT = 1.45;
 
 // A persona's head reshaped, in the body's own directions (sideways, up,
 // front to back): the course bot's is wide and short, like its avatar's.
-const HEAD_SHAPE: Partial<Record<HumanoidPersona, [number, number, number]>> = {
+const HEAD_SHAPE: Partial<Record<Persona, [number, number, number]>> = {
   "course-bot": [1.15, 0.78, 1],
 };
 
@@ -107,11 +108,7 @@ export type Routine = { clip: StudentClip; every: number; first: number };
 
 export type Glance = { at: [number, number, number]; every: number; first: number };
 
-export function Student(props: Props) {
-  return props.outfit === "course-monster" ? <RoundMonster {...props} /> : <HumanoidStudent {...props} outfit={props.outfit} />;
-}
-
-function HumanoidStudent({
+export function Student({
   action,
   glance,
   liveliness,
@@ -124,26 +121,39 @@ function HumanoidStudent({
   routines,
   standing = false,
   stretched = false,
-}: Props & { outfit: HumanoidPersona }) {
-  const gltf = useLoader(GLTFLoader, studentUrl);
-  const skin = useLoader(TextureLoader, OUTFITS[outfit]);
+}: Props) {
+  const body = BODIES[outfit];
+  // Both bodies load (they're small and shared); the clips are student.glb's.
+  const [gltf, monster] = useLoader(GLTFLoader, [studentUrl, monsterUrl]);
+  // (The monster has no outfit; the boy's is loaded in its place, unused.)
+  const skin = useLoader(TextureLoader, body.outfit ?? courseBoy);
 
-  // This student's own copy of the body, in its outfit, scaled to HEIGHT.
-  const { bones, headShape, scale, model } = useMemo(() => {
-    skin.colorSpace = SRGBColorSpace;
-    // glTF's texture coordinates run top-down.
-    skin.flipY = false;
-    const copy = clone(gltf.scene) as Group;
-    const material = new MeshStandardMaterial({ map: skin, roughness: 0.85 });
+  // This student's own copy of its body, in its outfit, scaled to its height.
+  const { bones, headShape, scale, model, seatDrop, standDrop } = useMemo(() => {
+    const copy = clone((body.model === "monster" ? monster : gltf).scene) as Group;
+    let material: MeshStandardMaterial | null = null;
+    if (body.outfit) {
+      skin.colorSpace = SRGBColorSpace;
+      // glTF's texture coordinates run top-down.
+      skin.flipY = false;
+      material = new MeshStandardMaterial({ map: skin, roughness: 0.85 });
+    }
     copy.traverse((object) => {
       if (!(object as Mesh).isMesh) return;
-      (object as Mesh).material = material;
+      if (material) (object as Mesh).material = material;
       // Casts a shadow from the stage light (stage-light.tsx).
       object.castShadow = true;
     });
-    const size = new Box3().setFromObject(copy).getSize(new Vector3());
+    const box = new Box3().setFromObject(copy);
+    const size = box.getSize(new Vector3());
     const named = (name: string) => copy.getObjectByName(name) as Bone | undefined;
-    const scale = HEIGHT / size.y;
+    const scale = body.height / size.y;
+    // Seated, the hips rest a little above the seat (SEAT_LIFT); standing,
+    // the feet on the floor.
+    copy.updateMatrixWorld(true);
+    const hipsY = named("Hips")?.getWorldPosition(new Vector3()).y ?? size.y / 2;
+    const seatDrop = -hipsY * scale + SEAT_LIFT;
+    const standDrop = -box.min.y * scale;
     // The persona's parts, on the head bone so they move with it: turned and
     // scaled back so they keep the body's axes and the scene's units.
     const head = named("Head");
@@ -199,8 +209,10 @@ function HumanoidStudent({
       headShape,
       model: copy,
       scale,
+      seatDrop,
+      standDrop,
     };
-  }, [gltf, outfit, skin]);
+  }, [body, gltf, monster, outfit, skin]);
 
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
   // Where the hips rest, before the idle clip moves them.
@@ -238,12 +250,12 @@ function HumanoidStudent({
     pose(model, bones, name, progress, t, standing || legsFromClip, stretched);
     if (headShape) bones.head?.scale.copy(headShape);
     if (glance && moving) lookTowards(model, bones, glance, t);
-    if (figure.current) figure.current.position.y = (standing ? 0 : SEAT_DROP * HEIGHT) + (name === "cheer" ? hop(progress, moving) : 0);
+    if (figure.current) figure.current.position.y = (standing ? standDrop : seatDrop) + (name === "cheer" ? hop(progress, moving) : 0);
   });
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <group position={[0, standing ? 0 : SEAT_DROP * HEIGHT, 0]} ref={figure}>
+      <group position={[0, standing ? standDrop : seatDrop, 0]} ref={figure}>
         <primitive object={model} scale={scale} />
       </group>
     </group>
@@ -262,9 +274,8 @@ const STRETCH = { shinForward: 0.85, thighDrop: 0.34 };
 // How far each thigh turns out from straight ahead, seated (radians).
 const KNEES_APART = 0.18;
 
-// How far the body sinks so its hips (at about half its height, standing)
-// rest on the seat when its legs bend, as a share of its height.
-const SEAT_DROP = -0.29;
+// How far above the seat the hips rest, seated (scene units).
+const SEAT_LIFT = 0.057;
 
 
 type Bones = {

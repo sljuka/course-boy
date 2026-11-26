@@ -18,9 +18,11 @@ To change a clip, edit it there, then export `student.glb` from Blender as glTF 
 body and its skeleton selected: animations as actions, not sampled (each clip keeps only the bones
 it keys), no materials (the app puts on the outfit).
 
-The students are Matko's personas (course boy, girl and bot, as in `src/assets/course-*.png`;
-the course monster is round, a body of its own in `src/components/classroom/round-monster.tsx`),
-each an outfit texture in `skins/`:
+The students are Matko's personas (course boy, girl and bot, as in `src/assets/course-*.png`),
+each an outfit texture in `skins/`. The course monster is round like its avatar: its own body,
+`monster.glb` (made in Blender, in the same `source/student.blend`, collection "Monster"), on the
+same skeleton with shorter limbs and the shoulders at its sides; every bone keeps Kenney's rest
+orientation, so it plays the same clips from `student.glb`. Matko's own, CC0.
 
 - `courseBoy.png`, `courseGirl.png`, `courseBot.png`: made by
   `scripts/classroom-outfits.mjs` from Kenney's skater outfits in `skins/source/`

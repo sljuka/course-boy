@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 
-// What a student does now and then, and how far into it, frame by frame:
-// shared by the humanoid students (student.tsx) and the round monster
-// (round-monster.tsx).
+// What a student does now and then, and how far into it, frame by frame
+// (student.tsx).
 
 // `present`: an arm out towards the board, as if pointing at it (the presenter).
 export type StudentActionName = "cheer" | "encourage" | "present" | "wave";

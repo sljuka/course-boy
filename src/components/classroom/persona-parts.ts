@@ -13,7 +13,7 @@ import {
 // body has no such shape (the rest is its outfit texture,
 // scripts/classroom-outfits.mjs): the course girl's ponytail, the course
 // bot's antenna and ear discs. (The course monster has a body of its own,
-// round-monster.tsx.)
+// monster.glb.)
 //
 // Built in the scene's units, with +y up and +z the face's direction, from the
 // head bone's origin at the base of the head (student.tsx attaches them).
@@ -72,7 +72,7 @@ export function personaParts(persona: Persona): Group | null {
       // (personaNeckParts).
       return null;
     case "course-monster":
-      // Its own body (round-monster.tsx).
+      // Its own body (monster.glb).
       return null;
   }
 }
