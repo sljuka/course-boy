@@ -298,7 +298,7 @@ const SEATED_PACE = 0.45;
 
 // Seated and stretched: how far the thighs tip down from level, and the shins
 // reach forward from straight down (radians).
-const STRETCH = { shinForward: 0.85, thighDrop: 0.34 };
+const STRETCH = { shinForward: 0.6, thighDrop: 0.15 };
 
 // How far the ankle-to-toes bone points below level with the sole flat
 // (Kenney's rig, measured in Blender: 36.7°).
