@@ -251,7 +251,8 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       {/* The presenter, facing the audience, the board on her right. */}
       <Board position={[-0.75, STAGE_TOP, -3.35]} rotationY={0.25} />
       <Student
-        loop="stand-talk"
+        // Trying Mixamo's Talking; Matko's own is `stand-talk`.
+        loop="stand-talk-mixamo"
         moving={moving}
         outfit="course-girl"
         phase={0.6}

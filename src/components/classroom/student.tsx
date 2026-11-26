@@ -90,6 +90,7 @@ export type StudentClip =
   | "stand-idle"
   | "stand-pointing"
   | "stand-talk"
+  | "stand-talk-mixamo"
   | "talk";
 // `standing`: a seated student stands up for it (in front of the seat) and
 // sits back down at its end.
