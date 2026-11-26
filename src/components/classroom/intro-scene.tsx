@@ -47,13 +47,13 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     position: [-1.75, 0, 0.75],
     students: [
       {
-        // Now and then disapproves of what the bot says (a wagging hand,
-        // a shake of the head), and points ahead and up (student.glb).
+        // Every minute and a half, in turn: stands up and claps, then
+        // (seated) disapproves of what the bot says (student.glb).
         outfit: "course-boy",
         phase: 0,
         routines: [
-          { clip: "disapprove", every: 25, first: 4 },
-          { clip: "point", every: 60, first: 14 },
+          { clip: "clap", every: 180, first: 8, standing: true },
+          { clip: "disapprove", every: 180, first: 98 },
         ],
         x: -0.5,
       },

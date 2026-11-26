@@ -8,8 +8,9 @@ animation, kept in `source/` as `character.fbx` and `idle.fbx`.
 The app loads them packed into one file, `student.glb`: the body, its skeleton and its clips.
 
 - `idle`: Kenney's idle, moved onto the body's skeleton in Blender.
-- `point` (the course boy points ahead and up, 3 s), `disapprove` (he wags his hand and shakes his
-  head at what the bot says, 4 s) and `talk` (the course bot sits cross-legged, chatting with the
+- `point` (points ahead and up, 3 s), `disapprove` (the course boy wags his hand and shakes his
+  head at what the bot says, 4 s), `clap` (claps in front of his chest, 5 s; the app stands him
+  up for it and sits him back down) and `talk` (the course bot sits cross-legged, chatting with the
   boy, a 6 s loop): Matko's own, keyframed by hand in Blender. Mixamo clips
   served only as a reference for the timing and poses; none of their keyframes are used.
 

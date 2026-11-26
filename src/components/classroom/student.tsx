@@ -103,8 +103,10 @@ type Props = {
   routines?: Routine[];
 };
 
-export type StudentClip = "disapprove" | "idle" | "point" | "talk";
-export type Routine = { clip: StudentClip; every: number; first: number };
+export type StudentClip = "clap" | "disapprove" | "idle" | "point" | "talk";
+// `standing`: a seated student stands up for it (in front of the seat) and
+// sits back down at its end.
+export type Routine = { clip: StudentClip; every: number; first: number; standing?: boolean };
 
 export type Glance = { at: [number, number, number]; every: number; first: number };
 
@@ -242,15 +244,42 @@ export function Student({
     // (`talk` plays at its own pace.)
     const pace = standing || loop !== "idle" ? 1 : SEATED_PACE;
     mixer.setTime(moving ? (t + phase) * pace : phase);
+    // How far up from the seat, for a routine played standing (0–1).
+    let rise = 0;
+    if (moving) {
+      for (const overlay of overlays) {
+        const played = overlay.apply(t);
+        if (played === null) continue;
+        rise = played;
+        break;
+      }
+    }
     // The idle clip is a standing one: its hips bob, which seated reads as
     // the whole body pulsing on the seat. Seated, a tenth of it is kept.
-    if (!standing && restHips && bones.hips) bones.hips.position.lerpVectors(restHips, bones.hips.position, SEATED_IDLE);
-    if (moving) overlays.find((overlay) => overlay.apply(t));
+    if (!standing && restHips && bones.hips) bones.hips.position.lerpVectors(restHips, bones.hips.position, SEATED_IDLE + (1 - SEATED_IDLE) * rise);
     const { name, progress } = step(t);
+    // Standing up: the legs go from seated back towards the clip's own
+    // (standing) pose, and the body leans forward on the way up and down.
+    const legs = LEG_BONES.map((key) => bones[key]?.quaternion.clone());
     pose(model, bones, name, progress, t, standing || legsFromClip, stretched);
+    if (rise > 0) {
+      LEG_BONES.forEach((key, index) => {
+        const standingLeg = legs[index];
+        if (standingLeg) bones[key]?.quaternion.slerp(standingLeg, rise);
+      });
+      model.updateMatrixWorld(true);
+      SIDE.set(1, 0, 0).transformDirection(model.matrixWorld);
+      if (bones.spine) turnAroundWorldAxis(bones.spine, SIDE, Math.sin(Math.PI * rise) * STAND_LEAN);
+    }
     if (headShape) bones.head?.scale.copy(headShape);
     if (glance && moving) lookTowards(model, bones, glance, t);
-    if (figure.current) figure.current.position.y = (standing ? standDrop : seatDrop) + (name === "cheer" ? hop(progress, moving) : 0);
+    if (figure.current) {
+      // Up from the seat onto the floor, below it by the seat's height.
+      const upFromSeat = standDrop - (position?.[1] ?? 0);
+      const seated = standing ? standDrop : seatDrop + (upFromSeat - seatDrop) * rise;
+      figure.current.position.y = seated + (name === "cheer" ? hop(progress, moving) : 0);
+      figure.current.position.z = rise * STAND_FORWARD;
+    }
   });
 
   return (
@@ -273,6 +302,13 @@ const STRETCH = { shinForward: 0.85, thighDrop: 0.34 };
 
 // How far each thigh turns out from straight ahead, seated (radians).
 const KNEES_APART = 0.18;
+
+// Standing up from the seat: how long it takes (s), how far forward of it he
+// stands (scene units), and how far he leans forward on the way (radians).
+const STAND_SECONDS = 0.8;
+const STAND_FORWARD = 0.3;
+const STAND_LEAN = 0.35;
+const LEG_BONES = ["leftUpLeg", "leftLeg", "leftFoot", "rightUpLeg", "rightLeg", "rightFoot"] as const;
 
 // How far above the seat the hips rest, seated (scene units).
 const SEAT_LIFT = 0.057;
@@ -369,18 +405,20 @@ function clipOverlay(model: Group, clip: AnimationClip | undefined, routine: Rou
   }
   const target = new Quaternion();
   return {
-    // Writes the clip's pose if it's playing at `t`; whether it was.
-    apply(t: number): boolean {
-      if (t < routine.first) return false;
+    // Writes the clip's pose if it's playing at `t`: null if not, else how
+    // far up from the seat for a standing one (0–1, eased), else 0.
+    apply(t: number): number | null {
+      if (t < routine.first) return null;
       const time = (t - routine.first) % routine.every;
-      if (time > clip.duration) return false;
-      const fade = (x: number) => Math.min(Math.max(x / ROUTINE_FADE, 0), 1);
-      const weight = fade(time) * fade(clip.duration - time);
+      if (time > clip.duration) return null;
+      const ramp = (x: number, over: number) => Math.min(Math.max(x / over, 0), 1);
+      const weight = ramp(time, ROUTINE_FADE) * ramp(clip.duration - time, ROUTINE_FADE);
+      const up = ramp(time, STAND_SECONDS) * ramp(clip.duration - time, STAND_SECONDS);
       for (const { bone, sample } of channels) {
         target.fromArray(sample.evaluate(time) as ArrayLike<number> as number[]);
         bone.quaternion.slerp(target, weight);
       }
-      return true;
+      return routine.standing ? up * up * (3 - 2 * up) : 0;
     },
   };
 }
