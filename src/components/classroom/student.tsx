@@ -43,13 +43,14 @@ export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-mons
 export type StudentOutfit = Persona;
 export type { StudentAction, StudentActionName } from "@/components/classroom/student-actions";
 
-// Each persona's body, and the height it's scaled to (scene units).
-const BODIES: Record<Persona, { height: number; url: string }> = {
-  "course-bot": { height: 1.5, url: courseBotUrl },
-  "course-boy": { height: 1.5, url: courseBoyUrl },
-  "course-girl": { height: 1.5, url: courseGirlUrl },
+// Each persona's body, the height it's scaled to (scene units), and its
+// hands' size (the human bodies' are a little big as they come).
+const BODIES: Record<Persona, { hands: number; height: number; url: string }> = {
+  "course-bot": { hands: 0.82, height: 1.5, url: courseBotUrl },
+  "course-boy": { hands: 0.82, height: 1.5, url: courseBoyUrl },
+  "course-girl": { hands: 0.82, height: 1.5, url: courseGirlUrl },
   // Short and round.
-  "course-monster": { height: 1.2, url: courseMonsterUrl },
+  "course-monster": { hands: 1, height: 1.2, url: courseMonsterUrl },
 };
 
 type Props = {
@@ -135,6 +136,9 @@ export function Student({
     const box = new Box3().setFromObject(copy);
     const size = box.getSize(new Vector3());
     const named = (name: string) => copy.getObjectByName(name) as Bone | undefined;
+    // Smaller hands: the hand bones scaled, the fingers with them (the clips
+    // only turn bones, so this stays).
+    for (const hand of ["LeftHand", "RightHand"]) named(hand)?.scale.multiplyScalar(body.hands);
     const scale = body.height / size.y;
     // Seated, the hips rest a little above the seat (SEAT_LIFT); standing,
     // the feet on the floor.
@@ -171,7 +175,7 @@ export function Student({
       seatDrop,
       standDrop,
     };
-  }, [body.height, character]);
+  }, [body.hands, body.height, character]);
 
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
   // Where the hips rest, before the idle clip moves them.
