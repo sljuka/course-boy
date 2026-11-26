@@ -220,8 +220,8 @@ export function Student({
   // Where the hips rest, before the idle clip moves them.
   const restHips = useMemo(() => bones.hips?.position.clone() ?? null, [bones]);
   const base = useMemo(() => findClip(gltf.animations, loop), [gltf, loop]);
-  // A base clip that poses the legs seats the student itself.
-  const legsFromClip = useMemo(() => base?.tracks.some((track) => track.name.startsWith("LeftUpLeg.")) ?? false, [base]);
+  // A base clip made seated (SEATED_CLIPS) seats the student itself.
+  const legsFromClip = SEATED_CLIPS.includes(loop);
   const overlays = useMemo(
     () => (routines ?? []).flatMap((routine) => clipOverlay(model, findClip(gltf.animations, routine.clip), routine) ?? []),
     [gltf, model, routines],
@@ -302,6 +302,10 @@ const STRETCH = { shinForward: 0.85, thighDrop: 0.34 };
 
 // How far each thigh turns out from straight ahead, seated (radians).
 const KNEES_APART = 0.18;
+
+// The clips made seated, which pose the legs themselves (the idle, made
+// standing, animates them too, but the student is seated in code).
+const SEATED_CLIPS: StudentClip[] = ["talk"];
 
 // Standing up from the seat: how long it takes (s), how far forward of it he
 // stands (scene units), and how far he leans forward on the way (radians).
