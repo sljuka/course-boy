@@ -96,12 +96,13 @@ type Props = {
   // The clip it plays all along (student.glb): `idle` unless chatting
   // (`talk`). A clip that poses the legs seats them itself.
   loop?: StudentClip;
-  // A clip played now and then over the base one: first after `first`
-  // seconds, then every `every` seconds.
-  routine?: Routine;
+  // Clips played now and then over the base one: each first after `first`
+  // seconds, then every `every` seconds; one at a time (the first listed
+  // wins when two are due).
+  routines?: Routine[];
 };
 
-export type StudentClip = "idle" | "point" | "talk";
+export type StudentClip = "disapprove" | "idle" | "point" | "talk";
 export type Routine = { clip: StudentClip; every: number; first: number };
 
 export type Glance = { at: [number, number, number]; every: number; first: number };
@@ -120,7 +121,7 @@ function HumanoidStudent({
   phase = 0,
   position,
   rotationY = 0,
-  routine,
+  routines,
   standing = false,
   stretched = false,
 }: Props & { outfit: HumanoidPersona }) {
@@ -207,7 +208,10 @@ function HumanoidStudent({
   const base = useMemo(() => findClip(gltf.animations, loop), [gltf, loop]);
   // A base clip that poses the legs seats the student itself.
   const legsFromClip = useMemo(() => base?.tracks.some((track) => track.name.startsWith("LeftUpLeg.")) ?? false, [base]);
-  const overlay = useMemo(() => (routine ? clipOverlay(model, findClip(gltf.animations, routine.clip)) : null), [gltf, model, routine]);
+  const overlays = useMemo(
+    () => (routines ?? []).flatMap((routine) => clipOverlay(model, findClip(gltf.animations, routine.clip), routine) ?? []),
+    [gltf, model, routines],
+  );
   useEffect(() => {
     if (base) mixer.clipAction(base).play();
     return () => {
@@ -229,7 +233,7 @@ function HumanoidStudent({
     // The idle clip is a standing one: its hips bob, which seated reads as
     // the whole body pulsing on the seat. Seated, a tenth of it is kept.
     if (!standing && restHips && bones.hips) bones.hips.position.lerpVectors(restHips, bones.hips.position, SEATED_IDLE);
-    if (overlay && routine && moving) overlay.apply(t, routine);
+    if (moving) overlays.find((overlay) => overlay.apply(t));
     const { name, progress } = step(t);
     pose(model, bones, name, progress, t, standing || legsFromClip, stretched);
     if (headShape) bones.head?.scale.copy(headShape);
@@ -341,7 +345,7 @@ const ROUTINE_FADE = 0.3;
 // only the bones it animates, each turned towards the clip's rotation by how
 // far the routine has blended in. (The mixer would blend bones the clip
 // doesn't animate back towards the rest pose.)
-function clipOverlay(model: Group, clip: AnimationClip | undefined) {
+function clipOverlay(model: Group, clip: AnimationClip | undefined, routine: Routine) {
   if (!clip) return null;
   const channels: { bone: Bone; sample: Interpolant }[] = [];
   for (const track of clip.tracks) {
@@ -354,16 +358,18 @@ function clipOverlay(model: Group, clip: AnimationClip | undefined) {
   }
   const target = new Quaternion();
   return {
-    apply(t: number, routine: Routine) {
-      if (t < routine.first) return;
+    // Writes the clip's pose if it's playing at `t`; whether it was.
+    apply(t: number): boolean {
+      if (t < routine.first) return false;
       const time = (t - routine.first) % routine.every;
-      if (time > clip.duration) return;
+      if (time > clip.duration) return false;
       const fade = (x: number) => Math.min(Math.max(x / ROUTINE_FADE, 0), 1);
       const weight = fade(time) * fade(clip.duration - time);
       for (const { bone, sample } of channels) {
         target.fromArray(sample.evaluate(time) as ArrayLike<number> as number[]);
         bone.quaternion.slerp(target, weight);
       }
+      return true;
     },
   };
 }

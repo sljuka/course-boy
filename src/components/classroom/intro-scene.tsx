@@ -27,7 +27,7 @@ type Seated = {
   glance?: Glance;
   liveliness?: { every: number; name: StudentActionName };
   loop?: StudentClip;
-  routine?: Routine;
+  routines?: Routine[];
   outfit: StudentOutfit;
   phase: number;
   x: number;
@@ -47,11 +47,14 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     position: [-1.75, 0, 0.75],
     students: [
       {
-        // Now and then points ahead and up (student.glb's `point`).
-        liveliness: { every: 9, name: "encourage" },
+        // Now and then disapproves of what the bot says (a wagging hand,
+        // a shake of the head), and points ahead and up (student.glb).
         outfit: "course-boy",
         phase: 0,
-        routine: { clip: "point", every: 60, first: 8 },
+        routines: [
+          { clip: "disapprove", every: 25, first: 4 },
+          { clip: "point", every: 60, first: 14 },
+        ],
         x: -0.5,
       },
       // Sits cross-legged, chatting with the boy (`talk`, which seats it).
@@ -213,13 +216,13 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       {SEATS.map(({ kind, position, students, turn }) => (
         <group key={kind} position={position} rotation={[0, turn, 0]}>
           {kind === "bench" ? <Bench position={[0, 0, 0]} /> : <Couch position={[0, 0, 0]} />}
-          {students.map(({ glance, liveliness, loop, outfit, phase, routine, x }) => (
+          {students.map(({ glance, liveliness, loop, outfit, phase, routines, x }) => (
             <Student
               glance={glance}
               key={outfit}
               liveliness={liveliness}
               loop={loop}
-              routine={routine}
+              routines={routines}
               moving={moving}
               outfit={outfit}
               phase={phase}
