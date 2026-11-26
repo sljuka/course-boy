@@ -300,6 +300,10 @@ const SEATED_PACE = 0.45;
 // reach forward from straight down (radians).
 const STRETCH = { shinForward: 0.85, thighDrop: 0.34 };
 
+// How far the ankle-to-toes bone points below level with the sole flat
+// (Kenney's rig, measured in Blender: 36.7°).
+const FOOT_PITCH = 0.64;
+
 // How far each thigh turns out from straight ahead, seated (radians).
 const KNEES_APART = 0.18;
 
@@ -473,7 +477,9 @@ function pose(model: Group, bones: Bones, name: StudentActionName | null, progre
       const ahead = FORWARD.clone().multiplyScalar(Math.cos(KNEES_APART)).addScaledVector(SIDE, sign * Math.sin(KNEES_APART));
       aimBone(upLeg, leg, ahead.clone().multiplyScalar(Math.cos(thighDrop)).addScaledVector(up, -Math.sin(thighDrop)));
       aimBone(leg, foot, ahead.clone().multiplyScalar(Math.sin(shinForward)).addScaledVector(up, -Math.cos(shinForward)));
-      aimBone(foot, toes, ahead.clone().addScaledVector(up, -0.15));
+      // At rest (standing, soles flat) the ankle-to-toes bone points down by
+      // FOOT_PITCH: aimed so again, the soles rest flat on the floor.
+      aimBone(foot, toes, ahead.clone().multiplyScalar(Math.cos(FOOT_PITCH)).addScaledVector(up, -Math.sin(FOOT_PITCH)));
     }
   }
 
