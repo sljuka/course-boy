@@ -79,13 +79,9 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
   },
 ];
 
-// The presenter talks to the class on the stage (`stand-talk`), now and then
-// points (at the board, the class) and once in a while dances; timed so the
-// two never overlap.
-const PRESENTER_ROUTINES: Routine[] = [
-  { clip: "stand-pointing", every: 30, first: 8 },
-  { clip: "hip-hop-dance-1", every: 90, first: 20 },
-];
+// The presenter talks to the class on the stage and every 20 seconds dances
+// (17 s of it, so a few seconds of talk in between).
+const PRESENTER_ROUTINES: Routine[] = [{ clip: "hip-hop-dance-1", every: 20, first: 6 }];
 
 // How far towards a seat's front edge (the stage side) its students sit, in
 // its own frame, as people do.
