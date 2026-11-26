@@ -13,12 +13,13 @@ shared skeleton, the classroom's standard, so every clip plays on every body.
     chest, 5 s; the app stands a seated student up for it), `sit-crossed` (rests cross-legged,
     breathing; a 4 s loop), `talk` (cross-legged, chats, 6 s) and `stand-talk` (stands and talks to
     the class: a hand on the hip, open-handed gestures; a 6 s loop, the presenter's).
-- `clips-mixamo.glb`: clips from **Mixamo** (Adobe), moved onto the skeleton in Blender:
-  `stand-idle` (Breathing Idle, 10 s), `stand-pointing` (Pointing, 2.8 s), `hip-hop-dance-1`
-  (Tut Hip Hop Dance, 17 s) and `stand-talk-mixamo` (Talking, the second version, 5.2 s), for the presenter. **Not CC0**: under Adobe's terms, as read here,
-  Mixamo animations may be used in a project but not redistributed on their own, so they're kept
-  apart from the CC0 clips, and must not go into shared packs. Replace them with Matko's own before
-  relying on them.
+- `clips-mixamo.glb`: clips from **Mixamo** (Adobe), moved onto the skeleton in Blender, for the
+  presenter and the practice test: `stand-idle` (Breathing Idle, 10 s), `stand-pointing`
+  (Pointing, 2.8 s), `hip-hop-dance-1` (Tut Hip Hop Dance, 17 s), `breakdance-freeze`
+  (Breakdance Freeze Var 4, 5 s) and `stand-talk-mixamo` (Talking, the second version, 5.2 s).
+  **Not CC0**: under Adobe's terms, as read here, Mixamo animations may be used in a project but
+  not redistributed on their own, so they're kept apart from the CC0 clips, and must not go into
+  shared packs. Replace them with Matko's own before relying on them.
 - `source/characters.blend`: the editable source (scene "Matko characters"; one collection per
   persona, `Rig man` with the clips).
 

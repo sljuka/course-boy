@@ -7,6 +7,8 @@ import { useReduceMotion } from "@/lib/reduced-motion";
 
 const ReactionScene = lazy(() => import("@/components/classroom/reaction-scene"));
 
+const DANCES: StudentClip[] = ["hip-hop-dance-1", "breakdance-freeze"];
+
 export type ClassroomReactionKind = "idle" | "right" | "wrong";
 
 // A student beside a practice test's exercise (the 3D prototype): dances at a
@@ -25,7 +27,8 @@ export function ClassroomReaction({ attempt, reaction }: { attempt: number; reac
     () => (reaction === "idle" || dancing ? undefined : { key: attempt, name: reaction === "right" ? "cheer" : "encourage" }),
     [attempt, dancing, reaction],
   );
-  const hold: StudentClip | undefined = dancing ? "hip-hop-dance-1" : undefined;
+  // The dances in turn, one per right answer.
+  const hold: StudentClip | undefined = dancing ? DANCES[attempt % DANCES.length] : undefined;
   if (!drawable) return null;
 
   return (

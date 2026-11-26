@@ -79,9 +79,12 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
   },
 ];
 
-// The presenter talks to the class on the stage and every 20 seconds dances
-// (17 s of it, so a few seconds of talk in between).
-const PRESENTER_ROUTINES: Routine[] = [{ clip: "hip-hop-dance-1", every: 20, first: 6 }];
+// The presenter talks to the class on the stage and every 20 seconds dances,
+// the two dances in turn: the hip-hop (17 s) and the breakdance freeze (5 s).
+const PRESENTER_ROUTINES: Routine[] = [
+  { clip: "hip-hop-dance-1", every: 40, first: 6 },
+  { clip: "breakdance-freeze", every: 40, first: 26 },
+];
 
 // How far towards a seat's front edge (the stage side) its students sit, in
 // its own frame, as people do.
