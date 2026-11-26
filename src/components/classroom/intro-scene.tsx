@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type PerspectiveCamera, Spherical, Vector3 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
@@ -79,12 +79,42 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
   },
 ];
 
-// The presenter talks to the class on the stage and every 20 seconds dances,
-// the two dances in turn: the hip-hop (17 s) and the breakdance freeze (5 s).
-const PRESENTER_ROUTINES: Routine[] = [
-  { clip: "hip-hop-dance-1", every: 40, first: 6 },
-  { clip: "breakdance-freeze", every: 40, first: 26 },
+// The presenter talks to the class on the stage and now and then dances: one
+// of these at random (with its length, s), each time after 15-20 s of talk.
+const PRESENTER_DANCES: { clip: StudentClip; seconds: number }[] = [
+  { clip: "hip-hop-dance-1", seconds: 17 },
+  { clip: "breakdance-freeze", seconds: 5 },
 ];
+const TALK_BETWEEN: [number, number] = [15, 20];
+// How long before a dance's end she starts easing out of it (HOLD_OUT in
+// student.tsx), so it fades as it finishes.
+const EASE_OUT = 1.2;
+
+// The dance the presenter holds now, if any: picked at random after a random
+// stretch of talk, held for its length. None while the scene is still.
+function usePresenterDance(moving: boolean): StudentClip | undefined {
+  const [dance, setDance] = useState<StudentClip | undefined>();
+  useEffect(() => {
+    if (!moving) {
+      setDance(undefined);
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout>;
+    const talk = () => {
+      setDance(undefined);
+      const [shortest, longest] = TALK_BETWEEN;
+      timer = setTimeout(dance, (shortest + Math.random() * (longest - shortest)) * 1000);
+    };
+    const dance = () => {
+      const pick = PRESENTER_DANCES[Math.floor(Math.random() * PRESENTER_DANCES.length)];
+      setDance(pick.clip);
+      timer = setTimeout(talk, Math.max(pick.seconds - EASE_OUT, 1) * 1000);
+    };
+    talk();
+    return () => clearTimeout(timer);
+  }, [moving]);
+  return dance;
+}
 
 // How far towards a seat's front edge (the stage side) its students sit, in
 // its own frame, as people do.
@@ -235,6 +265,7 @@ function DragToTurn({ moving }: { moving: boolean }) {
 
 export default function IntroScene({ moving }: { moving: boolean }) {
   const palette = useClassroomPalette();
+  const presenterDance = usePresenterDance(moving);
 
   return (
     <Canvas
@@ -288,7 +319,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
         phase={0.6}
         position={[0.55, STAGE_TOP, -2.75]}
         rotationY={-0.2}
-        routines={PRESENTER_ROUTINES}
+        hold={presenterDance}
         standing
       />
     </Canvas>
