@@ -10,6 +10,7 @@ import {
   PropertyBinding,
   type Bone,
   type Interpolant,
+  type MeshStandardMaterial,
   type KeyframeTrack,
   type Mesh,
 } from "three";
@@ -151,8 +152,16 @@ export function Student({
   const { bones, footPitch, hipsHeight, scale, model, seatDrop, standDrop } = useMemo(() => {
     const copy = clone(character.scene) as Group;
     copy.traverse((object) => {
+      if (!(object as Mesh).isMesh) return;
       // Casts a shadow from the stage light (stage-light.tsx).
-      if ((object as Mesh).isMesh) object.castShadow = true;
+      object.castShadow = true;
+      // Matte, not glossy (smooth-shaded, the bodies' own materials shine).
+      const materials = [(object as Mesh).material].flat() as MeshStandardMaterial[];
+      for (const material of materials) {
+        if (!material.isMeshStandardMaterial) continue;
+        material.roughness = Math.max(material.roughness, MATTE);
+        material.metalness = 0;
+      }
     });
     const box = new Box3().setFromObject(copy);
     const size = box.getSize(new Vector3());
@@ -312,6 +321,9 @@ const STAND_SECONDS = 0.8;
 const STAND_FORWARD = 0.3;
 const STAND_LEAN = 0.35;
 const LEG_BONES = ["leftUpLeg", "leftLeg", "leftFoot", "rightUpLeg", "rightLeg", "rightFoot"] as const;
+
+// The least roughness a character's material has: matte.
+const MATTE = 0.85;
 
 // How far above the seat the hips rest, seated (scene units).
 const SEAT_LIFT = 0.057;
