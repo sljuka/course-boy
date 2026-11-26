@@ -249,6 +249,21 @@ export function Student({
   }, [base, mixer]);
 
   const step = useStudentAction({ action, liveliness, moving, phase });
+  // The points that mustn't go through the floor (a bone, a point along it,
+  // in the body's own units), and how far the body's surface reaches past
+  // each: the middle of the head, the hands, the toes and the heels.
+  const contacts = useMemo(() => {
+    const named = (name: string) => model.getObjectByName(name) as Bone | undefined;
+    return [
+      [named("Head"), HEAD_MIDDLE, HEAD_REACH],
+      [named("LeftHand"), 0, 0.04],
+      [named("RightHand"), 0, 0.04],
+      [named("LeftToes"), 0, 0.03],
+      [named("RightToes"), 0, 0.03],
+      [named("LeftFoot"), 0, 0.07],
+      [named("RightFoot"), 0, 0.07],
+    ] as const;
+  }, [model]);
   // The held clip (`hold`): which, from when, how far blended in (0–1), and
   // the scene time it was last updated.
   const held = useRef<{ last: number; name: StudentClip | null; sample: ReturnType<typeof clipSampler>; start: number; weight: number }>({
@@ -323,6 +338,19 @@ export function Student({
       const seated = standing ? standDrop : seatDrop + (upFromSeat - seatDrop) * rise;
       figure.current.position.y = seated + (name === "cheer" ? hop(progress, moving) : 0);
       figure.current.position.z = rise * STAND_FORWARD;
+      // Standing, nothing goes through the floor: if a pose (a dance on the
+      // floor) takes the head, a hand or a foot below it, the body is lifted
+      // by that much.
+      if (standing && figure.current.parent) {
+        figure.current.updateMatrixWorld(true);
+        const floor = figure.current.parent.getWorldPosition(FLOOR_AT).y;
+        let lowest = Infinity;
+        for (const [bone, along, reach] of contacts) {
+          if (!bone) continue;
+          lowest = Math.min(lowest, bone.localToWorld(CONTACT.set(0, along, 0)).y - reach * scale);
+        }
+        if (lowest < floor) figure.current.position.y += floor - lowest;
+      }
     }
   });
 
@@ -522,6 +550,12 @@ function clipOverlay(model: Group, clip: AnimationClip | undefined, routine: Rou
   };
 }
 const TOWARDS = new Vector3();
+const FLOOR_AT = new Vector3();
+// The middle of the head, along the head bone from its base, and how far the
+// head reaches round it (the body's units; the bodies' heads are about 0.3).
+const HEAD_MIDDLE = 0.14;
+const HEAD_REACH = 0.15;
+const CONTACT = new Vector3();
 // How long a glance lasts, and how far the head and the upper body may turn.
 const GLANCE_SECONDS = 3.2;
 const GLANCE_MAX_TURN = 1.2;

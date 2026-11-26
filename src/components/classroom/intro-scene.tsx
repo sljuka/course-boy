@@ -80,12 +80,12 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
 ];
 
 // The presenter talks to the class on the stage and now and then dances: one
-// of these at random (with its length, s), each time after 15-20 s of talk.
+// of these at random (with its length, s), each time after 5 s of talk.
 const PRESENTER_DANCES: { clip: StudentClip; seconds: number }[] = [
   { clip: "hip-hop-dance-1", seconds: 17 },
   { clip: "breakdance-freeze", seconds: 5 },
 ];
-const TALK_BETWEEN: [number, number] = [15, 20];
+const TALK_BETWEEN: [number, number] = [5, 5];
 // How long before a dance's end she starts easing out of it (HOLD_OUT in
 // student.tsx), so it fades as it finishes.
 const EASE_OUT = 1.2;

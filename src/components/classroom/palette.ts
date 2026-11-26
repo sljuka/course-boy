@@ -11,6 +11,10 @@ export type ClassroomPalette = {
   wall: string;
   wallLight: string;
   ambient: number;
+  // The wooden floor (wood-floor.ts): its boards' colour, and the seams'
+  // and grain's.
+  wood: string;
+  woodDark: string;
   // The neon sign (neon-sign.tsx): its tube's core, its glow (also its light's
   // colour), and whether it adds light to the wall (dark) or is painted over
   // it (light, where adding light would wash it out to white).
@@ -22,6 +26,8 @@ export type ClassroomPalette = {
 const LIGHT: ClassroomPalette = {
   ambient: 1.4,
   background: "#efe9e1",
+  wood: "#c9a27a",
+  woodDark: "#8a6646",
   floor: "#d9d1c6",
   neonAdditive: false,
   neonCore: "#ff7fc4",
@@ -35,6 +41,8 @@ const LIGHT: ClassroomPalette = {
 const DARK: ClassroomPalette = {
   ambient: 0.9,
   background: "#1d1b19",
+  wood: "#5b4230",
+  woodDark: "#2e2118",
   floor: "#2a2725",
   neonAdditive: true,
   neonCore: "#ffe9f6",

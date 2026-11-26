@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Shape } from "three";
 
 import type { ClassroomPalette } from "@/components/classroom/palette";
+import { useWoodTexture } from "@/components/classroom/wood-floor";
 import { Prop } from "@/components/classroom/prop";
 
 // The calm classroom around the students (the 3D prototype), from simple
@@ -72,14 +73,19 @@ function Bookcase({ position }: { position: [number, number, number] }) {
   );
 }
 
+// The floor's size (metres, each way).
+const FLOOR_METRES = 40;
+
 export function Room({ palette }: { palette: ClassroomPalette }) {
   const stage = useMemo(() => roundedRect(9, 2.6, 0.9), []);
+  const wood = useWoodTexture(palette.wood, palette.woodDark, FLOOR_METRES);
 
   return (
     <group>
       <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial color={palette.floor} roughness={0.95} />
+        <planeGeometry args={[FLOOR_METRES, FLOOR_METRES]} />
+        {/* Wooden boards (wood-floor.ts), plain if the texture can't be drawn. */}
+        <meshStandardMaterial color={wood ? "white" : palette.floor} map={wood} roughness={0.8} />
       </mesh>
 
       {/* The stage, and its glowing edge. */}
