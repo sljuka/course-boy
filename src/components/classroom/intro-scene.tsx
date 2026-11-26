@@ -120,14 +120,23 @@ const NEAR_FILM = 0.95;
 const NEAR_FROM = 0.5;
 const FULLY_NEAR = 2.2;
 
+// Zooming (the wheel or a trackpad pinch over the scene): from the full view
+// (0) to close on the stage (1), where the camera is ZOOM_CLOSEST of its
+// distance away and looks at STAGE_VIEW. ZOOM_STEP is how far one wheel notch
+// (100 px of scrolling) goes.
+const STAGE_VIEW = new Vector3(-0.1, 1.45, -3.0);
+const ZOOM_CLOSEST = 0.38;
+const ZOOM_STEP = 0.12;
+
 const smoothstep = (x: number) => {
   const clamped = Math.min(Math.max(x, 0), 1);
   return clamped * clamped * (3 - 2 * clamped);
 };
 
 // Dragging on the scene turns the camera around the class (Three's
-// OrbitControls), within limits, easing out after the drag; no zoom (the wheel
-// still scrolls the intro) and no panning. A drag is the person moving it, so
+// OrbitControls), within limits, easing out after the drag; the wheel or a
+// pinch over the scene zooms towards the stage (ours, not OrbitControls'); no
+// panning. A drag is the person moving it, so
 // it works under Reduce motion too, without the easing.
 function DragToTurn({ moving }: { moving: boolean }) {
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
@@ -139,6 +148,10 @@ function DragToTurn({ moving }: { moving: boolean }) {
   const center = useRef(new Vector3());
   const look = useRef(new Vector3());
   const offset = useRef(new Spherical());
+  // How far zoomed in (0–1): where the wheel asks for, and where the view is
+  // on its way there (eased, unless Reduce motion).
+  const zoomGoal = useRef(0);
+  const zoom = useRef(0);
 
   useEffect(() => {
     camera.filmOffset = FILM_OFFSET;
@@ -156,11 +169,21 @@ function DragToTurn({ moving }: { moving: boolean }) {
     orbit.maxPolarAngle = initial.phi + TURN_UP_DOWN;
     const onChange = () => invalidate();
     orbit.addEventListener("change", onChange);
+    // The wheel over the scene zooms instead of scrolling the page; a pinch
+    // arrives as a wheel event with ctrlKey, and zooms faster.
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const step = (-event.deltaY / 100) * ZOOM_STEP * (event.ctrlKey ? 3 : 1);
+      zoomGoal.current = Math.min(1, Math.max(0, zoomGoal.current + step));
+      invalidate();
+    };
+    element.addEventListener("wheel", onWheel, { passive: false });
     orbit.update();
     controls.current = orbit;
     invalidate();
     return () => {
       orbit.removeEventListener("change", onChange);
+      element.removeEventListener("wheel", onWheel);
       orbit.dispose();
       controls.current = null;
     };
@@ -179,20 +202,28 @@ function DragToTurn({ moving }: { moving: boolean }) {
   useFrame(() => {
     const orbit = controls.current;
     if (!orbit) return;
-    const changed = orbit.update();
+    let changed = orbit.update();
+    const gap = zoomGoal.current - zoom.current;
+    if (Math.abs(gap) > 0.001) {
+      zoom.current = moving ? zoom.current + gap * 0.2 : zoomGoal.current;
+      changed = true;
+    } else zoom.current = zoomGoal.current;
+    const zoomed = smoothstep(zoom.current);
     const turned = Math.abs(orbit.getAzimuthalAngle() - start.current.theta);
     const near = smoothstep((turned - NEAR_FROM) / (FULLY_NEAR - NEAR_FROM));
-    look.current.set(...TARGET).lerp(AUDIENCE, near);
+    look.current.set(...TARGET).lerp(AUDIENCE, near).lerp(STAGE_VIEW, zoomed);
     center.current.copy(look.current).setY(look.current.y + NEAR_RAISE * near);
     offset.current.set(
-      start.current.distance + (NEAR_DISTANCE - start.current.distance) * near,
+      (start.current.distance + (NEAR_DISTANCE - start.current.distance) * near) * (1 - (1 - ZOOM_CLOSEST) * zoomed),
       orbit.getPolarAngle(),
       orbit.getAzimuthalAngle(),
     );
     orbit.target.copy(center.current);
     camera.position.setFromSpherical(offset.current).add(center.current);
     camera.lookAt(look.current);
-    const film = FILM_OFFSET * (1 - (1 - NEAR_FILM) * near);
+    // Zoomed in, the lens shift mostly stays: the stage keeps clear of the
+    // intro's text.
+    const film = FILM_OFFSET * (1 - (1 - NEAR_FILM) * near) * (1 - 0.15 * zoomed);
     if (camera.filmOffset !== film) {
       camera.filmOffset = film;
       camera.updateProjectionMatrix();
