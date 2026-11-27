@@ -131,7 +131,7 @@ function usePresenterDance(moving: boolean): StudentClip | undefined {
 
 // How far towards a seat's front edge (the stage side) its students sit, in
 // its own frame, as people do.
-const FRONT: Record<"bench" | "couch", number> = { bench: -0.13, couch: -0.18 };
+const FRONT: Record<"bench" | "couch", number> = { bench: -0.03, couch: -0.18 };
 
 
 

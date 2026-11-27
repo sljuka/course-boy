@@ -176,6 +176,9 @@ export function Student({
       if (!(object as Mesh).isMesh) return;
       // Casts a shadow from the stage light (stage-light.tsx).
       object.castShadow = true;
+      // Never skipped as off-screen: that's judged from the standing rest
+      // pose, so posed feet (stretched out, seated) vanished close up.
+      object.frustumCulled = false;
       // Matte, not glossy (smooth-shaded, the bodies' own materials shine).
       const materials = [(object as Mesh).material].flat() as MeshStandardMaterial[];
       for (const material of materials) {
