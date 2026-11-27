@@ -73,7 +73,7 @@ const BODIES: Record<Persona, { hands: number; height: number; url: string }> = 
   classmate: { hands: 0.82, height: 1.35, url: classmateUrl },
   "original-boy": { hands: 1, height: 1.45, url: LOCAL_FILES["original-boy.gltf"] ?? "" },
   "original-girl": { hands: 1, height: 1.35, url: LOCAL_FILES["original-girl.gltf"] ?? "" },
-  "generated-girl": { hands: 1, height: 1.35, url: LOCAL_FILES["generated-girl.gltf"] ?? "" },
+  "generated-girl": { hands: 1, height: 1.45, url: LOCAL_FILES["generated-girl.gltf"] ?? "" },
 };
 
 type Props = {
