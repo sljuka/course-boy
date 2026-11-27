@@ -7,7 +7,16 @@ import { useReduceMotion } from "@/lib/reduced-motion";
 
 const ReactionScene = lazy(() => import("@/components/classroom/reaction-scene"));
 
-const DANCES: StudentClip[] = ["hip-hop-dance-2", "breakdance-freeze", "hip-hop-dance-3", "breakdance-footwork", "hip-hop-dance-1"];
+const DANCES: StudentClip[] = [
+  "hip-hop-dance-2",
+  "salsa-dance",
+  "breakdance-freeze",
+  "jazz-dance-1",
+  "hip-hop-dance-3",
+  "jazz-dance-2",
+  "breakdance-footwork",
+  "hip-hop-dance-1",
+];
 
 export type ClassroomReactionKind = "idle" | "right" | "wrong";
 

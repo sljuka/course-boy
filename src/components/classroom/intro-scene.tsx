@@ -87,6 +87,9 @@ const PRESENTER_DANCES: { clip: StudentClip; seconds: number }[] = [
   { clip: "hip-hop-dance-3", seconds: 6.4 },
   { clip: "breakdance-freeze", seconds: 5 },
   { clip: "breakdance-footwork", seconds: 3.2 },
+  { clip: "salsa-dance", seconds: 4.5 },
+  { clip: "jazz-dance-1", seconds: 5.5 },
+  { clip: "jazz-dance-2", seconds: 2.3 },
 ];
 const TALK_BETWEEN: [number, number] = [5, 5];
 // How long before a dance's end she starts easing out of it (HOLD_OUT in

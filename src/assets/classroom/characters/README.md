@@ -17,7 +17,9 @@ shared skeleton, the classroom's standard, so every clip plays on every body.
   presenter and the practice test: `stand-idle` (Breathing Idle, 10 s), `stand-pointing`
   (Pointing, 2.8 s), `hip-hop-dance-1` (Tut Hip Hop Dance, 17 s), `breakdance-freeze`
   (Breakdance Freeze Var 4, 5 s), `breakdance-footwork` (Breakdance Footwork 1, 3.2 s),
-  `hip-hop-dance-2` and `hip-hop-dance-3` (Hip Hop Dancing, two versions, 5.2 and 6.4 s) and
+  `hip-hop-dance-2` and `hip-hop-dance-3` (Hip Hop Dancing, two versions, 5.2 and 6.4 s),
+  `salsa-dance` (Salsa Dancing, 4.5 s), `jazz-dance-1` and `jazz-dance-2` (Jazz Dancing, two
+  versions, 5.5 and 2.3 s; the second's forward travel removed so it stays in place) and
   `stand-talk-mixamo` (Talking, the second version, 5.2 s).
   **Not CC0**: under Adobe's terms, as read here, Mixamo animations may be used in a project but
   not redistributed on their own, so they're kept apart from the CC0 clips, and must not go into
