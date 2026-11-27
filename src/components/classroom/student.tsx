@@ -192,10 +192,11 @@ export function Student({
       // Never skipped as off-screen: that's judged from the standing rest
       // pose, so posed feet (stretched out, seated) vanished close up.
       object.frustumCulled = false;
-      // Matte, not glossy (smooth-shaded, the bodies' own materials shine).
+      // Matte, not glossy (smooth-shaded, the bodies' own materials shine),
+      // unless a material is meant to shine: named "(glossy)" in Blender.
       const materials = [(object as Mesh).material].flat() as MeshStandardMaterial[];
       for (const material of materials) {
-        if (!material.isMeshStandardMaterial) continue;
+        if (!material.isMeshStandardMaterial || material.name.includes("(glossy)")) continue;
         material.roughness = Math.max(material.roughness, MATTE);
         material.metalness = 0;
       }
