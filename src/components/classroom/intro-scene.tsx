@@ -290,7 +290,10 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       <pointLight color={palette.stageEdge} distance={8} intensity={6} position={[0, 1.4, -2]} />
 
       <Room palette={palette} />
-      <NeonSign moving={moving} palette={palette} position={[0, 3.1, -5.1]} />
+      {/* Smaller, to the side of the board (its glow lights scale with it). */}
+      <group position={[2.4, 2.75, -5.1]} scale={0.55}>
+        <NeonSign moving={moving} palette={palette} position={[0, 0, 0]} />
+      </group>
       <StageLight />
       {SEATS.map(({ kind, position, students, turn }) => (
         <group key={kind} position={position} rotation={[0, turn, 0]}>
