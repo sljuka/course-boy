@@ -46,19 +46,15 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     kind: "bench",
     position: [-1.75, 0, 0.75],
     students: [
+      // Next to the bot, who chats with her; now and then points ahead.
       {
-        // Every minute and a half, in turn: stands up and claps, then
-        // (seated) disapproves of what the bot says (clips.glb).
-        outfit: "course-boy",
-        phase: 0,
-        routines: [
-          { clip: "clap", every: 180, first: 8, standing: true },
-          { clip: "disapprove", every: 180, first: 98 },
-        ],
+        outfit: "classmate",
+        phase: 0.7,
+        routines: [{ clip: "point", every: 45, first: 12 }],
         x: -0.5,
       },
-      // Sits cross-legged, turned to the boy, breathing (`sit-crossed`, which
-      // seats it), and now and then chats with him (`talk`).
+      // Sits cross-legged, turned to her, breathing (`sit-crossed`, which
+      // seats it), and now and then chats with her (`talk`).
       {
         loop: "sit-crossed",
         outfit: "course-bot",
@@ -73,7 +69,18 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
     kind: "couch",
     position: [1.8, 0, 0.1],
     students: [
-      { liveliness: { every: 12, name: "cheer" }, outfit: "course-monster", phase: 2.1, x: 0 },
+      { liveliness: { every: 12, name: "cheer" }, outfit: "course-monster", phase: 2.1, x: -0.45 },
+      {
+        // Every minute and a half, in turn: stands up and claps, then
+        // (seated) disapproves (clips.glb).
+        outfit: "course-boy",
+        phase: 0,
+        routines: [
+          { clip: "clap", every: 180, first: 8, standing: true },
+          { clip: "disapprove", every: 180, first: 98 },
+        ],
+        x: 0.45,
+      },
     ],
     turn: 0.4,
   },

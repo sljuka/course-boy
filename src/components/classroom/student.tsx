@@ -18,6 +18,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 import clipsMixamoUrl from "@/assets/classroom/characters/clips-mixamo.glb?url";
+import classmateUrl from "@/assets/classroom/characters/classmate.glb?url";
 import clipsUrl from "@/assets/classroom/characters/clips.glb?url";
 import courseBotUrl from "@/assets/classroom/characters/course-bot.glb?url";
 import courseBoyUrl from "@/assets/classroom/characters/course-boy.glb?url";
@@ -41,7 +42,8 @@ import {
 // here, on the skeleton's bones, each frame: sitting, and now and then a
 // wave, a nod (encouragement) or a cheer (arms up, a little hop).
 
-export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-monster";
+// The four personas, and a classmate who isn't one (she has no avatar).
+export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-monster" | "classmate";
 export type StudentOutfit = Persona;
 export type { StudentAction, StudentActionName } from "@/components/classroom/student-actions";
 
@@ -55,6 +57,9 @@ const BODIES: Record<Persona, { hands: number; height: number; url: string }> = 
   "course-girl": { hands: 0.82, height: 1.35, url: courseGirlUrl },
   // Short and round.
   "course-monster": { hands: 1, height: 1.2, url: courseMonsterUrl },
+  // A teenager like the boy and the girl (the girl's body, recoloured, with
+  // afro puffs).
+  classmate: { hands: 0.82, height: 1.35, url: classmateUrl },
 };
 
 type Props = {

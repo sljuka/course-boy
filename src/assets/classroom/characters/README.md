@@ -5,6 +5,8 @@ shared skeleton, the classroom's standard, so every clip plays on every body.
 
 - `course-boy.glb`, `course-girl.glb`, `course-bot.glb`, `course-monster.glb`: the bodies, each
   with the skeleton and its own colours (plain materials, no image textures).
+- `classmate.glb`: a classmate who isn't one of the personas, on the course girl's body (teen
+  proportions): deep brown skin, black hair in two afro puffs, a mustard top, jeans.
 - `clips.glb`: the skeleton alone with the clips. Each clip keys only the bones it moves.
   - `idle`: Quaternius' `Idle_Neutral`, moved onto the skeleton.
   - Matko's own, keyframed by hand in Blender (Mixamo clips served only as a reference for the
