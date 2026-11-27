@@ -15,6 +15,8 @@ import {
   type Mesh,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+
+import { addModelFiles, manager } from "@/components/classroom/model-files";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 import clipsMixamoUrl from "@/assets/classroom/characters/clips-mixamo.glb?url";
@@ -43,7 +45,14 @@ import {
 // wave, a nod (encouragement) or a cheer (arms up, a little hop).
 
 // The four personas, and a classmate who isn't one (she has no avatar).
-export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-monster" | "classmate";
+export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-monster" | "classmate" | Original;
+// Mixamo's own characters, for comparison, only when their files are in
+// characters/local (git-ignored: their licence doesn't let them be shared).
+export type Original = "original-boy" | "original-girl";
+const LOCAL = import.meta.glob("/src/assets/classroom/characters/local/*", { eager: true, import: "default", query: "?url" }) as Record<string, string>;
+const LOCAL_FILES = Object.fromEntries(Object.entries(LOCAL).map(([path, url]) => [path.split("/").pop() ?? path, url]));
+addModelFiles(LOCAL_FILES);
+export const ORIGINALS = (["original-boy", "original-girl"] as const).filter((name) => LOCAL_FILES[`${name}.gltf`]);
 export type StudentOutfit = Persona;
 export type { StudentAction, StudentActionName } from "@/components/classroom/student-actions";
 
@@ -60,6 +69,8 @@ const BODIES: Record<Persona, { hands: number; height: number; url: string }> = 
   // A teenager like the boy and the girl (the girl's body, recoloured, with
   // afro puffs).
   classmate: { hands: 0.82, height: 1.35, url: classmateUrl },
+  "original-boy": { hands: 1, height: 1.45, url: LOCAL_FILES["original-boy.gltf"] ?? "" },
+  "original-girl": { hands: 1, height: 1.35, url: LOCAL_FILES["original-girl.gltf"] ?? "" },
 };
 
 type Props = {
@@ -140,15 +151,17 @@ export function Student({
 }: Props) {
   const body = BODIES[outfit];
   // The clips: Matko's own (CC0) and those from Mixamo (characters/README.md).
-  const [clipFile, mixamoClipFile, character] = useLoader(GLTFLoader, [clipsUrl, clipsMixamoUrl, body.url]);
-  // Their rotations, and the body's movement (BODY_POSITION: `Body` carries
-  // the hips and the legs) as an offset from the clip file's own rest
+  const [clipFile, mixamoClipFile, character] = useLoader(GLTFLoader, [clipsUrl, clipsMixamoUrl, body.url], (loader) => {
+    loader.manager = manager;
+  });
+  // Their rotations, and the body's movement (BODY_POSITION: the hips carry
+  // everything) as an offset from the clip file's own rest
   // position; not the other positions and scales, which would force the body
   // it was made on onto this one.
   const clipMoves = useMemo(
     () =>
       [clipFile, mixamoClipFile].flatMap((file) => {
-        const rest = file.scene.getObjectByName("Body")?.position ?? new Vector3();
+        const rest = file.scene.getObjectByName("Hips")?.position ?? new Vector3();
         return file.animations.map(
           (clip) =>
             new AnimationClip(
@@ -203,7 +216,7 @@ export function Student({
     // How far the ankle-to-toes bone points below level with the soles flat
     // (the rest pose): seated, the feet are aimed so again.
     const foot = named("LeftFoot")?.getWorldPosition(new Vector3());
-    const toes = named("LeftToes")?.getWorldPosition(new Vector3());
+    const toes = named("LeftToeBase")?.getWorldPosition(new Vector3());
     const footPitch = foot && toes ? Math.atan2(foot.y - toes.y, Math.hypot(toes.x - foot.x, toes.z - foot.z)) : 0;
     return {
       bones: {
@@ -211,13 +224,13 @@ export function Student({
         hips: named("Hips"),
         leftArm: named("LeftArm"),
         leftFoot: named("LeftFoot"),
-        leftToes: named("LeftToes"),
+        leftToes: named("LeftToeBase"),
         leftForeArm: named("LeftForeArm"),
         leftLeg: named("LeftLeg"),
         leftUpLeg: named("LeftUpLeg"),
         rightArm: named("RightArm"),
         rightFoot: named("RightFoot"),
-        rightToes: named("RightToes"),
+        rightToes: named("RightToeBase"),
         rightForeArm: named("RightForeArm"),
         rightLeg: named("RightLeg"),
         rightUpLeg: named("RightUpLeg"),
@@ -235,9 +248,9 @@ export function Student({
   const mixer = useMemo(() => new AnimationMixer(model), [model]);
   // Where the hips rest, before the idle clip moves them.
   const restHips = useMemo(() => bones.hips?.position.clone() ?? null, [bones]);
-  // Where `Body` rests in this body, and the clips for it: the movement
+  // Where the hips rest in this body, and the clips for it: the movement
   // around its own rest position.
-  const restBody = useMemo(() => model.getObjectByName("Body")?.position.clone() ?? null, [model]);
+  const restBody = useMemo(() => model.getObjectByName("Hips")?.position.clone() ?? null, [model]);
   const clips = useMemo(
     () =>
       clipMoves.map(
@@ -276,8 +289,8 @@ export function Student({
       [named("Head"), HEAD_MIDDLE, HEAD_REACH],
       [named("LeftHand"), 0, 0.04],
       [named("RightHand"), 0, 0.04],
-      [named("LeftToes"), 0, 0.03],
-      [named("RightToes"), 0, 0.03],
+      [named("LeftToeBase"), 0, 0.03],
+      [named("RightToeBase"), 0, 0.03],
       [named("LeftFoot"), 0, 0.07],
       [named("RightFoot"), 0, 0.07],
     ] as const;
@@ -493,7 +506,7 @@ const HOLD_IN = 0.4;
 const HOLD_OUT = 1.2;
 
 // Writes a clip's pose at a time over the body's, blended by a weight (0–1):
-// only the bones it animates, their turns and (for `Body`) their place.
+// only the bones it animates, their turns and (for the hips) their place.
 function clipSampler(model: Group, clip: AnimationClip | undefined) {
   if (!clip) return null;
   const turns: { bone: Bone; sample: Interpolant }[] = [];
@@ -520,7 +533,7 @@ function clipSampler(model: Group, clip: AnimationClip | undefined) {
 // only the bones it animates, each turned towards the clip's rotation by how
 // far the routine has blended in. (The mixer would blend bones the clip
 // doesn't animate back towards the rest pose.)
-const BODY_POSITION = "Body.position";
+const BODY_POSITION = "Hips.position";
 
 // A copy of a position track, scaled by `scale` and then moved by `by`
 // (times `sign`).

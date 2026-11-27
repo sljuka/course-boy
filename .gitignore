@@ -25,3 +25,6 @@ dist-ssr
 *.sw?
 
 release
+
+# Classroom characters for local comparison only (Mixamo assets: never committed)
+src/assets/classroom/characters/local/

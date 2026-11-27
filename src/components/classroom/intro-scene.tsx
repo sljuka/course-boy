@@ -10,6 +10,7 @@ import { Board } from "@/components/classroom/board";
 import { BENCH_HEIGHT, Bench, Couch, Room, SEAT_HEIGHT, STAGE_TOP } from "@/components/classroom/room";
 import { StageLight } from "@/components/classroom/stage-light";
 import {
+  ORIGINALS,
   Student,
   type Glance,
   type Routine,
@@ -279,6 +280,7 @@ function DragToTurn({ moving }: { moving: boolean }) {
 export default function IntroScene({ moving }: { moving: boolean }) {
   const palette = useClassroomPalette();
   const presenterDance = usePresenterDance(moving);
+  const originalDance = usePresenterDance(moving);
 
   return (
     <Canvas
@@ -338,6 +340,19 @@ export default function IntroScene({ moving }: { moving: boolean }) {
         hold={presenterDance}
         standing
       />
+      {/* Mixamo's own characters, for comparison, if present (local only). */}
+      {ORIGINALS.map((outfit, index) => (
+        <Student
+          hold={originalDance}
+          key={outfit}
+          loop="stand-talk-mixamo"
+          moving={moving}
+          outfit={outfit}
+          phase={index * 0.9}
+          position={[0.1 + index * 0.75, 0, -0.9]}
+          standing
+        />
+      ))}
     </Canvas>
   );
 }

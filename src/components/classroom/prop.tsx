@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { useLoader } from "@react-three/fiber";
-import { Box3, Group, LoadingManager, Vector3, type Mesh } from "three";
+import { Box3, Group, Vector3, type Mesh } from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
+import { addModelFiles, manager } from "@/components/classroom/model-files";
 import benchCushionLow from "@/assets/classroom/kenney-furniture/benchCushionLow.glb?url";
 import bookcaseClosedWide from "@/assets/classroom/kenney-furniture/bookcaseClosedWide.glb?url";
 import plantSmall1 from "@/assets/classroom/kenney-furniture/plantSmall1.glb?url";
@@ -58,15 +59,7 @@ const FILES: Partial<Record<PropModel, Record<string, string>>> = {
   },
 };
 
-// One map for every model's files (their names don't collide): the loader is
-// shared between models (React Three Fiber keeps one per loader class), so a
-// map per model would be swapped out while another model still loads.
-const ALL_FILES: Record<string, string> = Object.assign({}, ...Object.values(FILES));
-const manager = new LoadingManager();
-manager.setURLModifier((url) => {
-  const path = Object.keys(ALL_FILES).find((name) => url.endsWith(name));
-  return path ? ALL_FILES[path] : url;
-});
+addModelFiles(Object.assign({}, ...Object.values(FILES)));
 
 type Props = {
   // Smooth shading over its flat faces: softens a low-poly model's edges

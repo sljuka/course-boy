@@ -31,19 +31,21 @@ shared skeleton, the classroom's standard, so every clip plays on every body.
 
 ## The skeleton
 
-Quaternius' character rig, cleaned up: in metres, Y up and facing +Z once exported, T-pose; feet
-on the legs (not an IK root), knee pole bones removed, a toe bone added (`LeftToes`, used to set
-the feet flat), every bone pointing at its child. Bone names follow Mixamo's, without its prefix:
+Mixamo's layout, so Mixamo-style clips play on it as they were made: the same bone names (without
+the `mixamorig:` prefix), hierarchy and rest directions, T-pose, in metres, facing +Z once exported.
+`Hips` is the root and carries everything (spine and legs); then `Spine` → `Spine1` → `Spine2` →
+`Neck` → `Head` → `HeadTop_End`; `LeftShoulder` → `LeftArm` → `LeftForeArm` → `LeftHand` →
+`LeftHandThumb1`–`4`, `LeftHandIndex1`–`4`, `Middle`, `Ring`, `Pinky`; `LeftUpLeg` → `LeftLeg` →
+`LeftFoot` → `LeftToeBase` → `LeftToe_End`; the same on the right. The reference armature is
+`Mixamo ref` in the Blender file.
 
-`Root` → `Body` → `Hips` → `Spine` → `Chest` → `UpperChest` → `Neck` → `Head`;
-`LeftShoulder` → `LeftArm` → `LeftForeArm` → `LeftHand` → `LeftHandIndex1`–`4`, `Middle`, `Ring`,
-`Pinky` (four each) and `LeftHandThumb1`–`3`; `Body` → `LeftUpLeg` → `LeftLeg` → `LeftFoot` →
-`LeftToes`; the same on the right.
+A body for it keeps each bone's rest direction (the clips are rotations relative to it); its joints
+sit where its body needs them (the monster's limbs are shorter; the course boy, girl and the
+classmate have teen proportions). The app scales a clip's hip movement to each body's hip height.
 
-A body for it keeps each bone's rest orientation (the clips are rotations relative to it); its
-joints may move (the monster's limbs are shorter and its shoulders at its sides; the course boy
-and girl have teen proportions: legs 14% and torso 10% shorter, shoulders 8% narrower, arms 12% shorter,
-head 12% larger). The app scales a clip's hip movement to each body's hip height.
+`local/` (git-ignored) may hold Mixamo's own characters for comparison (`original-boy.gltf`,
+`original-girl.gltf`); the classroom shows them when they're there. They can't be shared, so they
+never go into the repository.
 
 ## Sources and licences
 
