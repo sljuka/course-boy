@@ -46,13 +46,15 @@ import {
 
 // The four personas, and a classmate who isn't one (she has no avatar).
 export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-monster" | "classmate" | Original;
-// Mixamo's own characters, for comparison, only when their files are in
-// characters/local (git-ignored: their licence doesn't let them be shared).
-export type Original = "original-boy" | "original-girl";
+// Models for comparison, only when their files are in characters/local
+// (git-ignored): Mixamo's own characters (their licence doesn't let them be
+// shared), and trials generated with Hunyuan3D 2 and rigged to the shared
+// skeleton, until it's decided whether they replace the personas.
+export type Original = "original-boy" | "original-girl" | "generated-girl";
 const LOCAL = import.meta.glob("/src/assets/classroom/characters/local/*", { eager: true, import: "default", query: "?url" }) as Record<string, string>;
 const LOCAL_FILES = Object.fromEntries(Object.entries(LOCAL).map(([path, url]) => [path.split("/").pop() ?? path, url]));
 addModelFiles(LOCAL_FILES);
-export const ORIGINALS = (["original-boy", "original-girl"] as const).filter((name) => LOCAL_FILES[`${name}.gltf`]);
+export const ORIGINALS = (["generated-girl", "original-boy", "original-girl"] as const).filter((name) => LOCAL_FILES[`${name}.gltf`]);
 export type StudentOutfit = Persona;
 export type { StudentAction, StudentActionName } from "@/components/classroom/student-actions";
 
@@ -71,6 +73,7 @@ const BODIES: Record<Persona, { hands: number; height: number; url: string }> = 
   classmate: { hands: 0.82, height: 1.35, url: classmateUrl },
   "original-boy": { hands: 1, height: 1.45, url: LOCAL_FILES["original-boy.gltf"] ?? "" },
   "original-girl": { hands: 1, height: 1.35, url: LOCAL_FILES["original-girl.gltf"] ?? "" },
+  "generated-girl": { hands: 1, height: 1.35, url: LOCAL_FILES["generated-girl.gltf"] ?? "" },
 };
 
 type Props = {

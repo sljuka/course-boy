@@ -340,7 +340,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
         hold={presenterDance}
         standing
       />
-      {/* Mixamo's own characters, for comparison, if present (local only). */}
+      {/* Models for comparison, if present (local only): Mixamo's own and generated trials. */}
       {ORIGINALS.map((outfit, index) => (
         <Student
           hold={originalDance}
@@ -349,7 +349,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
           moving={moving}
           outfit={outfit}
           phase={index * 0.9}
-          position={[0.1 + index * 0.75, 0, -0.9]}
+          position={[-0.65 + index * 0.75 + (ORIGINALS[0] === "generated-girl" ? 0 : 0.75), 0, -0.9]}
           standing
         />
       ))}
