@@ -16,6 +16,7 @@ import {
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
+import { createFace, type Expression } from "@/components/classroom/face";
 import { addModelFiles, manager } from "@/components/classroom/model-files";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
@@ -109,6 +110,9 @@ type Props = {
   // Plays the held clip once, then eases back out even while it's still set
   // (the practice test: one dance per right answer).
   holdOnce?: boolean;
+  // The face's expression, on a body that has one (face.ts); without it, one
+  // that suits what the student is doing.
+  expression?: Expression;
 };
 
 export type StudentClip =
@@ -149,6 +153,7 @@ export function Student({
   routines,
   hold,
   holdOnce = false,
+  expression,
   standing = false,
   stretched = false,
 }: Props) {
@@ -310,19 +315,8 @@ export function Student({
   });
   // The figure, raised for a cheer's hop (in the scene's units).
   const figure = useRef<Group>(null);
-  // Eyes that blink: a body's meshes with a "blink" shape (morph target),
-  // made in Blender (the generated girl's eyes), and when the next blink
-  // starts (scene time).
-  const blinkers = useMemo(() => {
-    const found: { index: number; influences: number[] }[] = [];
-    model.traverse((object) => {
-      const mesh = object as Mesh;
-      const index = mesh.morphTargetDictionary?.blink;
-      if (index !== undefined && mesh.morphTargetInfluences) found.push({ index, influences: mesh.morphTargetInfluences });
-    });
-    return found;
-  }, [model]);
-  const nextBlink = useRef<number | null>(null);
+  // The face, on a body made with one (face.ts): blinks, and an expression.
+  const face = useMemo(() => createFace(model), [model]);
 
   useFrame(({ clock }) => {
     const t = moving ? clock.elapsedTime : 0;
@@ -384,11 +378,7 @@ export function Student({
       if (bones.spine) turnAroundWorldAxis(bones.spine, SIDE, Math.sin(Math.PI * rise) * STAND_LEAN);
     }
     if (glance && moving) lookTowards(model, bones, glance, t);
-    if (blinkers.length > 0) {
-      // Still (Reduce motion), the eyes stay open.
-      const closed = moving ? blink(t, nextBlink) : 0;
-      for (const { index, influences } of blinkers) influences[index] = closed;
-    }
+    face?.update(t, expression ?? expressionFor(name, hold, loop), moving);
     if (figure.current) {
       // Up from the seat onto the floor, below it by the seat's height.
       const upFromSeat = standDrop - (position?.[1] ?? 0);
@@ -443,25 +433,16 @@ const STAND_FORWARD = 0.3;
 const STAND_LEAN = 0.35;
 const LEG_BONES = ["leftUpLeg", "leftLeg", "leftFoot", "rightUpLeg", "rightLeg", "rightFoot"] as const;
 
-// A blink: how long it takes (s), and the shortest and longest wait between
-// two (s).
-const BLINK_SECONDS = 0.14;
-const BLINK_WAIT = [2, 6] as const;
-
-// How far closed the eyes are at `t` (0–1), on a blink now and then, every
-// BLINK_WAIT apart; `next` holds when the next one starts.
-function blink(t: number, next: { current: number | null }) {
-  const wait = () => BLINK_WAIT[0] + Math.random() * (BLINK_WAIT[1] - BLINK_WAIT[0]);
-  // First, and after the scene's clock started over, the first blink is a
-  // wait away.
-  if (next.current === null || next.current - t > BLINK_WAIT[1]) next.current = t + wait();
-  const since = t - next.current;
-  if (since < 0) return 0;
-  if (since > BLINK_SECONDS) {
-    next.current = t + wait();
-    return 0;
-  }
-  return Math.sin((Math.PI * since) / BLINK_SECONDS);
+// The face for what the student is doing: a grin cheering or dancing,
+// "oh" encouraging (after a wrong answer), talking while presenting or on a
+// talking clip, and otherwise a smile.
+function expressionFor(action: StudentActionName | null, hold: StudentClip | undefined, loop: StudentClip): Expression {
+  if (action === "cheer" || action === "wave") return "grin";
+  if (action === "encourage") return "oh";
+  if (action === "present") return "talk";
+  if (hold) return hold.includes("talk") ? "talk" : "grin";
+  if (loop.includes("talk")) return "talk";
+  return "smile";
 }
 
 // The least roughness a character's material has: matte.
