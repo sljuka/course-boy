@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { type PerspectiveCamera, Spherical, Vector3 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
+import type { Expression } from "@/components/classroom/face";
 import { Ticker } from "@/components/classroom/motion";
 import { useClassroomPalette } from "@/components/classroom/palette";
 import { NeonSign } from "@/components/classroom/neon-sign";
@@ -127,6 +128,22 @@ function useStageDance(moving: boolean): StudentClip | undefined {
     return () => clearTimeout(timer);
   }, [moving]);
   return dance;
+}
+
+// Between dances, the dancers with a face (face.ts) go through its
+// expressions, each for EXPRESSION_SECONDS, carrying on where they left off;
+// dancing, they grin.
+const STAGE_EXPRESSIONS: Expression[] = ["talk", "smile", "oh", "talk", "frown", "grin"];
+const EXPRESSION_SECONDS = 1.8;
+
+function useStageExpression(moving: boolean, dancing: boolean): Expression | undefined {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (!moving || dancing) return;
+    const timer = setInterval(() => setIndex((now) => (now + 1) % STAGE_EXPRESSIONS.length), EXPRESSION_SECONDS * 1000);
+    return () => clearInterval(timer);
+  }, [dancing, moving]);
+  return moving && !dancing ? STAGE_EXPRESSIONS[index] : undefined;
 }
 
 // How far apart the dancers stand on the stage, side by side.
@@ -282,6 +299,7 @@ function DragToTurn({ moving }: { moving: boolean }) {
 export default function IntroScene({ moving }: { moving: boolean }) {
   const palette = useClassroomPalette();
   const dance = useStageDance(moving);
+  const expression = useStageExpression(moving, dance !== undefined);
 
   return (
     <Canvas
@@ -333,6 +351,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
           (local only): Mixamo's own and generated trials. */}
       {ORIGINALS.map((outfit, index) => (
         <Student
+          expression={expression}
           hold={dance}
           key={outfit}
           loop="stand-talk-mixamo"
