@@ -51,7 +51,7 @@ export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-mons
 // shared), and trials generated with Hunyuan3D 2 and rigged to the shared
 // skeleton, until it's decided whether they replace the personas.
 export type Original = "original-boy" | "original-girl" | "generated-girl";
-const LOCAL = import.meta.glob("/src/assets/classroom/characters/local/*", { eager: true, import: "default", query: "?url" }) as Record<string, string>;
+const LOCAL = import.meta.glob("/src/assets/classroom/characters/local/*.{gltf,bin,jpg,png}", { eager: true, import: "default", query: "?url" }) as Record<string, string>;
 const LOCAL_FILES = Object.fromEntries(Object.entries(LOCAL).map(([path, url]) => [path.split("/").pop() ?? path, url]));
 addModelFiles(LOCAL_FILES);
 export const ORIGINALS = (["generated-girl", "original-boy", "original-girl"] as const).filter((name) => LOCAL_FILES[`${name}.gltf`]);
@@ -310,6 +310,19 @@ export function Student({
   });
   // The figure, raised for a cheer's hop (in the scene's units).
   const figure = useRef<Group>(null);
+  // Eyes that blink: a body's meshes with a "blink" shape (morph target),
+  // made in Blender (the generated girl's eyes), and when the next blink
+  // starts (scene time).
+  const blinkers = useMemo(() => {
+    const found: { index: number; influences: number[] }[] = [];
+    model.traverse((object) => {
+      const mesh = object as Mesh;
+      const index = mesh.morphTargetDictionary?.blink;
+      if (index !== undefined && mesh.morphTargetInfluences) found.push({ index, influences: mesh.morphTargetInfluences });
+    });
+    return found;
+  }, [model]);
+  const nextBlink = useRef<number | null>(null);
 
   useFrame(({ clock }) => {
     const t = moving ? clock.elapsedTime : 0;
@@ -371,6 +384,11 @@ export function Student({
       if (bones.spine) turnAroundWorldAxis(bones.spine, SIDE, Math.sin(Math.PI * rise) * STAND_LEAN);
     }
     if (glance && moving) lookTowards(model, bones, glance, t);
+    if (blinkers.length > 0) {
+      // Still (Reduce motion), the eyes stay open.
+      const closed = moving ? blink(t, nextBlink) : 0;
+      for (const { index, influences } of blinkers) influences[index] = closed;
+    }
     if (figure.current) {
       // Up from the seat onto the floor, below it by the seat's height.
       const upFromSeat = standDrop - (position?.[1] ?? 0);
@@ -424,6 +442,27 @@ const STAND_SECONDS = 0.8;
 const STAND_FORWARD = 0.3;
 const STAND_LEAN = 0.35;
 const LEG_BONES = ["leftUpLeg", "leftLeg", "leftFoot", "rightUpLeg", "rightLeg", "rightFoot"] as const;
+
+// A blink: how long it takes (s), and the shortest and longest wait between
+// two (s).
+const BLINK_SECONDS = 0.14;
+const BLINK_WAIT = [2, 6] as const;
+
+// How far closed the eyes are at `t` (0–1), on a blink now and then, every
+// BLINK_WAIT apart; `next` holds when the next one starts.
+function blink(t: number, next: { current: number | null }) {
+  const wait = () => BLINK_WAIT[0] + Math.random() * (BLINK_WAIT[1] - BLINK_WAIT[0]);
+  // First, and after the scene's clock started over, the first blink is a
+  // wait away.
+  if (next.current === null || next.current - t > BLINK_WAIT[1]) next.current = t + wait();
+  const since = t - next.current;
+  if (since < 0) return 0;
+  if (since > BLINK_SECONDS) {
+    next.current = t + wait();
+    return 0;
+  }
+  return Math.sin((Math.PI * since) / BLINK_SECONDS);
+}
 
 // The least roughness a character's material has: matte.
 const MATTE = 0.85;
