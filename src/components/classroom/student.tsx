@@ -51,11 +51,11 @@ export type Persona = "course-boy" | "course-girl" | "course-bot" | "course-mons
 // (git-ignored): Mixamo's own characters (their licence doesn't let them be
 // shared), and trials generated with Hunyuan3D 2 and rigged to the shared
 // skeleton, until it's decided whether they replace the personas.
-export type Original = "original-boy" | "original-girl" | "generated-girl";
+export type Original = "original-boy" | "original-girl" | "generated-girl" | "generated-monster";
 const LOCAL = import.meta.glob("/src/assets/classroom/characters/local/*.{gltf,bin,jpg,png}", { eager: true, import: "default", query: "?url" }) as Record<string, string>;
 const LOCAL_FILES = Object.fromEntries(Object.entries(LOCAL).map(([path, url]) => [path.split("/").pop() ?? path, url]));
 addModelFiles(LOCAL_FILES);
-export const ORIGINALS = (["generated-girl", "original-boy", "original-girl"] as const).filter((name) => LOCAL_FILES[`${name}.gltf`]);
+export const ORIGINALS = (["generated-girl", "generated-monster", "original-boy", "original-girl"] as const).filter((name) => LOCAL_FILES[`${name}.gltf`]);
 export type StudentOutfit = Persona;
 export type { StudentAction, StudentActionName } from "@/components/classroom/student-actions";
 
@@ -75,6 +75,8 @@ const BODIES: Record<Persona, { hands: number; height: number; url: string }> = 
   "original-boy": { hands: 1, height: 1.45, url: LOCAL_FILES["original-boy.gltf"] ?? "" },
   "original-girl": { hands: 1, height: 1.35, url: LOCAL_FILES["original-girl.gltf"] ?? "" },
   "generated-girl": { hands: 1, height: 1.45, url: LOCAL_FILES["generated-girl.gltf"] ?? "" },
+  // Short and round, antennae included.
+  "generated-monster": { hands: 1, height: 1.3, url: LOCAL_FILES["generated-monster.gltf"] ?? "" },
 };
 
 type Props = {
