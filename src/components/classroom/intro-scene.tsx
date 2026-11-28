@@ -6,7 +6,6 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Ticker } from "@/components/classroom/motion";
 import { useClassroomPalette } from "@/components/classroom/palette";
 import { NeonSign } from "@/components/classroom/neon-sign";
-import { Board } from "@/components/classroom/board";
 import { BENCH_HEIGHT, Bench, Couch, Room, SEAT_HEIGHT, STAGE_TOP } from "@/components/classroom/room";
 import { StageLight } from "@/components/classroom/stage-light";
 import {
@@ -19,8 +18,8 @@ import {
   type StudentOutfit,
 } from "@/components/classroom/student";
 
-// The intro's classroom (the 3D prototype): a presenter on the stage and three
-// students in a lounge's seats, seen from behind, facing her. Loaded
+// The intro's classroom (the 3D prototype): dancers on the stage and
+// students in a lounge's seats, seen from behind, facing them. Loaded
 // on its own (classroom-background.tsx), so Three.js is only downloaded where
 // a classroom is shown.
 
@@ -35,9 +34,9 @@ type Seated = {
 };
 
 
-// Matko's four personas (student.tsx): the course girl presents on the stage,
-// at a board; the course boy, bot and monster listen from their seats. Now and then one waves, nods
-// or cheers, so the class feels alive.
+// Matko's personas (student.tsx): the course boy, bot and monster and a
+// classmate watch from their seats. Now and then one waves, nods or cheers, so
+// the class feels alive.
 //
 // Laid out like a lounge, not a classroom: each seat is turned a little
 // towards the stage's middle and set at its own depth. A seat's students are
@@ -87,7 +86,7 @@ const SEATS: { kind: "bench" | "couch"; position: [number, number, number]; turn
   },
 ];
 
-// The presenter talks to the class on the stage and now and then dances: one
+// The dancers on the stage talk and now and then dance, together: one
 // of these at random (with its length, s), each time after 5 s of talk.
 const PRESENTER_DANCES: { clip: StudentClip; seconds: number }[] = [
   { clip: "hip-hop-dance-1", seconds: 17 },
@@ -104,9 +103,9 @@ const TALK_BETWEEN: [number, number] = [5, 5];
 // student.tsx), so it fades as it finishes.
 const EASE_OUT = 1.2;
 
-// The dance the presenter holds now, if any: picked at random after a random
+// The dance the dancers hold now, if any: picked at random after a random
 // stretch of talk, held for its length. None while the scene is still.
-function usePresenterDance(moving: boolean): StudentClip | undefined {
+function useStageDance(moving: boolean): StudentClip | undefined {
   const [dance, setDance] = useState<StudentClip | undefined>();
   useEffect(() => {
     if (!moving) {
@@ -130,6 +129,9 @@ function usePresenterDance(moving: boolean): StudentClip | undefined {
   return dance;
 }
 
+// How far apart the dancers stand on the stage, side by side.
+const DANCER_SPACING = 1.1;
+
 // How far towards a seat's front edge (the stage side) its students sit, in
 // its own frame, as people do.
 const FRONT: Record<"bench" | "couch", number> = { bench: -0.03, couch: -0.18 };
@@ -149,13 +151,13 @@ const TURN_SIDEWAYS = 2.6;
 const TURN_UP_DOWN = 0.18;
 // Turned further than NEAR_FROM, the camera eases in towards the audience
 // until FULLY_NEAR: it turns around them (AUDIENCE) at NEAR_DISTANCE, standing
-// on the stage beside the presenter, instead of around the whole class from
+// on the stage beside the dancers, instead of around the whole class from
 // afar, which would take it through the back wall. The lens shift (which keeps
 // the class clear of the intro's text) fades out on the way.
 const AUDIENCE = new Vector3(0, 0.85, 0.4);
 const NEAR_DISTANCE = 5.6;
 // Near, the camera turns around a point this much higher than the audience
-// and looks down at them: over the presenter's head, not beside her.
+// and looks down at them: over the dancers' heads, not beside them.
 const NEAR_RAISE = 1.6;
 // The share of the lens shift kept near, so the audience stays right of the
 // intro's text.
@@ -279,8 +281,7 @@ function DragToTurn({ moving }: { moving: boolean }) {
 
 export default function IntroScene({ moving }: { moving: boolean }) {
   const palette = useClassroomPalette();
-  const presenterDance = usePresenterDance(moving);
-  const originalDance = usePresenterDance(moving);
+  const dance = useStageDance(moving);
 
   return (
     <Canvas
@@ -302,7 +303,7 @@ export default function IntroScene({ moving }: { moving: boolean }) {
       <pointLight color={palette.stageEdge} distance={8} intensity={6} position={[0, 1.4, -2]} />
 
       <Room palette={palette} />
-      {/* Smaller, to the side of the board (its glow lights scale with it). */}
+      {/* Smaller, to the side (its glow lights scale with it). */}
       <group position={[2.4, 2.75, -5.1]} scale={0.55}>
         <NeonSign moving={moving} palette={palette} position={[0, 0, 0]} />
       </group>
@@ -327,31 +328,19 @@ export default function IntroScene({ moving }: { moving: boolean }) {
           ))}
         </group>
       ))}
-      {/* The presenter, facing the audience, the board on her right. */}
-      <Board position={[-0.75, STAGE_TOP, -3.35]} rotationY={0.25} />
-      <Student
-        // Trying Mixamo's Talking; Matko's own is `stand-talk`.
-        loop="stand-talk-mixamo"
-        moving={moving}
-        outfit="course-girl"
-        phase={0.6}
-        position={[0.55, STAGE_TOP, -2.75]}
-        rotationY={-0.2}
-        hold={presenterDance}
-        standing
-      />
-      {/* Models for comparison, if present (local only): Mixamo's own and generated
-          trials, on the stage beside the presenter (right of her, as the audience sees it). */}
+      {/* The dancers, in the middle of the stage and spaced out, facing the
+          audience: models for comparison, present only when their files are
+          (local only): Mixamo's own and generated trials. */}
       {ORIGINALS.map((outfit, index) => (
         <Student
-          hold={originalDance}
+          hold={dance}
           key={outfit}
           loop="stand-talk-mixamo"
           moving={moving}
           outfit={outfit}
           phase={index * 0.9}
-          position={[1.4 + index * 0.75, STAGE_TOP, -3.3]}
-          rotationY={-0.25}
+          position={[(index - (ORIGINALS.length - 1) / 2) * DANCER_SPACING, STAGE_TOP, -3.0]}
+          rotationY={0}
           standing
         />
       ))}
