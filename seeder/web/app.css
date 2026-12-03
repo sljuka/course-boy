@@ -130,6 +130,29 @@ form label {
   min-width: 0;
 }
 
+/* What a code is, before it's kept. */
+.preview {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.preview p {
+  margin: 0 0 0.35rem;
+}
+
+.preview-title {
+  font-weight: 600;
+}
+
+.preview .buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
 .hint,
 .empty,
 .warning {

@@ -117,13 +117,19 @@ function isFromPage(req) {
   }
 }
 
+// Lookups at once: each can wait up to 20 s for someone sharing the code.
+const MAX_LOOKUPS = 2
+
 // `state()`: { kept, recent, running, space, waiting } from the running
 // seeder (space: space.mjs's `spaceState`; waiting: codes waiting for
-// space). `setupOpen`: anyone may make the first account (see above).
-// Resolves to { close, port } once listening.
-export function startWebServer({ dataDir, host = '127.0.0.1', open = false, port, setupOpen = false, state }) {
+// space). `lookup(code)`: what a code is, before it's kept (look.mjs's
+// `lookUp`); without it the page adds codes unseen. `setupOpen`: anyone may
+// make the first account (see above). Resolves to { close, port } once
+// listening.
+export function startWebServer({ dataDir, host = '127.0.0.1', lookup = null, open = false, port, setupOpen = false, state }) {
   // address -> { failures, until }: wrong sign-ins, kept in memory.
   const failures = new Map()
+  let lookups = 0
 
   // Who the visitor is: { mode, account }. `mode`: 'open' (no sign-in
   // needed), 'signed-in', 'login', 'setup' (may make the first account) or
@@ -276,6 +282,37 @@ export function startWebServer({ dataDir, host = '127.0.0.1', open = false, port
           return
         }
         send(res, 200, { added, disk: diskOf(dataDir), kept, recent, running, space, waiting })
+        return
+      }
+
+      // What a code is, before it's kept: changes nothing, but it's a POST
+      // from the page, so another site can't make a visitor's seeder search
+      // the network.
+      if (req.method === 'POST' && url.pathname === '/api/look') {
+        if (!isFromPage(req)) {
+          send(res, 403, { error: 'forbidden' })
+          return
+        }
+        const code = codeFromInput((await readJson(req)).code)
+        if (!code) {
+          send(res, 400, { error: 'invalid' })
+          return
+        }
+        const already = readKeptList(dataDir).some((entry) => entry.code === code)
+        if (!lookup) {
+          send(res, 200, { already, code, status: 'unknown' })
+          return
+        }
+        if (lookups >= MAX_LOOKUPS) {
+          send(res, 429, { error: 'busy' })
+          return
+        }
+        lookups += 1
+        try {
+          send(res, 200, { ...(await lookup(code)), already, code })
+        } finally {
+          lookups -= 1
+        }
         return
       }
 

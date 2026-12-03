@@ -95,6 +95,49 @@ describe('the seeder web page (seeder/web.mjs)', () => {
     expect(readKeptList(dataDir)).toEqual([])
   })
 
+  it('looks a code up before it is kept, and says when it already is', async () => {
+    const asked = []
+    const lookup = async (looked) => {
+      asked.push(looked)
+      return { kind: 'course', status: 'found', title: 'A course' }
+    }
+    const { base, dataDir } = await start({ lookup })
+    expect(await (await change(base, 'look', { code: `matko://import/${code}` })).json()).toEqual({
+      already: false,
+      code,
+      kind: 'course',
+      status: 'found',
+      title: 'A course',
+    })
+    expect(asked).toEqual([code])
+    // Looking changes nothing.
+    expect(readKeptList(dataDir)).toEqual([])
+
+    await change(base, 'add', { code })
+    expect(await (await change(base, 'look', { code })).json()).toMatchObject({ already: true, status: 'found' })
+    expect((await change(base, 'look', { code: 'not a code' })).status).toBe(400)
+    // Another site can't make it search the network.
+    expect((await change(base, 'look', { code }, { Origin: 'https://evil.example' })).status).toBe(403)
+    expect(asked).toHaveLength(2)
+  })
+
+  it('looks up at most two codes at once, and says when it can’t look up at all', async () => {
+    let release
+    const waiting = new Promise((resolve) => (release = resolve))
+    const { base } = await start({ lookup: () => waiting.then(() => ({ status: 'nobody-online' })) })
+    const first = change(base, 'look', { code })
+    const second = change(base, 'look', { code })
+    // Both have reached the server before the third asks.
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(await (await change(base, 'look', { code })).json()).toEqual({ error: 'busy' })
+    release()
+    expect(await (await first).json()).toMatchObject({ status: 'nobody-online' })
+    expect((await second).status).toBe(200)
+
+    await server.close()
+    const { base: without } = await start()
+    expect(await (await change(without, 'look', { code })).json()).toEqual({ already: false, code, status: 'unknown' })
+  })
 })
 
 describe('accounts on the seeder web page (SLJ-194)', () => {

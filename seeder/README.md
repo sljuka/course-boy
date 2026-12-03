@@ -37,6 +37,12 @@ rather not use a terminal: whether it's online and the disk space left, a box to
 code or link, what it keeps (with what a channel or program keeps for it, underneath)
 and Remove, and what happened recently. In English and Serbian (Latin and Cyrillic).
 
+A pasted code is looked up first, among the people sharing it, as the app's Import does:
+the page shows what it is (course, program or channel), its title, publisher, version,
+size or number of courses, and how many are sharing it, before "Keep it". When nobody
+sharing it is online it can't be checked, and can still be kept: the seeder starts once
+someone is.
+
 ```sh
 node seeder/cli.mjs run --web 8380      # then open http://127.0.0.1:8380/
 ```

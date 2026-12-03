@@ -69,11 +69,22 @@
           <label for="code" data-text="addLabel">Course, program or channel code or link</label>
           <div class="add-row">
             <input id="code" name="code" spellcheck="false" required />
-            <button type="submit" data-text="addButton">Keep it</button>
+            <button type="submit" data-text="lookButton">Look it up</button>
           </div>
           <p class="hint" data-text="addHint"></p>
           <p class="message" id="message" role="status"></p>
         </form>
+
+        <!-- What the code is, before it's kept (kept.js). -->
+        <section class="preview" id="preview" aria-live="polite" hidden>
+          <p class="preview-title" id="preview-title"></p>
+          <p class="meta" id="preview-meta"></p>
+          <p class="hint" id="preview-note"></p>
+          <div class="buttons">
+            <button id="preview-keep" type="button"></button>
+            <button class="quiet" id="preview-cancel" type="button" data-text="cancel"></button>
+          </div>
+        </section>
 
         <section aria-labelledby="kept-heading">
           <h2 id="kept-heading" data-text="kept">Kept</h2>

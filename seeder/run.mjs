@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url'
 import protocol from '../workers/protocol.json' with { type: 'json' }
 import { startWorker } from '../workers/worker-client.mjs'
 import { readKeptList } from './kept-list.mjs'
+import { lookUp } from './look.mjs'
 import { DEFAULT_MIN_FREE, diskOf, folderSize, spaceState } from './space.mjs'
 import { wantedCodes } from './wanted.mjs'
 import { startWebServer } from './web.mjs'
@@ -263,6 +264,7 @@ export async function runSeeder({
       webServer = await startWebServer({
         ...web,
         dataDir,
+        lookup: (code) => lookUp(worker, code),
         state: () => ({ kept: keptNow, recent, running: !stopping, space, waiting: [...waiting] }),
       })
       log(`web page on http://${web.host?.includes(':') ? `[${web.host}]` : (web.host ?? '127.0.0.1')}:${webServer.port}/${web.open ? ' (open: something in front of it checks who it is)' : ''}`)

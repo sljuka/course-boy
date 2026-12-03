@@ -3,7 +3,7 @@
 // with the account bar and, for the admin, the Accounts section (account.js).
 // English and Serbian (text.js).
 import { loadAccounts, renderAccounts, whenAccountChanges } from './account.js'
-import { renderKept, startKept, stopKept } from './kept.js'
+import { renderKept, renderPreview, startKept, stopKept } from './kept.js'
 import { getJson, whenSignedOut } from './page.js'
 import { currentLanguage, setLanguage, t } from './text.js'
 
@@ -49,6 +49,7 @@ byId('language').addEventListener('change', (event) => {
   setLanguage(event.target.value)
   renderWords()
   renderKept()
+  renderPreview()
   renderAccounts()
 })
 

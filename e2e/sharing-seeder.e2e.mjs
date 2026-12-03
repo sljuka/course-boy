@@ -338,6 +338,15 @@ describe('a program on the seeder keeps the courses it lists (SLJ-194)', () => {
     seeder.stderr.on('data', (chunk) => seederLog.push(chunk.toString()))
     await expect.poll(() => seederLog.join(''), { interval: 250, timeout: 30_000 }).toContain(`web page on http://127.0.0.1:${WEB_PORT}/`)
     expect(await (await fetch(`${web}/`)).text()).toContain('Matko seeder')
+    // The page first says what the code is, found among those sharing it.
+    expect(await (await webChange('look', `matko://import/${programCode}`)).json()).toMatchObject({
+      already: false,
+      code: programCode,
+      courseCount: 1,
+      kind: 'program',
+      status: 'found',
+      title: 'E2E Seeded Program',
+    })
     expect(await (await webChange('add', `matko://import/${programCode}`)).json()).toEqual({ changed: true, code: programCode })
 
     await expect.poll(() => keptFor(programCode)?.state, { interval: 250, timeout: 60_000 }).toBe('kept')

@@ -1,5 +1,6 @@
 // What the seeder keeps (SLJ-194): the summary, the list with Remove, the box
-// to add a code, and the recent log. Polls /api/state while shown.
+// to add a code (which first shows what the code is), and the recent log.
+// Polls /api/state while shown.
 import { element, getJson, post, say as sayUnder } from './page.js'
 import { bytes, currentLanguage, shortCode, t, when } from './text.js'
 
@@ -159,24 +160,103 @@ async function removeCode(code, name) {
   await refresh()
 }
 
-async function addFromForm(event) {
+// What a code is (/api/look), shown before it's kept; null when nothing is
+// shown. A newer lookup replaces an older one still running.
+let looked = null
+let lookNumber = 0
+
+function hidePreview() {
+  looked = null
+  document.getElementById('preview').hidden = true
+}
+
+// The preview's words, from `looked`: rendered again when the language changes.
+export function renderPreview() {
+  const node = document.getElementById('preview')
+  if (!looked) {
+    node.hidden = true
+    return
+  }
+  const found = looked.status === 'found'
+  const title = found ? (looked.title ?? shortCode(looked.code)) : shortCode(looked.code)
+  const meta = found
+    ? [
+        t(`kind.${looked.kind}`),
+        looked.publisherName ? t('by', { name: looked.publisherName }) : null,
+        looked.version ? t('version', { version: looked.version }) : null,
+        looked.courseCount !== null ? t('courseCount', { count: looked.courseCount }) : null,
+        looked.bytes !== null ? t('size', { size: bytes(looked.bytes), files: looked.files ?? '?' }) : null,
+        looked.limit ? t('overLimits') : null,
+        t('peers', { count: looked.peers }),
+      ]
+    : []
+  const note =
+    looked.status === 'nobody-online' ? 'nobodyOnline' : looked.status === 'unknown' ? 'notLookedUp' : looked.kind === 'course' ? null : 'keepsListed'
+  document.getElementById('preview-title').textContent = title
+  document.getElementById('preview-meta').textContent = meta.filter(Boolean).join(' · ')
+  document.getElementById('preview-note').textContent = note ? t(note) : ''
+  document.getElementById('preview-keep').textContent = t(found ? 'addButton' : 'keepAnyway')
+  node.hidden = false
+}
+
+async function lookFromForm(event) {
   event.preventDefault()
   const input = document.getElementById('code')
+  const number = ++lookNumber
+  hidePreview()
+  say('lookingUp')
+  let answer
   try {
-    const { body, ok } = await post('api/add', { code: input.value })
+    answer = await post('api/look', { code: input.value })
+  } catch {
+    answer = null
+  }
+  if (number !== lookNumber) return
+  const body = answer?.body ?? {}
+  if (!answer?.ok) {
+    say(body.error === 'invalid' ? 'invalid' : body.error === 'busy' ? 'busy' : 'failed', true)
+    return
+  }
+  if (body.already) {
+    say('already')
+    return
+  }
+  if (body.status === 'not-matko') {
+    say('notMatko', true)
+    return
+  }
+  say('')
+  looked = body
+  renderPreview()
+  document.getElementById('preview-keep').focus()
+}
+
+async function keepLooked() {
+  if (!looked) return
+  const { code } = looked
+  hidePreview()
+  try {
+    const { body, ok } = await post('api/add', { code })
     if (!ok) {
       say(body.error === 'invalid' ? 'invalid' : 'failed', true)
       return
     }
     say(body.changed ? 'added' : 'already', false, body.code ?? null)
-    if (body.changed) input.value = ''
+    if (body.changed) document.getElementById('code').value = ''
   } catch {
     say('failed', true)
   }
   await refresh()
 }
 
-document.getElementById('add').addEventListener('submit', addFromForm)
+document.getElementById('add').addEventListener('submit', lookFromForm)
+document.getElementById('preview-keep').addEventListener('click', keepLooked)
+document.getElementById('preview-cancel').addEventListener('click', () => {
+  lookNumber += 1
+  hidePreview()
+  say('')
+  document.getElementById('code').focus()
+})
 
 // Starts polling the seeder (again), for a visitor who may use the page.
 export function startKept() {
@@ -190,5 +270,7 @@ export function stopKept() {
   clearInterval(timer)
   timer = null
   latest = null
+  lookNumber += 1
+  hidePreview()
   say('')
 }
