@@ -28,3 +28,5 @@ release
 
 # Classroom characters for local comparison only (Mixamo assets: never committed)
 src/assets/classroom/characters/local/
+# Landing scene drafts (Blender files and renders; local until the characters' rights are settled)
+src/assets/landing/local/

@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router-dom";
 
 import { ClassroomBackground } from "@/components/classroom/classroom-background";
+import { SpaceBackground } from "@/components/landing/space-background";
+import { hasSpaceScene } from "@/components/landing/space-files";
 import { Button } from "@/components/ui/button";
 import { IntroPanel } from "@/components/ui/intro-panel";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -10,7 +12,8 @@ import { useProfilesStateQuery } from "@/lib/profiles-queries";
 import { useReduceMotion } from "@/lib/reduced-motion";
 
 // Onboarding sits directly on the app frame (no page panel, toolbar or status
-// bar), over the classroom (the 3D prototype), which fills the window: its
+// bar), over the classroom (the 3D prototype), which fills the window (or the
+// space scene, the landing-scene prototype, where its local files are): its
 // content is anchored on the left with no card around it, so the whole scene
 // shows (IntroPanel). Scrolls itself if the window is too short. Inside a
 // profile it offers Switch profile below the content (SLJ-57): onboarding has
@@ -25,7 +28,7 @@ export const OnboardingLayout = () => {
 
   return (
     <main className="relative flex min-h-0 flex-1 items-center overflow-y-auto px-6 py-8 sm:px-12">
-      <ClassroomBackground />
+      {hasSpaceScene ? <SpaceBackground /> : <ClassroomBackground />}
       <IntroPanel>
         <Outlet />
         {profilesState?.active && (
