@@ -199,3 +199,99 @@ export function ringTexture(inner: number) {
     context.putImageData(image, 0, 0);
   });
 }
+
+// Callisto's surface: the most cratered in the solar system. Dark
+// grey-brown, crowded with craters of every size, their rims and the
+// freshest ones bright with ice, and one huge bullseye basin like
+// Valhalla: a pale middle in faint rings. Wrapped round a sphere (longitude
+// across, latitude down), the same every time.
+export function callistoTexture() {
+  const width = 1024;
+  const height = 512;
+  let seed = 7;
+  const random = () => {
+    const x = Math.sin(seed++ * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  return canvasTexture(width, height, (context) => {
+    // The ground: dark, a little mottled.
+    const image = context.createImageData(width, height);
+    for (let y = 0; y < height; y++) {
+      const latitude = (y / height) * Math.PI;
+      for (let x = 0; x < width; x++) {
+        const longitude = (x / width) * Math.PI * 2;
+        const px = Math.sin(latitude) * Math.cos(longitude);
+        const py = Math.cos(latitude);
+        const pz = Math.sin(latitude) * Math.sin(longitude);
+        const value =
+          0.5 +
+          0.2 * Math.sin(px * 6 + py * 4) * Math.cos(pz * 5 - py * 3) +
+          0.12 * Math.sin(px * 17 - pz * 13 + py * 11) +
+          0.08 * Math.sin(px * 41 + py * 37 - pz * 29);
+        const offset = (y * width + x) * 4;
+        image.data[offset] = 58 + 40 * value;
+        image.data[offset + 1] = 51 + 36 * value;
+        image.data[offset + 2] = 44 + 30 * value;
+        image.data[offset + 3] = 255;
+      }
+    }
+    context.putImageData(image, 0, 0);
+
+    // Drawn where it is, and again across the seam if it reaches it.
+    const wrapped = (x: number, reach: number, draw: (x: number) => void) => {
+      draw(x);
+      if (x - reach < 0) draw(x + width);
+      if (x + reach > width) draw(x - width);
+    };
+    // A round thing on the sphere, at a latitude: wider towards the poles,
+    // as the map stretches there.
+    const ellipse = (x: number, y: number, radius: number) => {
+      const latitude = (y / height - 0.5) * Math.PI;
+      const stretch = 1 / Math.max(Math.cos(latitude), 0.25);
+      context.beginPath();
+      context.ellipse(x, y, radius * stretch, radius, 0, 0, Math.PI * 2);
+    };
+
+    // The bullseye basin: a pale middle in faint rings.
+    const basin = { radius: 34, x: width * 0.3, y: height * 0.42 };
+    wrapped(basin.x, basin.radius * 5, (x) => {
+      for (let ring = 5; ring >= 1; ring--) {
+        ellipse(x, basin.y, basin.radius * ring);
+        context.strokeStyle = `rgba(190, 180, 165, ${0.05 + 0.03 * (5 - ring)})`;
+        context.lineWidth = 3;
+        context.stroke();
+      }
+      ellipse(x, basin.y, basin.radius);
+      context.fillStyle = "rgba(170, 160, 146, 0.45)";
+      context.fill();
+    });
+
+    // The craters: many small, few big (sizes in pixels, from a power law).
+    for (let index = 0; index < 2600; index++) {
+      const radius = Math.min(1.2 * (1 - random()) ** (-1 / 1.6), 26);
+      const x = random() * width;
+      const y = ((Math.asin(random() * 2 - 1) / Math.PI) + 0.5) * height;
+      const fresh = random() < 0.16;
+      wrapped(x, radius * 4, (at) => {
+        if (fresh) {
+          // Fresh: bright ice, with a soft halo of what it threw out.
+          const halo = context.createRadialGradient(at, y, 0, at, y, radius * 3);
+          halo.addColorStop(0, "rgba(235, 232, 225, 0.9)");
+          halo.addColorStop(0.3, "rgba(210, 205, 196, 0.35)");
+          halo.addColorStop(1, "rgba(210, 205, 196, 0)");
+          ellipse(at, y, radius * 3);
+          context.fillStyle = halo;
+          context.fill();
+          return;
+        }
+        // Older: a darker floor inside a pale, frosty rim.
+        ellipse(at, y, radius);
+        context.fillStyle = "rgba(30, 26, 22, 0.2)";
+        context.fill();
+        context.strokeStyle = "rgba(200, 192, 180, 0.3)";
+        context.lineWidth = Math.max(radius * 0.2, 0.6);
+        context.stroke();
+      });
+    }
+  });
+}

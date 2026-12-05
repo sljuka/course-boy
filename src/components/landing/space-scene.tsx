@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AdditiveBlending,
   BackSide,
@@ -28,8 +28,10 @@ import { addModelFiles, manager } from "@/components/classroom/model-files";
 import { Ticker } from "@/components/classroom/motion";
 import { SPACE_FILES, SPACE_LAYOUT, type SpaceLayout } from "@/components/landing/space-files";
 import { blinking, botEyes, botMoment, desk, SCREEN_GLOW } from "@/components/landing/space-bot";
+import { callistoView, drawnRadius, type SpaceView, sunFromCallisto } from "@/components/landing/space-callisto";
 import { TAP, TAP_HIT, WristHologram } from "@/components/landing/space-hologram";
 import { PlanetMoons } from "@/components/landing/space-moons";
+import { reshapeNose } from "@/components/landing/space-ship";
 import { ShootingStars } from "@/components/landing/space-shooting-stars";
 import { Stars } from "@/components/landing/space-stars";
 import {
@@ -38,6 +40,7 @@ import {
   planetTexture,
   rimTexture,
   ringTexture,
+  callistoTexture,
   rockyTexture,
   starTexture,
 } from "@/components/landing/space-textures";
@@ -241,6 +244,8 @@ function useSpaceModel() {
       if (material?.name === "ship window glass") material.emissiveIntensity = 0.25;
     });
 
+    // A smooth nose instead of the dome on the hull's square end.
+    reshapeNose(find("nose"), find("cockpit windows"), find("belly"));
     colourMonsters(find);
     find(NAMES.girlBody)?.traverse((object) => {
       const mesh = object as Mesh;
@@ -594,8 +599,9 @@ const lookingUp = (t: number) => {
 };
 
 // Everything near, and what moves in it.
-function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
+function Scene({ layout, moving, view }: { layout: SpaceLayout; moving: boolean; view: SpaceView }) {
   const { find, scene } = useSpaceModel();
+  const invalidate = useThree((state) => state.invalidate);
   const textures = useMemo(
     () => ({
       air: rimTexture("#ffd9a0", 0.82),
@@ -676,7 +682,34 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
     };
   }, [find]);
 
-  const planetPosition = parts.planet?.position ?? new Vector3();
+  // The view from Callisto (space-callisto.ts): where the planet and
+  // Callisto (the modelled moon) go instead, and how big Callisto is drawn.
+  const fromCallisto = useMemo(() => {
+    const { moon, planet } = parts;
+    if (!planet || !moon) return undefined;
+    const placed = callistoView(v(layout.camera.position), planet.position, drawnRadius(planet.object as Mesh));
+    const craters = callistoTexture();
+    return {
+      ...placed,
+      callistoScale: placed.callistoRadius / drawnRadius(moon.object as Mesh),
+      // Callisto's own cratered face, and the moon's to go back to.
+      surface: {
+        callisto: new MeshStandardMaterial({
+          emissive: "#ffffff",
+          emissiveIntensity: 0.18,
+          emissiveMap: craters,
+          map: craters,
+          roughness: 1,
+        }),
+        moon: (moon.object as Mesh).material,
+      },
+      sun: sunFromCallisto(v(layout.sun.position).distanceTo(v(layout.camera.position))),
+    };
+  }, [layout, parts]);
+  const farOff = view === "callisto" ? fromCallisto : undefined;
+  useEffect(() => invalidate(), [invalidate, view]);
+
+  const planetPosition = farOff?.planet ?? parts.planet?.position ?? new Vector3();
   const sunPosition = v(layout.sun.position);
   const temp = useMemo(
     () => ({
@@ -721,15 +754,25 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
     turn(parts.girlHead, [1, 0, 0], -glance * (0.55 + 0.04 * Math.sin(t * 1.3)));
 
     // The planet turns; the moon goes slowly round it.
+    // (From Callisto, the planet is far off, its equator tipped: seen from a
+    // little above; and the moon is Callisto, hanging nearer.)
     turn(parts.planet, [0, 1, 0], t * 0.015);
+    if (parts.planet) {
+      parts.planet.object.position.copy(planetPosition);
+      if (farOff) parts.planet.object.quaternion.premultiply(farOff.tilt);
+    }
     if (parts.moon && parts.planet) {
       temp.vector.copy(parts.moonOffset).applyAxisAngle(temp.axis.set(0, 1, 0), t * 0.004);
-      parts.moon.object.position.copy(parts.planet.object.position).add(temp.vector);
+      parts.moon.object.position.copy(farOff?.callisto ?? temp.vector.add(parts.planet.position));
+      parts.moon.object.scale.setScalar(farOff?.callistoScale ?? 1);
+      if (fromCallisto) (parts.moon.object as Mesh).material = fromCallisto.surface[farOff ? "callisto" : "moon"];
     }
 
     // The sun breathes.
     const breath = 1 + 0.05 * Math.sin(t * 0.7);
-    sunGlow.current?.scale.set(layout.sun.glowRadius * 5 * breath, layout.sun.glowRadius * 5 * breath, 1);
+    // (From Callisto, only a tight glare round a point.)
+    const glare = (farOff?.sun.glare ?? layout.sun.glowRadius * 5) * breath;
+    sunGlow.current?.scale.set(glare, glare, 1);
     if (sunLight.current) sunLight.current.intensity = 2.2 * breath;
 
     // The bright stars twinkle, each at its own pace.
@@ -823,7 +866,13 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
   return (
     <>
       <primitive object={scene} />
-      <PlanetMoons moving={moving} planet={parts.planet?.object} />
+      <PlanetMoons
+        centre={planetPosition}
+        moving={moving}
+        planet={parts.planet?.object}
+        tilt={fromCallisto?.tilt}
+        view={view}
+      />
       <WristHologram head={parts.girlHead?.object} lookingUp={lookingUp} moving={moving} wrist={parts.notepad} />
       <mesh material={hose.material} ref={hose.mesh} />
       <mesh material={tether.material} ref={tether.mesh} />
@@ -837,7 +886,8 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
         texture={textures.air}
       />
       <Glow position={sunPosition} size={layout.sun.glowRadius * 5} spriteRef={sunGlow} texture={textures.sunGlow} />
-      <Glow position={sunPosition} size={layout.sun.radius * 2.2} texture={textures.sunGlow} />
+      <Glow position={sunPosition} size={farOff?.sun.disc ?? layout.sun.radius * 2.2} texture={textures.sunGlow} />
+      {farOff && <Glow color="#fff4e0" opacity={0.7} position={sunPosition} size={farOff.sun.rays} texture={textures.star} />}
       {layout.brightStars.map((star, index) => (
         <Glow
           key={star.position.join()}
@@ -863,6 +913,19 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
 
 export default function SpaceScene({ moving }: { moving: boolean }) {
   const layout = SPACE_LAYOUT;
+  // For comparing (the prototype): V switches to the view from Callisto
+  // and back, unless typing.
+  const [view, setView] = useState<SpaceView>("near");
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.key !== "v" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (target?.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target?.tagName ?? "")) return;
+      setView((current) => (current === "near" ? "callisto" : "near"));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   if (!layout) return null;
   return (
     <Canvas
@@ -882,7 +945,7 @@ export default function SpaceScene({ moving }: { moving: boolean }) {
       <Sky />
       <Stars moving={moving} />
       <ShootingStars moving={moving} />
-      <Scene layout={layout} moving={moving} />
+      <Scene layout={layout} moving={moving} view={view} />
       <FarPlanets layout={layout} moving={moving} />
     </Canvas>
   );
