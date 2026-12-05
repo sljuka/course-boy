@@ -29,6 +29,7 @@ import { Ticker } from "@/components/classroom/motion";
 import { SPACE_FILES, SPACE_LAYOUT, type SpaceLayout } from "@/components/landing/space-files";
 import { blinking, botEyes, botMoment, desk, SCREEN_GLOW } from "@/components/landing/space-bot";
 import { TAP, TAP_HIT, WristHologram } from "@/components/landing/space-hologram";
+import { PlanetMoons } from "@/components/landing/space-moons";
 import { ShootingStars } from "@/components/landing/space-shooting-stars";
 import { Stars } from "@/components/landing/space-stars";
 import {
@@ -53,7 +54,8 @@ import {
 // away.
 //
 // What moves: she floats and writes, now and then looking up at the planet;
-// her hose sways; the planet turns, the moon goes slowly round it; the sun
+// her hose sways; the planet turns, its moons go slowly round it
+// (space-moons.tsx); the sun
 // breathes; the bright stars twinkle and now and then a shooting star
 // streaks by (space-shooting-stars.tsx);
 // two monsters toss a crumb, the others bob; the bot tilts its head; the
@@ -104,10 +106,19 @@ const NAMES = {
   sleeping: "space monster sleeping rig",
   sun: "star",
 };
-// Leftovers from the living room the export picked up, and her notepad and
+// Leftovers from the living room the export picked up; her notepad and
 // pen: she works on a wrist hologram instead (space-hologram.tsx), which
-// floats where the notepad was.
-const STRAY = ["shelf book", "mug", "notepad back", "writing", "space pen"];
+// floats where the notepad was; and the bot's legs and shoes, which only
+// the window should frame but which poke out under the ship's hull.
+const STRAY = [
+  "shelf book",
+  "mug",
+  "notepad back",
+  "writing",
+  "space pen",
+  "space course-bot Casual_Legs",
+  "space course-bot Shoes",
+];
 const NOTEPAD = "notepad";
 
 // Each monster's colours (linear, as in Blender): its body and its spots.
@@ -207,6 +218,7 @@ function useSpaceModel() {
 
     const planet = find(NAMES.planet) as Mesh | undefined;
     if (planet) {
+      planet.scale.multiplyScalar(PLANET_SCALE);
       const bands = planetTexture();
       planet.material = new MeshStandardMaterial({
         emissive: "#ffffff",
@@ -393,15 +405,19 @@ const SATURN: Parameters<typeof planetTexture>[0] = [
   [1, [190, 160, 112]],
 ];
 
+// The banded planet in front of her is drawn this much bigger than modelled
+// in Blender (its air and the moon's orbit with it).
+const PLANET_SCALE = 1.2;
+
 // The other planets, out where the view only goes when it's turned: each
 // at a turn from Blender's view (radians: sideways, to the right, and up),
 // a distance and a radius (metres). A ringed one to the right and behind, a
 // small ice giant to the left and below, and a small rocky one behind and
-// above, with a tiny moon.
+// above, with a tiny moon. Small enough to be barely there: far-off specks.
 const FAR_PLANETS = [
-  { distance: 900, kind: "ringed", radius: 40, turn: [2.1, 0.15] },
-  { distance: 520, kind: "ice", radius: 12, turn: [-1.75, -0.2] },
-  { distance: 1400, kind: "rocky", radius: 30, turn: [3.14, 0.35] },
+  { distance: 900, kind: "ringed", radius: 7, turn: [2.1, 0.15] },
+  { distance: 520, kind: "ice", radius: 2.5, turn: [-1.75, -0.2] },
+  { distance: 1400, kind: "rocky", radius: 6, turn: [3.14, 0.35] },
 ] as const;
 
 function FarPlanets({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
@@ -636,6 +652,7 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
       botEyes: botEyes(botRig),
       botHead,
       botForearm: bone(botRig, "LeftForeArm"),
+      botHand: bone(botRig, "LeftHand"),
       botNeck: bone(botRig, "Neck"),
       catchA: hold(catchA),
       catchB: hold(catchB),
@@ -646,7 +663,8 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
       girlHand: bone(girlRig, "RightHand"),
       notepad: find(NOTEPAD),
       moon: hold(moon),
-      moonOffset: moon && planet ? moon.position.clone().sub(planet.position) : new Vector3(),
+      // (Its orbit grows with the planet, so it stays clear of it.)
+      moonOffset: moon && planet ? moon.position.clone().sub(planet.position).multiplyScalar(PLANET_SCALE) : new Vector3(),
       packFitting: find(NAMES.packFitting),
       planet: hold(planet),
       ship,
@@ -765,6 +783,9 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
         .multiply(temp.quaternion.setFromAxisAngle(temp.axis.set(1, 0, 0), -0.5 * arm))
         .multiply(temp.quaternion.setFromAxisAngle(temp.axis.set(0, 0, 1), arm * 0.3 * Math.sin(t * 8)));
     }
+    // And the hand turns at the wrist (round Y) to stand upright, fingers up
+    // and spread, palm out; as modelled it flops sideways towards its head.
+    turn(parts.botHand, [0, 1, 0], 0.8 * arm);
     // Round eyes, blinking now and then; its happy arcs before and while it
     // waves.
     if (parts.botEyes) {
@@ -802,6 +823,7 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
   return (
     <>
       <primitive object={scene} />
+      <PlanetMoons moving={moving} planet={parts.planet?.object} />
       <WristHologram head={parts.girlHead?.object} lookingUp={lookingUp} moving={moving} wrist={parts.notepad} />
       <mesh material={hose.material} ref={hose.mesh} />
       <mesh material={tether.material} ref={tether.mesh} />
@@ -811,7 +833,7 @@ function Scene({ layout, moving }: { layout: SpaceLayout; moving: boolean }) {
         color="#ffffff"
         opacity={0.8}
         position={planetPosition}
-        size={(layout.atmosphereRadius * 2) / 0.82}
+        size={(layout.atmosphereRadius * 2 * PLANET_SCALE) / 0.82}
         texture={textures.air}
       />
       <Glow position={sunPosition} size={layout.sun.glowRadius * 5} spriteRef={sunGlow} texture={textures.sunGlow} />
