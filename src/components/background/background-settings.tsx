@@ -11,8 +11,9 @@ export function BackgroundSettings() {
   const [preferences, save] = useBackgroundPreferences();
   if (!window.background.isSupported) return null;
 
+  // One row of the section, the two options apart like other bordered options.
   return (
-    <>
+    <div className="flex flex-col gap-3">
       <FieldLabel htmlFor="settings-keep-sharing">
         <Field orientation="horizontal">
           <Checkbox
@@ -41,6 +42,6 @@ export function BackgroundSettings() {
           </FieldContent>
         </Field>
       </FieldLabel>
-    </>
+    </div>
   );
 }
