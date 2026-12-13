@@ -9,7 +9,7 @@ import { usePendingImportView } from "@/components/home/use-pending-import";
 import { PublishedBy } from "@/components/publishers/publisher-name";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardLink, CardTitle } from "@/components/ui/card";
 import { CoverStepNumber } from "@/components/ui/cover-banner";
 import { ListRow, ListRowActions, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
 import type { CourseListView } from "@/lib/course-list-view";
@@ -29,7 +29,8 @@ import { useAppState } from "@/lib/use-app-state";
 //   when the curator hasn't published it).
 // `isNew`: added by the program's publisher since the student last looked.
 // `view` (SLJ-64): a row ("table"), a full-width card ("list") or a small
-// card for the wrapping grid ("cards"), with the same contents.
+// card for the wrapping grid ("cards"), with the same contents. A course on
+// this device opens from anywhere on its row or card, not only its title.
 export function ProgramCourseRow({
   availability,
   course,
@@ -130,9 +131,7 @@ export function ProgramCourseRow({
                 <CoverStepNumber>{index + 1}</CoverStepNumber>
                 <CardTitle className="min-w-0 wrap-break-word">
                   {course ? (
-                    <Link to={`/courses/${course.id}`} {...newTabLink}>
-                      {title}
-                    </Link>
+                    <CardLink render={<Link to={`/courses/${course.id}`} {...newTabLink} />}>{title}</CardLink>
                   ) : (
                     title
                   )}

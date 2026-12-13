@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, BookOpen, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import { AddCourseByCode } from "@/components/programs/add-course-by-code";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { localizeProgram, type ProgramCourse, type ProgramCourseSnapshot } from 
 
 // The program's courses, in order (SLJ-32): add one of your own courses, or
 // anyone's by its code (looked up online), move it up or down, or take it out.
+// A course on this device opens from its row (leaving saves the program).
 // Each keeps a snapshot of the course's titles and descriptions, so the
 // program's page shows it before it's imported. One of your courses not
 // published yet gets its code when the program is published, if the course
@@ -73,7 +75,17 @@ export function ProgramCoursesEditor({
                 <ListRow>
                   <ListRowMeta className="w-5">{index + 1}</ListRowMeta>
                   <BookOpen aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-                  <ListRowLink render={<span />}>{title || entry.courseId}</ListRowLink>
+                  <ListRowLink
+                    render={
+                      allCourses.some((course) => course.id === entry.courseId) ? (
+                        <Link to={`/courses/${entry.courseId}`} />
+                      ) : (
+                        <span />
+                      )
+                    }
+                  >
+                    {title || entry.courseId}
+                  </ListRowLink>
                   {!entry.code && !publishedCourseIds.has(entry.courseId) && (
                     <ListRowMeta data-testid="program-course-unpublished">
                       {t("programSharing.courseNotPublished")}

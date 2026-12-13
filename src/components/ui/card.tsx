@@ -1,4 +1,6 @@
 import * as React from "react"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
@@ -15,7 +17,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        "group/card flex flex-col transition-colors has-data-[slot=card-link]:relative has-data-[slot=card-link]:hover:bg-muted/60 has-[[data-slot=card-link]:focus-visible]:ring-2 has-[[data-slot=card-link]:focus-visible]:ring-ring in-data-popup-open:has-data-[slot=card-link]:bg-muted/60 gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
         className
       )}
       {...props}
@@ -63,6 +65,23 @@ function CardTitle({
       {...props}
     />
   )
+}
+
+// A card's title as a link whose hit area stretches over the whole card, like
+// `ListRowLink` (pass `render={<Link to=… />}`). Buttons in the card need
+// `relative z-10` to stay clickable above it.
+function CardLink({ className, render, ...props }: useRender.ComponentProps<"a">) {
+  return useRender({
+    defaultTagName: "a",
+    render,
+    props: mergeProps<"a">(
+      {
+        className: cn("outline-none after:absolute after:inset-0 after:rounded-xl", className),
+      },
+      props
+    ),
+    state: { slot: "card-link" },
+  })
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
@@ -119,4 +138,5 @@ export {
   CardAction,
   CardDescription,
   CardContent,
+  CardLink,
 }
