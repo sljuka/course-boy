@@ -31,8 +31,10 @@ app). Run it when you touch `electron/`, the preload bridge, onboarding, or i18n
 
 `check:packaged` (~1 min) builds an unpacked, unsigned app into `release/` — a local
 build, not a release — and checks what only packaging can break: files the app reads from
-its own folder (`workers/`, `courses/`, `presets/`), asar staying off, and the Bare worker
-starting outside the repo, and Electron's fuses (below). Run it when you touch
+its own folder (`workers/`, `courses/`, `presets/`), asar staying off, the Bare worker
+starting outside the repo, only the build platform's native binaries shipping (the P2P
+packages bring them for every platform; `scripts/prune-prebuilds.cjs` deletes the rest after
+packing, SLJ-247), and Electron's fuses (below). Run it when you touch
 `electron-builder.json5`, dependencies, the worker, or anything read from `APP_ROOT`.
 
 Release builds have Electron's **fuses** set (`electronFuses` in `electron-builder.json5`,

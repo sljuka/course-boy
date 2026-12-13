@@ -6,6 +6,10 @@
   // read inside an asar archive, and the OS can't run the `bare` binary from one.
   "asar": false,
   "productName": "Matko",
+  // Deletes the other platforms' prebuilt native binaries from the packed app
+  // (SLJ-247): the P2P packages ship them for every platform, the app runs on
+  // the one it was built for.
+  "afterPack": "scripts/prune-prebuilds.cjs",
   // Electron's fuses (SLJ-152): switches in the Electron program itself, set
   // here when packaging, that nothing can turn back on at run time. Off: running
   // the app as plain Node (ELECTRON_RUN_AS_NODE), loading a script through

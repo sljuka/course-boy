@@ -83,6 +83,23 @@ if (shippedTests.length > 0) {
   fail(`test files shipped in workers/: ${shippedTests.join(', ')}`)
 }
 
+// Only this platform's native binaries (scripts/prune-prebuilds.cjs, SLJ-247):
+// every `prebuilds` folder holds just `<platform>-<arch>`, and some do.
+{
+  const own = `${process.platform}-${process.arch}`
+  const prebuilds = fs
+    .readdirSync(path.join(appDir, 'node_modules'), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name === 'prebuilds')
+    .map((entry) => path.join(entry.parentPath, entry.name))
+  const others = prebuilds.flatMap((dir) =>
+    fs.readdirSync(dir).filter((name) => name !== own).map((name) => path.relative(appDir, path.join(dir, name))),
+  )
+  const kept = prebuilds.filter((dir) => fs.existsSync(path.join(dir, own))).length
+  if (others.length > 0) fail(`other platforms' native binaries shipped: ${others.slice(0, 5).join(', ')}…`)
+  else if (kept === 0) fail(`no native binaries for ${own} shipped`)
+  else console.log(`✔ ships only ${own}'s native binaries (${kept} packages)`)
+}
+
 // 2. The running app: bundled course seeded, Bare worker up, and `matko://`
 // links reaching it (SLJ-8) as a launch argument and from a second launch,
 // the way Windows and Linux hand them over. The fresh profile is still at
