@@ -250,7 +250,7 @@ type UserPreferences = {
   courseIndexPanel?: ExplorerPanelPreference
   showBundledCourses?: boolean
   useProgramThemes?: boolean
-  // No animation (the classroom prototype); unset: the system's setting.
+  // No animation (the intro's space scene too); unset: the system's setting.
   reduceMotion?: boolean
   startTestsInteractive?: boolean
   showMnemonics?: boolean

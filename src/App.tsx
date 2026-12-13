@@ -13,6 +13,7 @@ import { RoleRoute } from "@/components/role-route";
 import { SidebarLayout } from "@/components/sidebar-layout";
 import { AppShell, AppShellMain } from "@/components/ui/app-shell";
 import { ImmersiveModeProvider } from "@/lib/immersive-mode";
+import { useIntroFrameDark } from "@/components/intro-scene";
 import { PublisherPasswordGate } from "@/components/identity/publisher-password-gate";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppStateProvider } from "@/lib/app-state";
@@ -142,6 +143,7 @@ const AppRoutes = () => {
 const AppFrame = () => {
   const { isLoaded, isOnboarded } = useAppState();
   const { data: profilesState } = useProfilesStateQuery();
+  const introDark = useIntroFrameDark();
 
   if (!isLoaded || !profilesState) {
     return null;
@@ -151,6 +153,9 @@ const AppFrame = () => {
 
   return (
     <AppTabsProvider key={hasTabs ? "tabs" : "no-tabs"} persist={hasTabs}>
+      {/* Over the intro's space scene the whole frame is dark, its title bar
+          and status bar too (intro-scene.ts), whatever the theme. */}
+      <div className={introDark ? "dark contents" : "contents"}>
       <AppShell>
         <AppTitleBar showTabs={hasTabs} />
         <AppShellMain>
@@ -165,6 +170,7 @@ const AppFrame = () => {
         <ReduceMotionAttribute />
         {hasTabs && <AppLinkOpener />}
       </AppShell>
+      </div>
     </AppTabsProvider>
   );
 };

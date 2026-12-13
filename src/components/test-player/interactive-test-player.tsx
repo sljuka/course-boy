@@ -3,8 +3,6 @@ import { useTranslation } from "react-i18next";
 import { exerciseSpeechLanguage } from "@/lib/exercise-speech";
 
 import { ExerciseMediaView } from "@/components/course-player/exercise-media-view";
-import { ClassroomReaction } from "@/components/classroom/classroom-reaction";
-import { useIsCompactSidePanels } from "@/hooks/use-mobile";
 import { getExerciseMedia } from "@/lib/exercise-media";
 import { ExercisePromptHeader } from "@/components/course-player/exercise-prompt-header";
 import { ExerciseSolution } from "@/components/test-player/exercise-solution";
@@ -106,17 +104,11 @@ export function InteractiveTestPlayer({
   // back to a question answered wrong earlier don't.
   const isWrongAnswer = !graded && result != null && result.isAnswered && !result.isIncomplete && !result.isCorrect;
   const shownIndexRef = useRef(currentIndex);
-  // Every answer checked on the question shown: the classroom student
-  // (the 3D prototype) reacts again, not on arriving at a question answered
-  // earlier.
-  const [checks, setChecks] = useState(0);
   useEffect(() => {
     const isSameQuestion = shownIndexRef.current === currentIndex;
     shownIndexRef.current = currentIndex;
     if (isWrongAnswer && isSameQuestion) shake(answerContainerRef.current);
-    if (hasSubmitted && isSameQuestion) setChecks((count) => count + 1);
-  }, [currentIndex, hasSubmitted, isWrongAnswer, result]);
-  const isCompactSidePanels = useIsCompactSidePanels();
+  }, [currentIndex, isWrongAnswer, result]);
 
   function handlePrimaryAction() {
     // Enter too, not only the (disabled) button: after a wrong answer a
@@ -319,16 +311,6 @@ export function InteractiveTestPlayer({
               : t("courseDetails.checkAnswer")}
         </Button>
       </div>
-      {/* Beside the card, in a practice test only (a graded one says
-          nothing until the end), where the window has room for it. */}
-      {!graded && !isCompactSidePanels && (
-        <div className="absolute top-1/2 left-full -translate-y-1/2">
-          <ClassroomReaction
-            attempt={checks}
-            reaction={hasSubmitted ? (result.isCorrect ? "right" : isWrongAnswer ? "wrong" : "idle") : "idle"}
-          />
-        </div>
-      )}
     </form>
   );
 }

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 
-import { canDraw3d, useWindowVisible } from "@/components/classroom/support";
+import { canDraw3d, useWindowVisible } from "@/components/landing/space-support";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useReduceMotion } from "@/lib/reduced-motion";
 

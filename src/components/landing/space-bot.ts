@@ -9,7 +9,11 @@ import { BoxGeometry, Mesh, MeshBasicMaterial, type Object3D, PointLight, Proper
 // the happy arcs (a material of its head) and round eyes (their own mesh,
 // with a "blink" shape).
 const ARC_EYES = "course-bot Eye";
-const ROUND_EYES = "space course-bot round eyes";
+// Named for the space scene's copy of the bot, or for course-bot.glb's once
+// they're modelled there.
+const ROUND_EYES = ["space course-bot round eyes", "course-bot round eyes"].map((name) =>
+  PropertyBinding.sanitizeNodeName(name),
+);
 // A blink: how long it takes (s), and the shortest and longest wait between
 // two (s).
 const BLINK_SECONDS = 0.16;
@@ -25,7 +29,7 @@ export function botEyes(rig: Object3D | undefined) {
     const mesh = object as Mesh;
     if (!mesh.isMesh) return;
     // (The round eyes share the arcs' material: told apart by name.)
-    if (mesh.name === PropertyBinding.sanitizeNodeName(ROUND_EYES)) round = mesh;
+    if (ROUND_EYES.includes(mesh.name)) round = mesh;
     else if (!Array.isArray(mesh.material) && mesh.material.name === ARC_EYES) arcs = mesh;
   });
   if (!arcs || !round) return undefined;
@@ -54,15 +58,14 @@ export function blinking(t: number) {
 // from when it stops working):
 // - looks up from its laptop, with its round eyes, and looks out a while;
 // - its eyes turn to happy arcs;
-// - it raises its arm and waves;
-// - lowers its arm, its eyes go round again, and it looks back down to
-//   work.
+// - it waves: raises its arm, waves and lowers it again (the "bot wave"
+//   clip, made in Blender, which starts here);
+// - its eyes go round again, and it looks back down to work.
 const WORK = 14;
 const STEPS = {
   lookUp: [0, 0.8],
   happy: [2.8, 6.9],
-  armUp: [3.0, 3.6],
-  armDown: [6.2, 6.8],
+  wave: 3.0,
   lookDown: [7.0, 7.8],
 } as const;
 const SEQUENCE = STEPS.lookDown[1];
@@ -72,13 +75,14 @@ const ease = (x: number) => {
 };
 const between = (since: number, [from, to]: readonly [number, number]) => ease((since - from) / (to - from));
 
-// Where the bot is in its rhythm at time t: how far its head is up and its
-// arm raised (0–1, eased), and whether its eyes are the happy arcs.
+// Where the bot is in its rhythm at time t: how far its head is up (0–1,
+// eased), whether its eyes are the happy arcs, and how far into its wave it
+// is (seconds; before it, negative).
 export function botMoment(t: number) {
   const since = (t % (WORK + SEQUENCE)) - WORK;
-  if (since < 0) return { arm: 0, happy: false, look: 0 };
+  if (since < 0) return { happy: false, look: 0, wave: -1 };
   return {
-    arm: between(since, STEPS.armUp) - between(since, STEPS.armDown),
+    wave: since - STEPS.wave,
     happy: since >= STEPS.happy[0] && since < STEPS.happy[1],
     look: between(since, STEPS.lookUp) - between(since, STEPS.lookDown),
   };

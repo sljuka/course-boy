@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 // The intro screens' content (the profile picker and onboarding), anchored on
-// the left over the classroom scene instead of in a card, so the whole scene
+// the left over the space scene instead of in a card, so the whole scene
 // shows. No surface of its own: a fade from the page's background, strongest
 // behind the text and gone by the middle of the window, keeps the text
 // readable over whatever moves behind it. The fade fills the height of the

@@ -114,5 +114,5 @@ npm run build        # production build
 
 Matko is licensed under [AGPL-3.0-or-later](LICENSE).
 
-The classroom's students are from [Kenney](https://kenney.nl)'s Animated Characters, released into
-the public domain (CC0); see `src/assets/classroom/kenney-animated/`.
+The intro's bot is built on [Quaternius](https://quaternius.com)' Hoodie Character, released into
+the public domain (CC0); see `src/assets/landing/bot/`.

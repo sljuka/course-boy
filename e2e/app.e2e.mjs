@@ -52,12 +52,18 @@ describe('launch', () => {
     expect(childCount).toBeGreaterThan(0)
   })
 
-  // The classroom (the 3D prototype) behind the intro's card: drawn, and
-  // stopped and started by the corner button, which is Reduce motion, saved
-  // in the profile's preferences.
-  it('shows the classroom behind the intro, and its button stops and plays it', async () => {
+  // The space scene (the landing-scene prototype) behind the intro's card,
+  // where its git-ignored files are: drawn, and stopped and started by the
+  // corner button, which is Reduce motion, saved in the profile's
+  // preferences. Without its files there's no scene and no button.
+  it('shows the space scene behind the intro, and its button stops and plays it', async () => {
     const { page } = harness
-    const background = page.locator('[data-testid="classroom-background"]')
+    const background = page.locator('[data-testid="space-background"]')
+    const toggle = page.locator('[data-testid="intro-motion-toggle"]')
+    if ((await background.count()) === 0) {
+      expect(await toggle.count()).toBe(0)
+      return
+    }
     await background.locator('canvas').waitFor({ timeout: 20_000 })
     // Drawn: a screenshot of it holds many colors. (A WebGL canvas can't be
     // read back by the page itself once shown, so the screenshot is decoded
@@ -80,7 +86,6 @@ describe('launch', () => {
     }, shot)
     expect(colors).toBeGreaterThan(8)
 
-    const toggle = page.locator('[data-testid="classroom-motion-toggle"]')
     const startedStill = (await background.getAttribute('data-motion')) === 'still'
     await toggle.click()
     await page.waitForFunction((still) => document.documentElement.hasAttribute('data-reduce-motion') === !still, startedStill)
@@ -861,17 +866,10 @@ describe('learner flow: attend a course and complete its test', () => {
     expect(answerIdx).toBeGreaterThanOrEqual(0)
     expect(await fillIndex(harness.page, answerIdx, '7')).toBe('OK')
 
-    // The classroom student beside a practice test (the 3D prototype), where
-    // the window is wide enough for it: waiting, then cheering.
-    const reaction = harness.page.locator('[data-testid="classroom-reaction"]')
-    const wide = await harness.page.evaluate(() => window.innerWidth >= 1280)
-    if (wide) expect(await reaction.getAttribute('data-reaction')).toBe('idle')
-
     // Tests open in interactive mode (SLJ-132): a right answer turns
     // "Check answer" into "Continue".
     expect(await clickText(harness.page, 'Check answer')).toContain('OK')
     await harness.page.getByRole('button', { name: 'Continue' }).waitFor({ timeout: 15_000 })
-    if (wide) expect(await reaction.getAttribute('data-reaction')).toBe('right')
 
     // The practice test's card (SLJ-135 follow-up): a pep talk, the run's
     // longest streak and first-try score; no "New best" on a first attempt.
@@ -940,7 +938,7 @@ describe('learner flow: attend a course and complete its test', () => {
     const setting = page.getByRole('checkbox', { name: /Start tests in interactive mode/ })
     await setting.waitFor({ timeout: 15_000 })
 
-    // Reduce motion (the classroom prototype) is here too, and saved.
+    // Reduce motion (the intro's space scene) is here too, and saved.
     const reduceMotion = page.locator('[data-testid="settings-reduce-motion"]')
     const reducing = (await reduceMotion.getAttribute('aria-checked')) === 'true'
     await reduceMotion.click()

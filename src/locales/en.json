@@ -702,7 +702,7 @@
       "useProgramThemes": "Use program colors",
       "useProgramThemesDescription": "Programs can recolor the app with their own theme on their page and in their courses. Turn this off to keep your own colors everywhere.",
       "reduceMotion": "Reduce motion",
-      "reduceMotionDescription": "No animation: the classroom stands still and nothing moves on its own. Unless you change it here, Matko follows your computer’s own setting.",
+      "reduceMotionDescription": "No animation: the scene behind the welcome screens stands still and nothing moves on its own. Unless you change it here, Matko follows your computer’s own setting.",
       "startTestsInteractive": "Start tests in interactive mode",
       "startTestsInteractiveDescription": "Tests open one question at a time. Turn this off to open them as one page you can print.",
       "soundEffects": "Sound effects",
@@ -2255,8 +2255,106 @@
   "slashMenu": {
     "courseGroup": "Course"
   },
-  "classroom": {
+  "introScene": {
     "stopMotion": "Stop the animation",
     "startMotion": "Play the animation"
+  },
+  "spaceScene": {
+    "bodies": {
+      "sun": {
+        "name": "The Sun",
+        "type": "Star (yellow dwarf)",
+        "about": "It holds 99.8% of the solar system's mass; over a million Earths would fit inside it."
+      },
+      "mercury": {
+        "name": "Mercury",
+        "type": "Planet (rocky)",
+        "atmosphere": "Almost none: traces of sodium and oxygen",
+        "about": "The smallest planet and the closest to the Sun; from here it's almost lost in the Sun's glare."
+      },
+      "venus": {
+        "name": "Venus",
+        "type": "Planet (rocky)",
+        "atmosphere": "Very thick: carbon dioxide, at 90 times Earth's pressure",
+        "about": "The hottest planet: its thick clouds trap so much heat that lead would melt there."
+      },
+      "earth": {
+        "name": "Earth",
+        "type": "Planet (rocky)",
+        "atmosphere": "Nitrogen and oxygen",
+        "about": "Our home, the only planet known to have life. It has one natural satellite, the Moon."
+      },
+      "mars": {
+        "name": "Mars",
+        "type": "Planet (rocky)",
+        "atmosphere": "Thin: carbon dioxide, under 1% of Earth's pressure",
+        "about": "The red planet: its dust is rusty, and it has the tallest volcano in the solar system."
+      },
+      "jupiter": {
+        "name": "Jupiter",
+        "type": "Planet (gas giant)",
+        "atmosphere": "Hydrogen and helium",
+        "about": "The largest planet: all the others would fit inside it, and its Great Red Spot is a storm bigger than Earth."
+      },
+      "saturn": {
+        "name": "Saturn",
+        "type": "Planet (gas giant)",
+        "atmosphere": "Hydrogen and helium",
+        "about": "Famous for its rings of ice and rock; it has more than 270 moons, more than any other planet."
+      },
+      "uranus": {
+        "name": "Uranus",
+        "type": "Planet (ice giant)",
+        "atmosphere": "Hydrogen, helium and methane",
+        "about": "It spins on its side, rolling round the Sun; from here it's only just visible."
+      },
+      "io": {
+        "name": "Io",
+        "type": "Moon (of Jupiter)",
+        "atmosphere": "Very thin: sulphur dioxide from its volcanoes",
+        "about": "The most volcanic place in the solar system, with hundreds of active volcanoes."
+      },
+      "europa": {
+        "name": "Europa",
+        "type": "Moon (of Jupiter)",
+        "atmosphere": "Almost none: a trace of oxygen",
+        "about": "Under its ice is an ocean with more water than all of Earth's oceans."
+      },
+      "ganymede": {
+        "name": "Ganymede",
+        "type": "Moon (of Jupiter)",
+        "atmosphere": "Almost none: a trace of oxygen",
+        "about": "The largest moon in the solar system, bigger even than the planet Mercury."
+      },
+      "callisto": {
+        "name": "Callisto",
+        "type": "Moon (of Jupiter)",
+        "atmosphere": "Almost none: a trace of carbon dioxide",
+        "about": "Its surface is covered in craters, more than any other world in the solar system."
+      }
+    },
+    "facts": {
+      "type": "Type",
+      "diameter": "Diameter",
+      "diameterInEarths": "{{diameter}} ({{earths}} × Earth)",
+      "from": {
+        "sun": "Distance from the Sun",
+        "jupiter": "Distance from Jupiter",
+        "earth": "Distance from Earth"
+      },
+      "light": {
+        "sun": "Light from the Sun arrives in",
+        "earth": "Light reaches Earth in"
+      },
+      "surface": "Surface temperature",
+      "atmosphere": "Atmosphere",
+      "rotation": "Rotation (turns once in)",
+      "backwards": "{{time}}, the other way round",
+      "revolution": {
+        "sun": "Revolution (once round the Sun)",
+        "jupiter": "Revolution (once round Jupiter)",
+        "galaxy": "Revolution (once round the galaxy)"
+      }
+    }
   }
 }

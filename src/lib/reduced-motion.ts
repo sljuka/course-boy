@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useProfilesStateQuery } from "@/lib/profiles-queries";
 
-// Reduce motion: no animation anywhere in the app. The classroom scene shows
+// Reduce motion: no animation anywhere in the app. The intro's space scene shows
 // one still frame, and the CSS animations in index.css stop.
 //
 // The computer's own setting decides, unless the person chose otherwise:

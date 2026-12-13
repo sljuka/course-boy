@@ -702,7 +702,7 @@
       "useProgramThemes": "Koristi boje programa",
       "useProgramThemesDescription": "Programi mogu da oboje aplikaciju svojom temom na svojoj stranici i u svojim kursevima. Isključi da svuda zadržiš svoje boje.",
       "reduceMotion": "Smanji pokrete",
-      "reduceMotionDescription": "Bez animacija: učionica miruje i ništa se ne pomera samo od sebe. Dok ovo ne promeniš, Matko prati podešavanje tvog računara.",
+      "reduceMotionDescription": "Bez animacija: scena iza uvodnih ekrana miruje i ništa se ne pomera samo od sebe. Dok ovo ne promeniš, Matko prati podešavanje tvog računara.",
       "startTestsInteractive": "Pokreći testove u interaktivnom režimu",
       "startTestsInteractiveDescription": "Testovi se otvaraju sa jednim zadatkom u isto vreme. Isključi da se otvaraju kao jedna stranica koju možeš da odštampaš.",
       "soundEffects": "Zvučni efekti",
@@ -2255,8 +2255,106 @@
   "slashMenu": {
     "courseGroup": "Kurs"
   },
-  "classroom": {
+  "introScene": {
     "stopMotion": "Zaustavi animaciju",
     "startMotion": "Pusti animaciju"
+  },
+  "spaceScene": {
+    "bodies": {
+      "sun": {
+        "name": "Sunce",
+        "type": "Zvezda (žuti patuljak)",
+        "about": "U njemu je 99,8% mase Sunčevog sistema; u njega bi stalo više od milion Zemalja."
+      },
+      "mercury": {
+        "name": "Merkur",
+        "type": "Planeta (stenovita)",
+        "atmosphere": "Skoro nikakva: tragovi natrijuma i kiseonika",
+        "about": "Najmanja planeta i najbliža Suncu; odavde je gotovo izgubljen u Sunčevom sjaju."
+      },
+      "venus": {
+        "name": "Venera",
+        "type": "Planeta (stenovita)",
+        "atmosphere": "Veoma gusta: ugljen-dioksid, pod pritiskom 90 puta većim nego na Zemlji",
+        "about": "Najtoplija planeta: gusti oblaci zadržavaju toliko toplote da bi se olovo na njoj istopilo."
+      },
+      "earth": {
+        "name": "Zemlja",
+        "type": "Planeta (stenovita)",
+        "atmosphere": "Azot i kiseonik",
+        "about": "Naš dom, jedina planeta za koju znamo da na njoj ima života. Ima jedan prirodni satelit, Mesec."
+      },
+      "mars": {
+        "name": "Mars",
+        "type": "Planeta (stenovita)",
+        "atmosphere": "Retka: ugljen-dioksid, pod pritiskom manjim od 1% Zemljinog",
+        "about": "Crvena planeta: prašina mu je zarđala, a na njemu je najviši vulkan u Sunčevom sistemu."
+      },
+      "jupiter": {
+        "name": "Jupiter",
+        "type": "Planeta (gasoviti džin)",
+        "atmosphere": "Vodonik i helijum",
+        "about": "Najveća planeta: sve ostale bi stale u njega, a Velika crvena pega je oluja veća od Zemlje."
+      },
+      "saturn": {
+        "name": "Saturn",
+        "type": "Planeta (gasoviti džin)",
+        "atmosphere": "Vodonik i helijum",
+        "about": "Poznat po prstenovima od leda i stena; ima više od 270 meseca, više od bilo koje druge planete."
+      },
+      "uranus": {
+        "name": "Uran",
+        "type": "Planeta (ledeni džin)",
+        "atmosphere": "Vodonik, helijum i metan",
+        "about": "Okreće se na boku, kotrljajući se oko Sunca; odavde je jedva vidljiv."
+      },
+      "io": {
+        "name": "Io",
+        "type": "Prirodni satelit (Jupiterov)",
+        "atmosphere": "Veoma retka: sumpor-dioksid iz njegovih vulkana",
+        "about": "Mesto sa najviše vulkana u Sunčevom sistemu: na njemu su stotine aktivnih vulkana."
+      },
+      "europa": {
+        "name": "Evropa",
+        "type": "Prirodni satelit (Jupiterov)",
+        "atmosphere": "Skoro nikakva: trag kiseonika",
+        "about": "Ispod njenog leda je okean sa više vode nego u svim okeanima na Zemlji."
+      },
+      "ganymede": {
+        "name": "Ganimed",
+        "type": "Prirodni satelit (Jupiterov)",
+        "atmosphere": "Skoro nikakva: trag kiseonika",
+        "about": "Najveći mesec u Sunčevom sistemu, veći čak i od planete Merkur."
+      },
+      "callisto": {
+        "name": "Kalisto",
+        "type": "Prirodni satelit (Jupiterov)",
+        "atmosphere": "Skoro nikakva: trag ugljen-dioksida",
+        "about": "Površina mu je prekrivena kraterima, više nego na bilo kom drugom svetu u Sunčevom sistemu."
+      }
+    },
+    "facts": {
+      "type": "Vrsta",
+      "diameter": "Prečnik",
+      "diameterInEarths": "{{diameter}} ({{earths}} × Zemlja)",
+      "from": {
+        "sun": "Udaljenost od Sunca",
+        "jupiter": "Udaljenost od Jupitera",
+        "earth": "Udaljenost od Zemlje"
+      },
+      "light": {
+        "sun": "Svetlost od Sunca stiže za",
+        "earth": "Svetlost do Zemlje stiže za"
+      },
+      "surface": "Temperatura površine",
+      "atmosphere": "Atmosfera",
+      "rotation": "Rotacija (okret oko ose)",
+      "backwards": "{{time}}, u suprotnom smeru",
+      "revolution": {
+        "sun": "Revolucija (obilazak oko Sunca)",
+        "jupiter": "Revolucija (obilazak oko Jupitera)",
+        "galaxy": "Revolucija (obilazak oko centra galaksije)"
+      }
+    }
   }
 }

@@ -3,60 +3,46 @@ import { useEffect, useMemo } from "react";
 import {
   AdditiveBlending,
   CanvasTexture,
-  CatmullRomCurve3,
-  ConeGeometry,
   DoubleSide,
   Group,
-  Matrix4,
   Mesh,
   MeshBasicMaterial,
   type Object3D,
   PlaneGeometry,
   PointLight,
   SRGBColorSpace,
-  SphereGeometry,
-  TubeGeometry,
   Vector3,
 } from "three";
 
-// The girl's wrist hologram (the landing-scene prototype, playful sci-fi):
-// a glowing panel floats above her left wrist, turned between her face and the viewer, with
-// a little wireframe planet spinning over it, a beam of light from the
-// wrist, and a soft glow on her. The panel goes through pages (a scan of the
+import { lightFan } from "@/components/landing/space-light-fan";
+
+// The girl's hologram screen (the landing-scene prototype, playful sci-fi):
+// a glowing panel cast up from the lens on top of her hovering computer (a
+// faint sheet of light from it), above the virtual keyboard she types on
+// (space-keyboard.tsx), upright over the computer and facing her, and a
+// soft glow on her. The panel goes through pages (a scan of the
 // planet, a chart, the moon's orbit), slides between them now and then, and
-// ripples where her finger taps. While she looks up at the planet it dims.
+// ripples now and then, as if she pressed enter. While she looks up at the
+// planet it dims.
 // No words on it: seen from behind it's mirrored, and shapes read either way.
 
 const HOLO = {
-  beam: "#4fe6ff",
   glow: "#5ee8ff",
   line: "rgba(120, 240, 255, 0.95)",
   soft: "rgba(90, 220, 255, 0.35)",
   warm: "rgba(255, 190, 120, 0.9)",
 };
-// Sizes in metres: the panel, how high over the wrist it floats, and the
-// little planet over it.
-// The little planet's field lines: how far out each shell of loops reaches
-// at its equator (in the planet's radii), how many loops a shell has, and
-// how far the field's axis leans from the spin.
-const FIELD_SHELLS = [1.7, 2.4, 3.2];
-const FIELD_LINES = 6;
-const FIELD_TILT = 0.3;
+// Sizes in metres: the panel, and how high over the computer's lens its
+// middle floats (at her eyes).
 const PANEL: [number, number] = [0.46, 0.29];
-const RISE = 0.2;
-const GLOBE = 0.07;
-// How far it turns from her face towards whoever's watching (0 her, 1 the
-// camera), so it reads from behind her too.
-const TOWARDS_CAMERA = 0.45;
-// How far out from her wrist it's shifted, so her head doesn't hide it.
-const OUTWARDS = 0.1;
+const RISE = 0.34;
 // Seconds on a page, and to slide to the next.
 const PAGE = 6;
 const SLIDE = 0.6;
-// How often her finger taps (seconds) while she's working on it, and when in
-// that time it lands (space-scene.tsx moves her hand to match).
-export const TAP = 1.4;
-export const TAP_HIT = 0.15;
+// How often it ripples (seconds), as if she'd pressed enter, and when in
+// that time.
+const TAP = 1.4;
+const TAP_HIT = 0.15;
 
 const WIDTH = 512;
 const HEIGHT = Math.round((WIDTH * PANEL[1]) / PANEL[0]);
@@ -178,7 +164,7 @@ function drawPanel(context: CanvasRenderingContext2D, t: number, tapping: number
   context.fillStyle = HOLO.soft;
   context.fillRect(10, 10 + ((t * 60) % (HEIGHT - 20)), WIDTH - 20, 3);
 
-  // A tap: a ring spreading from where her finger touched.
+  // Enter pressed: a ring spreading over it.
   if (tapping > 0) {
     const tap = Math.floor((t - TAP_HIT) / TAP);
     const since = (t - TAP_HIT - tap * TAP) / 0.7;
@@ -196,43 +182,28 @@ function drawPanel(context: CanvasRenderingContext2D, t: number, tapping: number
   }
 }
 
-// One field line, a dipole's: r = shell · sin²θ, from the planet's surface
-// near one pole round to the other, in the plane x–y.
-function fieldLine(shell: number) {
-  const start = Math.asin(Math.sqrt(1 / shell));
-  const points: Vector3[] = [];
-  for (let step = 0; step <= 40; step++) {
-    const theta = start + ((Math.PI - 2 * start) * step) / 40;
-    const radius = GLOBE * shell * Math.sin(theta) ** 2;
-    points.push(new Vector3(radius * Math.sin(theta), radius * Math.cos(theta), 0));
-  }
-  return new CatmullRomCurve3(points);
-}
+// The panel's corners (in its group's frame, round the edge), for the
+// light to reach.
+const CORNERS = [
+  [-1, -1],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+].map(([x, y]) => new Vector3((x * PANEL[0]) / 2, RISE + (y * PANEL[1]) / 2, 0));
 
-const glowing = (color: string, opacity: number, wireframe = false) =>
-  new MeshBasicMaterial({
-    blending: AdditiveBlending,
-    color,
-    depthWrite: false,
-    opacity,
-    side: DoubleSide,
-    toneMapped: false,
-    transparent: true,
-    wireframe,
-  });
-
-export function WristHologram({
+export function HoloScreen({
   head,
+  lens,
   lookingUp,
   moving,
-  wrist,
 }: {
-  // Her head bone (the panel turns to face it) and what marks her wrist (the
-  // notepad, hidden, still held in her left hand).
+  // Her head bone (the panel faces it) and the lens on top of her
+  // computer, which casts it (marked in the computer's model, carried with
+  // it).
   head: Object3D | undefined;
+  lens: Object3D | undefined;
   lookingUp: (t: number) => number;
   moving: boolean;
-  wrist: Object3D | undefined;
 }) {
   const holo = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -253,38 +224,18 @@ export function WristHologram({
     });
     const panel = new Mesh(new PlaneGeometry(...PANEL), panelMaterial);
     panel.position.y = RISE;
-    // The beam from the wrist up to the panel: a cone, point down.
-    const beamMaterial = glowing(HOLO.beam, 0.18);
-    const beam = new Mesh(new ConeGeometry(PANEL[0] * 0.42, RISE - PANEL[1] / 2 + 0.02, 24, 1, true), beamMaterial);
-    beam.rotation.x = Math.PI;
-    beam.position.y = (RISE - PANEL[1] / 2) / 2;
-    // The little planet over the panel, with its magnetic field: loops
-    // out of one pole and into the other, round an axis tilted a little
-    // from its spin, so they wheel round as it turns.
-    const globeMaterial = glowing(HOLO.glow, 0.8, true);
-    const globe = new Group();
-    globe.add(new Mesh(new SphereGeometry(GLOBE, 14, 10), globeMaterial));
-    const field = new Group();
-    field.rotation.z = FIELD_TILT;
-    const fieldMaterials = FIELD_SHELLS.map(() => glowing(HOLO.glow, 0.6));
-    FIELD_SHELLS.forEach((shell, index) => {
-      for (let line = 0; line < FIELD_LINES; line++) {
-        const loop = new Mesh(new TubeGeometry(fieldLine(shell), 48, GLOBE * 0.025, 4), fieldMaterials[index]);
-        loop.rotation.y = ((line + index * 0.5) / FIELD_LINES) * Math.PI * 2;
-        field.add(loop);
-      }
-    });
-    globe.add(field);
-    globe.position.set(-PANEL[0] * 0.3, RISE + PANEL[1] / 2 + GLOBE * 2.2, 0);
     const light = new PointLight(HOLO.glow, 0.9, 1.5, 2);
     light.position.y = RISE;
-    group.add(panel, beam, globe, light);
-    return { beamMaterial, context, fieldMaterials, globe, globeMaterial, group, light, panelMaterial, texture };
+    group.add(panel, light);
+    const fan = lightFan(0.22);
+    const at = { corners: CORNERS.map(() => new Vector3()), lens: new Vector3() };
+    return { at, context, fan, group, light, panelMaterial, texture };
   }, []);
 
   useEffect(
     () => () => {
       holo.texture.dispose();
+      holo.fan.dispose();
       holo.group.traverse((object) => {
         const mesh = object as Mesh;
         if (mesh.isMesh) {
@@ -299,58 +250,45 @@ export function WristHologram({
   const temp = useMemo(
     () => ({
       face: new Vector3(),
-      matrix: new Matrix4(),
-      offset: undefined as Matrix4 | undefined,
       up: new Vector3(0, 1, 0),
-      wrist: new Vector3(),
     }),
     [],
   );
   useFrame((state) => {
-    if (!wrist) return;
+    if (!lens) return;
     const t = moving ? state.clock.elapsedTime : 0;
     const glance = lookingUp(t);
-    // On her wrist, and turning with it: placed once from where her wrist
-    // is, floating up, turned between her face and the camera as it starts
-    // (TOWARDS_CAMERA) and out from her a little, clear of her head; from
-    // then on carried by her hand (the notepad's bone), bobbing gently.
-    const hand = wrist.parent ?? wrist;
-    hand.updateWorldMatrix(true, false);
-    if (!temp.offset) {
-      wrist.getWorldPosition(temp.wrist);
-      holo.group.position.copy(temp.wrist);
-      holo.group.quaternion.identity();
-      if (head) {
-        head.getWorldPosition(temp.face);
-        temp.face.lerp(state.camera.position, TOWARDS_CAMERA);
-        temp.face.y = temp.wrist.y + RISE;
-        holo.group.lookAt(temp.face);
-        holo.group.translateX(-OUTWARDS);
-      }
-      holo.group.updateMatrix();
-      temp.offset = hand.matrixWorld.clone().invert().multiply(holo.group.matrix);
+    // Straight up from the lens, upright whatever the computer does, and
+    // turned (about the upright only) to face her: it's her screen, so from
+    // behind her it's seen from the back. Bobbing gently.
+    lens.updateWorldMatrix(true, false);
+    lens.getWorldPosition(holo.group.position);
+    holo.group.quaternion.identity();
+    if (head) {
+      head.getWorldPosition(temp.face);
+      temp.face.y = holo.group.position.y;
+      holo.group.lookAt(temp.face);
     }
-    temp.matrix.multiplyMatrices(hand.matrixWorld, temp.offset);
-    temp.matrix.decompose(holo.group.position, holo.group.quaternion, holo.group.scale);
     holo.group.position.addScaledVector(temp.up, 0.02 * Math.sin(t * 1.1));
     // A flicker, and dimmer while she looks up at the planet.
     const flicker = 0.92 + 0.08 * Math.sin(t * 23) * Math.sin(t * 7.3);
     const bright = (1 - 0.6 * glance) * flicker;
     holo.panelMaterial.opacity = bright;
-    holo.beamMaterial.opacity = 0.18 * bright;
-    holo.globeMaterial.opacity = 0.8 * bright;
+    holo.group.updateMatrixWorld();
+    lens.getWorldPosition(holo.at.lens);
+    CORNERS.forEach((corner, index) => holo.at.corners[index].copy(corner).applyMatrix4(holo.group.matrixWorld));
+    holo.fan.place(holo.at.lens, holo.at.corners, bright);
     holo.light.intensity = 0.9 * bright;
-    holo.globe.rotation.y = t * 0.8;
-    // Each shell of the field brightens in turn, outwards, like a pulse.
-    holo.fieldMaterials.forEach((material, index) => {
-      material.opacity = (0.35 + 0.4 * Math.max(0, Math.sin(t * 1.6 - index * 0.9))) * bright;
-    });
-    holo.globe.position.y = RISE + PANEL[1] / 2 + GLOBE * 2.2 + 0.008 * Math.sin(t * 1.7);
     if (holo.context) {
       drawPanel(holo.context, t, 1 - glance);
       holo.texture.needsUpdate = true;
     }
   });
 
-  return <primitive object={holo.group} />;
+  return (
+    <>
+      <primitive object={holo.group} />
+      <primitive object={holo.fan.mesh} />
+    </>
+  );
 }
