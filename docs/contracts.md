@@ -1048,8 +1048,14 @@ fails loudly when something misses that, so these rules span files:
   profile's `publisher-identity.matko-identity`, locked again on every switch; it reaches
   the worker in memory only once its password is given (SLJ-55).
 - **The renderer** is reloaded at Home after a switch, so React Query caches and
-  component state never carry over. Nothing personal may live in Chromium storage
-  (`localStorage`, IndexedDB): every profile shares it.
+  component state never carry over. Opening a profile from the launcher is the one
+  exception: the launcher holds nothing personal, so the page stays and
+  `useOpenProfile` ([src/lib/profiles-queries.ts](../src/lib/profiles-queries.ts:1))
+  reads the profile in as a load would (its preferences, every query again, Home), and
+  the intro's scene goes on. So anything the renderer keeps outside React Query and the
+  app state (module state) must hold nothing the launcher could have got wrong for a
+  profile. Nothing personal may live in Chromium storage (`localStorage`, IndexedDB):
+  every profile shares it.
 - **Removing a profile** (SLJ-61) deletes its folder, and so everything kept per person
   must live in it: anything kept elsewhere would outlive the profile. The folder is
   deleted only after the profile is closed and its worker stopped, inside the same

@@ -205,7 +205,10 @@ profile.
   courses, worker or sharing.
 - **Switching** happens in the running app (`switchProfile` in `main.ts`). It closes the
   profile's stores and services (`openProfileServices`), stops the P2P worker, opens the
-  next profile's, starts its worker, and reloads the window at Home.
+  next profile's, starts its worker, and reloads the window at Home. Opened from the
+  launcher (no profile open, so nothing to leave behind), the window doesn't reload: the
+  page reads the profile in itself (`useOpenProfile` in `src/lib/profiles-queries.ts`), so
+  the intro's scene goes on (`src/components/intro-backdrop.tsx`).
 - **Removing** (Settings → Profile, SLJ-61; `removeCurrentProfile` in `main.ts`) checks the
   publishing identity's password (if there is one), closes the profile like a switch to
   the launcher, and only then deletes its folder (`removeProfile` in `profiles.ts`).

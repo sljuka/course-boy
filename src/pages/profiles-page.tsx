@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getPersonaImageUrl } from "@/lib/personas";
 import { checkProfileName, MAX_PROFILE_NAME_LENGTH } from "@/lib/profiles";
-import { useProfilesStateQuery } from "@/lib/profiles-queries";
+import { useOpenProfile, useProfilesStateQuery } from "@/lib/profiles-queries";
 import { useAppState } from "@/lib/use-app-state";
 
 // The launcher (SLJ-57): no profile is open. With none on this computer yet,
@@ -37,6 +37,7 @@ function ProfilePicker({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation();
   const { data: state } = useProfilesStateQuery();
   const [openingId, setOpeningId] = useState<string | null>(null);
+  const openProfile = useOpenProfile();
 
   return (
     <div className="flex flex-col gap-5" data-testid="profile-picker">
@@ -53,7 +54,7 @@ function ProfilePicker({ onCreate }: { onCreate: () => void }) {
             key={profile.id}
             onClick={() => {
               setOpeningId(profile.id);
-              void window.profiles.open(profile.id);
+              void openProfile(() => window.profiles.open(profile.id));
             }}
             variant="outline"
           >
@@ -82,6 +83,7 @@ function CreateProfileForm({ firstProfile, onCancel }: { firstProfile: boolean; 
   const [name, setName] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const openProfile = useOpenProfile();
   const check = checkProfileName(name);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -89,7 +91,7 @@ function CreateProfileForm({ firstProfile, onCancel }: { firstProfile: boolean; 
     if (!check.ok || isCreating) return;
 
     setIsCreating(true);
-    window.profiles.create({ locale, name: check.name }).catch((createError: Error) => {
+    openProfile(() => window.profiles.create({ locale, name: check.name })).catch((createError: Error) => {
       setIsCreating(false);
       setError(createError.message);
     });

@@ -10,6 +10,9 @@ type AppStateContextValue = {
   locale: Locale
   nickname: string
   persona: Persona | null
+  // Reads the open profile's preferences again (a profile opened from the
+  // launcher, without a reload).
+  reloadPreferences: () => Promise<void>
   role: UserRole | null
   submittedName: string
   theme: Theme

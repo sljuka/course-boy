@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useState,
@@ -6,7 +7,7 @@ import {
 } from 'react'
 
 import { detectLocale, i18n, type Locale } from '@/lib/i18n'
-import type { Category, Persona, Theme, UserRole } from '@/lib/preferences'
+import type { Category, Persona, Theme, UserPreferences, UserRole } from '@/lib/preferences'
 import { AppStateContext } from '@/lib/use-app-state'
 
 // The theme to start with: the one index.html already applied (main passes
@@ -35,6 +36,26 @@ function AppStateProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => detectTheme())
   const [isLoaded, setIsLoaded] = useState(false)
 
+  const applyPreferences = useCallback((preferences: UserPreferences) => {
+    const nextLocale = preferences.locale || detectLocale()
+
+    setLocaleState(nextLocale)
+    void i18n.changeLanguage(nextLocale)
+    setNicknameState(preferences.nickname ?? '')
+    setSubmittedName(preferences.nickname ?? '')
+    setCategoryState(preferences.category ?? null)
+    setRoleState(preferences.role ?? null)
+    setPersonaState(preferences.persona ?? null)
+    setThemeState(preferences.theme ?? detectTheme())
+  }, [])
+
+  // A profile opened from the launcher without a reload (electron/main.ts
+  // switchProfile): its preferences read in, staying loaded throughout.
+  const reloadPreferences = useCallback(
+    () => window.preferences.get().then(applyPreferences),
+    [applyPreferences],
+  )
+
   useEffect(() => {
     let isMounted = true
 
@@ -45,16 +66,7 @@ function AppStateProvider({ children }: { children: ReactNode }) {
           return
         }
 
-        const nextLocale = preferences.locale || detectLocale()
-
-        setLocaleState(nextLocale)
-        void i18n.changeLanguage(nextLocale)
-        setNicknameState(preferences.nickname ?? '')
-        setSubmittedName(preferences.nickname ?? '')
-        setCategoryState(preferences.category ?? null)
-        setRoleState(preferences.role ?? null)
-        setPersonaState(preferences.persona ?? null)
-        setThemeState(preferences.theme ?? detectTheme())
+        applyPreferences(preferences)
         setIsLoaded(true)
       })
       .catch(() => {
@@ -68,7 +80,7 @@ function AppStateProvider({ children }: { children: ReactNode }) {
     return () => {
       isMounted = false
     }
-  }, [])
+  }, [applyPreferences])
 
   useEffect(() => {
     if (!isLoaded) {
@@ -142,6 +154,7 @@ function AppStateProvider({ children }: { children: ReactNode }) {
     locale,
     nickname,
     persona,
+    reloadPreferences,
     role,
     submittedName,
     theme,

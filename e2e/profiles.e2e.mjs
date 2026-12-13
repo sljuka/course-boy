@@ -1,6 +1,7 @@
 // SLJ-57: profiles. One folder per person under the app's data folder, each
 // with its own courses, publisher identity and preferences. Switching happens
-// in the running app: the window stays and reloads in the chosen profile.
+// in the running app: the window stays and reloads in the chosen profile
+// (opened from the picker, it doesn't even reload: the intro's scene goes on).
 //
 //   first run → the name screen → a profile folder named after it
 //   Switch profile → the picker; New profile → a second folder
@@ -47,6 +48,18 @@ async function finishOnboarding(persona) {
   })
   await page.locator('[data-testid="app-menu"]').waitFor()
 }
+
+// Opening a profile from the picker keeps the page (no reload) and the
+// intro's scene (the same backdrop element), so it never starts over: marks
+// both before, checks them after.
+const markPage = () =>
+  harness.page.evaluate(() => {
+    window.__beforeOpening = document.querySelector('[data-slot="intro-backdrop"]')
+  })
+const samePageAndScene = () =>
+  harness.page.evaluate(
+    () => window.__beforeOpening !== undefined && window.__beforeOpening === document.querySelector('[data-slot="intro-backdrop"]'),
+  )
 
 async function switchToPicker() {
   const { page } = harness
@@ -105,7 +118,9 @@ describe('profiles', () => {
     expect(await bodyText(harness.page)).toContain('Ana Petrović')
 
     await harness.page.getByRole('button', { name: 'New profile' }).click()
+    await markPage()
     await createProfile('##$$%')
+    expect(await samePageAndScene()).toBe(true)
 
     const other = profileFolders().find((id) => id !== ana)
     expect(other).toMatch(/^profile-[a-z0-9]{16}$/)
@@ -129,10 +144,14 @@ describe('profiles', () => {
     const names = await harness.page.locator('[data-testid="open-profile"]').allInnerTexts()
     expect(names.map((name) => name.trim())).toEqual(['##$$%', 'Ana Petrović'])
 
+    await markPage()
     await harness.page.locator('[data-testid="open-profile"]', { hasText: 'Ana Petrović' }).click()
     await waitForActive((active) => active?.id === ana)
     expect(lastUsedId()).toBe(ana)
-    // Ana has a publishing identity: her profile asks for its password first (SLJ-55).
+    // Ana has a publishing identity: her profile asks for its password first
+    // (SLJ-55), over the picker's scene, still running.
+    await harness.page.locator('[data-testid="publisher-password-gate"]').waitFor()
+    expect(await samePageAndScene()).toBe(true)
     await harness.page.click('[data-testid="open-without-publishing"]')
     await expect
       .poll(() => harness.page.evaluate(() => window.sharing.getCreatorKey().catch(() => null)), { timeout: 20_000 })

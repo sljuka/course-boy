@@ -1029,7 +1029,7 @@ ipcMain.handle(
 
 // Profiles (SLJ-57). Creating, opening and switching happen in the running
 // app (switchProfile): the window stays, its page reloads at Home in the
-// chosen profile. The list is read from the folders.
+// chosen profile (opened from the launcher, the page reads it in instead). The list is read from the folders.
 ipcMain.handle('profiles:get-state', () => {
   const profiles = listProfiles(getBaseDataDir())
   const open = getActiveProfile()
@@ -2222,6 +2222,10 @@ async function followBuiltInCourses(courseSharing: CourseSharing): Promise<void>
 // (SLJ-57): close this profile's services and stop its worker, open the next
 // one's stores and start its worker, then reload the window at Home, so
 // nothing on screen or in the renderer's caches belongs to the previous one.
+// From the launcher there's no previous one: the window stays (only its
+// colour follows the profile's theme), and the page reads the profile in
+// itself (useOpenProfile in src/lib/profiles-queries.ts), so the intro's
+// scene goes on without starting over.
 let switching: Promise<void> = Promise.resolve()
 
 // Removes the open profile (SLJ-61): its identity's password first (if it has
@@ -2254,12 +2258,15 @@ async function removeCurrentProfile(password: unknown): Promise<RemoveProfileRes
 
 function switchProfile(profileId: string | null): Promise<void> {
   switching = switching.then(async () => {
+    const fromLauncher = !getActiveProfile() && profileId !== null
     profile.close()
     await stopBareWorker()
     setActiveProfile(profileId)
     profile = openProfileServices(getProfileDataDir())
     startProfile()
-    if (win) loadApp(win)
+    if (!win) return
+    if (fromLauncher) win.setBackgroundColor(windowBackgroundColor())
+    else loadApp(win)
   })
   return switching
 }
