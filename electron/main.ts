@@ -772,6 +772,10 @@ function openProfileServices(dataDir: string) {
     store: { read: () => mcpStore.store, write: (settings) => (mcpStore.store = settings) },
     tools: {
       changed: () => win?.webContents.send('mcp:changed'),
+      locale: () => {
+        const preferred = preferencesStore.get('locale')
+        return isLocale(preferred) ? preferred : 'en'
+      },
       ownCourseEntry: async (courseId) => {
         const entry = await ownCourseEntry(courseId, courseSharing.getInfo(courseId).code ?? null)
         if (!entry) throw new Error(`No course "${courseId}"`)

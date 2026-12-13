@@ -1107,6 +1107,22 @@ besides IPC, and the same rules hold:
   `update_section_test` renames a section test through the editor's own
   `updateLocalCourseSectionTestMetadata`, which writes every language's title at once, so
   the tool passes the other languages' titles on unchanged.
+- **A welcome on connecting:** the server sends instructions (`MCP_INSTRUCTIONS` in
+  mcp-tools.ts) telling the agent to call `get_started` when the teacher first talks to
+  it, pass its welcome on and ask how to help. The teacher stays in charge: the agent
+  organises, suggests and brings in the teacher's own material, writes lessons or
+  questions only when asked, and says what it will change in a course before changing
+  it. `get_started` returns that welcome as Markdown in the
+  teacher's app language (`agentWelcomeText` in `main-texts.ts`, from the
+  `agentWelcome` keys in the locale files, so it's translated and checked like the rest)
+  and their own courses. A new capability changes the welcome's copy too.
+- **Setup per agent app:** Settings → Agents has a tab per app (Claude Code, Codex,
+  Claude Desktop, Cursor, VS Code), each with its command or settings entry built by
+  [src/lib/agent-setup.ts](../src/lib/agent-setup.ts:1). Claude Desktop's settings file
+  only starts programs, so its entry runs the `mcp-remote` bridge (npm, needs Node.js).
+  The apps that can set themselves up (Claude Code, Codex) also get a message to paste
+  to them: set up, have the teacher restart them, then call `get_started`. A change to
+  the address or token format changes every entry there.
 - **After a write, main sends `mcp:changed`** and the window reads courses and programs
   again (`useRefreshOnAgentChanges`), so the open page shows the agent's work.
 

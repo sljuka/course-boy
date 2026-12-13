@@ -51,6 +51,7 @@ import {
   uploadCourseAssetFromBytes,
 } from "./course-paths";
 import { getCourseDetails, listCourses } from "./course-registry";
+import { agentWelcomeText } from "./main-texts";
 import { createProgram, listPrograms, readProgram, updateProgram } from "./program-paths";
 
 // The tools Matko offers an agent over MCP (SLJ-68): making courses and
@@ -65,11 +66,23 @@ import { createProgram, listPrograms, readProgram, updateProgram } from "./progr
 // questions; the conversions to the stored formats are below.
 
 export type McpToolDeps = {
+  // The language the teacher uses Matko in: get_started's welcome is in it.
+  locale(): Locale;
   // A course's entry for a program (its code once published, and its titles).
   ownCourseEntry(courseId: string): Promise<ProgramCourse>;
   // Something changed on disk: the open window refreshes what it shows.
   changed(): void;
 };
+
+// Sent to the agent when it connects (MCP's server instructions), so its
+// first reply can show the teacher what they can do together.
+export const MCP_INSTRUCTIONS = [
+  "Matko is the app this teacher makes courses in; these tools create and edit their courses, lessons, tests and programs.",
+  "When the teacher first talks to you in a conversation, or asks what you can do with Matko, call get_started, pass its welcome on in your own words and in its language, and ask how they'd like you to help.",
+  "The teacher is in charge of their courses: prefer organising, suggesting and bringing in their own material in their own words, and write lessons or questions only when they ask you to.",
+  "Before you create or change anything in a course, say what you're about to do and wait for the teacher's go-ahead.",
+  "Publishing, sharing and removing anything are done by the teacher in the app, never by you.",
+].join(" ");
 
 // ─── Lessons: Markdown in, the stored block format out ──────────────────────
 
@@ -1147,6 +1160,28 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     <Args,>(run: (args: Args) => Promise<unknown>) =>
     async (args: Args) =>
       result(await run(args));
+
+  // Getting started ──────────────────────────────────────────────────────────
+
+  server.registerTool(
+    "get_started",
+    {
+      annotations: { readOnlyHint: true },
+      description:
+        "Call first: a welcome to pass on to the teacher (the ways you can help with their courses, with them deciding how much you do, as Markdown in their language) and the courses they already have.",
+    },
+    read(async () => {
+      const locale = deps.locale();
+      const courses = await listCourses(await ensureLocalCoursesRoot(), locale);
+      return {
+        language: locale,
+        welcome: agentWelcomeText(locale),
+        yourCourses: courses
+          .filter((course) => course.distribution === "local")
+          .map((course) => ({ id: course.id, title: course.title })),
+      };
+    }),
+  );
 
   // Courses ──────────────────────────────────────────────────────────────────
 

@@ -67,11 +67,34 @@ describe('agents (MCP)', () => {
       `claude mcp add --transport http matko ${saved.url} --header "Authorization: Bearer ${saved.token}"`,
     )
 
+    // The message to paste to an agent carries the same command.
+    expect(await page.locator('[data-testid="settings-agents-message-claude-code"]').inputValue()).toContain(
+      `claude mcp add --transport http matko ${saved.url} --header "Authorization: Bearer ${saved.token}"`,
+    )
+
+    // Another app's tab: Codex's settings entry, and a message that names its file.
+    await page.locator('[data-testid="settings-agents-client-codex"]').click()
+    expect(await page.locator('[data-testid="settings-agents-entry-codex"]').inputValue()).toBe(
+      `[mcp_servers.matko]\nurl = "${saved.url}"\nhttp_headers = { "Authorization" = "Bearer ${saved.token}" }`,
+    )
+    expect(await page.locator('[data-testid="settings-agents-message-codex"]').inputValue()).toContain('~/.codex/config.toml')
+    await page.locator('[data-testid="settings-agents-client-claude-desktop"]').click()
+    expect(await page.locator('[data-testid="settings-agents-message-claude-desktop"]').count()).toBe(0)
+    expect(JSON.parse(await page.locator('[data-testid="settings-agents-entry-claude-desktop"]').inputValue()).mcpServers.matko.command).toBe('npx')
+    await page.locator('[data-testid="settings-agents-client-claude-code"]').click()
+
     // My courses open while the agent works.
     await page.evaluate(() => {
       location.hash = '#/my-courses'
     })
     const client = await connect(saved)
+
+    // Told to welcome the teacher, with a welcome in the app's language.
+    expect(client.getInstructions()).toContain('call get_started')
+    expect((await call(client, 'get_started')).welcome).toMatch(/^I'm connected to Matko\./)
+    await page.evaluate(() => window.preferences.set({ locale: 'sr' }))
+    expect(await call(client, 'get_started')).toMatchObject({ language: 'sr', yourCourses: [] })
+    await page.evaluate(() => window.preferences.set({ locale: 'en' }))
     const { courseId } = await call(client, 'create_course', { description: 'Made by an agent', title: 'E2E Agent Course' })
     const { sectionId } = await call(client, 'create_section', { courseId, title: 'Addition' })
     const { lessonId } = await call(client, 'create_lesson', {

@@ -12,6 +12,9 @@ const textareaVariants = cva(
         // Same borderless treatment as Input's `ghost` — an auto-growing
         // title/description field edited in place, no chrome of its own.
         ghost: "rounded-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0",
+        // Read-only text to copy as it is (a settings entry): monospace, kept
+        // on its own lines.
+        code: "font-mono text-xs/5 whitespace-pre-wrap wrap-anywhere md:text-xs/5",
       },
     },
     defaultVariants: {

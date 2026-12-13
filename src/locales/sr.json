@@ -1420,10 +1420,46 @@
     "notRunning": "Agenti trenutno ne mogu da se povežu: {{error}}",
     "address": "Adresa",
     "accessCode": "Pristupni kod",
-    "claudeCode": "Podesi Claude Code (pokreni ovo u terminalu)",
     "newAccessCode": "Novi pristupni kod",
     "newAccessCodeHint": "Agenti koji koriste trenutni kod neće moći da se povežu dok se ne podese sa novim.",
-    "newAccessCodeAction": "Novi kod"
+    "newAccessCodeAction": "Novi kod",
+    "pasteToAgent": "Ili nalepi ovo u {{client}} i on će se sam podesiti",
+    "pasteToAgentMessage": "Poveži se sa Matkom, aplikacijom u kojoj pravim kurseve, tako što ćeš pokrenuti ovu komandu: {{setup}} — zatim mi reci da te ponovo pokrenem da bi se veza učitala. Posle ponovnog pokretanja, pozovi Matkov alat get_started i pitaj me kako možeš da pomogneš.",
+    "setupTitle": "Podesi aplikaciju za agenta",
+    "clientsLabel": "Aplikacija za agenta",
+    "clients": {
+      "claudeCode": "Claude Code",
+      "codex": "Codex",
+      "claudeDesktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "vsCode": "VS Code"
+    },
+    "how": {
+      "claudeCode": "Pokreni ovo u terminalu.",
+      "codex": "Dodaj ovo u Codex-ov fajl sa podešavanjima, ~/.codex/config.toml, pa ponovo pokreni Codex.",
+      "claudeDesktop": "U Claude Desktop-u otvori Settings → Developer → Edit Config, dodaj ovo u fajl i ponovo pokreni Claude Desktop. Potreban mu je Node.js na ovom računaru.",
+      "cursor": "Dodaj ovo u ~/.cursor/mcp.json (Cursor Settings → MCP), pa ponovo učitaj Cursor.",
+      "vsCode": "U VS Code-u pokreni „MCP: Open User Configuration” iz Command Palette, dodaj ovo i pokreni server matko."
+    },
+    "commandLabel": "Komanda",
+    "settingsLabel": "Unos za podešavanja",
+    "otherServers": "Ako fajl već navodi druge servere, stavi unos matko pored njih.",
+    "afterSetup": "Zatim započni novi razgovor i pozdravi agenta: pitaće te kako može da pomogne.",
+    "pasteToAgentSettings": "Poveži se sa Matkom, aplikacijom u kojoj pravim kurseve, tako što ćeš ovo dodati u {{file}} (pored servera koji su već tamo):\n\n{{setup}}\n\nZatim mi reci da te ponovo pokrenem da bi se veza učitala. Posle ponovnog pokretanja, pozovi Matkov alat get_started i pitaj me kako možeš da pomogneš."
+  },
+  "agentWelcome": {
+    "connected": "Povezan sam sa Matkom. Kako mogu da ti pomognem sa kursevima? Na primer, mogu da:",
+    "organize": "Pomognem da kurs organizuješ u delove, lekcije i testove, ako još nemaš plan.",
+    "exerciseTypes": "Predložim vrste zadataka za test, od onih koje Matko ima: višestruki izbor, brojevi, popunjavanje praznina, spajanje parova, ređanje, razvrstavanje u grupe, mape, pismeno računanje i još toga.",
+    "ownMaterial": "Unesem tvoj materijal u Matko, na primer beleške, poglavlje iz udžbenika ili stari test, tvojim rečima.",
+    "review": "Pregledam kurs koji praviš i ukažem na ono što nedostaje, na primer lekciju bez testa.",
+    "programs": "Složim kurseve u program, redom kojim ih učenici prelaze.",
+    "youDecide": "Ti odlučuješ koliko radim: mogu da predlažem dok ti pišeš, ili da napravim nacrt koji ćeš menjati. Pre nego što bilo šta promenim u kursu, reći ću ti šta menjam.",
+    "inApp": "Objavljivanje, deljenje sa učenicima i brisanje ostaju tebi, u Matku.",
+    "examplesTitle": "Možeš da pitaš:",
+    "example1": "„Pomozi mi da rasporedim delove i lekcije za kurs prirode i društva za 4. razred.”",
+    "example2": "„Koje vrste zadataka bi odgovarale testu o merenju vremena?”",
+    "example3": "„Evo mojih beleški za prvu lekciju: unesi ih u kurs onakve kakve su.”"
   },
   "gradeBands": {
     "title": "Opsezi ocena",
