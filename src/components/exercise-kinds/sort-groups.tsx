@@ -201,9 +201,14 @@ function AnswerComponent({ exercise, index, instance, onAnswerChange, parts, val
 }
 
 // On paper: the groups lettered, and the cards each with a box for its
-// group's letter. Heard cards are said by the teacher, by number.
-function PrintAnswerComponent({ exercise }: PrintAnswerComponentProps<SortGroupsCourseExercise>) {
+// group's letter, in this sheet's shuffled order (as on screen). Heard cards
+// are said by the teacher, by number, so they keep the file's order: number n
+// is the file's n-th card.
+function PrintAnswerComponent({ exercise, instance }: PrintAnswerComponentProps<SortGroupsCourseExercise>) {
   const { t } = useTranslation();
+  const shuffled =
+    !exercise.listen && instance.kind === "sort-groups" && instance.cardOrder.length === exercise.cards.length;
+  const order = shuffled ? instance.cardOrder : exercise.cards.map((_text, cardIndex) => cardIndex);
   return (
     <div className="hidden flex-col gap-3 print:flex">
       <p className="text-sm">{t(exercise.listen ? "sortGroups.printNoteHeard" : "sortGroups.printNote")}</p>
@@ -216,7 +221,8 @@ function PrintAnswerComponent({ exercise }: PrintAnswerComponentProps<SortGroups
         ))}
       </div>
       <ChoiceCardGrid className={SMALL_GRID}>
-        {exercise.cards.map((text, cardIndex) => {
+        {order.map((cardIndex) => {
+          const text = exercise.cards[cardIndex] ?? "";
           const image = exercise.cardImageUrls[cardIndex];
           return (
             <div className="flex flex-col items-center gap-2" key={cardIndex}>

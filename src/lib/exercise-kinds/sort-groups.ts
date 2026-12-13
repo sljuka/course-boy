@@ -6,7 +6,7 @@ import { isValidExerciseSpeech } from "../exercise-speech";
 import { isLocale } from "../i18n";
 
 import type { Random } from "../random";
-import { shuffleIndexes } from "./shuffle";
+import { shuffleIndexesUnlike } from "./shuffle";
 import { hasValidTags, partShare, type ExerciseKindRuntime, type GradeResult, type ResolveForPlayerContext, type ReviewPart } from "./types";
 
 // Sort into groups (SLJ-178): the student puts every card from a shuffled
@@ -82,8 +82,10 @@ function resolveForPlayer(shared: SharedSortGroupsTestExerciseDefinition, contex
   };
 }
 
+// Never dealt in the file's order: authors often write each group's cards
+// together, which would give the answer away.
 function buildInstance(exercise: SortGroupsCourseExercise, random: Random = Math.random): ExerciseInstance {
-  return { cardOrder: shuffleIndexes(exercise.cards.length, random), kind: "sort-groups" };
+  return { cardOrder: shuffleIndexesUnlike(exercise.cards.length, undefined, random), kind: "sort-groups" };
 }
 
 // The answer: for each card (by its index in the file), the group it's in,

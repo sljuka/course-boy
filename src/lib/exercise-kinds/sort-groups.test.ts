@@ -39,6 +39,15 @@ describe("sort-groups", () => {
     expect(resolved().cardImageUrls.map((url) => url === null)).toEqual([false, true, true, true])
   })
 
+  it("never deals the cards in the file's order, which groups them", () => {
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      const instance = runtime.buildInstance(resolved())
+      if (instance.kind !== "sort-groups") throw new Error("wrong instance")
+      expect([...instance.cardOrder].sort()).toEqual([0, 1, 2, 3])
+      expect(instance.cardOrder).not.toEqual([0, 1, 2, 3])
+    }
+  })
+
   it("counts each card in its group", () => {
     const instance = runtime.buildInstance(resolved())
     expect(runtime.grade(resolved(), instance, encodeSortGroupsAnswer([0, 0, 1, 1]))).toEqual({ isCorrect: true })
