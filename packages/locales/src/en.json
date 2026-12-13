@@ -1418,10 +1418,46 @@
     "notRunning": "Agents can't connect right now: {{error}}",
     "address": "Address",
     "accessCode": "Access code",
-    "claudeCode": "Set up Claude Code (run this in a terminal)",
     "newAccessCode": "New access code",
     "newAccessCodeHint": "Agents using the current code can't connect any more until they're set up with the new one.",
-    "newAccessCodeAction": "New code"
+    "newAccessCodeAction": "New code",
+    "pasteToAgent": "Or paste this to {{client}}, and it sets itself up",
+    "pasteToAgentMessage": "Connect to Matko, the app I make courses in, by running this command: {{setup}} — then tell me to restart you so the connection loads. After the restart, call Matko's get_started tool and ask me how you can help.",
+    "setupTitle": "Set up an agent app",
+    "clientsLabel": "Agent app",
+    "clients": {
+      "claudeCode": "Claude Code",
+      "codex": "Codex",
+      "claudeDesktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "vsCode": "VS Code"
+    },
+    "how": {
+      "claudeCode": "Run this in a terminal.",
+      "codex": "Add this to Codex's settings file, ~/.codex/config.toml, then restart Codex.",
+      "claudeDesktop": "In Claude Desktop, open Settings → Developer → Edit Config, add this to the file and restart Claude Desktop. It needs Node.js on this computer.",
+      "cursor": "Add this to ~/.cursor/mcp.json (Cursor Settings → MCP), then reload Cursor.",
+      "vsCode": "In VS Code, run “MCP: Open User Configuration” from the Command Palette, add this and start the matko server."
+    },
+    "commandLabel": "Command",
+    "settingsLabel": "Settings entry",
+    "otherServers": "If the file already lists other servers, put the matko entry next to them.",
+    "afterSetup": "Then start a new conversation and say hello: the agent asks how it can help.",
+    "pasteToAgentSettings": "Connect to Matko, the app I make courses in, by adding this to {{file}} (next to any servers already there):\n\n{{setup}}\n\nThen tell me to restart you so the connection loads. After the restart, call Matko's get_started tool and ask me how you can help."
+  },
+  "agentWelcome": {
+    "connected": "I'm connected to Matko. How would you like me to help with your courses? For example, I can:",
+    "organize": "Help you organise a course into sections, lessons and tests, if you haven't planned it out yet.",
+    "exerciseTypes": "Suggest exercise types for a test, from what Matko offers: multiple choice, numbers, fill in the blanks, matching, putting in order, sorting into groups, maps, written calculation and more.",
+    "ownMaterial": "Bring your own material into Matko, like notes, a textbook chapter or an old test, keeping your words.",
+    "review": "Look over a course you've started and point out gaps, like a lesson without a test.",
+    "programs": "Put courses together into a program, in the order students should take them.",
+    "youDecide": "You decide how much I do: I can suggest while you write, or draft something for you to change. I'll tell you what I'm about to change in a course before I change it.",
+    "inApp": "Publishing, sharing with students and removing anything stay with you, in Matko.",
+    "examplesTitle": "You could ask:",
+    "example1": "“Help me lay out sections and lessons for a Year 4 science course.”",
+    "example2": "“Which exercise types would suit a test on telling the time?”",
+    "example3": "“Here are my notes for the first lesson: put them into the course as they are.”"
   },
   "gradeBands": {
     "title": "Grade bands",

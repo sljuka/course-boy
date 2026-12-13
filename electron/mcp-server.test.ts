@@ -29,7 +29,7 @@ beforeEach(async () => {
   service = createMcpService({
     appVersion: "test",
     store: { read: () => settings, write: (next) => (settings = next) },
-    tools: { changed: () => {}, ownCourseEntry: async () => Promise.reject(new Error("unused")) },
+    tools: { changed: () => {}, locale: () => "en", ownCourseEntry: async () => Promise.reject(new Error("unused")) },
   });
 });
 
@@ -106,6 +106,7 @@ describe("the MCP server", () => {
     };
 
     const client = await connect(token!);
+    expect(client.getInstructions()).toContain("call get_started");
     expect((await client.listTools()).tools.map((tool) => tool.name)).toContain("create_course");
     expect(await client.callTool({ arguments: {}, name: "list_courses" })).toMatchObject({ content: [{ text: "[]" }] });
     await client.close();

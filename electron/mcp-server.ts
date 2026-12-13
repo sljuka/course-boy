@@ -6,7 +6,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 
 import type { McpStatus } from "../src/lib/mcp";
-import { registerMcpTools, type McpToolDeps } from "./mcp-tools";
+import { MCP_INSTRUCTIONS, registerMcpTools, type McpToolDeps } from "./mcp-tools";
 
 // Matko's MCP server (SLJ-68): an agent on this computer (Claude Code, Claude
 // Desktop, …) makes courses and programs on the open profile through the
@@ -109,7 +109,7 @@ export function createMcpService({
       return sendError(response, 405, "Method not allowed");
     }
 
-    const mcp = new McpServer({ name: "matko", version: appVersion });
+    const mcp = new McpServer({ name: "matko", version: appVersion }, { instructions: MCP_INSTRUCTIONS });
     registerMcpTools(mcp, tools);
     const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true, sessionIdGenerator: undefined });
     response.on("close", () => {

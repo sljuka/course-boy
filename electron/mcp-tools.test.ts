@@ -23,13 +23,16 @@ process.env.APP_ROOT = process.cwd();
 
 let client: Client;
 const changed = vi.fn();
+let locale: "en" | "sr" | "sr-Cyrl" = "en";
 
 beforeEach(async () => {
   userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-mcp-"));
   changed.mockClear();
+  locale = "en";
   const server = new McpServer({ name: "matko", version: "test" });
   registerMcpTools(server, {
     changed,
+    locale: () => locale,
     ownCourseEntry: async (courseId) => ({
       code: null,
       courseId,
@@ -555,6 +558,7 @@ describe("the tools", () => {
       "create_section_test",
       "get_course",
       "get_program",
+      "get_started",
       "list_courses",
       "list_programs",
       "read_lesson",
@@ -568,6 +572,20 @@ describe("the tools", () => {
       "write_lesson",
       "write_section_intro",
     ]);
+  });
+
+  it("welcome the teacher in their language, with the courses they already have", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { title: "Arithmetic" });
+    locale = "sr";
+
+    const started = await call<{ language: string; welcome: string; yourCourses: { id: string; title: string }[] }>("get_started");
+
+    expect(started.language).toBe("sr");
+    expect(started.welcome).toMatch(/^Povezan sam sa Matkom\./);
+    expect(started.welcome).toContain("Kako mogu da ti pomognem sa kursevima?");
+    expect(started.welcome).toContain("- Predložim vrste zadataka");
+    expect(started.yourCourses).toEqual([{ id: courseId, title: "Arithmetic" }]);
+    expect(changed).toHaveBeenCalledTimes(1);
   });
 
   it("make a course with a lesson, its test and a section test, commit it, and put it in a program", async () => {

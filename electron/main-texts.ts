@@ -16,3 +16,21 @@ export function backgroundText(
   const template = locales[locale]?.background?.[key] ?? en.background[key]
   return template.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(values[name] ?? ''))
 }
+
+// What an agent shows the teacher when it connects over MCP (`get_started`
+// in mcp-tools.ts, SLJ-246): the ways it can help, asked as a question, with
+// the teacher deciding how much it does; as Markdown, in the teacher's
+// language. The agent passes it on in its own words, so it's guidance, not a
+// script.
+export function agentWelcomeText(locale: Locale): string {
+  const text = (key: keyof (typeof en)['agentWelcome']) => locales[locale]?.agentWelcome?.[key] ?? en.agentWelcome[key]
+  const list = (keys: (keyof (typeof en)['agentWelcome'])[]) => keys.map((key) => `- ${text(key)}`).join('\n')
+  return [
+    text('connected'),
+    list(['organize', 'exerciseTypes', 'ownMaterial', 'review', 'programs']),
+    text('youDecide'),
+    text('inApp'),
+    text('examplesTitle'),
+    list(['example1', 'example2', 'example3']),
+  ].join('\n\n')
+}
