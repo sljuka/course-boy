@@ -46,7 +46,7 @@ import {
   useSectionTestDraftQuery,
   useUpdateSectionTestMetadataMutation,
 } from "@/lib/course-queries";
-import { resolveLessonIdForTest } from "@/lib/course-test-id";
+import { resolveLessonIdForTest } from "@matko/course/course-test-id";
 import {
   type EntityAutosaveStatus,
   useEntityAutosave,

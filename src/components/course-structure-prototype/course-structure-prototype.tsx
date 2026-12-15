@@ -43,7 +43,7 @@ import {
   type PendingExplorerDelete,
 } from "@/components/course-structure-prototype/explorer-delete-dialog";
 import type { CourseSectionPreview } from "@matko/course/course-package";
-import { resolveTestIdForLesson } from "@/lib/course-test-id";
+import { resolveTestIdForLesson } from "@matko/course/course-test-id";
 import { courseAppLink, lessonAppLink } from "@matko/course/app-links";
 import { editorNodeHref } from "@/lib/editor-node";
 import { useOptionalAppTabs } from "@/lib/use-app-tabs";

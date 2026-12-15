@@ -6,7 +6,7 @@ import {
 } from "@/components/course-structure-prototype/course-structure-prototype-types";
 import type { PageBreadcrumb } from "@/components/page/page-breadcrumbs";
 import type { CourseSectionPreview } from "@matko/course/course-package";
-import { resolveTestIdForLesson } from "@/lib/course-test-id";
+import { resolveTestIdForLesson } from "@matko/course/course-test-id";
 
 // The course editor's trail, following the explorer selection:
 // My courses › Course › Section › Lesson › Test. Every crumb but the last

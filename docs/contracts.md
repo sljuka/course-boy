@@ -150,7 +150,10 @@ component per role.
 ## 5. Course packages on disk are a format, not an implementation detail
 
 The layout under `courses/<course-id>/` is a contract between the reader
-([electron/course-registry.ts](../electron/course-registry.ts:1)), the writer
+([packages/course/src/course-reader.ts](../packages/course/src/course-reader.ts:1), which every
+app reads a course with through a small file-system interface, `CourseFiles`, SLJ-187; the
+desktop's course list and details around it are
+[electron/course-registry.ts](../electron/course-registry.ts:1)), the writer
 ([electron/course-paths.ts](../electron/course-paths.ts:1)), and the types in
 `packages/course/src/course-package.ts`:
 
@@ -186,7 +189,8 @@ renaming or (later) reordering, because students' progress is kept under it, als
 versions. New ids are `<kind>-<title slug>-<4 random characters>`
 (`section-addition-k3f9`, `lesson-introduction-x2pq`, `section-test-review-7hd0`), unique
 within the course (`createStructureId` in
-[electron/course-order.ts](../electron/course-order.ts:1)). The order is kept apart:
+[electron/course-order.ts](../electron/course-order.ts:1); the patterns and `orderIds` in
+[packages/course/src/course-order.ts](../packages/course/src/course-order.ts:1)). The order is kept apart:
 `course.json` `sectionIds`, and each `section.json`'s `lessonIds` and `testIds`, updated by
 every create and delete. The reader goes by the lists (`orderIds`), puts anything on disk
 that isn't listed after them, and skips listed ids that are gone. Older packages have numbered
@@ -298,7 +302,7 @@ to support seeking within an already-playing video.
 A test file is a sibling of the lesson it belongs to, in the same section directory, with
 its filename fully derived from the lesson's: `lesson-foo-k3f9.json` pairs with
 `test-foo-k3f9.json`. This derivation (`resolveTestIdForLesson` /
-`resolveLessonIdForTest` in [src/lib/course-test-id.ts](../src/lib/course-test-id.ts:1)) is
+`resolveLessonIdForTest` in [packages/course/src/course-test-id.ts](../packages/course/src/course-test-id.ts:1)) is
 the only thing that ties a test to its lesson — there is no `testId` field stored
 anywhere, and a test has no independent identity or title. A lesson without a test simply
 has no `test-*.json` file; `CourseLesson.test` is `null` in that case.
@@ -338,7 +342,7 @@ after a correct answer.
 (the test also uses the exercises of the course's other tests, except other tests that
 include them too) and `exerciseCount` (how many to pick round robin; missing: all, and never
 written with tag rules, which pick instead). Such a test is valid with no exercises of its
-own (`isSharedTestDefinitionShape`); an older app treats it as having none and hides it. The
+own (`isSharedTestDefinitionShape` in `packages/course/src/course-package-guards.ts`); an older app treats it as having none and hides it. The
 pool is built in the player from the course's current tests
 ([packages/course/src/course-exercise-pool.ts](../packages/course/src/course-exercise-pool.ts:1)), never stored.
 
@@ -485,8 +489,9 @@ the new drive's blocks.
 
 **Imported courses are kept as `versions/<v>/` + `release.json` (SLJ-40)**, the teacher's
 layout minus the draft. `release.json`'s `publishedVersion` is the version in use, and
-`resolvePackageDirectoryCandidates` in
-[electron/course-registry.ts](../electron/course-registry.ts:1) reads it (draft/ first,
+`packageDirectoryCandidates` in
+[packages/course/src/course-reader.ts](../packages/course/src/course-reader.ts:1) (the desktop's
+`resolvePackageDirectoryCandidates`) reads it (draft/ first,
 then that version, then the root), so every reader and the `matko-asset://` handler
 follow it. The current version and the student's "Previous versions to keep" setting
 (`previousVersionsToKeep`, default 2, 0–10) are kept. The worker still lands an import
@@ -577,6 +582,7 @@ open the course index beside a lesson in the player. Only `false` is ever writte
 teacher switched it off); missing means on, which is how every course before it works,
 so readers must treat anything but `false` as on (`courseIndex !== false` in
 `course-registry.ts`, exposed as `CourseDetails.courseIndex`). The manifest validator
+(`isRawCourseManifest` in `packages/course/src/course-package-guards.ts`)
 rejects a non-boolean. It's course content: changing it counts as a change since the last
 cut (the Commit list says so) and reaches students with the next published version. It
 only hides the index; it doesn't make students go in order (the course page still opens
@@ -728,7 +734,7 @@ Lesson tests support multiple exercise kinds (`numeric`, `multiple-choice`,
 
 | Registry | File | Used by |
 |---|---|---|
-| Pure runtime | [packages/course/src/exercise-kinds/registry.ts](../packages/course/src/exercise-kinds/registry.ts:1) | `electron/course-registry.ts` (save-time structural guard, read-time locale collapsing), `course-player-utils.ts` (per-attempt instance building), `use-test-player-state.ts` (grading) |
+| Pure runtime | [packages/course/src/exercise-kinds/registry.ts](../packages/course/src/exercise-kinds/registry.ts:1) | `packages/course/src/course-package-guards.ts` (save-time structural guard), `electron/course-registry.ts` (read-time locale collapsing), `course-player-utils.ts` (per-attempt instance building), `use-test-player-state.ts` (grading) |
 | Renderer editor | [src/components/exercise-kinds/registry.ts](../src/components/exercise-kinds/registry.ts:1) | the "Add exercise" menu, the exercise card's field dispatch, draft↔shared persistence conversion, the player's answer/print-answer UI |
 
 Both registries are typed `Record<ExerciseKind, ...>` (not an array + `.find`) so that
@@ -788,7 +794,7 @@ kind: "image" | "video", decorative? }` on the exercise definition, and its alt 
 registries rather than inside a kind: `toShared`/`fromSharedTestExerciseDefinition` in
 `test-editor-prototype-persistence.ts` (draft ↔ disk), `resolveSharedExerciseForPlayer`
 (player), and `hasValidExerciseMedia` next to each kind's `isValid` in
-`electron/course-registry.ts` (save and read). The pieces live in
+`packages/course/src/course-package-guards.ts` (save and read). The pieces live in
 [packages/course/src/exercise-media.ts](../packages/course/src/exercise-media.ts:1). A new kind gets media for
 free; the region kinds opt out (`supportsExerciseMedia`), since their diagram is the
 exercise. Being referenced by bare filename, the asset is counted by
@@ -799,7 +805,7 @@ exercise definition, `lang` one of `SPEECH_LANGUAGES` (the language the exercise
 is in, not a voice: the voice and speed are the student's, in the profile's preferences,
 `speechVoices` / `speechRate`). It travels the same way as media: `toShared` /
 `fromSharedTestExerciseDefinition`, `resolveSharedExerciseForPlayer`, and
-`hasValidExerciseSpeech` beside `hasValidExerciseMedia` in `electron/course-registry.ts`;
+`hasValidExerciseSpeech` beside `hasValidExerciseMedia` in `packages/course/src/course-package-guards.ts`;
 the pieces are in [packages/course/src/exercise-speech.ts](../packages/course/src/exercise-speech.ts:1), the
 voices in `src/lib/speech.ts`. The player's 🔊 (`ReadAloudButton`) touches the system's
 speech service only for an exercise that is read aloud: asking it for voices on every

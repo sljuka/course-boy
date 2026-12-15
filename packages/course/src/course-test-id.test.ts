@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { resolveLessonIdForTest, resolveTestIdForLesson } from "@/lib/course-test-id"
+import { resolveLessonIdForTest, resolveTestIdForLesson } from "./course-test-id"
 
 describe("resolveTestIdForLesson / resolveLessonIdForTest", () => {
   it("derives a test id from a lesson id", () => {

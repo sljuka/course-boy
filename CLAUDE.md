@@ -232,9 +232,12 @@ profile.
   versioning, lesson block markers, exercise kinds, sharing codes and the language list
   are imported as `@matko/course/<file>` by the desktop app, the main process and (later)
   the phone app and seeder. It runs anywhere: no Node, Electron, React, DOM or `@/`
-  imports (enforced in `eslint.config.mjs`). Desktop-only helpers stay in `src/lib`. The
-  next steps (a shared course reader, `packages/p2p`, shared locales, the phone joining)
-  are planned in SLJ-187.
+  imports (enforced in `eslint.config.mjs`). Desktop-only helpers stay in `src/lib`.
+  Reading a course from disk is there too (`course-reader.ts`), through `CourseFiles`
+  (list a folder, read a text file), which each app implements for its own file system
+  (`electron/node-course-files.ts`); `course-reader.contract.ts` is the test every
+  implementation must pass. The next steps (`packages/p2p`, shared locales, the phone
+  joining) are planned in SLJ-187.
 - **Design-system tiers.** `src/components/ui` is the bottom layer and may not import
   feature components or pages (enforced by `no-restricted-imports` in
   `eslint.config.mjs`). Visual styling — backgrounds, borders, shadows, radius,

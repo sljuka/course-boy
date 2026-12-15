@@ -43,7 +43,7 @@ import { useSoundEffects } from "@/lib/sound-effects-preference";
 import { pickCheerKey } from "@/lib/practice-cheers";
 import { buildCourseExercisePool } from "@matko/course/course-exercise-pool";
 import { useStartTestsInteractivePreference } from "@/lib/start-tests-interactive-preference";
-import { resolveTestIdForLesson } from "@/lib/course-test-id";
+import { resolveTestIdForLesson } from "@matko/course/course-test-id";
 
 const NO_MNEMONICS: CourseMnemonic[] = [];
 

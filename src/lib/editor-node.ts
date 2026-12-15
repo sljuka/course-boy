@@ -1,5 +1,5 @@
 import type { CourseSectionPreview } from "@matko/course/course-package";
-import { resolveLessonIdForTest } from "@/lib/course-test-id";
+import { resolveLessonIdForTest } from "@matko/course/course-test-id";
 
 // Which node the course editor shows (SLJ-12): in its address, so a tab
 // remembers it and "Open in new tab" on an explorer node opens that node.

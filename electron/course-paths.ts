@@ -3,14 +3,13 @@ import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { dialog, shell } from "electron";
+import { createStructureId, slugForTitle } from "./course-order";
 import {
-  createStructureId,
   lessonFilePattern,
   orderIds,
   sectionDirectoryPattern,
   sectionTestFilePattern,
-  slugForTitle,
-} from "./course-order";
+} from "@matko/course/course-order";
 import type {
   ApplyCourseSvgPresetInput,
   CourseChangelogEntry,
@@ -58,13 +57,9 @@ import {
   findAssetFilenameByContentHash,
 } from "@matko/course/course-asset-id";
 import { regionPickerSvgPresets } from "../src/lib/region-picker-svg-presets";
-import {
-  assertCoursePackageIsPublishable,
-  isDraftSharedTestDefinition,
-  isLocalizedSectionMetadata,
-  resolvePackageDirectoryCandidates,
-} from "./course-registry";
-import { resolveTestIdForLesson } from "../src/lib/course-test-id";
+import { assertCoursePackageIsPublishable, resolvePackageDirectoryCandidates } from "./course-registry";
+import { isDraftSharedTestDefinition, isLocalizedSectionMetadata } from "@matko/course/course-package-guards";
+import { resolveTestIdForLesson } from "@matko/course/course-test-id";
 import { isLocale, locales, type Locale } from "../src/lib/i18n";
 import {
   compareCourseVersions,
