@@ -1,13 +1,21 @@
 import { StatusBar } from "expo-status-bar";
 import { Directory, File, Paths } from "expo-file-system";
 import { useEffect, useRef, useState } from "react";
-import { Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { View } from "react-native";
 import { Worklet } from "react-native-bare-kit";
 import RPC from "bare-rpc";
 
 // The worker bundle: the desktop app's workers/main.cjs, packed by bare-pack
 // (npm run bundle:worker).
 import bundle from "./worker/worker.bundle.mjs";
+
+import { UiPreview } from "@/components/ui-preview";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Screen } from "@/components/ui/screen";
+import { Text } from "@/components/ui/text";
+import { space } from "@/theme/theme";
 
 // Mobile spike (SLJ-20): the desktop app's P2P worker, unchanged, running on
 // the phone through Bare Kit. Paste a course's code, import it over
@@ -68,6 +76,7 @@ export default function App() {
   const [code, setCode] = useState("");
   const [status, setStatus] = useState("Starting the P2P worker…");
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [showKit, setShowKit] = useState(false);
 
   useEffect(() => {
     try {
@@ -100,36 +109,35 @@ export default function App() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Matko mobile spike</Text>
-      <TextInput
-        autoCapitalize="none"
-        autoCorrect={false}
-        onChangeText={setCode}
-        placeholder="Course code"
-        style={styles.input}
-        value={code}
-      />
-      <Button disabled={!code.trim()} onPress={importCourse} title="Import" />
-      <Text style={styles.status}>{status}</Text>
-      {lesson && (
-        <ScrollView style={styles.lesson}>
-          <Text style={styles.courseTitle}>{lesson.courseTitle}</Text>
-          <Text style={styles.lessonTitle}>{lesson.lessonTitle}</Text>
-          <Text>{lesson.text}</Text>
-        </ScrollView>
+    <Screen>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Text variant="title">Matko</Text>
+        <Button size="sm" variant="ghost" onPress={() => setShowKit(!showKit)}>
+          {showKit ? "Import" : "UI kit"}
+        </Button>
+      </View>
+      {showKit ? (
+        <UiPreview />
+      ) : (
+        <>
+          <Card>
+            <Text variant="eyebrow">Import a course</Text>
+            <Input autoCapitalize="none" autoCorrect={false} onChangeText={setCode} placeholder="Course code" value={code} />
+            <Button disabled={!code.trim()} onPress={importCourse}>
+              Import
+            </Button>
+            <Text variant="caption">{status}</Text>
+          </Card>
+          {lesson && (
+            <Card>
+              <Text variant="heading">{lesson.courseTitle}</Text>
+              <Text variant="caption">{lesson.lessonTitle}</Text>
+              <Text variant="lesson">{lesson.text}</Text>
+            </Card>
+          )}
+        </>
       )}
       <StatusBar style="auto" />
-    </View>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, gap: 12, padding: 16, paddingTop: 64 },
-  courseTitle: { fontSize: 20, fontWeight: "600" },
-  input: { borderColor: "#999", borderRadius: 8, borderWidth: 1, padding: 10 },
-  lesson: { flex: 1 },
-  lessonTitle: { fontSize: 16, fontWeight: "600", marginVertical: 8 },
-  status: { color: "#555" },
-  title: { fontSize: 22, fontWeight: "700" },
-});

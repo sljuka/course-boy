@@ -21,7 +21,32 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run `npm run check` (typecheck and the tokens check) before declaring any task done.
+
+## Design system
+
+Same rules as the desktop (docs/working-conventions.md), in React Native:
+
+- **Primitives first.** `src/components/ui/` holds the app's building blocks (Text, Button, Card,
+  ListGroup/ListRow, Badge, Progress, Alert, ChoiceCard, Input, Screen), named and varied like the
+  desktop's `src/components/ui/`. `src/components/ui-preview.tsx` shows every one of them; open it
+  from the spike screen's "UI kit" button.
+- **Visual styling lives only in `ui`.** Colours, borders, radius, shadows and type are set there,
+  as variants (`variant`, `size`, `tone` props). Screens and feature components only lay out:
+  `flex`, `gap`, padding, margins, sizes. Need a new look? Add a variant to the primitive.
+- **Tokens come from the desktop theme.** `src/theme/tokens.generated.ts` is written from
+  `../src/index.css` by `npm run tokens`; never edit it by hand. `npm run check:tokens` fails when
+  the desktop theme changed and the file wasn't regenerated. Spacing, radius and touch-target sizes
+  are in `src/theme/theme.ts`.
+- **Styles per theme** come from `createStyles` (`src/theme/create-styles.ts`), so a primitive
+  follows the phone's light/dark setting once app.json allows dark.
+- **Touch targets are at least 44pt** (`control` in theme.ts); `sm` (36pt) only inside a row or
+  card tall enough around it.
+- **Text is always a `Text` from `ui`** with a `variant` (title, heading, body, lesson, caption,
+  eyebrow): React Native doesn't inherit type from a parent.
+- Imports use `@/` for `src/` (tsconfig `paths`, which Expo's Metro reads).
+
+`npm run check` (typecheck + tokens) is the mobile app's gate.
 
 ## Navigation & Routing
 
