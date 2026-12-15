@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { exerciseSpeechLanguage } from "@/lib/exercise-speech";
+import { exerciseSpeechLanguage } from "@matko/course/exercise-speech";
 
 import { ExerciseMediaView } from "@/components/course-player/exercise-media-view";
-import { getExerciseMedia } from "@/lib/exercise-media";
+import { getExerciseMedia } from "@matko/course/exercise-media";
 import { ExercisePromptHeader } from "@/components/course-player/exercise-prompt-header";
 import { ExerciseSolution } from "@/components/test-player/exercise-solution";
 import { getExerciseKindEditor } from "@/components/exercise-kinds/registry";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ExerciseResult } from "@/components/test-player/use-test-player-state";
-import type { CourseExercise } from "@/lib/course-package";
-import { getExercisePromptSource, type ExerciseInstance } from "@/lib/course-player-utils";
+import type { CourseExercise } from "@matko/course/course-package";
+import { getExercisePromptSource, type ExerciseInstance } from "@matko/course/course-player-utils";
 import { cn } from "@/lib/utils";
 
 /**

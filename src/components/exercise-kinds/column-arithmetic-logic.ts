@@ -5,7 +5,7 @@ import type {
   NumericSolutionSpace,
   SolutionValidationResult,
 } from "@/components/test-editor-prototype-types";
-import type { ColumnArithmeticOperation, SharedColumnArithmeticTestExerciseDefinition } from "@/lib/course-package";
+import type { ColumnArithmeticOperation, SharedColumnArithmeticTestExerciseDefinition } from "@matko/course/course-package";
 import {
   canSatisfy,
   columnResult,
@@ -13,7 +13,7 @@ import {
   MAX_COLUMN_OPERANDS,
   MIN_COLUMN_OPERANDS,
   rollColumnOperands,
-} from "@/lib/exercise-kinds/column-arithmetic";
+} from "@matko/course/exercise-kinds/column-arithmetic";
 import type { Locale } from "@/lib/i18n";
 
 // Written addition and subtraction (SLJ-231) in the editor: the operation,

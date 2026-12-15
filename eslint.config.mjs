@@ -242,4 +242,32 @@ export default [
       ],
     },
   },
+  {
+    // @matko/course is shared by the desktop app, the phone app and the
+    // seeder (SLJ-187), so it runs anywhere: no Node, Electron, React or DOM,
+    // and nothing from the desktop app (`@/…`). An app adapts the package to
+    // its platform, never the other way round.
+    files: ["packages/course/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/*", "node:*", "electron", "electron/*", "react", "react-*", "react/*", "i18next", "react-i18next", "@tanstack/*"],
+              message:
+                "@matko/course runs in every Matko app (desktop, phone, seeder): it can't import the desktop app, Node, Electron, React or i18next. Keep platform code in the app and pass what the package needs in.",
+            },
+          ],
+        },
+      ],
+      "no-restricted-globals": [
+        "error",
+        ...["window", "document", "navigator", "localStorage", "sessionStorage", "process", "require", "Buffer"].map((name) => ({
+          name,
+          message: "@matko/course runs in every Matko app: no browser, Node or Electron globals. Pass what the package needs in.",
+        })),
+      ],
+    },
+  },
 ];

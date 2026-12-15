@@ -101,7 +101,7 @@ display was already off when the run started.
 ## Read before editing
 
 - [docs/contracts.md](docs/contracts.md:1) — **read this before touching `electron/`,
-  `src/lib/i18n.ts`, `src/locales/`, or the course package format.** Cross-file invariants
+  `src/lib/i18n.ts`, `src/locales/`, `packages/course/`, or the course package format.** Cross-file invariants
   where editing one side breaks the other silently. Most important: adding an IPC method
   is a four-file change, and `npm run typecheck` cannot catch getting it wrong.
 - [docs/working-conventions.md](docs/working-conventions.md:1) — UI and component
@@ -227,6 +227,14 @@ profile.
   assumptions — the package format is the future sharing unit.
 - **Writes must be safe:** write to a temp file, validate, replace atomically. Never
   partially overwrite a draft in place.
+- **Shared course logic lives in `packages/course` (`@matko/course`, SLJ-187).** The
+  repo is an npm workspace (`packages/*`). The course package types, ordering, progress,
+  versioning, lesson block markers, exercise kinds, sharing codes and the language list
+  are imported as `@matko/course/<file>` by the desktop app, the main process and (later)
+  the phone app and seeder. It runs anywhere: no Node, Electron, React, DOM or `@/`
+  imports (enforced in `eslint.config.mjs`). Desktop-only helpers stay in `src/lib`. The
+  next steps (a shared course reader, `packages/p2p`, shared locales, the phone joining)
+  are planned in SLJ-187.
 - **Design-system tiers.** `src/components/ui` is the bottom layer and may not import
   feature components or pages (enforced by `no-restricted-imports` in
   `eslint.config.mjs`). Visual styling — backgrounds, borders, shadows, radius,

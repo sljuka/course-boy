@@ -4,7 +4,7 @@ import type { CoursePreviewStripItem } from "@/components/course-preview-strip-i
 import { StepProgressBadge } from "@/components/course-progress/step-progress-badge";
 import { LessonItem } from "@/components/lesson-item";
 import { TestItem } from "@/components/test-item";
-import type { CourseProgress } from "@/lib/course-progress";
+import type { CourseProgress } from "@matko/course/course-progress";
 
 type CoursePreviewStripProps = {
   items: CoursePreviewStripItem[];

@@ -27,11 +27,11 @@ import { LessonLinkDialog, type PickedLessonLink } from "@/components/editor-pro
 import { createLessonLinkSlashMenuItem } from "@/components/editor-prototype/lesson-link-slash-item";
 import { mnemonicDecorationsExtension, refreshMnemonicDecorations } from "@/components/editor-prototype/mnemonic-decorations";
 import { LocalesTabs } from "@/components/locales-tabs";
-import type { CourseAssetKind } from "@/lib/course-asset-id";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import type { CourseAssetKind } from "@matko/course/course-asset-id";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import { useCourseDetailsQuery, useUploadCourseAssetBytesMutation } from "@/lib/course-queries";
 import type { Locale } from "@/lib/i18n";
-import { parseMnemonics } from "@/lib/mnemonics";
+import { parseMnemonics } from "@matko/course/mnemonics";
 import { useAppState } from "@/lib/use-app-state";
 import { blockNoteLinkOptions } from "@/components/editor-prototype/blocknote-links";
 

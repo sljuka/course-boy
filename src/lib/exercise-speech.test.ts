@@ -5,10 +5,10 @@ import {
   toSharedTestExerciseDefinition,
 } from "@/components/test-editor-prototype-persistence"
 import type { MultipleChoiceTestExercise, TestExercise } from "@/components/test-editor-prototype-types"
-import type { ExerciseSpeech } from "@/lib/exercise-speech"
-import type { SharedTestExerciseDefinition } from "@/lib/course-package"
-import { resolveSharedExerciseForPlayer } from "@/lib/exercise-kinds/registry"
-import { hasValidExerciseSpeech } from "@/lib/exercise-speech"
+import type { ExerciseSpeech } from "@matko/course/exercise-speech"
+import type { SharedTestExerciseDefinition } from "@matko/course/course-package"
+import { resolveSharedExerciseForPlayer } from "@matko/course/exercise-kinds/registry"
+import { hasValidExerciseSpeech } from "@matko/course/exercise-speech"
 
 // SLJ-174: an exercise read aloud in a language, the voice being the student's.
 function choice(speech?: ExerciseSpeech): TestExercise {

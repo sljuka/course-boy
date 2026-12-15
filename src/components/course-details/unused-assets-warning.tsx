@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import type { UnusedDraftAsset } from "@/lib/course-package";
+import type { UnusedDraftAsset } from "@matko/course/course-package";
 import { useUnusedDraftAssetsQuery } from "@/lib/course-queries";
-import { formatFileSize } from "@/lib/format-file-size";
+import { formatFileSize } from "@matko/course/format-file-size";
 import { useAppState } from "@/lib/use-app-state";
 
 // Up to this many files are listed inline; beyond it the list collapses.

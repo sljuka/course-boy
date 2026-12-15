@@ -2,8 +2,8 @@ import { Eraser } from "lucide-react";
 import { Fragment, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { PunctuationCourseExercise, SharedPunctuationTestExerciseDefinition } from "@/lib/course-package";
-import { decodePunctuationAnswer, encodePunctuationAnswer } from "@/lib/punctuation";
+import type { PunctuationCourseExercise, SharedPunctuationTestExerciseDefinition } from "@matko/course/course-package";
+import { decodePunctuationAnswer, encodePunctuationAnswer } from "@matko/course/punctuation";
 
 import { PunctuationExerciseFields } from "@/components/punctuation-exercise-fields";
 import type { PunctuationTestExercise } from "@/components/test-editor-prototype-types";

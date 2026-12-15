@@ -26,7 +26,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import { useUploadCourseAssetMutation } from "@/lib/course-queries";
 
 // The teacher's side of Match the pairs (SLJ-176): the instruction, then a

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect } from "react";
 
-import type { ProgramTheme } from "@/lib/program-package";
+import type { ProgramTheme } from "@matko/course/program-package";
 
 // The program editor's unsaved theme, for ProgramThemeScope's live preview.
 export const ProgramThemePreviewContext = createContext<(theme: ProgramTheme | null) => void>(() => {});

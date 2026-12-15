@@ -1,12 +1,12 @@
 import { ipcRenderer, contextBridge } from 'electron'
-import type { ChannelForCourse } from '../src/lib/channels'
-import type { BoardCursor, BoardMessage, BoardModerationChanges, BoardSettings, CourseBoard } from '../src/lib/course-board'
-import type { ActivitySettings, ActivitySummary, CourseActivity } from '../src/lib/course-activity'
-import type { CourseProgressState, CourseSpree, RecordTestResultInput } from '../src/lib/course-progress'
-import type { ApprovalsList, MaintainersInfo, ProposalReview } from '../src/lib/maintainers'
+import type { ChannelForCourse } from '@matko/course/channels'
+import type { BoardCursor, BoardMessage, BoardModerationChanges, BoardSettings, CourseBoard } from '@matko/course/course-board'
+import type { ActivitySettings, ActivitySummary, CourseActivity } from '@matko/course/course-activity'
+import type { CourseProgressState, CourseSpree, RecordTestResultInput } from '@matko/course/course-progress'
+import type { ApprovalsList, MaintainersInfo, ProposalReview } from '@matko/course/maintainers'
 import type { McpStatus } from '../src/lib/mcp'
-import type { PublisherEntry } from '../src/lib/publishers'
-import type { PeekCourseResult, ProgramManifest, ProgramSharingInfo, ProgramSummary } from '../src/lib/program-package'
+import type { PublisherEntry } from '@matko/course/publishers'
+import type { PeekCourseResult, ProgramManifest, ProgramSharingInfo, ProgramSummary } from '@matko/course/program-package'
 import type { ProfileRemovalSummary, ProfilesState, RemoveProfileResult } from '../src/lib/profiles'
 import type {
   ChooseIdentityFileResult,
@@ -15,7 +15,7 @@ import type {
   RestoreIdentityResult,
   SetUpIdentityResult,
   UnlockIdentityResult,
-} from '../src/lib/publisher-identity'
+} from '@matko/course/publisher-identity'
 import type {
   ApplyCourseSvgPresetInput,
   ApplyCourseSvgPresetResult,
@@ -56,7 +56,7 @@ import type {
   UploadCourseAssetBytesResult,
   UploadCourseAssetInput,
   UploadCourseAssetResult,
-} from '../src/lib/course-package'
+} from '@matko/course/course-package'
 import type { Locale } from '../src/lib/i18n'
 import type { UserPreferences } from '../src/lib/preferences'
 import type {
@@ -69,7 +69,7 @@ import type {
   ImportCourseResult,
   RunningImport,
   TransferInfo,
-} from '../src/lib/sharing'
+} from '@matko/course/sharing'
 
 contextBridge.exposeInMainWorld('preferences', {
   get() {

@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { SerbianLocale, SerbianScriptSetting } from "@/lib/serbian-script";
+import type { SerbianLocale, SerbianScriptSetting } from "@matko/course/serbian-script";
 
 type Choice = SerbianLocale | "separately";
 

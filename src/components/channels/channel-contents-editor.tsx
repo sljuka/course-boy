@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
 import { ListRow, ListRowActions, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
 import type { Locale } from "@/lib/i18n";
-import { localizeProgram, type ChannelProgram } from "@/lib/program-package";
+import { localizeProgram, type ChannelProgram } from "@matko/course/program-package";
 import { useProgramQuery, useProgramSharingQuery, useProgramsQuery } from "@/lib/program-queries";
 
 // What your channel shows (SLJ-31). Courses: the ones you chose with "Show on

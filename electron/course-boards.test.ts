@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createCourseBoards, type CourseBoardsState } from './course-boards'
 import type { CourseSharingState } from './course-sharing'
-import type { BoardWorkerPage } from '../src/lib/course-board'
+import type { BoardWorkerPage } from '@matko/course/course-board'
 
 // SLJ-149: which boards are open on this device, and what the window reads.
 const teacherKey = 'aa'.repeat(32)

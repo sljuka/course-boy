@@ -13,8 +13,8 @@ import {
   toSharedTestDefinition,
 } from "@/components/test-editor-prototype-persistence";
 import type { TestEditorState } from "@/components/test-editor-prototype-types";
-import type { GradeBand } from "@/lib/grade-bands";
-import { listCourseTests } from "@/lib/course-exercise-pool";
+import type { GradeBand } from "@matko/course/grade-bands";
+import { listCourseTests } from "@matko/course/course-exercise-pool";
 import {
   Field,
   FieldDescription,
@@ -33,11 +33,11 @@ import type {
   SaveSectionTestInput,
   SharedTestDefinition,
   UpdateCourseSectionTestMetadataInput,
-} from "@/lib/course-package";
+} from "@matko/course/course-package";
 import {
   normalizeCourseTagLabel,
   type CourseTagDefinition,
-} from "@/lib/course-tags";
+} from "@matko/course/course-tags";
 import type { Locale } from "@/lib/i18n";
 import {
   useLessonTestDraftQuery,

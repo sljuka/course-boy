@@ -23,12 +23,12 @@ import type {
   LocalizedSectionMetadata,
   SharedTestDefinition,
   StoredSectionDefinition,
-} from "../src/lib/course-package";
+} from "@matko/course/course-package";
 import { resolveTestIdForLesson } from "../src/lib/course-test-id";
 import { lessonFilePattern, orderIds, sectionDirectoryPattern, sectionTestFilePattern } from "./course-order";
 import { isLocale, type Locale } from "../src/lib/i18n";
-import { isSerbianScriptSetting } from "../src/lib/serbian-script";
-import { publishersFromSource, type CoursePublisher } from "../src/lib/publishers";
+import { isSerbianScriptSetting } from "@matko/course/serbian-script";
+import { publishersFromSource, type CoursePublisher } from "@matko/course/publishers";
 import {
   compareCourseVersions,
   formatCourseVersion,
@@ -36,7 +36,7 @@ import {
   parseCourseVersion,
   type CourseVersionInfo,
   type CourseVersionReleaseType,
-} from "../src/lib/course-versioning";
+} from "@matko/course/course-versioning";
 import {
   findMostRecentSnapshot,
   readVersionFileHashes,
@@ -46,17 +46,17 @@ import {
 } from "./course-paths";
 import { readChangelog } from "./course-changes";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
-import { isValidCourseId } from "../src/lib/course-id";
+import { isValidCourseId } from "@matko/course/course-id";
 import {
   getExerciseKindRuntime,
   normalizeExerciseKind,
   resolveSharedTestForPlayer,
-} from "../src/lib/exercise-kinds/registry";
-import { hasValidExerciseMedia } from "../src/lib/exercise-media";
-import { hasValidExerciseSpeech } from "../src/lib/exercise-speech";
-import { isExercisePoints, isGradeBands } from "../src/lib/grade-bands";
-import { isExerciseCount } from "../src/lib/course-exercise-pool";
-import { promptGaps, titleGaps, writtenLocales } from "../src/lib/course-gaps";
+} from "@matko/course/exercise-kinds/registry";
+import { hasValidExerciseMedia } from "@matko/course/exercise-media";
+import { hasValidExerciseSpeech } from "@matko/course/exercise-speech";
+import { isExercisePoints, isGradeBands } from "@matko/course/grade-bands";
+import { isExerciseCount } from "@matko/course/course-exercise-pool";
+import { promptGaps, titleGaps, writtenLocales } from "@matko/course/course-gaps";
 
 type CourseRecord = {
   courseRootPath: string;
@@ -340,7 +340,7 @@ function isSharedTestDefinitionShape(
   }
 
   // Each kind's structural guard (and the "no `kind` field → numeric" legacy
-  // default) lives with that kind in src/lib/exercise-kinds/ — see "Adding an
+  // default) lives with that kind in packages/course/src/exercise-kinds/ — see "Adding an
   // exercise kind" in docs/contracts.md.
   const exercisesAreValid = test.exercises.every((exercise) => {
     if (!exercise || typeof exercise !== "object") {
@@ -1201,7 +1201,7 @@ function areFileHashesEqual(
 
 /**
  * A "local" course's badge reflects whether its draft has diverged from the
- * last cut version — see `CourseVersionBadge` in src/lib/course-package.ts.
+ * last cut version — see `CourseVersionBadge` in packages/course/src/course-package.ts.
  * A "bundled" course (no draft/ to diverge) is always at its version.
  */
 async function computeCourseVersionBadge(courseRecord: CourseRecord): Promise<CourseVersionBadge> {

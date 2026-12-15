@@ -1,8 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 
 import type { SolutionValidationResult, TestExercise } from "@/components/test-editor-prototype-types";
-import type { CourseExercise, ExerciseKind, SharedTestExerciseDefinition } from "@/lib/course-package";
-import type { ExerciseInstance } from "@/lib/course-player-utils";
+import type { CourseExercise, ExerciseKind, SharedTestExerciseDefinition } from "@matko/course/course-package";
+import type { ExerciseInstance } from "@matko/course/course-player-utils";
 import { isLocale, type Locale } from "@/lib/i18n";
 import type { CoursePrintAnswerStyle } from "@/lib/print-options";
 
@@ -70,7 +70,7 @@ export type PrintAnswerComponentProps<TCourse extends CourseExercise> = {
 
 /**
  * The renderer-only half of an exercise kind (React, authoring + player UI).
- * Pairs with `ExerciseKindRuntime` in `src/lib/exercise-kinds/` — split at the
+ * Pairs with `ExerciseKindRuntime` in `packages/course/src/exercise-kinds/` — split at the
  * process boundary CLAUDE.md already establishes (Electron main never sees
  * React). See "Adding an exercise kind" in docs/contracts.md.
  */

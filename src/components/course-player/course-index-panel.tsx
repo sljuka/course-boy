@@ -8,11 +8,11 @@ import { buildSectionPreviewItems } from "@/components/course-preview-strip-item
 import { StepProgressBadge } from "@/components/course-progress/step-progress-badge";
 import { ListGroup, ListGroupContent, ListGroupHeader } from "@/components/ui/list-group";
 import { ListRow, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
-import type { CourseDetails } from "@/lib/course-package";
-import type { CourseProgress } from "@/lib/course-progress";
+import type { CourseDetails } from "@matko/course/course-package";
+import type { CourseProgress } from "@matko/course/course-progress";
 import { useCourseProgressQuery } from "@/lib/course-progress-queries";
 import { useCourseDetailsQuery } from "@/lib/course-queries";
-import { buildLessonPath, buildLessonTestPath } from "@/lib/course-utils";
+import { buildLessonPath, buildLessonTestPath } from "@matko/course/course-utils";
 import { useSidePanelPreference } from "@/lib/explorer-panel-queries";
 import { PageSidePanelsContext, type PageSidePanels } from "@/lib/use-page-side-panel";
 import { useAppState } from "@/lib/use-app-state";

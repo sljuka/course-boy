@@ -22,9 +22,9 @@ import {
   ChoiceCardImage,
   ChoiceCardMarker,
 } from "@/components/ui/choice-card";
-import type { SharedSortGroupsTestExerciseDefinition, SortGroupsCourseExercise } from "@/lib/course-package";
-import { decodeSortGroupsAnswer, encodeSortGroupsAnswer } from "@/lib/exercise-kinds/sort-groups";
-import { exerciseSpeechLanguage } from "@/lib/exercise-speech";
+import type { SharedSortGroupsTestExerciseDefinition, SortGroupsCourseExercise } from "@matko/course/course-package";
+import { decodeSortGroupsAnswer, encodeSortGroupsAnswer } from "@matko/course/exercise-kinds/sort-groups";
+import { exerciseSpeechLanguage } from "@matko/course/exercise-speech";
 import { useReadAloud } from "@/lib/speech-preference";
 
 const LETTERS = "ABCD";

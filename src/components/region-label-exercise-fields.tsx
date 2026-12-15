@@ -24,7 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RegionPickerCanvas } from "@/components/region-picker-canvas";
 import { useApplySvgPresetMutation, useUploadCourseAssetMutation } from "@/lib/course-queries";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import { regionPickerSvgPresets } from "@/lib/region-picker-svg-presets";
 import type { RegionLabelTestExercise } from "@/components/test-editor-prototype-types";
 import {

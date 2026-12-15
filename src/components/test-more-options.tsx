@@ -20,9 +20,9 @@ import {
   LONG_TEST_EXERCISE_COUNT,
   MAX_EXERCISE_COUNT,
   summarizeCourseExercisePool,
-} from "@/lib/course-exercise-pool";
-import type { CourseTest } from "@/lib/course-package";
-import { type GradeBand, resolveGradeBands } from "@/lib/grade-bands";
+} from "@matko/course/course-exercise-pool";
+import type { CourseTest } from "@matko/course/course-package";
+import { type GradeBand, resolveGradeBands } from "@matko/course/grade-bands";
 
 // Randomization picks exercises by their tags: offered once the course has
 // two or more.

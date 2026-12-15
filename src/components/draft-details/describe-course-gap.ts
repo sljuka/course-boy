@@ -1,5 +1,5 @@
 import { getLocaleLabel } from "@/components/draft-details/draft-locale-utils";
-import type { CourseItemGap } from "@/lib/course-gaps";
+import type { CourseItemGap } from "@matko/course/course-gaps";
 
 // "No title in Srpski", "No prompt in English (exercise 2)": a gap
 // (lib/course-gaps.ts) as the explorer's dot and the Commit dialog say it.

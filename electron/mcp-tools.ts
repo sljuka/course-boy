@@ -9,26 +9,26 @@ import type {
   CourseTest,
   SharedTestDefinition,
   SharedTestExerciseDefinition,
-} from "../src/lib/course-package";
-import { resolveAssetFilename } from "../src/lib/course-asset-id";
-import { isValidCourseId } from "../src/lib/course-id";
+} from "@matko/course/course-package";
+import { resolveAssetFilename } from "@matko/course/course-asset-id";
+import { isValidCourseId } from "@matko/course/course-id";
 import {
   DEFAULT_PUNCTUATION_MARKS,
   joinPunctuationSentence,
   normalizeMarks,
   parsePunctuationText,
-} from "../src/lib/punctuation";
+} from "@matko/course/punctuation";
 import { regionPickerSvgPresets } from "../src/lib/region-picker-svg-presets";
-import { type CourseTagDefinition, createCourseTagDefinition, courseTagColorOptions } from "../src/lib/course-tags";
-import { isExerciseCount } from "../src/lib/course-exercise-pool";
-import type { CourseExerciseMedia } from "../src/lib/exercise-media";
-import { canSatisfy as canSatisfyColumnRules, MAX_COLUMN_OPERAND, MAX_COLUMN_OPERANDS, MIN_COLUMN_OPERANDS } from "../src/lib/exercise-kinds/column-arithmetic";
-import { SPEECH_LANGUAGES } from "../src/lib/exercise-speech";
-import { DEFAULT_EXERCISE_POINTS, MAX_EXERCISE_POINTS, MIN_EXERCISE_POINTS } from "../src/lib/grade-bands";
+import { type CourseTagDefinition, createCourseTagDefinition, courseTagColorOptions } from "@matko/course/course-tags";
+import { isExerciseCount } from "@matko/course/course-exercise-pool";
+import type { CourseExerciseMedia } from "@matko/course/exercise-media";
+import { canSatisfy as canSatisfyColumnRules, MAX_COLUMN_OPERAND, MAX_COLUMN_OPERANDS, MIN_COLUMN_OPERANDS } from "@matko/course/exercise-kinds/column-arithmetic";
+import { SPEECH_LANGUAGES } from "@matko/course/exercise-speech";
+import { DEFAULT_EXERCISE_POINTS, MAX_EXERCISE_POINTS, MIN_EXERCISE_POINTS } from "@matko/course/grade-bands";
 import { isLocale, type Locale } from "../src/lib/i18n";
-import { BLOCK_MARKER_PATTERN, blockMarker } from "../src/lib/lesson-block-markers";
-import { extractMissingWordVariableNames, missingWordTextFromSegments } from "../src/lib/missing-word-markup";
-import type { ProgramCourse, ProgramTheme } from "../src/lib/program-package";
+import { BLOCK_MARKER_PATTERN, blockMarker } from "@matko/course/lesson-block-markers";
+import { extractMissingWordVariableNames, missingWordTextFromSegments } from "@matko/course/missing-word-markup";
+import type { ProgramCourse, ProgramTheme } from "@matko/course/program-package";
 import {
   createLocalCourseDraft,
   createLocalCourseLesson,

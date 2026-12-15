@@ -1,8 +1,8 @@
 import type { PutInOrderTestExercise, SolutionValidationResult } from "@/components/test-editor-prototype-types";
 import { filterValidLocaleEntries } from "@/components/exercise-kinds/types";
-import type { SharedPutInOrderTestExerciseDefinition } from "@/lib/course-package";
-import { MAX_ORDER_ITEMS, MIN_ORDER_ITEMS } from "@/lib/exercise-kinds/put-in-order";
-import { isValidExerciseSpeech, type SpeechLanguage } from "@/lib/exercise-speech";
+import type { SharedPutInOrderTestExerciseDefinition } from "@matko/course/course-package";
+import { MAX_ORDER_ITEMS, MIN_ORDER_ITEMS } from "@matko/course/exercise-kinds/put-in-order";
+import { isValidExerciseSpeech, type SpeechLanguage } from "@matko/course/exercise-speech";
 import type { Locale } from "@/lib/i18n";
 
 // Put in order (SLJ-177) in the editor: the items in the right order, each

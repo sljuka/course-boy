@@ -1,4 +1,4 @@
-import type { SharedRewriteTestExerciseDefinition } from "@/lib/course-package";
+import type { SharedRewriteTestExerciseDefinition } from "@matko/course/course-package";
 import type { Locale } from "@/lib/i18n";
 
 import type {

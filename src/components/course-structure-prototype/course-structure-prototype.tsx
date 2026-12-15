@@ -42,9 +42,9 @@ import {
   ExplorerDeleteDialog,
   type PendingExplorerDelete,
 } from "@/components/course-structure-prototype/explorer-delete-dialog";
-import type { CourseSectionPreview } from "@/lib/course-package";
+import type { CourseSectionPreview } from "@matko/course/course-package";
 import { resolveTestIdForLesson } from "@/lib/course-test-id";
-import { courseAppLink, lessonAppLink } from "@/lib/app-links";
+import { courseAppLink, lessonAppLink } from "@matko/course/app-links";
 import { editorNodeHref } from "@/lib/editor-node";
 import { useOptionalAppTabs } from "@/lib/use-app-tabs";
 import { useNewTabLink } from "@/lib/use-new-tab-link";
@@ -55,7 +55,7 @@ import {
 } from "@/lib/course-queries";
 import { describeCourseGap } from "@/components/draft-details/describe-course-gap";
 import { IndicatorDot } from "@/components/ui/indicator-dot";
-import type { CourseItemGap } from "@/lib/course-gaps";
+import type { CourseItemGap } from "@matko/course/course-gaps";
 
 type DocumentNode = {
   gaps: CourseItemGap[];

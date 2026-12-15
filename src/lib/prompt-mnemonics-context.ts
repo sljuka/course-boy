@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { CourseMnemonic } from "@/lib/mnemonics";
+import type { CourseMnemonic } from "@matko/course/mnemonics";
 
 // Mnemonics to show in exercise prompts and hints (SLJ-37). Only the test
 // player provides them, and only for a test the teacher allowed them in:

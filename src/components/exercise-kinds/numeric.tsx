@@ -5,7 +5,7 @@ import type {
   CourseTest,
   NumericCourseExercise,
   SharedNumericTestExerciseDefinition,
-} from "@/lib/course-package";
+} from "@matko/course/course-package";
 
 import { NumericExerciseFields } from "@/components/numeric-exercise-fields";
 import { InlineMarkdown } from "@/components/course-player/inline-markdown";
@@ -27,8 +27,8 @@ import {
   toShared,
   validate,
 } from "@/components/exercise-kinds/numeric-logic";
-import { interpolateTemplate } from "@/lib/course-player-utils";
-import { decodeNumericAnswers, encodeNumericAnswers, numericSolutions } from "@/lib/exercise-kinds/numeric";
+import { interpolateTemplate } from "@matko/course/course-player-utils";
+import { decodeNumericAnswers, encodeNumericAnswers, numericSolutions } from "@matko/course/exercise-kinds/numeric";
 import { Label } from "@/components/ui/label";
 import type { TFunction } from "i18next";
 

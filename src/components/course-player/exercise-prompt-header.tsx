@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { InlineMarkdown } from "@/components/course-player/inline-markdown";
 import { ReadAloudButton } from "@/components/read-aloud-button";
-import type { SpeechLanguage } from "@/lib/exercise-speech";
+import type { SpeechLanguage } from "@matko/course/exercise-speech";
 import { Badge } from "@/components/ui/badge";
 
 /**

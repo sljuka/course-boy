@@ -7,7 +7,7 @@
 // - <webview> is refused;
 // - permission requests are denied except the few the app uses;
 // - a link to course content (`matko://…`, SLJ-60) is handed to the app to
-//   open (src/lib/app-links.ts), never to the system.
+//   open (packages/course/src/app-links.ts), never to the system.
 // The URL rule is a pure function (`classifyUrl`), tested in
 // window-security.test.ts.
 
@@ -15,7 +15,7 @@ import { type BrowserWindow, type Session, shell } from 'electron'
 
 export type UrlKind = 'app' | 'app-link' | 'external' | 'blocked'
 
-// Matches APP_LINK_SCHEME in src/lib/app-links.ts (main imports no runtime
+// Matches APP_LINK_SCHEME in packages/course/src/app-links.ts (main imports no runtime
 // code from src/, so it's repeated here).
 const APP_LINK_SCHEME = 'matko:'
 

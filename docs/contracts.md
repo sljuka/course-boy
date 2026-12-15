@@ -36,7 +36,7 @@ correct. Exercise the path in the running app.
 
 `electron/main.ts` and `electron/preload.ts` both import types from `src/`:
 
-- `src/lib/course-package.ts` — `CourseSummary`, `CourseDetails`, and the
+- `packages/course/src/course-package.ts` — `CourseSummary`, `CourseDetails`, and the
   `Create*Input` / `Update*Input` shapes
 - `src/lib/i18n.ts` — the `Locale` union
 - `src/lib/preferences.ts` — `UserPreferences`
@@ -67,7 +67,7 @@ JSON file, `locales` array, `resources` map, `detectLocale()` branch, and
 each `EditorPrototypeBlock` as a `[matko-block]: <> (type)` CommonMark link-reference
 line followed by the block's body, and `markdownToBlocks` parses a lesson's stored
 markdown back into blocks by matching that marker against `BLOCK_MARKER_PATTERN` in
-[src/lib/lesson-block-markers.ts](../src/lib/lesson-block-markers.ts:1). The pattern
+[packages/course/src/lesson-block-markers.ts](../packages/course/src/lesson-block-markers.ts:1). The pattern
 accepts **any** type name; whether this app version can read it is a separate check,
 `isKnownBlockType`, backed by a `Record` over the block-type union, so adding a block type
 without listing it there is a compile error.
@@ -92,7 +92,7 @@ version's content the first time an older app saves the lesson. Along the way:
   placeholder; students see nothing for it, and
   [lesson-blocks.tsx](../src/components/course-player/lesson-blocks.tsx:1) shows a notice
   above the lesson instead.
-- `transliterateSerbianMarkdown` ([src/lib/serbian-script.ts](../src/lib/serbian-script.ts:1))
+- `transliterateSerbianMarkdown` ([packages/course/src/serbian-script.ts](../packages/course/src/serbian-script.ts:1))
   copies an unknown block's body unchanged rather than treating it as prose.
 
 Only versions that already have this handling degrade gracefully, which is why it shipped
@@ -152,7 +152,7 @@ component per role.
 The layout under `courses/<course-id>/` is a contract between the reader
 ([electron/course-registry.ts](../electron/course-registry.ts:1)), the writer
 ([electron/course-paths.ts](../electron/course-paths.ts:1)), and the types in
-`src/lib/course-package.ts`:
+`packages/course/src/course-package.ts`:
 
 Courses live in the open
 profile's folder, `<data folder>/profiles/<slug>-<16 chars>/`: `getLocalCoursesRoot()` is
@@ -196,7 +196,7 @@ as before. Release notes ignore a `section.json` change that only touches its li
 **Version numbers are two numbers, `major.minor` (2026-10-09).** `course.json`'s
 `version` (and `versionInfo` `{ major, minor, releaseType }`), the `versions/<x.y>/`
 folder names, `release.json`'s `publishedVersion` and changelog entries all use it
-(`src/lib/course-versioning.ts`). An update counts up the second number, a new edition
+(`packages/course/src/course-versioning.ts`). An update counts up the second number, a new edition
 the first, which students are shown as a big change (`isMajor` in `course-sharing.ts`).
 "Fixes mistakes" is the changelog's `recommended` flag, not a number. Packages written
 before this with three numbers (`1.2.3`, or a `versionInfo.patch`) are refused as invalid,
@@ -204,7 +204,7 @@ with no migration: there were no users to migrate.
 
 **Section summary and intro (SLJ-45).** A section's `section.json` `locales[<lang>].description`
 is its **summary**: one line, at most 128 characters counted as people see them
-(`countCharacters` in [src/lib/section-summary.ts](../src/lib/section-summary.ts:1)),
+(`countCharacters` in [packages/course/src/section-summary.ts](../packages/course/src/section-summary.ts:1)),
 shown wherever sections are listed; an older, longer description is cut off with "…" when
 shown, never on disk. A section's **intro** is an optional `locales/<lang>/intro.md` in the
 lesson body format (`[matko-block]` markers, the same reader and writer, so SLJ-36's
@@ -229,7 +229,7 @@ ever needs the draft. Blocks store the filename only — no `assets/` prefix —
 renderer never touches the filesystem directly; the `matko-asset://<courseId>/<filename>`
 protocol registered in `electron/main.ts` resolves and streams the file, rejecting any
 filename containing `/`, `\`, or `..` via `resolveAssetFilename()` in
-[src/lib/course-asset-id.ts](../src/lib/course-asset-id.ts:1) before it ever reaches the
+[packages/course/src/course-asset-id.ts](../packages/course/src/course-asset-id.ts:1) before it ever reaches the
 filesystem, and then serving only a regular file whose real path (symlinks resolved) is
 inside that `assets/` folder (`resolveAssetInside` in
 [electron/asset-path.ts](../electron/asset-path.ts:1), SLJ-150; program images too).
@@ -304,7 +304,7 @@ anywhere, and a test has no independent identity or title. A lesson without a te
 has no `test-*.json` file; `CourseLesson.test` is `null` in that case.
 
 A **standalone test** (`CourseSectionTest` in
-[src/lib/course-package.ts](../src/lib/course-package.ts:1)) is the other, independent way a
+[packages/course/src/course-package.ts](../packages/course/src/course-package.ts:1)) is the other, independent way a
 section can hold a test — no parent lesson, no document, its own real identity. Its file,
 `section-test-<slug>-<random>.json`, is distinct from the `test-*` naming above precisely so a
 directory scan can tell the two apart by filename alone, with no dependence on file
@@ -325,12 +325,12 @@ files read as practice tests and an older app reads a graded test as one:
   10 (`DEFAULT_EXERCISE_POINTS`);
 - a graded test's `partialCredit: true`: an exercise with several parts earns its points'
   share for the parts right, from each kind's `grade` (`GradeResult.share`, where a wrong
-  pick takes a right one away: `partShare` in `src/lib/exercise-kinds/types.ts`);
+  pick takes a right one away: `partShare` in `packages/course/src/exercise-kinds/types.ts`);
 - `course.json`'s `gradeBands`, written only once the teacher changes them.
 
 `gradeBands` is a list of `{ min, color }` (1 to 8, each `min` a distinct whole percent,
 `color` one of `GRADE_BAND_COLORS`), checked by `isGradeBands`; the rules for points,
-percentages and bands live in [src/lib/grade-bands.ts](../src/lib/grade-bands.ts:1). A
+percentages and bands live in [packages/course/src/grade-bands.ts](../packages/course/src/grade-bands.ts:1). A
 test's older `strictAdvancement` field is no longer read: every practice test moves on only
 after a correct answer.
 
@@ -340,7 +340,7 @@ include them too) and `exerciseCount` (how many to pick round robin; missing: al
 written with tag rules, which pick instead). Such a test is valid with no exercises of its
 own (`isSharedTestDefinitionShape`); an older app treats it as having none and hides it. The
 pool is built in the player from the course's current tests
-([src/lib/course-exercise-pool.ts](../src/lib/course-exercise-pool.ts:1)), never stored.
+([packages/course/src/course-exercise-pool.ts](../packages/course/src/course-exercise-pool.ts:1)), never stored.
 
 **Several solutions (SLJ-139)** on a numeric exercise: `solution` stays the first, the others
 are `moreSolutions: [{ formula, precision }]`, and each language's `solutionLabels` names
@@ -352,7 +352,7 @@ list of strings (`encodeNumericAnswers`); one box's is still the plain text.
 **Formulas in a numeric prompt (SLJ-233):** a `{{…}}` in a numeric exercise's prompt or
 hint holds a variable (`{{a}}`) or a formula over variables with the answer formula's
 operators (`{{a * 100}}`); the player shows its value, bold in the prompt
-([src/lib/template-variables.ts](../src/lib/template-variables.ts:1), one definition for
+([packages/course/src/template-variables.ts](../packages/course/src/template-variables.ts:1), one definition for
 the editor, the runtime and the player). The format on disk is unchanged: it's still the
 prompt's text. An older app, which only knows `{{name}}`, shows a formula as written, and
 saving such an exercise in it keeps the text.
@@ -368,7 +368,7 @@ changes that.
 
 **Course ids are opaque and random**: 16 lowercase base32 characters (`a–z`, `2–7`),
 80 random bits, created by `createCourseId` in
-[src/lib/course-id.ts](../src/lib/course-id.ts:1). The id is the course folder name,
+[packages/course/src/course-id.ts](../packages/course/src/course-id.ts:1). The id is the course folder name,
 the namespace its share drive key is derived from (`course-${courseId}` in the Bare
 worker), and part of `matko-asset://` URLs, so it never changes after creation. The
 title lives only in `course.json` and changes freely; `course.json`'s `slug` is a
@@ -557,7 +557,7 @@ generator:
 - every course content file is written through `writeCourseJsonFile` in `course-paths.ts`,
   which fills the generated locale of every per-locale map in it (`locales`, a word type's
   `names`, a region's `labels`/`answers`, …) from the source (`syncSerbianLocales` in
-  [src/lib/serbian-script.ts](../src/lib/serbian-script.ts:1)). A new writer that
+  [packages/course/src/serbian-script.ts](../packages/course/src/serbian-script.ts:1)). A new writer that
   bypasses it lets the two scripts drift;
 - a lesson body or section intro save writes the generated `locales/<lang>/<lesson>.md`
   (or `intro.md`) from the source one and ignores anything sent for it
@@ -593,7 +593,7 @@ none. Each language has its own list, because terms are words of that language.
   - `showFirst` is how many places in a lesson are marked; missing means 3.
   - `aliases` are other forms of the term (Serbian cases) and count toward the same
     `showFirst`.
-- **Saving:** the rules are in [src/lib/mnemonics.ts](../src/lib/mnemonics.ts:1).
+- **Saving:** the rules are in [packages/course/src/mnemonics.ts](../packages/course/src/mnemonics.ts:1).
   `parseMnemonics` is applied by the main process on save
   (`updateLocalCourseDraftMetadata`) and by the player on read. Rows that aren't valid
   (empty, duplicate, too long) are dropped, not rejected, so a row still being typed in
@@ -625,7 +625,7 @@ A **program** is an ordered set of courses with its own page, kept beside course
 profile, never inside one: course packages don't change.
 
 ```
-programs/<program-id>/program.json     # the program (src/lib/program-package.ts)
+programs/<program-id>/program.json     # the program (packages/course/src/program-package.ts)
 programs/<program-id>/assets/<file>    # its logo and banner, content-addressed like course assets
 ```
 
@@ -702,7 +702,7 @@ programs/<program-id>/assets/<file>    # its logo and banner, content-addressed 
 `no-restricted-imports` in [eslint.config.mjs](../eslint.config.mjs:1).
 
 `src/components/ui/tag.tsx` owns the canonical tag color palette as its `cva` variant
-keys (`TagColor`, derived via `VariantProps`); `src/lib/course-tags.ts`'s `CourseTagColor`
+keys (`TagColor`, derived via `VariantProps`); `packages/course/src/course-tags.ts`'s `CourseTagColor`
 is a type alias of it. This is the correct direction — the domain type narrows to what the
 design-system primitive supports, not the reverse — so it's not a tier violation despite
 `lib` importing from `ui`; the restriction only runs the other way.
@@ -728,12 +728,12 @@ Lesson tests support multiple exercise kinds (`numeric`, `multiple-choice`,
 
 | Registry | File | Used by |
 |---|---|---|
-| Pure runtime | [src/lib/exercise-kinds/registry.ts](../src/lib/exercise-kinds/registry.ts:1) | `electron/course-registry.ts` (save-time structural guard, read-time locale collapsing), `course-player-utils.ts` (per-attempt instance building), `use-test-player-state.ts` (grading) |
+| Pure runtime | [packages/course/src/exercise-kinds/registry.ts](../packages/course/src/exercise-kinds/registry.ts:1) | `electron/course-registry.ts` (save-time structural guard, read-time locale collapsing), `course-player-utils.ts` (per-attempt instance building), `use-test-player-state.ts` (grading) |
 | Renderer editor | [src/components/exercise-kinds/registry.ts](../src/components/exercise-kinds/registry.ts:1) | the "Add exercise" menu, the exercise card's field dispatch, draft↔shared persistence conversion, the player's answer/print-answer UI |
 
 Both registries are typed `Record<ExerciseKind, ...>` (not an array + `.find`) so that
 adding a value to the `ExerciseKind` union in
-[src/lib/course-package.ts](../src/lib/course-package.ts:1) without registering it in
+[packages/course/src/course-package.ts](../packages/course/src/course-package.ts:1) without registering it in
 **both** registries is a compile error, not a silent fallthrough to numeric handling.
 
 To add a kind:
@@ -743,7 +743,7 @@ To add a kind:
    member) — these intentionally stay three separate, hand-written shapes (player /
    disk / draft-editor) rather than one unified type; see `src/components/
    test-editor-prototype-types.ts` for the third (draft) shape.
-2. Create `src/lib/exercise-kinds/<kind>.ts` implementing `ExerciseKindRuntime`
+2. Create `packages/course/src/exercise-kinds/<kind>.ts` implementing `ExerciseKindRuntime`
    (`isValid`, `resolveForPlayer`, `buildInstance`, `grade`, and optionally `review` for
    a graded test's summary) — pure, no React, no filesystem, safe to import from
    Electron main. A kind with several parts (blanks, boxes, regions) returns from
@@ -789,7 +789,7 @@ registries rather than inside a kind: `toShared`/`fromSharedTestExerciseDefiniti
 `test-editor-prototype-persistence.ts` (draft ↔ disk), `resolveSharedExerciseForPlayer`
 (player), and `hasValidExerciseMedia` next to each kind's `isValid` in
 `electron/course-registry.ts` (save and read). The pieces live in
-[src/lib/exercise-media.ts](../src/lib/exercise-media.ts:1). A new kind gets media for
+[packages/course/src/exercise-media.ts](../packages/course/src/exercise-media.ts:1). A new kind gets media for
 free; the region kinds opt out (`supportsExerciseMedia`), since their diagram is the
 exercise. Being referenced by bare filename, the asset is counted by
 `getCourseAssetUsage` and the missing-files check like any other.
@@ -800,7 +800,7 @@ is in, not a voice: the voice and speed are the student's, in the profile's pref
 `speechVoices` / `speechRate`). It travels the same way as media: `toShared` /
 `fromSharedTestExerciseDefinition`, `resolveSharedExerciseForPlayer`, and
 `hasValidExerciseSpeech` beside `hasValidExerciseMedia` in `electron/course-registry.ts`;
-the pieces are in [src/lib/exercise-speech.ts](../src/lib/exercise-speech.ts:1), the
+the pieces are in [packages/course/src/exercise-speech.ts](../packages/course/src/exercise-speech.ts:1), the
 voices in `src/lib/speech.ts`. The player's 🔊 (`ReadAloudButton`) touches the system's
 speech service only for an exercise that is read aloud: asking it for voices on every
 exercise disturbed the app's menus in e2e.
@@ -954,7 +954,7 @@ and **only the page's `PageBody` scrolls** — the window never does. Rules that
   `matko://course/<course>/lesson/<lesson>`, `matko://lesson/<lesson>` (the course the
   lesson is written in), `matko://program/<program>`, `matko://channel/<program>` and
   `matko://import/<code>` (Import on Home with the code filled in, never importing by
-  itself), parsed and resolved in `src/lib/app-links.ts`. These places must agree,
+  itself), parsed and resolved in `packages/course/src/app-links.ts`. These places must agree,
   and nothing checks it:
   - **Main keeps every link in one queue** (`electron/app-link-intake.ts`) until the
     window takes it (`window:take-app-links`, told by `window:app-links-waiting`;

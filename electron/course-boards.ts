@@ -26,14 +26,14 @@ import type {
   BoardSettings,
   BoardWorkerMessage,
   CourseBoard,
-} from '../src/lib/course-board'
+} from '@matko/course/course-board'
 import {
   DEFAULT_STUDENT_LIMIT_BYTES,
   DEFAULT_TEACHER_LIMIT_BYTES,
   MAX_BOARD_NAME_LENGTH,
   MAX_STUDENT_LIMIT_BYTES,
   MIN_STUDENT_LIMIT_BYTES,
-} from '../src/lib/course-board'
+} from '@matko/course/course-board'
 import type { boardOp } from './bare-worker'
 import type { CourseSharingState } from './course-sharing'
 

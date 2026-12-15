@@ -42,9 +42,9 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useComboboxAnchor } from "@/components/ui/use-combobox-anchor";
-import type { ContentRating, LocalizedCourseMetadata } from "@/lib/course-package";
+import type { ContentRating, LocalizedCourseMetadata } from "@matko/course/course-package";
 import { useCreateCourseDraftMutation } from "@/lib/course-queries";
-import { getContentRatingLabelKey } from "@/lib/course-utils";
+import { getContentRatingLabelKey } from "@matko/course/course-utils";
 import { locales, type Locale } from "@/lib/i18n";
 import { getLocaleFlag } from "@/lib/locale-flags";
 import { useAppState } from "@/lib/use-app-state";

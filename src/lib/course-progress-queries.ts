@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { type CourseProgressState, type CourseSpree, nextSpree, type RecordTestResultInput } from "@/lib/course-progress";
+import { type CourseProgressState, type CourseSpree, nextSpree, type RecordTestResultInput } from "@matko/course/course-progress";
 import { queryClient } from "@/lib/query-client";
 
 // The student's progress (SLJ-50), read once and refreshed after every
-// change; see src/lib/course-progress.ts.
+// change; see packages/course/src/course-progress.ts.
 export const courseProgressKey = ["progress"] as const;
 
 export function useCourseProgressQuery() {

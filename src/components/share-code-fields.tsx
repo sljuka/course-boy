@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { importAppLink } from "@/lib/app-links";
+import { importAppLink } from "@matko/course/app-links";
 
 // One thing to copy: its label, the read-only text and a copy button that
 // shows a check mark for a moment.

@@ -20,9 +20,9 @@ import {
   ChoiceCardImage,
   ChoiceCardMarker,
 } from "@/components/ui/choice-card";
-import type { MatchPairsCourseExercise, SharedMatchPairsTestExerciseDefinition } from "@/lib/course-package";
-import { decodeMatchPairsAnswer, encodeMatchPairsAnswer } from "@/lib/exercise-kinds/match-pairs";
-import { exerciseSpeechLanguage } from "@/lib/exercise-speech";
+import type { MatchPairsCourseExercise, SharedMatchPairsTestExerciseDefinition } from "@matko/course/course-package";
+import { decodeMatchPairsAnswer, encodeMatchPairsAnswer } from "@matko/course/exercise-kinds/match-pairs";
+import { exerciseSpeechLanguage } from "@matko/course/exercise-speech";
 import { useReadAloud } from "@/lib/speech-preference";
 
 type Side = "left" | "right";

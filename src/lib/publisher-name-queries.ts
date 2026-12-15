@@ -1,4 +1,4 @@
-import { normalizePublisherName } from "@/lib/publishers";
+import { normalizePublisherName } from "@matko/course/publishers";
 import { queryClient } from "@/lib/query-client";
 
 const queryKey = ["preferences", "publisher-name"];

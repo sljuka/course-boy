@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/c
 import { ListGroup, ListGroupContent, ListGroupHeader } from "@/components/ui/list-group";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { useCoursesQuery } from "@/lib/course-queries";
-import { APPROVAL_GROUPS, type ApprovalGroup, type ApprovalItem } from "@/lib/maintainers";
+import { APPROVAL_GROUPS, type ApprovalGroup, type ApprovalItem } from "@matko/course/maintainers";
 import { useApprovalsQuery, useOwnPublisherIdQuery } from "@/lib/maintainers-queries";
 import { useAppState } from "@/lib/use-app-state";
 

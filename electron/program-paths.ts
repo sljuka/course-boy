@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { dialog } from "electron";
 
-import { assetExtensionsByKind, assetMimeTypesByExtension, resolveAssetFilename } from "../src/lib/course-asset-id";
-import { createCourseId } from "../src/lib/course-id";
+import { assetExtensionsByKind, assetMimeTypesByExtension, resolveAssetFilename } from "@matko/course/course-asset-id";
+import { createCourseId } from "@matko/course/course-id";
 import type { Locale } from "../src/lib/i18n";
 import {
   isNewerProgramFormat,
@@ -13,16 +13,16 @@ import {
   PROGRAM_FORMAT_VERSION,
   type ProgramManifest,
   type ProgramSummary,
-} from "../src/lib/program-package";
+} from "@matko/course/program-package";
 import { resolveAssetInside } from "./asset-path";
 import { storeCourseAsset, writeFileAtomic } from "./course-paths";
 import { getProfileDataDir } from "./profile-context";
-import { normalizePublisherName } from "../src/lib/publishers";
+import { normalizePublisherName } from "@matko/course/publishers";
 
 // Programs on disk (SLJ-32), per profile: `programs/<program-id>/` holds
 // `program.json` and `assets/` (the logo and banner, content-addressed like
 // course assets). Phase 1: your own programs, made and edited here. See
-// src/lib/program-package.ts for the format and docs/contracts.md §5.
+// packages/course/src/program-package.ts for the format and docs/contracts.md §5.
 
 const PROGRAM_FILENAME = "program.json";
 const ASSETS_DIRECTORY = "assets";

@@ -20,7 +20,7 @@ import {
   validate,
 } from "@/components/exercise-kinds/missing-word-logic";
 import type { FieldsComponentProps } from "@/components/exercise-kinds/types";
-import { parseMissingWordMarkup } from "@/lib/missing-word-markup";
+import { parseMissingWordMarkup } from "@matko/course/missing-word-markup";
 
 export function MissingWordExerciseFields({
   exercise,

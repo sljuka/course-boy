@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import type { CourseVersionHistoryEntry } from "@/lib/course-package";
+import type { CourseVersionHistoryEntry } from "@matko/course/course-package";
 
 // One cut version in the course details page's Version history dialog, with
 // Revert. Publishing lives in the editor's Versions panel.

@@ -11,7 +11,7 @@ import { ListRow, ListRowActions, ListRowLink, ListRowMeta } from "@/components/
 import { StatusIcon } from "@/components/ui/status-icon";
 import { useCourseProgressQuery } from "@/lib/course-progress-queries";
 import { parseCourseSearchQuery } from "@/lib/course-search-query";
-import type { ProgramKind, ProgramSummary } from "@/lib/program-package";
+import type { ProgramKind, ProgramSummary } from "@matko/course/program-package";
 import { useProgramsQuery } from "@/lib/program-queries";
 import { useAppState } from "@/lib/use-app-state";
 import { useNewTabLink } from "@/lib/use-new-tab-link";

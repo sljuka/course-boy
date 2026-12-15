@@ -13,11 +13,11 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ListRow, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
-import type { ProgramSummary } from "@/lib/program-package";
+import type { ProgramSummary } from "@matko/course/program-package";
 import { useCreateProgramMutation, useProgramsQuery } from "@/lib/program-queries";
 import { useAppState } from "@/lib/use-app-state";
 import { useNewTabLink } from "@/lib/use-new-tab-link";
-import { programAppLink } from "@/lib/app-links";
+import { programAppLink } from "@matko/course/app-links";
 
 // My programs (SLJ-32): the teacher's programs, each an ordered set of
 // courses with its own page. New program asks for a title, then opens the

@@ -377,7 +377,7 @@ describe('publishers', () => {
   })
 })
 
-// Course ids are opaque and random (src/lib/course-id.ts), so the suite
+// Course ids are opaque and random (packages/course/src/course-id.ts), so the suite
 // captures the ids `createDraft` returns instead of predicting them.
 const BUNDLED_COURSE_ID = 'thys2vej6my5mpxt'
 const COURSE_ID_PATTERN = /^[a-z2-7]{16}$/

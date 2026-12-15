@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { PublisherNameField } from "@/components/identity/publisher-name-field";
 import { useProfilesStateQuery } from "@/lib/profiles-queries";
-import { MIN_IDENTITY_PASSWORD_LENGTH } from "@/lib/publisher-identity";
+import { MIN_IDENTITY_PASSWORD_LENGTH } from "@matko/course/publisher-identity";
 import { useSetUpIdentityMutation } from "@/lib/publisher-identity-queries";
 import { savePublisherName } from "@/lib/publisher-name-queries";
 

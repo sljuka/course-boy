@@ -1,6 +1,6 @@
-import type { SharedWordTypeTestExerciseDefinition, WordTypeDefinition } from "@/lib/course-package";
+import type { SharedWordTypeTestExerciseDefinition, WordTypeDefinition } from "@matko/course/course-package";
 import type { Locale } from "@/lib/i18n";
-import { extractWordTypeSymbols } from "@/lib/word-type-markup";
+import { extractWordTypeSymbols } from "@matko/course/word-type-markup";
 
 import type {
   SolutionValidationResult,

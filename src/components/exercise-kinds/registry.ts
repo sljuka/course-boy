@@ -1,4 +1,4 @@
-import type { ExerciseKind } from "@/lib/course-package";
+import type { ExerciseKind } from "@matko/course/course-package";
 
 import { columnArithmeticExerciseEditor } from "@/components/exercise-kinds/column-arithmetic";
 import { findInPictureExerciseEditor } from "@/components/exercise-kinds/find-in-picture";
@@ -20,7 +20,7 @@ import { wordTypesExerciseEditor } from "@/components/exercise-kinds/word-types"
 /**
  * Every exercise kind's renderer-only editor (authoring fields, player
  * answer UI, persistence conversion), keyed by `kind`. Pairs with
- * `src/lib/exercise-kinds/registry.ts` — see "Adding an exercise kind" in
+ * `packages/course/src/exercise-kinds/registry.ts` — see "Adding an exercise kind" in
  * docs/contracts.md.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- registry necessarily erases each kind's concrete exercise/shared type

@@ -7,9 +7,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { MediaFrame } from "@/components/ui/media-frame";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import { useUploadCourseAssetMutation } from "@/lib/course-queries";
-import { type ExerciseMediaKind, supportsExerciseMedia } from "@/lib/exercise-media";
+import { type ExerciseMediaKind, supportsExerciseMedia } from "@matko/course/exercise-media";
 import type { Locale } from "@/lib/i18n";
 
 // The optional image or video above an exercise's prompt (SLJ-56), in the

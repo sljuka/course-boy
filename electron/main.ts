@@ -7,7 +7,7 @@ import path from 'node:path'
 import Store from 'electron-store'
 import { createMcpService, type McpSettings } from './mcp-server'
 import type { McpStatus } from '../src/lib/mcp'
-import { isSpeechLanguage, type SpeechLanguage } from '../src/lib/exercise-speech'
+import { isSpeechLanguage, type SpeechLanguage } from '@matko/course/exercise-speech'
 import {
   cancelTransfer,
   checkUpdate,
@@ -37,11 +37,11 @@ import {
   stopBareWorker,
   stopSharing,
 } from './bare-worker'
-import type { BoardCursor } from '../src/lib/course-board'
+import type { BoardCursor } from '@matko/course/course-board'
 import { createCourseBoards, DEFAULT_BOARD_SETTINGS, type CourseBoards, type CourseBoardsState } from './course-boards'
 import { createCourseProgress } from './course-progress'
 import { createCourseActivity, DEFAULT_ACTIVITY_SETTINGS, type ActivityState, type CourseActivityService } from './course-activity'
-import { summarizeCourseProgress } from '../src/lib/course-progress'
+import { summarizeCourseProgress } from '@matko/course/course-progress'
 import {
   applyProgramUpdate,
   createProgram,
@@ -57,14 +57,14 @@ import {
   uploadProgramImage,
 } from './program-paths'
 import { createProgramSharing, type ProgramSharingState } from './program-sharing'
-import { isProgramManifest, localizeProgram, programCourseFromManifest, type PeekCourseResult, type ProgramManifest } from '../src/lib/program-package'
+import { isProgramManifest, localizeProgram, programCourseFromManifest, type PeekCourseResult, type ProgramManifest } from '@matko/course/program-package'
 import { createCourseSharing, type CourseSharing, type CourseSharingState } from './course-sharing'
 import { createChannels, describeForStudent, type ChannelsService } from './channels'
 import { createBackground, isBackgroundSupported, isStartingHidden, setOpenAtLogin } from './background'
 import { backgroundText } from './main-texts'
-import type { ChannelForCourse } from '../src/lib/channels'
-import { normalizePublisherName } from '../src/lib/publishers'
-import type { CourseProgressState, RecordTestResultInput } from '../src/lib/course-progress'
+import type { ChannelForCourse } from '@matko/course/channels'
+import { normalizePublisherName } from '@matko/course/publishers'
+import type { CourseProgressState, RecordTestResultInput } from '@matko/course/course-progress'
 import { createIdentityRestoreService, type IdentityRestoreState } from './identity-restore'
 import { createMaintainers, type MaintainersState } from './maintainers'
 import { createPublisherIdentity, IDENTITY_FILE_NAME } from './publisher-identity'
@@ -117,8 +117,8 @@ import {
   uploadCourseAssetFromBytes,
   uploadLocalCourseAsset,
 } from './course-paths'
-import { assetMimeTypesByExtension, resolveAssetFilename } from '../src/lib/course-asset-id'
-import { createCourseId, isValidCourseId } from '../src/lib/course-id'
+import { assetMimeTypesByExtension, resolveAssetFilename } from '@matko/course/course-asset-id'
+import { createCourseId, isValidCourseId } from '@matko/course/course-id'
 import { DEFAULT_HOME_VIEW, parseCourseListView, type CourseListView } from '../src/lib/course-list-view'
 import { parseExplorerPanelPreference, type ExplorerPanelPreference } from '../src/lib/explorer-panel'
 import { parseRecentlyViewedEntries, type RecentlyViewedEntry } from '../src/lib/recently-viewed'
@@ -149,7 +149,7 @@ import type {
   RemoveSectionIntroInput,
   UploadCourseAssetBytesInput,
   UploadCourseAssetInput,
-} from '../src/lib/course-package'
+} from '@matko/course/course-package'
 import type {
   ChooseIdentityFileResult,
   IdentityRestoreStatus,
@@ -157,7 +157,7 @@ import type {
   RestoreIdentityResult,
   SetUpIdentityResult,
   UnlockIdentityResult,
-} from '../src/lib/publisher-identity'
+} from '@matko/course/publisher-identity'
 import type { ProfileRemovalSummary, ProfilesState, RemoveProfileResult } from '../src/lib/profiles'
 import { isLocale, type Locale } from '../src/lib/i18n'
 import { createPublishers, isPublisherId, type KnownPublisher, type PublishersState } from './publishers'
@@ -177,8 +177,8 @@ import type {
   ImportCourseInput,
   ImportCourseResult,
   RunningImport,
-} from '../src/lib/sharing'
-import { foundCodeFromPeek } from '../src/lib/found-code'
+} from '@matko/course/sharing'
+import { foundCodeFromPeek } from '@matko/course/found-code'
 
 // First: choose the profile and move Chromium's own data into the data
 // folder's browser/ (SLJ-57, profile-context.ts), before anything reads paths.

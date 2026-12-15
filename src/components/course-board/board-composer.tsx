@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { CardDescription } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import { boardDisplayName } from "@/lib/board-names";
+import { boardDisplayName } from "@matko/course/board-names";
 import { useBoardSettingsQuery, usePostToBoardMutation } from "@/lib/board-queries";
-import { MAX_BOARD_TEXT_LENGTH } from "@/lib/course-board";
+import { MAX_BOARD_TEXT_LENGTH } from "@matko/course/course-board";
 import { useAppState } from "@/lib/use-app-state";
 
 const segmenter = new Intl.Segmenter();

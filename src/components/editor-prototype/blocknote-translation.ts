@@ -6,7 +6,7 @@ import type {
   EditorPrototypeBlock,
   ImageBlock,
 } from "@/components/editor-prototype/editor-prototype-types";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import { parseTimelineMarker, serializeTimelineMarker } from "@/lib/lesson-timeline";
 import { blockNoteLinkOptions, repairAppLinks } from "@/components/editor-prototype/blocknote-links";
 

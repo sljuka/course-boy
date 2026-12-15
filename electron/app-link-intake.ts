@@ -4,7 +4,7 @@
 // the window is ready, or while the launcher or onboarding shows, waits for a
 // profile instead of being lost. Main tells the window when one arrives
 // (`window:app-links-waiting`); the window decides where it goes
-// (src/lib/app-links.ts).
+// (packages/course/src/app-links.ts).
 //
 // How links reach main:
 // - macOS: the `open-url` event, also for the link that launched the app.
@@ -23,7 +23,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-// Matches APP_LINK_SCHEME in src/lib/app-links.ts.
+// Matches APP_LINK_SCHEME in packages/course/src/app-links.ts.
 export const APP_LINK_SCHEME = 'matko'
 
 export type AppLinkRequest = { newTab: boolean; url: string }
@@ -33,7 +33,7 @@ export type AppLinkRequest = { newTab: boolean; url: string }
 // ids and codes use. No spaces, quotes, `?`, `#` or `%`, so a crafted link
 // can't carry anything else along (on Windows a link arrives as a command-line
 // argument, the way CVE-2018-1000006 smuggled in Chromium switches). The
-// window still checks each link exactly (`parseAppLink` in src/lib/app-links.ts).
+// window still checks each link exactly (`parseAppLink` in packages/course/src/app-links.ts).
 const ACCEPTABLE_APP_LINK = new RegExp(`^${APP_LINK_SCHEME}://[a-z0-9._/-]{1,500}$`, 'i')
 
 export function isAcceptableAppLink(url: unknown): url is string {

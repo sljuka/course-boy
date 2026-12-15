@@ -22,7 +22,7 @@ import { PagePanel } from "@/components/ui/page-panel";
 import { EditorStatusBar } from "@/components/ui/editor-status-bar";
 import { PanelCard, PanelCardGroup } from "@/components/ui/panel-card";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import type { CourseTagDefinition } from "@/lib/course-tags";
+import type { CourseTagDefinition } from "@matko/course/course-tags";
 import { courseContentSaveMutationKey, useCourseDetailsQuery } from "@/lib/course-queries";
 import { editorNodeHref, findEditorNodeTitle, parseEditorNode } from "@/lib/editor-node";
 import type {
@@ -30,8 +30,8 @@ import type {
   CourseSectionPreview,
   CourseVersionBadge,
   LocalizedCourseMetadata,
-} from "@/lib/course-package";
-import type { GradeBand } from "@/lib/grade-bands";
+} from "@matko/course/course-package";
+import type { GradeBand } from "@matko/course/grade-bands";
 import type { EntityAutosaveStatus } from "@/lib/use-entity-autosave";
 import { useAppState } from "@/lib/use-app-state";
 import { useSidePanelPreference } from "@/lib/explorer-panel-queries";
@@ -41,7 +41,7 @@ import { CourseViewTabs } from "@/components/course-board/course-view-tabs";
 import { useCourseBoardQuery } from "@/lib/board-queries";
 import { useCourseActivityQuery } from "@/lib/activity-queries";
 import { CourseViewContext, courseViewFromState, type CourseView } from "@/lib/course-view";
-import { boardIfOn } from "@/lib/course-board";
+import { boardIfOn } from "@matko/course/course-board";
 import { PageSidePanelsContext, type PageSidePanels } from "@/lib/use-page-side-panel";
 import { SerbianScriptContext } from "@/lib/use-serbian-script";
 import type { Locale } from "@/lib/i18n";

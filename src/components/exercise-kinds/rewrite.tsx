@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import type { RewriteCourseExercise, SharedRewriteTestExerciseDefinition } from "@/lib/course-package";
-import { closestRewriteSolution, diffRewrite, matchesRewrite, type RewriteSegment, rewritePrintRows } from "@/lib/rewrite";
+import type { RewriteCourseExercise, SharedRewriteTestExerciseDefinition } from "@matko/course/course-package";
+import { closestRewriteSolution, diffRewrite, matchesRewrite, type RewriteSegment, rewritePrintRows } from "@matko/course/rewrite";
 
 import { PrintAnswerArea } from "@/components/course-player/print-answer-area";
 import { RewriteExerciseFields } from "@/components/rewrite-exercise-fields";

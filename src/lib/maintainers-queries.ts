@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import type { ApprovalsList, MaintainersInfo, ProposalReview } from "@/lib/maintainers";
+import type { ApprovalsList, MaintainersInfo, ProposalReview } from "@matko/course/maintainers";
 import { queryClient } from "@/lib/query-client";
 
 // Courses maintained by several publishers (SLJ-11). Polled: invites

@@ -27,8 +27,8 @@ import { Label } from "@/components/ui/label";
 import { PictureArea, PictureAreaNumber, PictureStage, PictureStageImage } from "@/components/ui/picture-areas";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { PictureArea as Area } from "@/lib/course-package";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import type { PictureArea as Area } from "@matko/course/course-package";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import { useUploadCourseAssetMutation } from "@/lib/course-queries";
 
 type Point = { x: number; y: number };

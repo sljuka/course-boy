@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isValidCourseId } from './course-id.cjs'
-import { createCourseId, isValidCourseId as isValidCourseIdInApp } from '../src/lib/course-id'
+import { createCourseId, isValidCourseId as isValidCourseIdInApp } from '@matko/course/course-id'
 
 const samples = [
   'abcdefghijklmn23',

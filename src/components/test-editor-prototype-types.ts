@@ -1,9 +1,9 @@
 import type { Locale } from "@/lib/i18n";
-import type { ExerciseMediaKind } from "@/lib/exercise-media";
-import type { ExerciseSpeech } from "@/lib/exercise-speech";
-import type { CourseTagDefinition } from "@/lib/course-tags";
-import type { GradeBand } from "@/lib/grade-bands";
-import type { ColumnArithmeticOperation, ColumnArithmeticRegrouping, PictureArea } from "@/lib/course-package";
+import type { ExerciseMediaKind } from "@matko/course/exercise-media";
+import type { ExerciseSpeech } from "@matko/course/exercise-speech";
+import type { CourseTagDefinition } from "@matko/course/course-tags";
+import type { GradeBand } from "@matko/course/grade-bands";
+import type { ColumnArithmeticOperation, ColumnArithmeticRegrouping, PictureArea } from "@matko/course/course-package";
 
 type BlueprintRule = {
   count: number;

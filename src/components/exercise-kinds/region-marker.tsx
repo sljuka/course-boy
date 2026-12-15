@@ -8,11 +8,11 @@ import type {
   CourseTest,
   RegionMarkerCourseExercise,
   SharedRegionMarkerTestExerciseDefinition,
-} from "@/lib/course-package";
+} from "@matko/course/course-package";
 import {
   cycleRegionMarkerColor,
   decodeRegionMarkerSelections,
-} from "@/lib/exercise-kinds/region-marker";
+} from "@matko/course/exercise-kinds/region-marker";
 
 import { RegionMarkerExerciseFields } from "@/components/region-marker-exercise-fields";
 import { RegionPickerCanvas } from "@/components/region-picker-canvas";

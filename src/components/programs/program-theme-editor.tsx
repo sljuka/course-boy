@@ -10,7 +10,7 @@ import {
   REQUIRED_PROGRAM_THEME_COLORS,
   type ProgramTheme,
   type ProgramThemeColor,
-} from "@/lib/program-package";
+} from "@matko/course/program-package";
 import { resolveProgramTheme } from "@/lib/program-theme";
 import { useProgramThemePreview } from "@/lib/program-theme-preview";
 

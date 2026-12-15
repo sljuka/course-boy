@@ -1,6 +1,8 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { courseTagColors, type CourseTagColor } from "@matko/course/course-tags";
+
 import { Badge } from "@/components/ui/badge";
 import { cn, getContrastTextColor } from "@/lib/utils";
 
@@ -13,7 +15,8 @@ const tagVariants = cva("", {
       sky: "border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100",
       stone: "border-stone-200 bg-stone-100 text-stone-900 hover:bg-stone-200",
       teal: "border-teal-200 bg-teal-50 text-teal-900 hover:bg-teal-100",
-    },
+      // A look for every colour a course's tags can have (@matko/course).
+    } satisfies Record<CourseTagColor, string>,
     selected: {
       false: "",
       true: "",
@@ -60,20 +63,8 @@ const tagVariants = cva("", {
 
 type TagColor = NonNullable<VariantProps<typeof tagVariants>["color"]>;
 
-// The fixed set tagVariants' cva config actually knows how to render. Kept
-// as a plain literal (not derived from course-tags.ts, which itself derives
-// TagColor from this file) to avoid a circular import between the two.
-const KNOWN_TAG_COLORS: readonly string[] = [
-  "amber",
-  "emerald",
-  "rose",
-  "sky",
-  "stone",
-  "teal",
-];
-
 function isKnownTagColor(value: string): value is TagColor {
-  return KNOWN_TAG_COLORS.includes(value);
+  return (courseTagColors as readonly string[]).includes(value);
 }
 
 const tagAccentBorderClassName: Record<TagColor, string> = {

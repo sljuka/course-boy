@@ -2,7 +2,7 @@ import { Volume2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import type { SpeechLanguage } from "@/lib/exercise-speech";
+import type { SpeechLanguage } from "@matko/course/exercise-speech";
 import { useReadAloud } from "@/lib/speech-preference";
 
 // 🔊 that reads `text` (Markdown) aloud in `language` with the student's voice

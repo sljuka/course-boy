@@ -21,10 +21,10 @@
 //
 // No Electron dependency: unit-tested in maintainers.test.ts.
 
-import type { CourseChangelogEntry } from '../src/lib/course-package'
-import type { ApprovalGroup, ApprovalItem } from '../src/lib/maintainers'
-import { compareCourseVersions, isCourseVersion, parseCourseVersion } from '../src/lib/course-versioning'
-import { normalizePublisherName } from '../src/lib/publishers'
+import type { CourseChangelogEntry } from '@matko/course/course-package'
+import type { ApprovalGroup, ApprovalItem } from '@matko/course/maintainers'
+import { compareCourseVersions, isCourseVersion, parseCourseVersion } from '@matko/course/course-versioning'
+import { normalizePublisherName } from '@matko/course/publishers'
 import type { MaintainerSelf, MailboxContents, ProposalChange, SharedCourseSpecInput } from './bare-worker'
 
 export type Member = MaintainerSelf

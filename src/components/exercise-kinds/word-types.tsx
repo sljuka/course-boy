@@ -1,11 +1,11 @@
 import type {
   SharedWordTypeTestExerciseDefinition,
   WordTypeCourseExercise,
-} from "@/lib/course-package";
+} from "@matko/course/course-package";
 import {
   cycleWordTypeSelection,
   decodeWordTypeSelections,
-} from "@/lib/exercise-kinds/word-types";
+} from "@matko/course/exercise-kinds/word-types";
 
 import { WordTypeExerciseFields } from "@/components/word-type-exercise-fields";
 import { WordTypeLegend, WordTypeTokens } from "@/components/word-type-tokens";

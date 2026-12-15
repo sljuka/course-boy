@@ -22,7 +22,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { RegionPickerCanvas } from "@/components/region-picker-canvas";
 import { useApplySvgPresetMutation, useUploadCourseAssetMutation } from "@/lib/course-queries";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import { STRONG_COLOR_OPTIONS } from "@/lib/color-options";
 import { regionPickerSvgPresets } from "@/lib/region-picker-svg-presets";
 import type { RegionPickerTestExercise } from "@/components/test-editor-prototype-types";

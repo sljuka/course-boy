@@ -7,7 +7,7 @@ import {
   isNobodyOnline,
   transferCourseTitle,
   transferPercent,
-} from "@/lib/transfer-progress";
+} from "@matko/course/transfer-progress";
 import { useAppState } from "@/lib/use-app-state";
 import { transferErrorText } from "@/lib/transfer-errors";
 

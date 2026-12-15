@@ -25,9 +25,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import { useUploadCourseAssetMutation } from "@/lib/course-queries";
-import { SPEECH_LANGUAGES, type SpeechLanguage } from "@/lib/exercise-speech";
+import { SPEECH_LANGUAGES, type SpeechLanguage } from "@matko/course/exercise-speech";
 
 const MIN_OPTIONS = 2;
 

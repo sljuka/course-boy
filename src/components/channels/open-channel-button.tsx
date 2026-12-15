@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import type { PublisherChannel } from "@/lib/publishers";
+import type { PublisherChannel } from "@matko/course/publishers";
 import { useImportCourseMutation } from "@/lib/sharing-queries";
 
 // "Open channel" (SLJ-31): its page when it's here, else brought here by its

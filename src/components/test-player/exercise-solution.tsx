@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import { getExerciseKindEditor } from "@/components/exercise-kinds/registry";
 import { AnswerMark } from "@/components/ui/answer-mark";
 import { CardDescription } from "@/components/ui/card";
-import type { CourseExercise } from "@/lib/course-package";
-import type { ExerciseInstance } from "@/lib/course-player-utils";
-import { getExerciseKindRuntime } from "@/lib/exercise-kinds/registry";
+import type { CourseExercise } from "@matko/course/course-package";
+import type { ExerciseInstance } from "@matko/course/course-player-utils";
+import { getExerciseKindRuntime } from "@matko/course/exercise-kinds/registry";
 
 // An exercise's correct answer, shown when a student asks for it after a
 // wrong one in a practice test (SLJ-141). The same as the graded summary

@@ -13,9 +13,9 @@ import { createExercise, fromShared, toShared, validate } from "@/components/exe
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard, ChoiceCardGrid, ChoiceCardImage } from "@/components/ui/choice-card";
-import type { ListenChooseCourseExercise, SharedListenChooseTestExerciseDefinition } from "@/lib/course-package";
-import { decodeMultipleChoiceSelection, encodeMultipleChoiceSelection } from "@/lib/exercise-kinds/multiple-choice";
-import { spokenLanguage } from "@/lib/exercise-speech";
+import type { ListenChooseCourseExercise, SharedListenChooseTestExerciseDefinition } from "@matko/course/course-package";
+import { decodeMultipleChoiceSelection, encodeMultipleChoiceSelection } from "@matko/course/exercise-kinds/multiple-choice";
+import { spokenLanguage } from "@matko/course/exercise-speech";
 import { useReadAloud } from "@/lib/speech-preference";
 
 // Listen and choose (SLJ-175): a big button plays the hidden word or sentence

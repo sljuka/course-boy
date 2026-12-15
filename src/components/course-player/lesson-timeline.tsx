@@ -16,7 +16,7 @@ import {
   TimelineTrack,
 } from "@/components/ui/timeline";
 import { TIMELINE_ICON_COMPONENTS } from "@/components/course-player/timeline-icons";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import {
   layoutTimeline,
   readingLine,

@@ -1,4 +1,4 @@
-import type { CourseSectionPreview } from "@/lib/course-package";
+import type { CourseSectionPreview } from "@matko/course/course-package";
 import { resolveLessonIdForTest } from "@/lib/course-test-id";
 
 // Which node the course editor shows (SLJ-12): in its address, so a tab

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TIMELINE_ICON_COMPONENTS } from "@/components/course-player/timeline-icons";
 import { TimelinePoint, TimelinePointImage } from "@/components/ui/timeline";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { matkoAssetUrl } from "@matko/course/course-assets";
 import { useUploadCourseAssetMutation } from "@/lib/course-queries";
 import { TIMELINE_ICONS, type TimelineIcon, type TimelineMarker } from "@/lib/lesson-timeline";
 

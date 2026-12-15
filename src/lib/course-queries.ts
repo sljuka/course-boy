@@ -40,7 +40,7 @@ import type {
   UploadCourseAssetBytesResult,
   UploadCourseAssetInput,
   UploadCourseAssetResult,
-} from "@/lib/course-package";
+} from "@matko/course/course-package";
 import type { Locale } from "@/lib/i18n";
 import { queryClient } from "@/lib/query-client";
 

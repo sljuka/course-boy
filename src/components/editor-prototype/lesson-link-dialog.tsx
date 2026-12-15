@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useComboboxAnchor } from "@/components/ui/use-combobox-anchor";
-import { lessonAppLink, thisCourseLessonAppLink } from "@/lib/app-links";
+import { lessonAppLink, thisCourseLessonAppLink } from "@matko/course/app-links";
 import { useCourseDetailsQuery, useCoursesQuery } from "@/lib/course-queries";
 import type { Locale } from "@/lib/i18n";
 

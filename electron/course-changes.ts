@@ -6,7 +6,7 @@ import type {
   CourseChange,
   CourseChangeLocation,
   CourseChangelogEntry,
-} from "../src/lib/course-package";
+} from "@matko/course/course-package";
 import { resolveLessonIdForTest } from "../src/lib/course-test-id";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
 

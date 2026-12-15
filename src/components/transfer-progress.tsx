@@ -5,7 +5,7 @@ import { CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { useTransferQuery } from "@/lib/sharing-queries";
-import { formatBytes, isNobodyOnline, transferPercent } from "@/lib/transfer-progress";
+import { formatBytes, isNobodyOnline, transferPercent } from "@matko/course/transfer-progress";
 import { useAppState } from "@/lib/use-app-state";
 
 // An import or update download in progress (SLJ-43): "Looking for the

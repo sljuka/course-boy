@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-import { slugifyCourseName } from "../src/lib/course-slug";
+import { slugifyCourseName } from "@matko/course/course-slug";
 
 // The ids of a course's sections, lessons and tests, and their order.
 //

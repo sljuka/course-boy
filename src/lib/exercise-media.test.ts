@@ -9,10 +9,10 @@ import type {
   NumericTestExercise,
   RegionPickerTestExercise,
 } from "@/components/test-editor-prototype-types"
-import type { SharedTestExerciseDefinition } from "@/lib/course-package"
-import { resolveSharedExerciseForPlayer } from "@/lib/exercise-kinds/registry"
-import { hasValidExerciseMedia } from "@/lib/exercise-media"
-import { syncSerbianLocales } from "@/lib/serbian-script"
+import type { SharedTestExerciseDefinition } from "@matko/course/course-package"
+import { resolveSharedExerciseForPlayer } from "@matko/course/exercise-kinds/registry"
+import { hasValidExerciseMedia } from "@matko/course/exercise-media"
+import { syncSerbianLocales } from "@matko/course/serbian-script"
 
 function numericExercise(media?: NumericTestExercise["media"]): NumericTestExercise {
   return {

@@ -8,12 +8,12 @@ import type {
   CourseTest,
   RegionPickerCourseExercise,
   SharedRegionPickerTestExerciseDefinition,
-} from "@/lib/course-package";
+} from "@matko/course/course-package";
 import {
   decodeRegionPickerSelection,
   DEFAULT_REGION_PICKER_MARKER_COLOR,
   encodeRegionPickerSelection,
-} from "@/lib/exercise-kinds/region-picker";
+} from "@matko/course/exercise-kinds/region-picker";
 
 import { RegionPickerExerciseFields } from "@/components/region-picker-exercise-fields";
 import { RegionPickerCanvas } from "@/components/region-picker-canvas";

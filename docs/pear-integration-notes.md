@@ -389,7 +389,7 @@ only publishers ever touch, not an onboarding step every user sees.
    (`"already imported"`) if that id already exists locally, rather than attempting any
    merge/update. The fetched id is untrusted remote input about to become a directory
    name, so `finalizeImportedCourse` rejects anything that isn't a valid course id
-   (`isValidCourseId` in `workers/course-id.cjs`, mirroring `src/lib/course-id.ts`) before
+   (`isValidCourseId` in `workers/course-id.cjs`, mirroring `packages/course/src/course-id.ts`) before
    any path operation — without that check a crafted id like `../../x` could land the
    import outside `courses/`. Needed `bare-fs` as a new direct dependency (already present
    transitively via Corestore's own tree) for the Bare worker to do the exists-check and
@@ -1425,12 +1425,12 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   says "N of M courses available right now". Import stays offered either way: it waits,
   and downloads once someone who has the course comes online.
 - **Find before importing (SLJ-153):** Import course finds what a code is before anything
-  is downloaded (`sharing:find-code` → `FoundCode`, `src/lib/sharing.ts`). The worker's
+  is downloaded (`sharing:find-code` → `FoundCode`, `packages/course/src/sharing.ts`). The worker's
   `peekCourse` with `withContents` reads a course's or a program's (channel's) manifest
   and `source.json`, and plans the copy from the drive's listing alone
   (`planDownload`, `workers/download-limits.cjs`). That gives the size, the file count, a
   course's sections, lessons and tests, or the download limit it crosses.
-  `foundCodeFromPeek` (`src/lib/found-code.ts`) keeps only well-formed fields, since it all
+  `foundCodeFromPeek` (`packages/course/src/found-code.ts`) keeps only well-formed fields, since it all
   comes from a stranger's drive. The dialog shows it (`FoundCodeCard`), with a note when
   the publisher isn't one the student has imported from.
   - A typed or pasted code is found as soon as it's whole. A code from a link is found only
@@ -1534,7 +1534,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   Its state (settings, what was read) is the profile's `course-boards.json`. Worker
   command `CMD_BOARD` (26, `op` names the operation), event `EVENT_BOARD_CHANGED` (102).
 - **Names:** the board name from Settings, never the profile name; without one, a name
-  made from the sender's key for that course ("Blue Otter", `src/lib/board-names.ts`).
+  made from the sender's key for that course ("Blue Otter", `packages/course/src/board-names.ts`).
   Every name shows a 4-character tag from the key. The teacher's messages carry their
   channel's name and a "Teacher" badge.
 - **Activity:** a Teaching sidebar item below My channel: the teacher's courses' students
@@ -1550,7 +1550,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   (Settings → Activity). Shown in the editor's Activity tab (Course | Board | Activity,
   once the course is published) and on the sidebar's Activity page. Decisions are on
   SLJ-168 in Linear; charts, milestones and public totals are SLJ-172.
-- **Events (`src/lib/course-activity.ts`):** worked out from the student's progress,
+- **Events (`packages/course/src/course-activity.ts`):** worked out from the student's progress,
   not sent from the player: imported, started, each section finished, reached the end
   (with a band of how much was done then: the end screen calls
   `progress.recordReachedEnd`), and course finished (every step done, whatever the
@@ -1573,7 +1573,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   said), named by the course's id so a move keeps the totals. Worker ops `activity` and
   `activityTotals`, event `EVENT_ACTIVITY_CHANGED` (103).
 - **Tests:** `workers/activity-events.test.mjs`, the activity case in
-  `workers/board-sync.test.mjs`, `src/lib/course-activity.test.ts`,
+  `workers/board-sync.test.mjs`, `packages/course/src/course-activity.test.ts`,
   `electron/course-activity.test.ts`, and `e2e/sharing-activity.e2e.mjs`.
 
 ### Keeping a drive in full: the headless seeder (SLJ-144, 2026-11-10)

@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import type {
   MissingWordCourseExercise,
   SharedMissingWordTestExerciseDefinition,
-} from "@/lib/course-package";
-import { decodeMissingWordAnswers, encodeMissingWordAnswers } from "@/lib/exercise-kinds/missing-word";
+} from "@matko/course/course-package";
+import { decodeMissingWordAnswers, encodeMissingWordAnswers } from "@matko/course/exercise-kinds/missing-word";
 
 import { MissingWordExerciseFields } from "@/components/missing-word-exercise-fields";
 import { MissingWordText } from "@/components/missing-word-tokens";

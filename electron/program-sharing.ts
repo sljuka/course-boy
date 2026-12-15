@@ -1,4 +1,4 @@
-import type { ProgramSharingInfo } from '../src/lib/program-package'
+import type { ProgramSharingInfo } from '@matko/course/program-package'
 
 // Programs online (SLJ-32 phase 2), alongside course-sharing.ts:
 // - your programs: Publish puts the program's folder into its own drive, its

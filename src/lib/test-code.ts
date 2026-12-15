@@ -1,7 +1,7 @@
-import { buildCourseExercisePool } from "@/lib/course-exercise-pool";
-import type { CourseExercise, CourseTest } from "@/lib/course-package";
-import { buildExerciseInstance, buildTestExerciseSequence, type ExerciseInstance } from "@/lib/course-player-utils";
-import { createSeededRandom } from "@/lib/random";
+import { buildCourseExercisePool } from "@matko/course/course-exercise-pool";
+import type { CourseExercise, CourseTest } from "@matko/course/course-package";
+import { buildExerciseInstance, buildTestExerciseSequence, type ExerciseInstance } from "@matko/course/course-player-utils";
+import { createSeededRandom } from "@matko/course/random";
 
 // A test code (SLJ-232), like `K7QM-2XDP`, rebuilds one attempt of a test
 // exactly: the same exercises, numbers and order. It's printed on a sheet

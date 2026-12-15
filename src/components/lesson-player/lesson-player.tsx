@@ -16,13 +16,13 @@ import { Page } from "@/components/page/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardDescription } from "@/components/ui/card";
-import type { CourseLesson } from "@/lib/course-package";
+import type { CourseLesson } from "@matko/course/course-package";
 import { defaultLessonPrintOptions } from "@/lib/print-options";
-import { buildLessonTestPath, isIntroStepId } from "@/lib/course-utils";
+import { buildLessonTestPath, isIntroStepId } from "@matko/course/course-utils";
 import { recordStepDone } from "@/lib/course-progress-queries";
-import { buildCourseExercisePool } from "@/lib/course-exercise-pool";
+import { buildCourseExercisePool } from "@matko/course/course-exercise-pool";
 import { usePrintDensity } from "@/lib/use-print-density";
-import { lessonAppLink } from "@/lib/app-links";
+import { lessonAppLink } from "@matko/course/app-links";
 
 // `CoursePlayerReadyState.activeStep` is a `{item: CourseLesson, kind: "lesson"} |
 // {item: CourseSectionTest, kind: "test"}` union — narrowed to the lesson

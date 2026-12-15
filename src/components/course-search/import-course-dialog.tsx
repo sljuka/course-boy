@@ -16,7 +16,7 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { shareCodeFromText } from "@/lib/app-links";
+import { shareCodeFromText } from "@matko/course/app-links";
 import { usePublishersQuery } from "@/lib/publishers-queries";
 import {
   discardImport,

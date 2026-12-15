@@ -1,6 +1,6 @@
 import { PageContent } from "@/components/page-content";
 import { CourseStructurePrototype } from "@/components/course-structure-prototype/course-structure-prototype";
-import type { CourseSectionPreview } from "@/lib/course-package";
+import type { CourseSectionPreview } from "@matko/course/course-package";
 
 function createSampleLesson(id: string, title: string): CourseSectionPreview["lessons"][number] {
   return {

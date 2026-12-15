@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { CourseChangelogEntry } from "@/lib/course-package";
+import type { CourseChangelogEntry } from "@matko/course/course-package";
 import { useAppState } from "@/lib/use-app-state";
 import { VersionNotes } from "./version-notes";
 

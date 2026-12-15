@@ -36,7 +36,7 @@ const KINDS = new Set(['end', 'finished', 'imported', 'section', 'started'])
 const PER_ATTEMPT = new Set(['end', 'finished', 'section'])
 // How much of the course was done on reaching its end: bands, not a
 // percentage, so one event isn't a fingerprint (main works it out:
-// src/lib/course-activity.ts).
+// packages/course/src/course-activity.ts).
 const BANDS = ['under-25', '25-49', '50-74', '75-99', 'all']
 
 const HEX_KEY = /^[0-9a-f]{64}$/

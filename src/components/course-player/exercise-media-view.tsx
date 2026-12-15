@@ -5,7 +5,7 @@ import { useVideoPrintFrames } from "@/components/course-player/use-video-print-
 import { CardDescription } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MediaFrame } from "@/components/ui/media-frame";
-import type { CourseExerciseMedia } from "@/lib/exercise-media";
+import type { CourseExerciseMedia } from "@matko/course/exercise-media";
 import { cn } from "@/lib/utils";
 
 // An exercise's image or video, above its prompt (SLJ-56), wherever a student

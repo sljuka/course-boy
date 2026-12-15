@@ -1,6 +1,6 @@
-import type { SharedMultipleChoiceTestExerciseDefinition } from "@/lib/course-package";
+import type { SharedMultipleChoiceTestExerciseDefinition } from "@matko/course/course-package";
 import type { Locale } from "@/lib/i18n";
-import { normalizeMultipleChoiceCorrectOptions } from "@/lib/exercise-kinds/multiple-choice";
+import { normalizeMultipleChoiceCorrectOptions } from "@matko/course/exercise-kinds/multiple-choice";
 
 import type {
   MultipleChoiceTestExercise,

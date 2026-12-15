@@ -50,7 +50,7 @@ first-try score with its longest streak and the number of attempts (a graded tes
 also has its `points` out of `maxPoints`, SLJ-135, and its best is the higher share of points); and the course's spree
 (SLJ-134: first-try right answers in a row across its tests in interactive mode, written after
 each answer, and the best one). "Finished" is never
-stored: `summarizeCourseProgress` (`src/lib/course-progress.ts`) works it out against the
+stored: `summarizeCourseProgress` (`packages/course/src/course-progress.ts`) works it out against the
 course's current `stepIds`, so an update that adds lessons reopens a finished course. A JSON
 file rather than a database for now (a few KB, small writes; SQLite would be a native module
 rebuilt per Electron version and OS); the module's narrow API is the seam for swapping it.
@@ -112,7 +112,7 @@ that file. It:
    via the same `toSharedTestDefinition` the real save path uses — no new
    conversion logic.
 2. Resolves it to a single-locale `CourseTest` via
-   `resolveSharedTestForPlayer` (`src/lib/exercise-kinds/registry.ts`) — the
+   `resolveSharedTestForPlayer` (`packages/course/src/exercise-kinds/registry.ts`) — the
    exact function `electron/course-registry.ts`'s real read path calls, so a
    preview and a published course resolve identically. This was extracted
    from that file specifically to make the preview possible without
@@ -245,7 +245,7 @@ questions, and only one of them matches what "Learning vs. Teaching" means:
   teacher was actually making.
 - `distribution` answers "did I make this on this device, or did it arrive
   from somewhere else (bundled with the app; a future peer import)?" — see
-  `CourseDistribution` in `src/lib/course-package.ts`. That is exactly the
+  `CourseDistribution` in `packages/course/src/course-package.ts`. That is exactly the
   Learning/Teaching distinction. `CourseList` (`src/components/course-search/`)
   filters on it; Home passes `"bundled"`, the repurposed `my-courses-page.tsx`
   passes `"local"` and routes to `/drafts/:courseId` (the editor) instead of
@@ -260,7 +260,7 @@ actual course editor, is untouched.
 **Implemented.** A personal course's card shows a **Draft** badge when its
 current draft has changes beyond its most recently cut version, or the cut
 version number (e.g. "0.2.0") when the draft's content matches that cut —
-see `CourseVersionBadge` in `src/lib/course-package.ts` and
+see `CourseVersionBadge` in `packages/course/src/course-package.ts` and
 `computeCourseVersionBadge` in `electron/course-registry.ts`.
 
 This is a real content comparison, not a flag someone remembers to set: it
@@ -290,7 +290,7 @@ To make file-backed drafts safe:
 1. Use atomic writes.
 2. Validate content before replacing files.
 3. Add autosave.
-4. Keep local snapshots or revision history for drafts. **Implemented**: `courses/<id>/versions/<major.minor>/` holds immutable snapshots created by "cutting a version" (`electron/course-paths.ts`'s `cutLocalCourseVersion`). A version is two numbers (`src/lib/course-versioning.ts`, since 2026-10-09; packages with the earlier three-number versions no longer load): an update counts up the second, a new edition the first. A draft can revert to a previous cut (`revertLocalCourseDraftToVersion`; the next cut still counts up from the newest version, so reverting 0.4 to 0.2 and cutting an update gives 0.5), and one cut version can be marked the published one via a `release.json` pointer (`publishLocalCourseVersion`) — see the version-history UI on the course details page. Files are hardlinked rather than duplicated (`copyDirectoryWithDedup`): a cut links each file from the previous version when unchanged since then, otherwise from the draft, and a revert links from the version back into the draft. A cut version holds only the assets its content references, and the cut then deletes the unused ones from the draft (see docs/contracts.md §5); the cut dialog warns about them first.
+4. Keep local snapshots or revision history for drafts. **Implemented**: `courses/<id>/versions/<major.minor>/` holds immutable snapshots created by "cutting a version" (`electron/course-paths.ts`'s `cutLocalCourseVersion`). A version is two numbers (`packages/course/src/course-versioning.ts`, since 2026-10-09; packages with the earlier three-number versions no longer load): an update counts up the second, a new edition the first. A draft can revert to a previous cut (`revertLocalCourseDraftToVersion`; the next cut still counts up from the newest version, so reverting 0.4 to 0.2 and cutting an update gives 0.5), and one cut version can be marked the published one via a `release.json` pointer (`publishLocalCourseVersion`) — see the version-history UI on the course details page. Files are hardlinked rather than duplicated (`copyDirectoryWithDedup`): a cut links each file from the previous version when unchanged since then, otherwise from the draft, and a revert links from the version back into the draft. A cut version holds only the assets its content references, and the cut then deletes the unused ones from the draft (see docs/contracts.md §5); the cut dialog warns about them first.
 5. Store recovery metadata in the database.
 
 ## Write safety guidelines

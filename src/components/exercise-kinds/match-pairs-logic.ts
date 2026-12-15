@@ -1,8 +1,8 @@
 import type { MatchPairsTestExercise, SolutionValidationResult } from "@/components/test-editor-prototype-types";
 import { filterValidLocaleEntries } from "@/components/exercise-kinds/types";
-import type { SharedMatchPairsTestExerciseDefinition } from "@/lib/course-package";
-import { MAX_PAIRS, MIN_PAIRS } from "@/lib/exercise-kinds/match-pairs";
-import { isValidExerciseSpeech, type SpeechLanguage } from "@/lib/exercise-speech";
+import type { SharedMatchPairsTestExerciseDefinition } from "@matko/course/course-package";
+import { MAX_PAIRS, MIN_PAIRS } from "@matko/course/exercise-kinds/match-pairs";
+import { isValidExerciseSpeech, type SpeechLanguage } from "@matko/course/exercise-speech";
 import type { Locale } from "@/lib/i18n";
 
 // Match the pairs (SLJ-176) in the editor: rows of pairs, each side's text

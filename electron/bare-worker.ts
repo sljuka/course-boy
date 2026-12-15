@@ -23,11 +23,11 @@ import { startWorker, type WorkerClient } from '../workers/worker-client.mjs'
 import { app } from 'electron'
 import { getProfileDataDir } from './profile-context'
 import { getPublishedCoursePackagePath } from './course-paths'
-import { isValidCourseId } from '../src/lib/course-id'
+import { isValidCourseId } from '@matko/course/course-id'
 import type { RemoteCourseVersion } from './course-sharing'
-import type { TransferInfo } from '../src/lib/sharing'
-import type { ActivityPayload, ActivityWorkerTotals } from '../src/lib/course-activity'
-import type { BoardCursor, BoardModeration, BoardModerationChanges, BoardWorkerMessage, BoardWorkerPage } from '../src/lib/course-board'
+import type { TransferInfo } from '@matko/course/sharing'
+import type { ActivityPayload, ActivityWorkerTotals } from '@matko/course/course-activity'
+import type { BoardCursor, BoardModeration, BoardModerationChanges, BoardWorkerMessage, BoardWorkerPage } from '@matko/course/course-board'
 
 // The worker's RPC numbers, shared with it and with the headless seeder.
 const CMD = protocol.commands

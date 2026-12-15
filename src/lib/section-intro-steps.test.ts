@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { buildSectionPreviewItems } from "@/components/course-preview-strip-items";
-import type { CourseDetails, CourseSectionPreview } from "@/lib/course-package";
-import { getEntryStep, introStepId } from "@/lib/course-utils";
+import type { CourseDetails, CourseSectionPreview } from "@matko/course/course-package";
+import { getEntryStep, introStepId } from "@matko/course/course-utils";
 
 const lesson = { body: "", description: "", iconUrl: null, id: "lesson-01-halves", test: null, title: "Halves" };
 const section = (overrides: Partial<CourseSectionPreview>): CourseSectionPreview => ({

@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 import type { Locale } from "@/lib/i18n";
-import type { PeekCourseResult, ProgramManifest, ProgramSharingInfo, ProgramSummary } from "@/lib/program-package";
+import type { PeekCourseResult, ProgramManifest, ProgramSharingInfo, ProgramSummary } from "@matko/course/program-package";
 import { queryClient } from "@/lib/query-client";
 
 // Programs (SLJ-32): the list, one program, and the curator's edits.

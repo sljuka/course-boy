@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next'
 import en from '../locales/en.json'
 import sr from '../locales/sr.json'
 import srCyrl from '../locales/sr-Cyrl.json'
+import { locales, type Locale } from '@matko/course/locale'
 
 const resources = {
   en: {
@@ -17,12 +18,8 @@ const resources = {
   },
 } as const
 
-export const locales = ['en', 'sr', 'sr-Cyrl'] as const
-export type Locale = (typeof locales)[number]
-
-export function isLocale(value: unknown): value is Locale {
-  return locales.includes(value as Locale)
-}
+// The language list is shared with the other apps (@matko/course, SLJ-187).
+export { isLocale, locales, type Locale } from '@matko/course/locale'
 
 export function detectLocale(): Locale {
   if (typeof navigator === 'undefined') {

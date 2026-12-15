@@ -19,8 +19,8 @@
 // The file is passed in, so this has no Electron dependency and is unit-tested
 // in publisher-identity.test.ts.
 
-import type { IdentityStatus, SetUpIdentityResult, UnlockIdentityResult } from '../src/lib/publisher-identity'
-import { MIN_IDENTITY_PASSWORD_LENGTH } from '../src/lib/publisher-identity'
+import type { IdentityStatus, SetUpIdentityResult, UnlockIdentityResult } from '@matko/course/publisher-identity'
+import { MIN_IDENTITY_PASSWORD_LENGTH } from '@matko/course/publisher-identity'
 
 export const IDENTITY_FILE_NAME = 'publisher-identity.matko-identity'
 

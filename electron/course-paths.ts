@@ -49,14 +49,14 @@ import type {
   UploadCourseAssetInput,
   UploadCourseAssetResult,
   UnusedDraftAsset,
-} from "../src/lib/course-package";
+} from "@matko/course/course-package";
 import {
   assetExtensionsByKind,
   assetMimeTypesByExtension,
   createAssetFilename,
   extractAssetExtension,
   findAssetFilenameByContentHash,
-} from "../src/lib/course-asset-id";
+} from "@matko/course/course-asset-id";
 import { regionPickerSvgPresets } from "../src/lib/region-picker-svg-presets";
 import {
   assertCoursePackageIsPublishable,
@@ -73,26 +73,26 @@ import {
   nextCourseVersion,
   parseCourseVersion,
   type CourseVersionReleaseType,
-} from "../src/lib/course-versioning";
-import { createCourseId, isValidCourseId } from "../src/lib/course-id";
-import { slugifyCourseName } from "../src/lib/course-slug";
+} from "@matko/course/course-versioning";
+import { createCourseId, isValidCourseId } from "@matko/course/course-id";
+import { slugifyCourseName } from "@matko/course/course-slug";
 import { computeCourseChanges, findMissingAssets, readChangelog } from "./course-changes";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
-import { transliterateSerbianLatinToCyrillic } from "../src/lib/serbian-transliteration";
+import { transliterateSerbianLatinToCyrillic } from "@matko/course/serbian-transliteration";
 import {
   isSerbianScriptSetting,
   otherSerbianLocale,
   syncSerbianLocales,
   transliterateSerbianMarkdown,
   type SerbianScriptSetting,
-} from "../src/lib/serbian-script";
+} from "@matko/course/serbian-script";
 import { getProfileDataDir } from "./profile-context";
-import { publishersFromSource, type CoursePublisher } from "../src/lib/publishers";
-import { parseMnemonics } from "../src/lib/mnemonics";
-import { isGradeBands, sortGradeBands } from "../src/lib/grade-bands";
+import { publishersFromSource, type CoursePublisher } from "@matko/course/publishers";
+import { parseMnemonics } from "@matko/course/mnemonics";
+import { isGradeBands, sortGradeBands } from "@matko/course/grade-bands";
 
 // The bundled "Getting Started with Matko" course. Its id follows the same
-// random format as every other course (see src/lib/course-id.ts); it was
+// random format as every other course (see packages/course/src/course-id.ts); it was
 // "matko-getting-started" before ids became opaque.
 const bundledSeedCourseIds = ["thys2vej6my5mpxt"] as const;
 const bundledSeedCourseIdSet = new Set<string>(bundledSeedCourseIds);
@@ -435,7 +435,7 @@ async function createUniqueCourseId(localCoursesRoot: string): Promise<string> {
 }
 
 // Course ids changed from title slugs ("polinomi") to opaque random ids
-// (src/lib/course-id.ts). Old user courses are deliberately not migrated —
+// (packages/course/src/course-id.ts). Old user courses are deliberately not migrated —
 // the maintainer chose to drop them — so on the first launch after the change,
 // every course folder whose name isn't a valid id is removed. The bundled
 // course is re-seeded under its new id right after. Runs once, recorded by a

@@ -12,7 +12,7 @@ import {
   type KnownBlockType,
   blockMarker,
   isKnownBlockType,
-} from "@/lib/lesson-block-markers";
+} from "@matko/course/lesson-block-markers";
 import { parseTimelineMarker, serializeTimelineMarker } from "@/lib/lesson-timeline";
 
 const imageBlockContentPattern = /^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/;

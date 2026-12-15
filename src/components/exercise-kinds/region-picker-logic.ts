@@ -1,5 +1,5 @@
-import type { SharedRegionPickerTestExerciseDefinition } from "@/lib/course-package";
-import { DEFAULT_REGION_PICKER_MARKER_COLOR } from "@/lib/exercise-kinds/region-picker";
+import type { SharedRegionPickerTestExerciseDefinition } from "@matko/course/course-package";
+import { DEFAULT_REGION_PICKER_MARKER_COLOR } from "@matko/course/exercise-kinds/region-picker";
 import type { Locale } from "@/lib/i18n";
 
 import type {

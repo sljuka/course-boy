@@ -8,8 +8,8 @@ import type {
   CourseTest,
   RegionLabelCourseExercise,
   SharedRegionLabelTestExerciseDefinition,
-} from "@/lib/course-package";
-import { decodeRegionLabelAnswers, encodeRegionLabelAnswers } from "@/lib/exercise-kinds/region-label";
+} from "@matko/course/course-package";
+import { decodeRegionLabelAnswers, encodeRegionLabelAnswers } from "@matko/course/exercise-kinds/region-label";
 
 import { RegionLabelExerciseFields } from "@/components/region-label-exercise-fields";
 import { RegionPickerCanvas } from "@/components/region-picker-canvas";

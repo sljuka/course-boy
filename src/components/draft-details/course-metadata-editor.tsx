@@ -76,16 +76,16 @@ import type {
   CourseSectionPreview,
   LocalizedCourseMetadata,
   UpdateCourseDraftMetadataInput,
-} from "@/lib/course-package";
+} from "@matko/course/course-package";
 import {
   createCourseTagDefinition,
   normalizeCourseTagLabel,
   type CourseTagDefinition,
-} from "@/lib/course-tags";
-import { getContentRatingLabelKey } from "@/lib/course-utils";
+} from "@matko/course/course-tags";
+import { getContentRatingLabelKey } from "@matko/course/course-utils";
 import { locales, type Locale } from "@/lib/i18n";
 import { getLocaleFlag } from "@/lib/locale-flags";
-import type { CourseMnemonic } from "@/lib/mnemonics";
+import type { CourseMnemonic } from "@matko/course/mnemonics";
 import { useCourseVersionHistoryQuery, useUpdateDraftMetadataMutation } from "@/lib/course-queries";
 import { useCommitBlockerMessage } from "@/lib/use-commit-blocker";
 import {
@@ -93,13 +93,13 @@ import {
   isSerbianLocale,
   otherSerbianLocale,
   type SerbianScriptSetting,
-} from "@/lib/serbian-script";
+} from "@matko/course/serbian-script";
 import { isGeneratedLocale, SerbianScriptContext, useGeneratedSerbianLocale } from "@/lib/use-serbian-script";
 import {
   useEntityAutosave,
   useForwardAutosaveStatus,
 } from "@/lib/use-entity-autosave";
-import { DEFAULT_GRADE_BANDS, type GradeBand } from "@/lib/grade-bands";
+import { DEFAULT_GRADE_BANDS, type GradeBand } from "@matko/course/grade-bands";
 import { GradeBandsEditor } from "@/components/grade-bands-editor";
 
 type CourseMetadataDraft = {

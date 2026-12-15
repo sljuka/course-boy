@@ -11,7 +11,7 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { courseAppLink } from "@/lib/app-links";
+import { courseAppLink } from "@matko/course/app-links";
 import { useCourseProgressQuery, useSetFavoriteMutation } from "@/lib/course-progress-queries";
 import { useOptionalAppTabs } from "@/lib/use-app-tabs";
 

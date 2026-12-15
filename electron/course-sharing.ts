@@ -18,15 +18,15 @@
 // Worker access, storage and timers are passed in, so this has no Electron
 // dependency and is unit-tested in course-sharing.test.ts.
 
-import type { CourseChangelogEntry } from '../src/lib/course-package'
-import { compareCourseVersions, parseCourseVersion } from '../src/lib/course-versioning'
+import type { CourseChangelogEntry } from '@matko/course/course-package'
+import { compareCourseVersions, parseCourseVersion } from '@matko/course/course-versioning'
 import type {
   Cancelled,
   CourseSharingInfo,
   CourseSharingStatus,
   CourseUpdateCheck,
   CourseUpdateInfo,
-} from '../src/lib/sharing'
+} from '@matko/course/sharing'
 
 export type PendingCourseUpdate = {
   changelog: CourseChangelogEntry[]
