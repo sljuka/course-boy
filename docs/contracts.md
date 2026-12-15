@@ -49,16 +49,22 @@ drift risk, not a pattern to copy.
 
 ## 3. Locale key sets must match exactly
 
-- `src/locales/en.json` is the source of truth (226 keys).
+- The words are in [packages/locales/src/](../packages/locales/src/index.ts:1)
+  (`@matko/locales`, SLJ-187), one JSON file per language, shared by every app.
+  `en.json` is the source of truth.
 - `sr.json` and `sr-Cyrl.json` must have the **identical** key set — no missing keys, no
   orphans.
-- The `locales` array in [src/lib/i18n.ts](../src/lib/i18n.ts:22) must list every file in
-  `src/locales/`, and its `Locale` type is what `main.ts` and `preload.ts` accept.
-- `detectLocale()` in the same file needs a matching branch per locale, and adding a
-  locale means adding a `resources` entry too.
+- The languages are the `locales` list in
+  [packages/course/src/locale.ts](../packages/course/src/locale.ts:1), whose `Locale` type is
+  what `main.ts` and `preload.ts` accept. `translations` in `@matko/locales` is a
+  `Record<Locale, …>` typed by `en.json`, so a language without its file, or a file
+  missing a key of `en.json`, doesn't compile.
+- `detectLocale()` in [src/lib/i18n.ts](../src/lib/i18n.ts:1) needs a matching branch per
+  locale.
 
-Enforced by `npm run check:i18n`. Adding a locale is therefore a five-place change:
-JSON file, `locales` array, `resources` map, `detectLocale()` branch, and
+Enforced by `npm run check:i18n` (`packages/locales/check-i18n.mjs`, which also catches
+extra keys) and the typecheck. Adding a locale is therefore a four-place change: the JSON
+file and its line in `translations`, the `locales` list, the `detectLocale()` branch, and
 `src/lib/locale-flags.ts`.
 
 ## 4. Lesson block markers: known types are checked, unknown types are kept

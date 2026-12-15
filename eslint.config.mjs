@@ -243,11 +243,11 @@ export default [
     },
   },
   {
-    // @matko/course is shared by the desktop app, the phone app and the
+    // @matko/course and @matko/locales are shared by the desktop app, the phone app and the
     // seeder (SLJ-187), so it runs anywhere: no Node, Electron, React or DOM,
     // and nothing from the desktop app (`@/…`). An app adapts the package to
     // its platform, never the other way round.
-    files: ["packages/course/**/*.{ts,tsx}"],
+    files: ["packages/course/**/*.{ts,tsx}", "packages/locales/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",

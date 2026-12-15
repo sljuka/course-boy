@@ -1,0 +1,12 @@
+{
+  "name": "@matko/locales",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The words Matko's apps show, in every language they speak (SLJ-187).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*.json": "./src/*.json"
+  }
+}

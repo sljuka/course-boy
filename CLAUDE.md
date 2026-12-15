@@ -101,7 +101,7 @@ display was already off when the run started.
 ## Read before editing
 
 - [docs/contracts.md](docs/contracts.md:1) — **read this before touching `electron/`,
-  `src/lib/i18n.ts`, `src/locales/`, `packages/course/`, or the course package format.** Cross-file invariants
+  `src/lib/i18n.ts`, `packages/locales/`, `packages/course/`, or the course package format.** Cross-file invariants
   where editing one side breaks the other silently. Most important: adding an IPC method
   is a four-file change, and `npm run typecheck` cannot catch getting it wrong.
 - [docs/working-conventions.md](docs/working-conventions.md:1) — UI and component
@@ -243,8 +243,10 @@ profile.
   on the phone. The packaged app ships the folder as files (`electron-builder.json5`
   `files`), and the seeder's image copies it, so its runtime imports stay in the root
   `dependencies`. Electron, e2e and scripts import it as `@matko/p2p/<file>`; the seeder
-  by relative path, since its image has no workspace links. The next steps (shared
-  locales, the phone joining) are planned in SLJ-187.
+  by relative path, since its image has no workspace links.
+- **The words live in `packages/locales` (`@matko/locales`, SLJ-187)**: one JSON file per
+  language (`en.json` is the source), shared by the apps, with `check:i18n` beside them.
+  The last step (the phone joining the workspace) is planned in SLJ-187.
 - **Design-system tiers.** `src/components/ui` is the bottom layer and may not import
   feature components or pages (enforced by `no-restricted-imports` in
   `eslint.config.mjs`). Visual styling — backgrounds, borders, shadows, radius,
@@ -253,7 +255,7 @@ profile.
   `shadcn/no-restyle` in `eslint.config.mjs` (see its `contracts` array for which
   components' slots are allowed which additional categories, and why).
 - **No user-facing strings in components.** All copy goes through i18next with a key in
-  `src/locales/en.json`, mirrored into every other locale.
+  `packages/locales/src/en.json`, mirrored into every other locale.
 
 ## Boundaries
 

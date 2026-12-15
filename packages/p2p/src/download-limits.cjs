@@ -24,7 +24,7 @@
 const GiB = 1024 ** 3
 
 // The window's messages name the first two numbers (`transfer.errors` in
-// src/locales): change them together.
+// packages/locales/src): change them together.
 const DOWNLOAD_LIMITS = Object.freeze({
   // A course with video is legitimately big; past this it's not a course.
   maxBytes: 20 * GiB,

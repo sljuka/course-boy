@@ -1,22 +1,13 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
-import en from '../locales/en.json'
-import sr from '../locales/sr.json'
-import srCyrl from '../locales/sr-Cyrl.json'
 import { locales, type Locale } from '@matko/course/locale'
+import { translations } from '@matko/locales'
 
-const resources = {
-  en: {
-    translation: en,
-  },
-  sr: {
-    translation: sr,
-  },
-  'sr-Cyrl': {
-    translation: srCyrl,
-  },
-} as const
+// The words, shared with the other apps (@matko/locales, SLJ-187).
+const resources = Object.fromEntries(
+  locales.map((locale) => [locale, { translation: translations[locale] }]),
+) as Record<Locale, { translation: (typeof translations)[Locale] }>
 
 // The language list is shared with the other apps (@matko/course, SLJ-187).
 export { isLocale, locales, type Locale } from '@matko/course/locale'

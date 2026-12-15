@@ -2,12 +2,11 @@
 // app's own locale files, so they're translated and checked like the rest
 // (`npm run check:i18n`). `{{name}}` is filled from `values`.
 
-import en from '../src/locales/en.json'
-import sr from '../src/locales/sr.json'
-import srCyrl from '../src/locales/sr-Cyrl.json'
+import { sourceLocale, translations } from '@matko/locales'
 import type { Locale } from '../src/lib/i18n'
 
-const locales: Record<Locale, typeof en> = { en, sr, 'sr-Cyrl': srCyrl }
+const locales = translations
+const en = translations[sourceLocale]
 
 export function backgroundText(
   locale: Locale,
