@@ -32,7 +32,15 @@
           }
         }
       ],
-      "expo-router"
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Matko uses the camera to scan the QR code of a course your teacher shares.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "scheme": "matko"
   }

@@ -4,15 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Glyph } from "@/components/ui/glyph";
 import { copy } from "@/copy";
 
-// The round + at the top of every tab: opens Import.
+// The Import button at the top of every tab: a QR mark and "Import". It opens
+// Import, which starts with the camera.
 export function ImportButton() {
   return (
     <Button
       accessibilityLabel={copy.learn.importAction}
-      icon={(color) => <Glyph color={color} name="plus" />}
+      icon={(color) => <Glyph color={color} name="qr" />}
       onPress={() => router.push("/import")}
       shape="circle"
-      size="icon"
-    />
+    >
+      {copy.learn.importLabel}
+    </Button>
   );
 }

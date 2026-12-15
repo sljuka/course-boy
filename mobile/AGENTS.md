@@ -28,7 +28,7 @@ Run `npm run check` (typecheck and the tokens check) before declaring any task d
 Same rules as the desktop (docs/working-conventions.md), in React Native:
 
 - **Primitives first.** `src/components/ui/` holds the app's building blocks (Text, Button, Card,
-  ListGroup/ListRow, Badge, Progress, Alert, ChoiceCard, Input, EmptyState, Glyph, and the screen
+  ListGroup/ListRow, Badge, Progress, Alert, ChoiceCard, Input, EmptyState, Glyph, Viewfinder, and the screen
   frame: Screen, TabHeader/StackHeader, the tab bar's options), named and varied like the
   desktop's `src/components/ui/`. The UI kit screen (`src/app/ui-kit.tsx`, from Learn's "UI kit"
   button in development builds) shows every one of them.
@@ -59,7 +59,9 @@ Same rules as the desktop (docs/working-conventions.md), in React Native:
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - This app's routes: `(tabs)/` holds Learn (`index`), Programs and Channels; `import` (opened by
-  the + on every tab), `course/[courseId]` and `course/[courseId]/[sectionId]/[lessonId]` sit on
+  the Import button on every tab; scans a QR code with expo-camera, or takes a pasted code) and
+  `import/[code]` (a tapped `matko://import/<code>` link, the code filled in, never imported by
+  itself), `course/[courseId]` and `course/[courseId]/[sectionId]/[lessonId]` sit on
   the root stack. Every screen draws its own header, so the navigators' headers are off.
 - Data comes from `src/lib`: `worker.ts` (the desktop's P2P worker through Bare Kit, started once
   in the root layout) and `courses.ts` (imported courses read from disk in the desktop's package
