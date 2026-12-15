@@ -1,6 +1,6 @@
 // Course boards (SLJ-149): what the window and main exchange about a course's
 // board. The messages themselves travel between devices in the worker
-// (workers/board-sync.cjs); main decides which boards are open
+// (packages/p2p/src/board-sync.cjs); main decides which boards are open
 // (electron/course-boards.ts).
 
 // A message as the worker has it: `author` is the sender's key in hex (what
@@ -102,7 +102,7 @@ export type BoardSettings = {
 export const DEFAULT_STUDENT_LIMIT_BYTES = 10 * 1024 * 1024;
 export const DEFAULT_TEACHER_LIMIT_BYTES = 100 * 1024 * 1024;
 // The bounds the worker accepts for the students' limit
-// (workers/board-messages.cjs).
+// (packages/p2p/src/board-messages.cjs).
 export const MIN_STUDENT_LIMIT_BYTES = 256 * 1024;
 export const MAX_STUDENT_LIMIT_BYTES = 100 * 1024 * 1024;
 export const MAX_BOARD_TEXT_LENGTH = 256;

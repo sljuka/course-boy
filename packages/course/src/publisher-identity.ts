@@ -3,12 +3,12 @@
 //
 // One password, one file: the setup wizard (at the first Publish, or Settings →
 // Publishing) creates the identity and its identity file, encrypted with the
-// teacher's password (workers/identity-backup.cjs). That file is also the
+// teacher's password (packages/p2p/src/identity-backup.cjs). That file is also the
 // backup: copied elsewhere, it restores the identity on another computer, and
 // the courses are found again from the identity alone. The key itself never
 // reaches the renderer.
 
-// Must match MIN_PASSWORD_LENGTH in workers/identity-backup.cjs.
+// Must match MIN_PASSWORD_LENGTH in packages/p2p/src/identity-backup.cjs.
 export const MIN_IDENTITY_PASSWORD_LENGTH = 8;
 
 export type IdentityStatus = {

@@ -8,7 +8,7 @@
 //    again. Restoring into a new profile is the way. The same identity again
 //    is fine, and its courses already here count as found.
 // 3. The courses are found from the identity alone: course number n = 0, 1,
-//    2… has a public id and code derived from it (workers/identity-keys.cjs),
+//    2… has a public id and code derived from it (packages/p2p/src/identity-keys.cjs),
 //    so each number is looked up among students, many at once. A course found
 //    lands as the teacher's own (versions/<v>/ + draft/ + release.json) and
 //    only then is shared again, so Publish never runs on a history this

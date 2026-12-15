@@ -5,7 +5,7 @@
 // moment within MAX_DELAY_MS, so one student's events can't be linked by
 // their timing. The queue is kept, so an event waits through a restart.
 // Sent through the course's board in the worker, which seals it for the
-// teacher and passes it on (workers/board-sync.cjs). Nothing is sent while
+// teacher and passes it on (packages/p2p/src/board-sync.cjs). Nothing is sent while
 // the student has activity off in Settings, or while the teacher has the
 // course not collecting it.
 //

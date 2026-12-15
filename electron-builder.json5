@@ -43,8 +43,8 @@
   "files": [
     "dist",
     "dist-electron",
-    "workers",
-    "!workers/**/*.test.*",
+    "packages/p2p/src",
+    "!packages/p2p/src/**/*.test.*",
     "courses",
     "presets"
   ],

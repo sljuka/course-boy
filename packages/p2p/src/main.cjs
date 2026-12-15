@@ -1,5 +1,5 @@
 // The real, ongoing Bare worker body (see docs/pear-integration-notes.md) — supersedes
-// Phase 0's disposable workers/ping-pong.cjs spike. Talks to electron/bare-worker.ts
+// Phase 0's disposable packages/p2p/src/ping-pong.cjs spike. Talks to electron/bare-worker.ts
 // over bare-rpc on the fd-3 pipe (Bare.argv[0] is the Bare binary itself, [1] this
 // script's own path — spawn arguments start at [2]).
 //
@@ -43,7 +43,7 @@ const { createIdentityBackup, IdentityBackupError, openIdentityBackup, readIdent
 const { courseKeyPair, creatorKeyPair, programKeyPair, publicCourseId, publicProgramId } = require('./identity-keys.cjs')
 
 // The RPC protocol's numbers, shared with the hosts (electron/bare-worker.ts,
-// the headless seeder): workers/protocol.json.
+// the headless seeder): packages/p2p/src/protocol.json.
 const { commands: CMD, events: EVENT } = require('./protocol.json')
 
 // Programs (SLJ-32) share `publishedDrives` with courses under this prefix, so
@@ -1118,7 +1118,7 @@ async function start() {
     return { programId, publisherId }
   }
 
-  // See workers/course-source.cjs. Returns the claimed publisher id.
+  // See packages/p2p/src/course-source.cjs. Returns the claimed publisher id.
   async function readVerifiedSource(stagingPath, driveKey) {
     const sourceText = await fsp
       .readFile(path.join(stagingPath, 'source.json'), 'utf8')
@@ -1480,8 +1480,8 @@ async function start() {
   }
 
   // ─── Courses shared by several maintainers (SLJ-11) ──────────────────────
-  // workers/shared-course.cjs (the shared course: propose, review, sign,
-  // commit) and workers/maintainers.cjs (invites and mailboxes). Main decides
+  // packages/p2p/src/shared-course.cjs (the shared course: propose, review, sign,
+  // commit) and packages/p2p/src/maintainers.cjs (invites and mailboxes). Main decides
   // when (electron/maintainers.ts); this only carries the operations out.
 
   function notifyMain(event, payload) {

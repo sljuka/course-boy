@@ -28,8 +28,8 @@
   "scripts": {
     "start": "expo start",
     "android": "npm run bundle:worker && expo run:android",
-    "bundle:worker": "bare-pack --preset android --linked --base .. --out worker/worker.bundle.mjs ../workers/main.cjs",
-    "link:android": "bare-link --preset android --out node_modules/react-native-bare-kit/android/src/main/addons ../workers/main.cjs",
+    "bundle:worker": "bare-pack --preset android --linked --base .. --out worker/worker.bundle.mjs ../packages/p2p/src/main.cjs",
+    "link:android": "bare-link --preset android --out node_modules/react-native-bare-kit/android/src/main/addons ../packages/p2p/src/main.cjs",
     "postinstall": "npm run link:android",
     "typecheck": "tsc --noEmit",
     "tokens": "node scripts/generate-tokens.mjs",

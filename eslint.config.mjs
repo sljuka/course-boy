@@ -8,10 +8,10 @@ import globals from "globals";
 // The old `.eslintrc.cjs` + CLI `--ext ts,tsx` combination only ever linted
 // .ts/.tsx files. Flat config has no equivalent of `--ext`: a config with no
 // `files` restriction applies to every file `eslint .` walks (e2e/*.mjs,
-// scripts/*.mjs, workers/*.cjs, dist-electron output, ...), which is how
+// scripts/*.mjs, packages/p2p/src/*.cjs, dist-electron output, ...), which is how
 // upstream presets below are published. Scope every unscoped preset to
 // **/*.{ts,tsx} so the file set linted stays exactly what it was, plus the
-// .mts/.cts type files next to plain-JS modules (workers/worker-client.d.mts).
+// .mts/.cts type files next to plain-JS modules (packages/p2p/src/worker-client.d.mts).
 const TS_FILES = ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"];
 
 function scopeToTypeScript(config) {

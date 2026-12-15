@@ -22,7 +22,7 @@
 //    blocks are copied into the shared course with the combined signature.
 //
 // No Electron or Bare specifics here, so it runs in vitest
-// (workers/shared-course.test.mjs) as well as in the worker.
+// (packages/p2p/src/shared-course.test.mjs) as well as in the worker.
 
 const Hyperdrive = require('hyperdrive')
 const Hyperbee = require('hyperbee')
@@ -99,7 +99,7 @@ async function openSharedDrive(store, spec) {
 // Copies the shared course's blocks, as they are, to the start of an empty
 // core of ours.
 // The whole history must be here or reachable: every maintainer's app keeps
-// a full copy (workers/main.cjs keepFullCopy). Bounded, so a history nobody
+// a full copy (packages/p2p/src/main.cjs keepFullCopy). Bounded, so a history nobody
 // online has fails clearly instead of waiting forever.
 const HISTORY_TIMEOUT_MS = 60_000
 

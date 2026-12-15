@@ -6,7 +6,7 @@
 //
 // Only what the page needs, checked and capped: a drive's manifest is
 // whatever its publisher wrote.
-import protocol from '../workers/protocol.json' with { type: 'json' }
+import protocol from '../packages/p2p/src/protocol.json' with { type: 'json' }
 
 const CMD = protocol.commands
 const MAX_TITLE = 200

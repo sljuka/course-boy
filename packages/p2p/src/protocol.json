@@ -1,5 +1,5 @@
 {
-  "_about": "The worker's RPC protocol: host -> worker command numbers and worker -> host event numbers. Shared by workers/main.cjs (the worker, in Bare), electron/bare-worker.ts (the app's host) and the headless seeder (SLJ-144). Never reuse or renumber an entry: an older worker or host may still send it.",
+  "_about": "The worker's RPC protocol: host -> worker command numbers and worker -> host event numbers. Shared by packages/p2p/src/main.cjs (the worker, in Bare), electron/bare-worker.ts (the app's host) and the headless seeder (SLJ-144). Never reuse or renumber an entry: an older worker or host may still send it.",
   "commands": {
     "GET_CREATOR_KEY": 1,
     "PUBLISH_COURSE": 2,

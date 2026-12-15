@@ -81,7 +81,7 @@ if (command === 'adopt') {
   fs.cpSync(path.join(courseRoot, 'versions', publishedVersion), snapshotPath, { recursive: true })
   const manifest = readJson(path.join(snapshotPath, 'course.json'))
   writeJson(path.join(snapshotPath, 'course.json'), { ...manifest, status: 'published' })
-  // As the drive holds it (writeSourceFile in workers/main.cjs), with the
+  // As the drive holds it (writeSourceFile in packages/p2p/src/main.cjs), with the
   // profile's Publisher name if it has one.
   const preferencesPath = path.join(profileDir, 'config.json')
   const publisherName = fs.existsSync(preferencesPath) ? String(readJson(preferencesPath).publisherName ?? '').trim() : ''

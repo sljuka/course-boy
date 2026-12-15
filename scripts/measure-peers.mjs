@@ -2,7 +2,7 @@
 // Measures what "Peers online" shows a teacher when many students have a
 // course (SLJ-51, SLJ-149 groundwork). Nothing touches the public network: it
 // runs a local DHT testnet (`hyperdht/testnet`), one teacher and N students,
-// each with its own Hyperswarm and Corestore set up the way workers/main.cjs
+// each with its own Hyperswarm and Corestore set up the way packages/p2p/src/main.cjs
 // sets them up:
 //
 // - the teacher seeds the course: `swarm.join(key, { server: true, client: false })`
@@ -17,7 +17,7 @@
 //
 // Students join in waves of one process each and stay `--hold` seconds after
 // the last wave. Each process holds `--per-process` students. Every swarm has
-// the worker's connection limit (workers/connection-limit.cjs), `--max` to try
+// the worker's connection limit (packages/p2p/src/connection-limit.cjs), `--max` to try
 // another. Prints a table
 // and writes the samples to /tmp/matko-measure-peers-<students>.json.
 
@@ -29,7 +29,7 @@ import Corestore from 'corestore'
 import Hyperdrive from 'hyperdrive'
 import createTestnet from 'hyperdht/testnet.js'
 import Hyperswarm from 'hyperswarm'
-import connectionLimit from '../workers/connection-limit.cjs'
+import connectionLimit from '@matko/p2p/connection-limit.cjs'
 
 const ROOT = '/tmp/matko-measure-peers'
 const SAMPLE_MS = 3_000

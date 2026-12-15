@@ -15,7 +15,7 @@ import { formatBytes } from "@matko/course/transfer-progress";
 
 // Above this, the card asks the student to check it's what they expected
 // (SLJ-153). Courses with video are legitimately this big; the hard limits
-// are in workers/download-limits.cjs.
+// are in packages/p2p/src/download-limits.cjs.
 const LARGE_DOWNLOAD_BYTES = 1024 ** 3;
 
 const CONTENT_RATINGS = ["all-ages", "mature-themes", "explicit"];

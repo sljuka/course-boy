@@ -18,8 +18,8 @@
 // framing and must sit directly on the raw duplex, not stacked under another framing
 // layer.
 import path from 'node:path'
-import protocol from '../workers/protocol.json'
-import { startWorker, type WorkerClient } from '../workers/worker-client.mjs'
+import protocol from '@matko/p2p/protocol.json'
+import { startWorker, type WorkerClient } from '@matko/p2p/worker-client.mjs'
 import { app } from 'electron'
 import { getProfileDataDir } from './profile-context'
 import { getPublishedCoursePackagePath } from './course-paths'
@@ -58,7 +58,7 @@ declare global {
   }
 }
 
-// The running worker (workers/worker-client.mjs), so a profile switch can stop
+// The running worker (packages/p2p/src/worker-client.mjs), so a profile switch can stop
 // it (stopBareWorker).
 let worker: WorkerClient | null = null
 
@@ -101,7 +101,7 @@ async function resolveSharedCoursePackagePath(
 // `code` (e.g. LOCKED, WRONG_PASSWORD, CANCELLED) is kept on it.
 // `code` carries e.g. CANCELLED (a transfer the user stopped) to the caller;
 // `fromWorker`: the worker answered with it, unlike a worker that stopped (the
-// app quitting) and never answered (see workers/worker-client.mjs).
+// app quitting) and never answered (see packages/p2p/src/worker-client.mjs).
 async function sendCommand<T>(command: number, payload: unknown): Promise<T> {
   return requireWorker().request<T>(command, payload)
 }
@@ -240,7 +240,7 @@ export type DownloadedUpdate = {
 }
 
 // Mirrors the drive onto `targetPath` (a hardlinked copy of the current course;
-// see `downloadUpdate` in workers/main.cjs for why that's safe).
+// see `downloadUpdate` in packages/p2p/src/main.cjs for why that's safe).
 export async function downloadUpdate(
   driveKey: string,
   targetPath: string,
@@ -345,8 +345,8 @@ export async function findProgram(input: {
 }
 
 // ─── Courses shared by several maintainers (SLJ-11) ────────────────────────
-// The worker carries the operations out (workers/shared-course.cjs and
-// workers/maintainers.cjs); electron/maintainers.ts decides when.
+// The worker carries the operations out (packages/p2p/src/shared-course.cjs and
+// packages/p2p/src/maintainers.cjs); electron/maintainers.ts decides when.
 
 // A shared course: its original public id, its maintainers' keys and how many
 // must approve a version, and its generation (SLJ-70: one more each time the
@@ -417,7 +417,7 @@ export async function sharedCourseOp<K extends keyof SharedCourseOps>(
   return sendCommand<SharedCourseOps[K][1]>(CMD.SHARED_COURSE, { ...args, op })
 }
 
-// A course board's operations (workers/main.cjs, boardOp). Boards are named
+// A course board's operations (packages/p2p/src/main.cjs, boardOp). Boards are named
 // by their course's code.
 type BoardOps = {
   // A student's activity event (SLJ-168).
@@ -558,13 +558,13 @@ export function spawnBareWorker(): void {
   globalThis.__matkoWorkerStatus = 'spawning'
 
   try {
-    const workerPath = path.join(process.env.APP_ROOT, 'workers/main.cjs')
+    const workerPath = path.join(process.env.APP_ROOT, 'packages/p2p/src/main.cjs')
     const storagePath = getWorkerStoragePath()
 
     // Test-only: point the worker's swarm at a local DHT testnet instead of the
     // public one (see e2e/sharing-suite.mjs). Unset in the app.
     const bootstrap = process.env.MATKO_DHT_BOOTSTRAP ?? ''
-    // Test-only: smaller download limits (workers/download-limits.cjs), as
+    // Test-only: smaller download limits (packages/p2p/src/download-limits.cjs), as
     // JSON, so an e2e test can cross them with a tiny course. Unset in the app.
     const downloadLimits = process.env.MATKO_DOWNLOAD_LIMITS ?? ''
 

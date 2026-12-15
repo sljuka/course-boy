@@ -10,17 +10,17 @@ import { startWorker } from './worker-client.mjs'
 // SLJ-144 step 3: the host's side of the worker, shared by the app's main
 // process and the headless seeder, and the RPC numbers both sides share.
 const here = path.dirname(fileURLToPath(import.meta.url))
-const repo = path.join(here, '..')
+const repo = path.join(here, '../../..')
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-worker-client-'))
 
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 
-describe('the RPC protocol (workers/protocol.json)', () => {
+describe('the RPC protocol (packages/p2p/src/protocol.json)', () => {
   it('names every command and event the worker and the app use, each number once', () => {
     const numbers = [...Object.values(protocol.commands), ...Object.values(protocol.events)]
     expect(new Set(numbers).size).toBe(numbers.length)
 
-    for (const file of ['workers/main.cjs', 'electron/bare-worker.ts']) {
+    for (const file of ['packages/p2p/src/main.cjs', 'electron/bare-worker.ts']) {
       const source = fs.readFileSync(path.join(repo, file), 'utf8')
       const used = [...source.matchAll(/\b(CMD|EVENT)\.([A-Z][A-Z_]*)\b/g)]
       expect(used.length).toBeGreaterThan(0)
@@ -33,7 +33,7 @@ describe('the RPC protocol (workers/protocol.json)', () => {
   })
 })
 
-describe('the worker client (workers/worker-client.mjs)', () => {
+describe('the worker client (packages/p2p/src/worker-client.mjs)', () => {
   it('starts the worker, gets raw and JSON replies and its errors, and stops it', async () => {
     // A local DHT: the worker joins it at start, never the public network.
     const testnet = await createTestnet(3)

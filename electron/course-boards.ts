@@ -17,7 +17,7 @@
 // always open: that's where their courses' activity is counted.
 //
 // Opening a board doesn't turn it on: the teacher does, in the moderation
-// list, and until then only that list travels (workers/board-sync.cjs).
+// list, and until then only that list travels (packages/p2p/src/board-sync.cjs).
 
 import type {
   BoardCursor,

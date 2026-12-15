@@ -68,7 +68,7 @@ const appDir = path.join(packaged.resources, 'app')
 if (fs.existsSync(path.join(packaged.resources, 'app.asar'))) {
   fail('app.asar exists: asar must be off, the Bare worker cannot load from inside it (CLAUDE.md).')
 }
-for (const required of ['workers/main.cjs', `courses/${BUNDLED_COURSE_ID}/course.json`, 'courses/bundled.json', 'presets']) {
+for (const required of ['packages/p2p/src/main.cjs', `courses/${BUNDLED_COURSE_ID}/course.json`, 'courses/bundled.json', 'presets']) {
   if (fs.existsSync(path.join(appDir, required))) {
     console.log(`✔ ships ${required}`)
   } else {
@@ -77,10 +77,10 @@ for (const required of ['workers/main.cjs', `courses/${BUNDLED_COURSE_ID}/course
 }
 
 const shippedTests = fs
-  .readdirSync(path.join(appDir, 'workers'), { recursive: true })
+  .readdirSync(path.join(appDir, 'packages/p2p/src'), { recursive: true })
   .filter((file) => /\.test\./.test(String(file)))
 if (shippedTests.length > 0) {
-  fail(`test files shipped in workers/: ${shippedTests.join(', ')}`)
+  fail(`test files shipped in packages/p2p/src/: ${shippedTests.join(', ')}`)
 }
 
 // 2. The running app: bundled course seeded, Bare worker up, and `matko://`

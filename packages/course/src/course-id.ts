@@ -9,7 +9,7 @@
 // Ids arrive from untrusted places (an imported course.json, the renderer over
 // IPC) and become directory names, so every entry point checks
 // `isValidCourseId` before touching the filesystem. The Bare worker can't
-// import this TypeScript module; `workers/course-id.cjs` mirrors the pattern
+// import this TypeScript module; `packages/p2p/src/course-id.cjs` mirrors the pattern
 // and a test keeps the two in agreement.
 
 const BASE32_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";

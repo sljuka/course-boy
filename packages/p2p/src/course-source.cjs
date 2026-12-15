@@ -5,8 +5,8 @@
 // (`publisher.id` is unverified until SLJ-18): it catches a copy re-shared from
 // another drive with the original source.json left inside.
 //
-// Kept apart from workers/main.cjs so vitest can test it
-// (workers/course-source.test.mjs); CommonJS for the Bare worker.
+// Kept apart from packages/p2p/src/main.cjs so vitest can test it
+// (packages/p2p/src/course-source.test.mjs); CommonJS for the Bare worker.
 const IdEncoding = require('hypercore-id-encoding')
 
 function sameKey(a, b) {

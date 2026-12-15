@@ -1,8 +1,8 @@
 // Courses maintained by several publishers (SLJ-11): a version goes online
 // only when more than half of the maintainers approve it.
 //
-// The worker carries the operations out (workers/shared-course.cjs,
-// workers/maintainers.cjs); this decides when, and keeps what each
+// The worker carries the operations out (packages/p2p/src/shared-course.cjs,
+// packages/p2p/src/maintainers.cjs); this decides when, and keeps what each
 // maintainer's app knows about each shared course (per profile).
 //
 // - The owner invites maintainers (one code each, `invite`). Their answers

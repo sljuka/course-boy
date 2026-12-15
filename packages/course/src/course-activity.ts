@@ -3,7 +3,7 @@ import type { CourseProgress } from "./course-progress";
 // Course activity (SLJ-168): about how many students imported, started and
 // finished a course, for its teacher. A student's device works the events
 // out from their progress (`activityEventsFromProgress`) and sends each once,
-// sealed for the teacher, signed by a key of its own (workers/activity-
+// sealed for the teacher, signed by a key of its own (packages/p2p/src/activity-
 // events.cjs); main sends them (electron/course-activity.ts). The teacher's
 // device counts each key once and keeps only totals, which the window reads
 // as an `ActivitySummary`.

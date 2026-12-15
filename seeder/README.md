@@ -4,7 +4,7 @@ Keeps Matko courses, programs and channels online on a computer that's always on
 as a home server, a Raspberry Pi or a small VPS. Students can then import and update them
 while the teacher's computer is off (SLJ-144).
 
-It runs the app's own peer-to-peer worker (`workers/main.cjs`) without Electron or a
+It runs the app's own peer-to-peer worker (`packages/p2p/src/main.cjs`) without Electron or a
 display, and keeps a full copy of each course's current version. When the teacher
 publishes a new version, it fetches that too. It never holds a publishing identity: it
 can't publish, sign or change anything, only serve what's already published.

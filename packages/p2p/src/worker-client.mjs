@@ -1,11 +1,11 @@
-// The host's side of the Bare worker (workers/main.cjs): starts it and talks to
+// The host's side of the Bare worker (packages/p2p/src/main.cjs): starts it and talks to
 // it. Runs in Node, never in Bare: in the app's main process
 // (electron/bare-worker.ts) and in the headless seeder (SLJ-144), so both
 // start and drive the same worker the same way.
 //
 // The pipe carries `bare-rpc`, which does its own framing and must sit directly
 // on the raw duplex (the worker's fourth stdio slot), not under another layer.
-// The command and event numbers are in workers/protocol.json; this file knows
+// The command and event numbers are in packages/p2p/src/protocol.json; this file knows
 // none of them, so a host imports that itself.
 import spawnBare from 'bare-runtime/spawn'
 import RPC from 'bare-rpc'

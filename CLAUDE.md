@@ -31,7 +31,7 @@ app). Run it when you touch `electron/`, the preload bridge, onboarding, or i18n
 
 `check:packaged` (~1 min) builds an unpacked, unsigned app into `release/` — a local
 build, not a release — and checks what only packaging can break: files the app reads from
-its own folder (`workers/`, `courses/`, `presets/`), asar staying off, and the Bare worker
+its own folder (`packages/p2p/src/`, `courses/`, `presets/`), asar staying off, and the Bare worker
 starting outside the repo, and Electron's fuses (below). Run it when you touch
 `electron-builder.json5`, dependencies, the worker, or anything read from `APP_ROOT`.
 
@@ -110,7 +110,7 @@ display was already off when the run started.
   about draft storage, publishing, local state, or sharing architecture.
 - [docs/pear-integration-notes.md](docs/pear-integration-notes.md:1) — the planned
   peer-to-peer work. Phases 0–9 are built: `electron/bare-worker.ts` +
-  `workers/main.cjs` spawn a Bare worker over `bare-rpc`, mirror a course's *published
+  `packages/p2p/src/main.cjs` spawn a Bare worker over `bare-rpc`, mirror a course's *published
   version* (see [docs/persistence-notes.md](docs/persistence-notes.md:1)) into a
   Hyperdrive (`publishCourse`, each course signed by its own key derived from the
   publisher identity), can find a real peer and replicate a published course over Hyperswarm
@@ -144,7 +144,7 @@ display was already off when the run started.
   (`electron/channels.ts`); a listed course's `source.json` names the channel.
   A course can have a board (SLJ-149): short messages on its page between students and
   the teacher, off until the teacher turns it on, carried between devices on a Protomux
-  channel of its own (`workers/board-sync.cjs`) and moderated with a list signed by the
+  channel of its own (`packages/p2p/src/board-sync.cjs`) and moderated with a list signed by the
   course's key (`electron/course-boards.ts`, `window.boards`). Not yet for courses with
   several maintainers. On the same channel travels course activity (SLJ-168): students'
   devices tell the teacher, without names, about how many imported, started and
@@ -159,12 +159,12 @@ display was already off when the run started.
   The headless seeder (SLJ-144, `seeder/`; packaging and Umbrel in SLJ-194) runs the same
   worker without Electron and keeps courses online while their teacher's computer is off; it and
   `electron/bare-worker.ts` start the worker through one client
-  (`workers/worker-client.mjs`) and share its RPC numbers (`workers/protocol.json`,
+  (`packages/p2p/src/worker-client.mjs`) and share its RPC numbers (`packages/p2p/src/protocol.json`,
   contract 12 in docs/contracts.md).
   A course can have several maintainers (SLJ-11): its drive is signed by their keys
   together (`hyper-multisig`), and a version goes online only when more than half of
-  them approve it (`electron/maintainers.ts`, `workers/shared-course.cjs`,
-  `workers/maintainers.cjs`). Students follow a course that moved to a shared code on
+  them approve it (`electron/maintainers.ts`, `packages/p2p/src/shared-course.cjs`,
+  `packages/p2p/src/maintainers.cjs`). Students follow a course that moved to a shared code on
   their own, also when its maintainers or rule change later (another move, SLJ-70).
   `source.json` in the drive records where a course is shared from. Students are offered newer versions of imported
   courses and apply them from the course page (SLJ-39); imported courses keep previous versions as `versions/<v>/` +
@@ -236,8 +236,15 @@ profile.
   Reading a course from disk is there too (`course-reader.ts`), through `CourseFiles`
   (list a folder, read a text file), which each app implements for its own file system
   (`electron/node-course-files.ts`); `course-reader.contract.ts` is the test every
-  implementation must pass. The next steps (`packages/p2p`, shared locales, the phone
-  joining) are planned in SLJ-187.
+  implementation must pass.
+- **The Bare worker lives in `packages/p2p` (`@matko/p2p`, SLJ-187).** Its files
+  (`packages/p2p/src/`: `main.cjs`, the sharing modules, `protocol.json`,
+  `worker-client.mjs`) run in Bare on the desktop, in the seeder and, bundled by bare-pack,
+  on the phone. The packaged app ships the folder as files (`electron-builder.json5`
+  `files`), and the seeder's image copies it, so its runtime imports stay in the root
+  `dependencies`. Electron, e2e and scripts import it as `@matko/p2p/<file>`; the seeder
+  by relative path, since its image has no workspace links. The next steps (shared
+  locales, the phone joining) are planned in SLJ-187.
 - **Design-system tiers.** `src/components/ui` is the bottom layer and may not import
   feature components or pages (enforced by `no-restricted-imports` in
   `eslint.config.mjs`). Visual styling — backgrounds, borders, shadows, radius,

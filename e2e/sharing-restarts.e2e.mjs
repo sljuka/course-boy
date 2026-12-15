@@ -15,8 +15,8 @@ import IdEncoding from 'hypercore-id-encoding'
 import Corestore from 'corestore'
 import Hyperdrive from 'hyperdrive'
 import { bodyText, waitFor, waitForText } from './launch.mjs'
-import { openIdentityBackup } from '../workers/identity-backup.cjs'
-import { courseKeyPair, publicCourseId } from '../workers/identity-keys.cjs'
+import { openIdentityBackup } from '@matko/p2p/identity-backup.cjs'
+import { courseKeyPair, publicCourseId } from '@matko/p2p/identity-keys.cjs'
 import { IDENTITY_PASSWORD, anyFileHolds, currentVersionDir, currentVersionFiles, cutAndPublish, finishOnboarding, importCourse, setUpIdentity, sharingSuite, unlockIdentity, waitForSharing, waitForUpdate, writeLesson } from './sharing-suite.mjs'
 
 const { ROOT, apps, close, data, identityFilePath, launch } = sharingSuite('restarts', {

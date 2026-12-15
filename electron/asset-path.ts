@@ -2,7 +2,7 @@
 // whose real path, symlinks resolved, is inside the assets folder it was asked
 // from. A course comes from whoever published it, and an asset that is a
 // symlink (to `~/.ssh/id_rsa`, say) must not be served. Imports refuse
-// symlinks (workers/drive-safety.cjs); this is the same rule where files are
+// symlinks (packages/p2p/src/drive-safety.cjs); this is the same rule where files are
 // read, also for a course that landed before that.
 
 import { realpath, stat } from 'node:fs/promises'

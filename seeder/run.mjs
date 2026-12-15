@@ -1,8 +1,8 @@
 // The seeder itself (SLJ-144): starts the app's own Bare worker, without
-// Electron, through the shared client (workers/worker-client.mjs), and keeps
+// Electron, through the shared client (packages/p2p/src/worker-client.mjs), and keeps
 // every code on `<data>/kept.json` online: a full copy of each one's current
 // version, fetched again whenever a new version is published
-// (CMD.KEEP_DRIVE, workers/drive-keeping.cjs).
+// (CMD.KEEP_DRIVE, packages/p2p/src/drive-keeping.cjs).
 //
 // A kept channel or program also keeps everything it lists, including what's
 // added to it later (SLJ-194, wanted.mjs).
@@ -24,8 +24,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import protocol from '../workers/protocol.json' with { type: 'json' }
-import { startWorker } from '../workers/worker-client.mjs'
+import protocol from '../packages/p2p/src/protocol.json' with { type: 'json' }
+import { startWorker } from '../packages/p2p/src/worker-client.mjs'
 import { readKeptList } from './kept-list.mjs'
 import { lookUp } from './look.mjs'
 import { DEFAULT_MIN_FREE, diskOf, folderSize, spaceState } from './space.mjs'
@@ -33,7 +33,7 @@ import { wantedCodes } from './wanted.mjs'
 import { startWebServer } from './web.mjs'
 
 const CMD = protocol.commands
-const WORKER_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '../workers/main.cjs')
+const WORKER_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '../packages/p2p/src/main.cjs')
 export const STATUS_FILE = 'status.json'
 export const PID_FILE = 'seeder.pid'
 

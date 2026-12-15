@@ -380,7 +380,7 @@ readable leftover of the title at creation, never used as an identifier. Every e
 point checks `isValidCourseId` before an id reaches a path: the main-process path
 helpers (`resolveCourseRootPath` / `resolveCourseDirectoryPath` in `course-paths.ts`),
 the `matko-asset://` handler, version history, sharing, and the Bare worker's import
-(`workers/course-id.cjs`, which mirrors the pattern — its test asserts the two agree).
+(`packages/p2p/src/course-id.cjs`, which mirrors the pattern — its test asserts the two agree).
 Ids used to be title slugs; on the first launch after the change,
 `removeLegacyIdCourses` deleted every course folder with a non-conforming name, once,
 and the bundled course was re-seeded under its new id (`thys2vej6my5mpxt`).
@@ -404,7 +404,7 @@ writes it into the course's drive root on every publish (SLJ-38), next to the ve
 files but never into the teacher's `versions/<v>/`, so a version's hashes in
 `version-meta.json` stay valid. An imported course therefore has one at its root. Import
 refuses a course without one, or one whose `driveKey` isn't the code actually used
-(`workers/course-source.cjs`). That proves consistency, not authorship: `publisher.id`
+(`packages/p2p/src/course-source.cjs`). That proves consistency, not authorship: `publisher.id`
 is a claim until SLJ-18 signs versions, so the app never shows it as verified.
 `publisher.name` (optional) is the teacher's Publisher name from Settings, written by the
 worker at every publish when they have one; also a claim, so the app always shows it with
@@ -421,10 +421,10 @@ main-process-only `course-sharing.json` electron-store file, never re-read from
 
 **"This course moved" (SLJ-11).** A course's drive can say where it continues:
 `source.json` gains `"movedTo": { "driveKey": "<z32>" }`, written into the *old* drive
-(`writeMovedNotice` in `workers/shared-course.cjs`) when the course becomes one shared by
+(`writeMovedNotice` in `packages/p2p/src/shared-course.cjs`) when the course becomes one shared by
 several maintainers, with a new code. The notice counts only if it's the drive's own
 (`driveKey` names that drive) and points elsewhere (`movedToKey` in
-`workers/course-source.cjs`), so it's as trustworthy as whoever signs the old drive.
+`packages/p2p/src/course-source.cjs`), so it's as trustworthy as whoever signs the old drive.
 Students' apps then follow the new code (`course-sharing.ts`: `followed.driveKey` changes,
 and the old code goes to `previousDriveKeys`, still shared so offline classmates find the
 notice). An import from the old code goes to the new one before downloading anything.
@@ -439,21 +439,21 @@ Its `source.json` adds
 (mailbox keys so a restore on a new computer can reach the others) and keeps
 the original owner as `publisher.id`. How it fits together:
 
-- **Code:** `workers/shared-course.cjs` (propose, review, sign, commit) and
-  `workers/maintainers.cjs` (invites and mailboxes) carry it out. The worker command is
-  `CMD.SHARED_COURSE` (25 in `workers/protocol.json`), with `op` naming the operation.
+- **Code:** `packages/p2p/src/shared-course.cjs` (propose, review, sign, commit) and
+  `packages/p2p/src/maintainers.cjs` (invites and mailboxes) carry it out. The worker command is
+  `CMD.SHARED_COURSE` (25 in `packages/p2p/src/protocol.json`), with `op` naming the operation.
 - **Decisions:** `electron/maintainers.ts` decides when, with its state in the profile's
   `maintainers.json` electron-store file. The renderer reaches it through
   `window.maintainers` (`maintainers:*` IPC).
-- **Course boards (SLJ-149):** `workers/board-sync.cjs` carries messages and the
+- **Course boards (SLJ-149):** `packages/p2p/src/board-sync.cjs` carries messages and the
   moderation list between devices; `electron/course-boards.ts` decides which boards are
   open, through `window.boards` (`boards:*` IPC, and `boards:changed` to the window). The
   worker command is `CMD.BOARD` (26, `op` names the operation) and the event
   `EVENT.BOARD_CHANGED` (102). What's signed (messages, the moderation list) is a fixed
-  byte layout in `workers/board-messages.cjs`: changing it makes every device refuse the
+  byte layout in `packages/p2p/src/board-messages.cjs`: changing it makes every device refuse the
   others' messages, so it needs a new protocol name (`matko-board/2`).
 - **Course activity (SLJ-168):** events travel on the board's channel; what's signed and
-  sealed is in `workers/activity-events.cjs`. `electron/course-activity.ts` works them out
+  sealed is in `packages/p2p/src/activity-events.cjs`. `electron/course-activity.ts` works them out
   from progress and sends them, and reads the teacher's totals, through `window.activity`
   (`activity:*` IPC, `activity:changed` to the window) and `progress.recordReachedEnd`.
   The worker ops are `activity` and `activityTotals` under `CMD.BOARD`, the event
@@ -535,10 +535,10 @@ version too.
 **No symlink from a drive ever reaches the disk** (SLJ-150): a drive's entries are whatever
 its publisher chose, and Localdrive would recreate a symlink like `assets -> ../../..`, so
 the next file written "into" it lands outside the course. Every copy of a drive onto disk
-goes through `mirrorOntoDisk` / `mirrorWithProgress` in `workers/main.cjs`, which write
+goes through `mirrorOntoDisk` / `mirrorWithProgress` in `packages/p2p/src/main.cjs`, which write
 into a `NoSymlinkLocaldrive` (refuses symlink entries, failing the import or update) and
 check the folder with `lstat` before and after
-([workers/drive-safety.cjs](../workers/drive-safety.cjs:1)). Never mirror a drive into a
+([packages/p2p/src/drive-safety.cjs](../packages/p2p/src/drive-safety.cjs:1)). Never mirror a drive into a
 plain `Localdrive`. Hardlinks are ordinary files to `lstat` and pass. Whose course it is *on this device* is
 never stored in the package, since
 the same package is authored on one machine and imported on another:
@@ -1118,10 +1118,10 @@ besides IPC, and the same rules hold:
 
 ## 12. The worker's RPC numbers are one file, shared by the worker and its hosts
 
-The Bare worker (`workers/main.cjs`) and whoever starts it talk over `bare-rpc`, where
-each request is a number. Those numbers are `workers/protocol.json`: `commands`
+The Bare worker (`packages/p2p/src/main.cjs`) and whoever starts it talk over `bare-rpc`, where
+each request is a number. Those numbers are `packages/p2p/src/protocol.json`: `commands`
 (host → worker) and `events` (worker → host). Two hosts start the worker, through the
-same client, `workers/worker-client.mjs` (Node, never Bare: start, `request`,
+same client, `packages/p2p/src/worker-client.mjs` (Node, never Bare: start, `request`,
 `requestRaw`, events, `stop`):
 
 - the app's main process, `electron/bare-worker.ts`;
@@ -1129,16 +1129,17 @@ same client, `workers/worker-client.mjs` (Node, never Bare: start, `request`,
 
 Adding a worker command touches:
 
-1. `workers/protocol.json`: a new number. Never reuse or renumber one: an older worker
+1. `packages/p2p/src/protocol.json`: a new number. Never reuse or renumber one: an older worker
    or host may still send it.
-2. `workers/main.cjs`: its handler (`req.command === CMD.X`).
+2. `packages/p2p/src/main.cjs`: its handler (`req.command === CMD.X`).
 3. The host that sends it, for the app a wrapper in `electron/bare-worker.ts` (and
    only then, if the window needs it, the four IPC files of contract 1).
 
-`workers/worker-client.test.mjs` checks that every `CMD.X` / `EVENT.X` in the worker and
+`packages/p2p/src/worker-client.test.mjs` checks that every `CMD.X` / `EVENT.X` in the worker and
 in `electron/bare-worker.ts` exists in `protocol.json`, and that no number is used twice.
-It also starts the real worker on a local testnet through the client. The mobile
-prototype (`mobile/App.tsx`) still writes its one command number by hand.
+It also starts the real worker on a local testnet through the client. The phone app
+(`mobile/src/lib/worker.ts`) still copies its one command number, until it joins the
+workspace and reads `@matko/p2p/protocol.json` (SLJ-187 step 5).
 
 ## Third-party extensions (not yet built)
 

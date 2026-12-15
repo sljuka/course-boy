@@ -1,7 +1,7 @@
 # Pear integration notes
 
 > Research notes for the planned peer-to-peer work. **Phases 0–6 are the only Pear/Bare
-> code in this repo** (`electron/bare-worker.ts`, `workers/main.cjs`) — local identity,
+> code in this repo** (`electron/bare-worker.ts`, `packages/p2p/src/main.cjs`) — local identity,
 > single-course publish, real peer discovery/import over Hyperswarm, gated (invite-only)
 > sharing, and a real Share/Import UI wired to the course versioning feature. Phase 4's
 > live cross-process redemption is confirmed working end to end as of 2026-08-23 — see
@@ -67,7 +67,7 @@ prebuilds, so the addons stay inside Bare and only bytes cross the boundary.
   updater). Per `agent_docs/architecture.md`: it's shipped as a shared module for
   cross-platform reuse (desktop + mobile/BareKit), and **the intended pattern for a
   single-platform project is to copy `hello-pear-worker/index.js` into an in-project
-  `workers/main.js`** and develop it from there, not consume it from `node_modules`.
+  `packages/p2p/src/main.js`** and develop it from there, not consume it from `node_modules`.
   Once it's in-project it resolves against *this app's* `package.json`, which is exactly
   why Node builtins it uses need a `package.json#imports` entry — the shared package
   ships its own map, an in-project copy does not inherit it.
@@ -98,7 +98,7 @@ without asking first. See the roadmap below for how Phase 0 sidesteps this.
   (`pear-electron-forge-maker-appimage` / `-flatpak` / `-snap`) and the
   `prune-prebuilds` / `universal-prebuilds` plugins are forge plugins.
 - **`asar: false`** — done 2026-09-29 in `electron-builder.json5` (SLJ-22), with
-  `workers/`, `courses/` and `presets/` added to `files`; asar breaks worker spawning
+  `packages/p2p/src/`, `courses/` and `presets/` added to `files`; asar breaks worker spawning
   (`spawn ENOTDIR` from inside the archive). `npm run check:packaged` guards it, and
   forge would need the same settings.
 - Build-output paths move; see contract 6 in [contracts.md](contracts.md:1).
@@ -168,7 +168,7 @@ only publishers ever touch, not an onboarding step every user sees.
 1. **Phase 0 — validate the process boundary in isolation. Done, 2026-08-23.**
    `electron/bare-worker.ts` spawns a Bare worker (`bare-runtime` — `pear-runtime` was
    deliberately skipped, see above) and exchanges a trivial ping/pong with
-   `workers/ping-pong.cjs` over a `bare-pipe` fd-3 `framed-stream` pipe. No corestore, no
+   `packages/p2p/src/ping-pong.cjs` over a `bare-pipe` fd-3 `framed-stream` pipe. No corestore, no
    hyperswarm, no renderer/IPC surface — verified via `globalThis.__bareWorkerPhase0Status`
    through the `run-desktop` driver's `main <expr>` command.
 
@@ -186,12 +186,12 @@ only publishers ever touch, not an onboarding step every user sees.
      `require` isn't defined, even though the script itself is written as CommonJS. Fails
      as `Uncaught ReferenceError: require is not defined` inside Bare, not at spawn time.
      Fix: `.cjs` extension, the same convention this repo already uses.
-     **This directly affects Phase 1's `workers/main.js` plan below — that file will hit
-     the identical failure and needs to be `workers/main.cjs` (or a `workers/package.json`
+     **This directly affects Phase 1's `packages/p2p/src/main.js` plan below — that file will hit
+     the identical failure and needs to be `packages/p2p/src/main.cjs` (or a `packages/p2p/src/package.json`
      with `{"type": "commonjs"}`) once it's built, whichever this repo settles on then.**
 
 2. **Phase 1 — local identity, no networking. Done, 2026-08-23.**
-   `workers/main.cjs` derives and persists a Corestore-backed keypair (`this becomes
+   `packages/p2p/src/main.cjs` derives and persists a Corestore-backed keypair (`this becomes
    "your creator key"`) via `store.createKeyPair('creator')` — a deterministic
    derivation from a locally-persisted seed, not a fresh random key each run, and
    without creating an actual Hypercore log (unnecessary until there's content to attach
@@ -215,7 +215,7 @@ only publishers ever touch, not an onboarding step every user sees.
 
 3. **Phase 2 — single-course publish/import, verified locally. Publish done, 2026-08-23;
    Import built and proven, not yet wired into the app.**
-   `workers/main.cjs`'s `publishCourse` mirrors a course's package directory
+   `packages/p2p/src/main.cjs`'s `publishCourse` mirrors a course's package directory
    (`localdrive`) into a Hyperdrive namespaced per course
    (`store.namespace('course-'+courseId)`, a distinct key derived from the same root
    seed as the Phase 1 identity key — not the identity key itself, since reusing one
@@ -244,7 +244,7 @@ only publishers ever touch, not an onboarding step every user sees.
    storage (namespacing is a key-derivation view, not a separate store), so "identity"
    was no longer an accurate name for what's now the general Corestore data root.
 
-4. **Phase 3 — Hyperswarm discovery. Done, 2026-08-23.** `workers/main.cjs`'s
+4. **Phase 3 — Hyperswarm discovery. Done, 2026-08-23.** `packages/p2p/src/main.cjs`'s
    `importCourse` finally got wired up — the thing Phase 2 built and proved correct but
    left unconnected, since there was no way to find a peer. One `Hyperswarm` instance
    per worker process, created once at startup, with a single `swarm.on('connection',
@@ -301,7 +301,7 @@ only publishers ever touch, not an onboarding step every user sees.
      in it. It hands the host `expires` on the invite it creates and reserved protocol
      status codes (`INVITE_EXPIRED`, `INVITE_USED`) to `.deny()` with; checking the
      timestamp/counter and calling `.deny()` at the right moment is 100% host application
-     code (`workers/main.cjs`'s `onGatedRequest`).
+     code (`packages/p2p/src/main.cjs`'s `onGatedRequest`).
 
    **Three more findings surfaced only by wiring this up and testing live, not by
    reading source:**
@@ -389,7 +389,7 @@ only publishers ever touch, not an onboarding step every user sees.
    (`"already imported"`) if that id already exists locally, rather than attempting any
    merge/update. The fetched id is untrusted remote input about to become a directory
    name, so `finalizeImportedCourse` rejects anything that isn't a valid course id
-   (`isValidCourseId` in `workers/course-id.cjs`, mirroring `packages/course/src/course-id.ts`) before
+   (`isValidCourseId` in `packages/p2p/src/course-id.cjs`, mirroring `packages/course/src/course-id.ts`) before
    any path operation — without that check a crafted id like `../../x` could land the
    import outside `courses/`. Needed `bare-fs` as a new direct dependency (already present
    transitively via Corestore's own tree) for the Bare worker to do the exists-check and
@@ -474,7 +474,7 @@ only publishers ever touch, not an onboarding step every user sees.
      drive on every app start. So `mirrorVersionIntoDrive` mirrors with `prune: false`
      and prunes by hand, skipping `source.json`, which is only rewritten when it changes.
      Import refuses a course without one, or one naming another drive
-     (`workers/course-source.cjs`).
+     (`packages/p2p/src/course-source.cjs`).
    - **New worker commands:** `followCourse` (reopen an imported drive and rejoin the swarm,
      without awaiting `flushed()`, so offline startup doesn't block) and `stopSharing`.
      The worker keeps its open drives in maps, so a repeat publish reuses the drive
@@ -605,7 +605,7 @@ only publishers ever touch, not an onboarding step every user sees.
        connections a device accepts (`maxServerConnections` is never checked in 4.17),
        so the table above has none.
      - The worker caps every computer at 256 connections, for all its courses
-       together (`workers/connection-limit.cjs`). When it's full, new peers are
+       together (`packages/p2p/src/connection-limit.cjs`). When it's full, new peers are
        refused at the handshake, and their ban is lifted at once so they're welcome
        when there's room. Vetted peers of invite-only courses are always let in.
        With `--max=40` and 100 students, the teacher held 40 connections and every
@@ -620,7 +620,7 @@ only publishers ever touch, not an onboarding step every user sees.
 ## The publishing identity: one password, one file (SLJ-53, SLJ-54, SLJ-55)
 
 The publishing identity is 32 random bytes. Every course's public id and code, and
-the publisher id, are derived from it ([workers/identity-keys.cjs](../workers/identity-keys.cjs:1)).
+the publisher id, are derived from it ([packages/p2p/src/identity-keys.cjs](../packages/p2p/src/identity-keys.cjs:1)).
 It's kept as **one file locked with one password**, and that file is also the backup.
 The design was simplified on 2026-10-07; before that there was a separate backup file
 and an optional second password, and the identity sat in the OS keychain.
@@ -637,7 +637,7 @@ and an optional second password, and the identity sat in the OS keychain.
   once and never changes, so a copy never goes stale. **Settings → Sharing → "Open
   identity file"** shows it in Finder or Explorer (`shell.showItemInFolder`) for
   copying somewhere safe.
-- **Format** ([workers/identity-backup.cjs](../workers/identity-backup.cjs:1)):
+- **Format** ([packages/p2p/src/identity-backup.cjs](../packages/p2p/src/identity-backup.cjs:1)):
   - **In the clear:** `format`, `formatVersion`, `createdAt`, `publisherId` (the creator
     public key), and the KDF parameters.
   - **Encrypted:** `{ primaryKey, courses: [] }`. The course list is always empty: courses
@@ -928,8 +928,8 @@ version. The spike's hand-rolled path reaches into Hypercore internals
 
 Decided: co-maintained courses use **approval** (a version goes online only when more
 than half of the maintainers sign it), built on `hyper-multisig`, now a runtime
-dependency. Milestone 1 is `workers/shared-course.cjs`, tested in
-`workers/shared-course.test.mjs` with two maintainers and a student on a local testnet.
+dependency. Milestone 1 is `packages/p2p/src/shared-course.cjs`, tested in
+`packages/p2p/src/shared-course.test.mjs` with two maintainers and a student on a local testnet.
 It isn't wired to the worker's RPC yet.
 
 - **Keys:** each maintainer's key for a course is `maintainerKeyPair(identity,
@@ -979,7 +979,7 @@ the network. Starting a move from the app comes with inviting a maintainer (mile
 - **Invite:** a `blind-pairing` code. The invited maintainer's app answers with its
   publisher id, maintainer key and mailbox; the owner's app confirms with its own mailbox.
 - **Mailboxes:** everything else travels through per-course mailbox drives
-  (`workers/maintainers.cjs`).
+  (`packages/p2p/src/maintainers.cjs`).
 - **Decisions:** `electron/maintainers.ts` reads the mailboxes on every change and acts:
   - it takes members and the rule from the owner's mailbox;
   - it lists other maintainers' proposals for review;
@@ -1098,7 +1098,7 @@ by the end. It was also real app bugs, which only showed up there:
   - The owner enters the invitee's publisher id (shown with a copy button in Settings →
     Sharing). The joining app signs its answer with the key behind that id
     (`creatorKeyPair`), covering the invite id, the course, and the keys it brings.
-  - The owner's app checks that signature (`verifyJoin` in `workers/maintainers.cjs`), so
+  - The owner's app checks that signature (`verifyJoin` in `packages/p2p/src/maintainers.cjs`), so
     anyone else with the code is refused, and the keys are proven to be that
     publisher's.
   - A code works once (the same publisher may retry) and for a week.
@@ -1217,7 +1217,7 @@ by the end. It was also real app bugs, which only showed up there:
   each proposal held another full copy of the course's history on the proposer's
   computer, for good (`dropProposal` only closed it).
 - **Now:** `dropProposal` clears both cores' blocks (`purgeProposal` in
-  `workers/shared-course.cjs`, by the cores' keys: once its first block is cleared, a
+  `packages/p2p/src/shared-course.cjs`, by the cores' keys: once its first block is cleared, a
   drive would wait for its header from the network). `purge()`, which would remove the
   cores entirely, fails in Hypercore 11.35, so the cores' small tree data stays.
 - **When:** right after a commit and a withdrawal, as before, plus a sweep at every
@@ -1258,7 +1258,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   cost, and only new students right after a move depend on maintainers being online
   until others have imported fully. No upstream changes pursued. If the gap turns out to
   matter, students who share the course could download the new drive in the background
-  (SLJ-41). A canary test (`workers/shared-course.test.mjs`) fails once Hyperdrive gives
+  (SLJ-41). A canary test (`packages/p2p/src/shared-course.test.mjs`) fails once Hyperdrive gives
   the file-data core a prologue.
 
 ### Old versions' file data, cleared (SLJ-113, 2026-10-12)
@@ -1268,9 +1268,9 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   drive: the teacher's, and every student's that downloaded it. Nobody needs them:
   imports and updates fetch only the current version's files, and going back to an
   earlier version uses the student's own copies (`versions/<v>/`).
-- **What:** `clearOldVersions` (`workers/drive-storage.cjs`) clears the file-data blocks
+- **What:** `clearOldVersions` (`packages/p2p/src/drive-storage.cjs`) clears the file-data blocks
   no file of the current version points to. The file index stays whole.
-- **When** (`clearOldVersionsSoon` in `workers/main.cjs`, in the background, bounded to
+- **When** (`clearOldVersionsSoon` in `packages/p2p/src/main.cjs`, in the background, bounded to
   60 s): on **students'** computers, after an update is applied and once per run for
   every followed drive opened at startup; on the **teacher's** computer, after a
   Publish of a course or program and once per run for a published course shared at
@@ -1294,7 +1294,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   `s >= start`). The computer keeps the block's data but can no longer prove it, so a
   new student can't fetch it. `clearingIsSafe` checks the installed version, and nothing
   is cleared before 11.37.2. Hyperdrive's own `clear(path)` has the same problem.
-  `workers/drive-storage.test.mjs` covers a teacher-style drive, a student, and a
+  `packages/p2p/src/drive-storage.test.mjs` covers a teacher-style drive, a student, and a
   write while clearing.
 
 ### Publishers: an address book of Publisher IDs (SLJ-108, 2026-10-12)
@@ -1428,7 +1428,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   is downloaded (`sharing:find-code` → `FoundCode`, `packages/course/src/sharing.ts`). The worker's
   `peekCourse` with `withContents` reads a course's or a program's (channel's) manifest
   and `source.json`, and plans the copy from the drive's listing alone
-  (`planDownload`, `workers/download-limits.cjs`). That gives the size, the file count, a
+  (`planDownload`, `packages/p2p/src/download-limits.cjs`). That gives the size, the file count, a
   course's sections, lessons and tests, or the download limit it crosses.
   `foundCodeFromPeek` (`packages/course/src/found-code.ts`) keeps only well-formed fields, since it all
   comes from a stranger's drive. The dialog shows it (`FoundCodeCard`), with a note when
@@ -1447,7 +1447,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   `MATKO_DOWNLOAD_LIMITS` (JSON, test-only) lowers the limits for e2e.
 - **Downloads try again (SLJ-173):** once files are coming, a dropped peer or a timed-out
   read used to end an import or update. Now the download step (`mirrorWithProgress`) is
-  tried up to three times, pausing 2 s then 5 s (`workers/import-retry.cjs`), each import
+  tried up to three times, pausing 2 s then 5 s (`packages/p2p/src/import-retry.cjs`), each import
   attempt in a fresh staging folder; blocks that already arrived stay in the store, so a
   retry fetches only what's missing. Answers aren't retried: over the limits, no space,
   symlinks, a newer format, Cancel. While it waits, the transfer reports `retrying: true`
@@ -1492,7 +1492,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   address (the editor rewrites its address), passed by links as
   `{ courseView: "board" }`. Decisions are recorded on SLJ-149 in Linear.
 - **Transport:** a Protomux channel `matko-board/1` per course on every connection the
-  worker already has (`workers/board-sync.cjs`), next to Hypercore's channels on the same
+  worker already has (`packages/p2p/src/board-sync.cjs`), next to Hypercore's channels on the same
   Protomux (so `boards.attach(conn)` runs after `store.replicate(conn)`). Its id is a hash
   of the course's code, so only devices that have the course can pair. A board opened
   while already connected pairs through `mux.pair` (Protomux otherwise refuses a channel
@@ -1504,7 +1504,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   never connect to the teacher. "Show older messages" asks connected devices for
   messages older than the last one shown (in practice the teacher's, who keeps more);
   they're shown, not kept.
-- **Messages (`workers/board-messages.cjs`):** at most 256 characters counted as people
+- **Messages (`packages/p2p/src/board-messages.cjs`):** at most 256 characters counted as people
   see them (`Intl.Segmenter`, which Bare has) and 1 KB, a name of at most 40, a date,
   signed by the sender's key for the course (a student's from the worker's store,
   `createKeyPair('board-<code>')`: one per course, so students can't be linked across
@@ -1520,7 +1520,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   whether the course collects activity; a version 1 list still verifies, with activity on. The highest `seq` wins; every device
   applies it and passes it on. Hidden and blocked messages stay in the files but are
   never shown or passed on; a blocked sender's own device refuses their posts.
-- **Storage (`workers/board-store.cjs`):** per course, in `<profile>/p2p-boards/`:
+- **Storage (`packages/p2p/src/board-store.cjs`):** per course, in `<profile>/p2p-boards/`:
   `<code hex>.messages.jsonl` (appended) and `<code hex>.moderation.json`. Over its limit
   the oldest messages go and the file is rewritten (temp file, then rename) down to 90%.
   Limits: a student's device keeps what the teacher set (default 10 MB, about 30,000 messages); the teacher's
@@ -1539,7 +1539,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   channel's name and a "Teacher" badge.
 - **Activity:** a Teaching sidebar item below My channel: the teacher's courses' students
   (below) and the boards' unread messages per course.
-- **Tests:** `workers/board-*.test.mjs`, `electron/course-boards.test.ts`, and
+- **Tests:** `packages/p2p/src/board-*.test.mjs`, `electron/course-boards.test.ts`, and
   `e2e/sharing-board.e2e.mjs` (a teacher and two students on a local testnet).
 
 ### Course activity (SLJ-168 core, 2026-10-19)
@@ -1560,7 +1560,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
 - **Sending (`electron/course-activity.ts`):** each event is queued once, at a random
   moment within 2 hours (`MATKO_ACTIVITY_DELAY_MS` in tests), kept through restarts,
   and sent through the course's board in the worker.
-- **Records (`workers/activity-events.cjs`):** one key per event, derived from the
+- **Records (`packages/p2p/src/activity-events.cjs`):** one key per event, derived from the
   worker's store and the course's id (`activity/<course id>/<event id>`), so events of
   one student can't be linked and a resend counts once. The content is sealed
   (`crypto_box_seal`) for the course's key; visible are the key, the day and the
@@ -1572,13 +1572,13 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   `activity-<course id>.json` (counters and which keys were counted, never what each
   said), named by the course's id so a move keeps the totals. Worker ops `activity` and
   `activityTotals`, event `EVENT_ACTIVITY_CHANGED` (103).
-- **Tests:** `workers/activity-events.test.mjs`, the activity case in
-  `workers/board-sync.test.mjs`, `packages/course/src/course-activity.test.ts`,
+- **Tests:** `packages/p2p/src/activity-events.test.mjs`, the activity case in
+  `packages/p2p/src/board-sync.test.mjs`, `packages/course/src/course-activity.test.ts`,
   `electron/course-activity.test.ts`, and `e2e/sharing-activity.e2e.mjs`.
 
 ### Keeping a drive in full: the headless seeder (SLJ-144, 2026-11-10)
 
-A seeder is a process without Electron that runs `workers/main.cjs`, the same worker as
+A seeder is a process without Electron that runs `packages/p2p/src/main.cjs`, the same worker as
 the app, and keeps courses, programs and channels online while their publisher's
 computer is off. It never holds the publishing identity: it only serves.
 
@@ -1587,7 +1587,7 @@ computer is off. It never holds the publishing identity: it only serves.
   seeder it's nothing. In the spike, a follow-only seeder left a new student's import
   waiting forever once the teacher quit. A seeder holding a full copy served it at once,
   and served each new version after it.
-- **`keepCurrentVersion`** (`workers/drive-keeping.cjs`) downloads every file of the newest
+- **`keepCurrentVersion`** (`packages/p2p/src/drive-keeping.cjs`) downloads every file of the newest
   version any connected peer has into the store, with no folder to unpack into. It
   works on that version, fixed when it starts, and throws if a file is still missing
   afterwards.
@@ -1608,8 +1608,8 @@ computer is off. It never holds the publishing identity: it only serves.
   - for a program or channel, `listed`: the codes its `program.json` lists (its courses,
     and a channel's programs), so the seeder keeps those too (SLJ-194). Unpublished
     entries have no code and aren't listed.
-- **Shared with the app (step 3):** the worker's RPC numbers are `workers/protocol.json`,
-  and starting and talking to the worker is `workers/worker-client.mjs` (Node), used by
+- **Shared with the app (step 3):** the worker's RPC numbers are `packages/p2p/src/protocol.json`,
+  and starting and talking to the worker is `packages/p2p/src/worker-client.mjs` (Node), used by
   `electron/bare-worker.ts` and by the seeder alike (contract 12 in docs/contracts.md).
 - **The CLI (step 4), `seeder/`:** `node seeder/cli.mjs run | add | remove | list | status
   [--data <dir>]` (seeder/README.md). `run` starts the worker through the shared client
@@ -1628,7 +1628,7 @@ computer is off. It never holds the publishing identity: it only serves.
 - **Since (SLJ-194):** a Docker image, a web page (`seeder/web.mjs`, `seeder/web/`), and an
   Umbrel app in `seeder/umbrel/`; see seeder/README.md.
 - **The teacher's app looks up what it publishes, not only announces it** (SLJ-194,
-  `PUBLISHED_JOIN` in `workers/main.cjs`), as maintainers of a shared course already did.
+  `PUBLISHED_JOIN` in `packages/p2p/src/main.cjs`), as maintainers of a shared course already did.
   Announcing alone left reaching the teacher to the seeder: on Docker's bridge network,
   on the teacher's own home network, it never could (checked on a real Umbrel), so new
   versions didn't arrive; elsewhere it waited for its next lookup (Hyperswarm refreshes

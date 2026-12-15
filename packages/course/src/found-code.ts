@@ -1,7 +1,7 @@
 import { normalizePublisherName } from "./publishers";
 import type { FoundCode, FoundCodeContents } from "./sharing";
 
-// The worker's look-up of a code (workers/main.cjs `peekCourse`) as what the
+// The worker's look-up of a code (packages/p2p/src/main.cjs `peekCourse`) as what the
 // Import dialog shows (SLJ-153). Everything in it comes from whoever shares
 // the code, so only well-formed fields are kept, and texts are capped.
 
