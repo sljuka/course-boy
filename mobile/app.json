@@ -31,7 +31,9 @@
             "minSdkVersion": 29
           }
         }
-      ]
-    ]
+      ],
+      "expo-router"
+    ],
+    "scheme": "matko"
   }
 }

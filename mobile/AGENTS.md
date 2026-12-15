@@ -28,9 +28,10 @@ Run `npm run check` (typecheck and the tokens check) before declaring any task d
 Same rules as the desktop (docs/working-conventions.md), in React Native:
 
 - **Primitives first.** `src/components/ui/` holds the app's building blocks (Text, Button, Card,
-  ListGroup/ListRow, Badge, Progress, Alert, ChoiceCard, Input, Screen), named and varied like the
-  desktop's `src/components/ui/`. `src/components/ui-preview.tsx` shows every one of them; open it
-  from the spike screen's "UI kit" button.
+  ListGroup/ListRow, Badge, Progress, Alert, ChoiceCard, Input, EmptyState, Glyph, and the screen
+  frame: Screen, TabHeader/StackHeader, the tab bar's options), named and varied like the
+  desktop's `src/components/ui/`. The UI kit screen (`src/app/ui-kit.tsx`, from Learn's "UI kit"
+  button in development builds) shows every one of them.
 - **Visual styling lives only in `ui`.** Colours, borders, radius, shadows and type are set there,
   as variants (`variant`, `size`, `tone` props). Screens and feature components only lay out:
   `flex`, `gap`, padding, margins, sizes. Need a new look? Add a variant to the primitive.
@@ -44,6 +45,11 @@ Same rules as the desktop (docs/working-conventions.md), in React Native:
   card tall enough around it.
 - **Text is always a `Text` from `ui`** with a `variant` (title, heading, body, lesson, caption,
   eyebrow): React Native doesn't inherit type from a parent.
+- **Screens keep clear of the status bar and gesture bar** through `Screen`, which takes the
+  system's insets (react-native-safe-area-context). Don't pad for them by hand.
+- **No words in screens.** Every string the app shows is in `src/copy.ts`, until the phone app
+  moves to i18next and the desktop's locale files.
+- **Icons** are drawn stand-ins (`Glyph`) until the app has an icon set.
 - Imports use `@/` for `src/` (tsconfig `paths`, which Expo's Metro reads).
 
 `npm run check` (typecheck + tokens) is the mobile app's gate.
@@ -52,6 +58,12 @@ Same rules as the desktop (docs/working-conventions.md), in React Native:
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
+- This app's routes: `(tabs)/` holds Learn (`index`), Programs and Channels; `import` (opened by
+  the + on every tab), `course/[courseId]` and `course/[courseId]/[sectionId]/[lessonId]` sit on
+  the root stack. Every screen draws its own header, so the navigators' headers are off.
+- Data comes from `src/lib`: `worker.ts` (the desktop's P2P worker through Bare Kit, started once
+  in the root layout) and `courses.ts` (imported courses read from disk in the desktop's package
+  format, ordered like the desktop: `order-ids.ts`).
 - Docs: https://docs.expo.dev/router/introduction.md
 
 ## Building with EAS
