@@ -28,7 +28,7 @@ Run `npm run check` (typecheck and the tokens check) before declaring any task d
 Same rules as the desktop (docs/working-conventions.md), in React Native:
 
 - **Primitives first.** `src/components/ui/` holds the app's building blocks (Text, Button, Card,
-  ListGroup/ListRow, Badge, Progress, Alert, ChoiceCard, Input, EmptyState, Glyph, Viewfinder, and the screen
+  ListGroup/ListRow, Badge, Progress, Alert, ChoiceCard, Input, EmptyState, Glyph, Viewfinder, Spinner, and the screen
   frame: Screen, TabHeader/StackHeader, the tab bar's options), named and varied like the
   desktop's `src/components/ui/`. The UI kit screen (`src/app/ui-kit.tsx`, from Learn's "UI kit"
   button in development builds) shows every one of them.
