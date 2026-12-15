@@ -1498,7 +1498,13 @@
     "copy": "Copy: {{what}}",
     "link": "Link",
     "message": "Message to send",
-    "messageText": "Open in Matko: {{link}}\nOr paste this code into Import course: {{code}}"
+    "messageText": "Open in Matko: {{link}}\nOr paste this code into Import course: {{code}}",
+    "qrLabel": "QR code for the link",
+    "qrHint": "Students scan it with Matko on their phone: Import, then the camera.",
+    "showLarge": "Show large",
+    "largeTitle": "Scan with Matko on a phone",
+    "largeDescription": "On the phone, open Matko, tap Import and point the camera at the code.",
+    "done": "Done"
   },
   "peers": {
     "connectedAtLeast": "Connected: at least {{count}}",

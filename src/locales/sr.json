@@ -1498,7 +1498,13 @@
     "copy": "Kopiraj: {{what}}",
     "link": "Link",
     "message": "Poruka za slanje",
-    "messageText": "Otvori u Matku: {{link}}\nIli nalepi ovaj kod u Uvezi kurs: {{code}}"
+    "messageText": "Otvori u Matku: {{link}}\nIli nalepi ovaj kod u Uvezi kurs: {{code}}",
+    "qrLabel": "QR kod za link",
+    "qrHint": "Učenici ga skeniraju Matkom na telefonu: Uvezi, pa kamera.",
+    "showLarge": "Prikaži veliko",
+    "largeTitle": "Skeniraj Matkom na telefonu",
+    "largeDescription": "Na telefonu otvori Matko, dodirni Uvezi i usmeri kameru na kod.",
+    "done": "Gotovo"
   },
   "peers": {
     "connectedAtLeast": "Povezano: najmanje {{count}}",
