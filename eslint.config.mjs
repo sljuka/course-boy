@@ -60,7 +60,8 @@ export default [
     // `--ext ts,tsx` CLI filtering kept them out implicitly; flat config's
     // file discovery does not, so they must be ignored explicitly.
     // "mobile" is the phone app (SLJ-20), with its own tooling and checks.
-    ignores: ["dist", "dist-electron", "release", "mobile"],
+    // ".claude" holds agents' worktrees: other checkouts of this repo, not source.
+    ignores: ["dist", "dist-electron", "release", "mobile", ".claude"],
   },
   ...scopeToTypeScript(js.configs.recommended),
   ...scopeToTypeScript(tsPlugin.configs["flat/recommended"]),

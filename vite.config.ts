@@ -123,7 +123,8 @@ export default defineConfig({
     },
   },
   test: {
-    // `release/` holds packaged copies of the app (`npm run check:packaged`).
-    exclude: [...configDefaults.exclude, 'release/**'],
+    // `release/` holds packaged copies of the app (`npm run check:packaged`), and
+    // `.claude/` agents' worktrees (other checkouts of this repo).
+    exclude: [...configDefaults.exclude, 'release/**', '.claude/**'],
   },
 })
