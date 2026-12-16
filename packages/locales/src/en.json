@@ -2222,5 +2222,87 @@
   },
   "slashMenu": {
     "courseGroup": "Course"
+  },
+  "mobile": {
+    "tabs": {
+      "learn": "Learn",
+      "programs": "Programs",
+      "channels": "Channels"
+    },
+    "learn": {
+      "importAction": "Import a course or program",
+      "importLabel": "Import",
+      "myCourses": "My courses",
+      "emptyTitle": "No courses yet",
+      "emptyDescription": "Ask your teacher for a course's code, or scan their QR code, and import it here.",
+      "importButton": "Import a course",
+      "uiKit": "UI kit",
+      "loadFailed": "Your courses couldn't be read: {{message}}"
+    },
+    "programs": {
+      "emptyTitle": "No programs yet",
+      "emptyDescription": "A program is a set of courses to take in order, from one teacher.",
+      "importButton": "Import a program"
+    },
+    "channels": {
+      "emptyTitle": "No channels yet",
+      "emptyDescription": "A channel is a teacher's page with their courses and programs. You'll find it on their courses."
+    },
+    "import": {
+      "title": "Import",
+      "subtitle": "A course, program or channel",
+      "close": "Close",
+      "scanCaption": "Point the camera at your teacher's QR code",
+      "cameraAsk": "Matko needs the camera to scan a QR code.",
+      "cameraAllow": "Allow the camera",
+      "cameraOff": "The camera is off for Matko. Turn it on in Settings, or paste the code below.",
+      "openSettings": "Open Settings",
+      "notMatkoQr": "That QR code isn't a Matko course.",
+      "codeLabel": "Or paste a course code",
+      "codePlaceholder": "Paste the code or link",
+      "codeInvalid": "This isn't a Matko code or link. Check that you copied all of it.",
+      "find": "Find",
+      "finding": "Finding the course among those sharing it…",
+      "kindCourse": "Course",
+      "untitled": "Untitled",
+      "publishedBy": "Published by {{publisher}}",
+      "publisherNamed": "{{name}} ({{id}}…)",
+      "publisherId": "{{id}}…",
+      "noPublisher": "It doesn't say",
+      "contents": "Sections: {{sections}} · Lessons: {{lessons}} · Tests: {{tests}}",
+      "size": "Download: {{size}}",
+      "outline": "What's in it",
+      "moreLessons": "More lessons: {{count}}",
+      "sharing": "Sharing it now: {{count}}",
+      "tooBig": "This course is too big to download.",
+      "large": "This is a large download ({{size}}). Make sure that's what you expected.",
+      "nobodyOnline": "Nobody sharing this code is online right now. Try again when your teacher's Matko is open.",
+      "notMatko": "This code isn't a Matko course, program or channel.",
+      "programNotYet": "This is a program. Programs can't be imported on the phone yet, only courses.",
+      "lookupFailed": "Couldn't look it up: {{message}}",
+      "tryAgain": "Try again",
+      "scanAgain": "Scan again",
+      "importButton": "Import course",
+      "importing": "Downloading the course…",
+      "failed": "Import failed: {{message}}"
+    },
+    "course": {
+      "back": "Back",
+      "notFound": "This course isn't on this phone.",
+      "loadFailed": "This course couldn't be read: {{message}}",
+      "lessons": "Lessons: {{count}}",
+      "start": "Start: {{lesson}}"
+    },
+    "lesson": {
+      "close": "Close lesson",
+      "previous": "Previous",
+      "next": "Next",
+      "finish": "Back to the course",
+      "notFound": "This lesson isn't in the course."
+    },
+    "uiKit": {
+      "title": "UI kit",
+      "back": "Back"
+    }
   }
 }

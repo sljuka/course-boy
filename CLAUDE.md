@@ -230,8 +230,10 @@ profile.
 - **Shared course logic lives in `packages/course` (`@matko/course`, SLJ-187).** The
   repo is an npm workspace (`packages/*`). The course package types, ordering, progress,
   versioning, lesson block markers, exercise kinds, sharing codes and the language list
-  are imported as `@matko/course/<file>` by the desktop app, the main process and (later)
-  the phone app and seeder. It runs anywhere: no Node, Electron, React, DOM or `@/`
+  are imported as `@matko/course/<file>` by the desktop app, the main process, the phone
+  app and (later) the seeder. The phone (`mobile/`) isn't a workspace member: it keeps its
+  own install and uses `@matko/course`, `@matko/locales` and `@matko/p2p` by path (tsconfig
+  `paths` plus `watchFolders` in `mobile/metro.config.js`; SLJ-187 step 5). It runs anywhere: no Node, Electron, React, DOM or `@/`
   imports, and relative imports without their file extension, which
   Metro on the phone needs (both enforced in `eslint.config.mjs`; `npx eslint --fix` drops
   an extension). Desktop-only helpers stay in `src/lib`.

@@ -2,6 +2,8 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
+// Sets up the translations before any screen renders.
+import "@/lib/i18n";
 import { startWorker } from "@/lib/worker";
 
 // The app's root: a stack of screens over the tabs. Every screen draws its

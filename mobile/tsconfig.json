@@ -8,6 +8,12 @@
       ],
       "@matko/course/*": [
         "../packages/course/src/*"
+      ],
+      "@matko/locales": [
+        "../packages/locales/src/index.ts"
+      ],
+      "@matko/p2p/*": [
+        "../packages/p2p/src/*"
       ]
     }
   }

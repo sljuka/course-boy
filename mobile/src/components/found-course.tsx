@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { View } from "react-native";
@@ -7,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ListGroup, ListRow } from "@/components/ui/list-group";
 import { Text } from "@/components/ui/text";
-import { copy } from "@/copy";
 import type { FoundCourse as Found } from "@/lib/worker";
 import { space } from "@/theme/theme";
 
@@ -35,34 +35,33 @@ function titleIn(titles: Titles, locale: string | undefined, fallback: string): 
 // alone proves nothing), its description, what importing it brings and its
 // outline. `actions`: Import and Scan again, below.
 export function FoundCourse({ found, actions }: { found: Found; actions: ReactNode }) {
+  const { t } = useTranslation();
   const locale = found.supportedLocales[0] ?? Object.keys(found.locales)[0];
   const text = locale ? found.locales[locale] : undefined;
   const contents = found.contents;
   const publisher = found.publisherId
-    ? copy.import.publisher(found.publisherName, found.publisherId.slice(0, 8))
-    : copy.import.noPublisher;
+    ? (found.publisherName ? t("mobile.import.publisherNamed", { name: found.publisherName, id: found.publisherId.slice(0, 8) }) : t("mobile.import.publisherId", { id: found.publisherId.slice(0, 8) }))
+    : t("mobile.import.noPublisher");
 
   return (
     <Card>
-      <Badge variant="success">{copy.import.kindCourse}</Badge>
+      <Badge variant="success">{t("mobile.import.kindCourse")}</Badge>
       <View style={{ gap: space[1] }}>
-        <Text variant="heading">{text?.title || copy.import.untitled}</Text>
-        <Text variant="caption">
-          {copy.import.publishedBy} {publisher}
-        </Text>
+        <Text variant="heading">{text?.title || t("mobile.import.untitled")}</Text>
+        <Text variant="caption">{t("mobile.import.publishedBy", { publisher })}</Text>
       </View>
       {text?.description ? <Text tone="muted">{text.description}</Text> : null}
       {contents && (
         <View style={{ gap: space[0.5] }}>
-          <Text variant="caption">{copy.import.contents(contents.sections, contents.lessons, contents.tests)}</Text>
-          {contents.bytes !== null && <Text variant="caption">{copy.import.size(formatBytes(contents.bytes))}</Text>}
-          {found.peers !== null && found.peers > 0 && <Text variant="caption">{copy.import.sharing(found.peers)}</Text>}
+          <Text variant="caption">{t("mobile.import.contents", { sections: contents.sections, lessons: contents.lessons, tests: contents.tests })}</Text>
+          {contents.bytes !== null && <Text variant="caption">{t("mobile.import.size", { size: formatBytes(contents.bytes) })}</Text>}
+          {found.peers !== null && found.peers > 0 && <Text variant="caption">{t("mobile.import.sharing", { count: found.peers })}</Text>}
         </View>
       )}
       {found.outline && found.outline.length > 0 && <Outline locale={locale} outline={found.outline} />}
-      {contents?.limit && <Alert variant="destructive">{copy.import.tooBig}</Alert>}
+      {contents?.limit && <Alert variant="destructive">{t("mobile.import.tooBig")}</Alert>}
       {contents?.bytes != null && contents.bytes > LARGE_DOWNLOAD_BYTES && (
-        <Alert variant="warning">{copy.import.large(formatBytes(contents.bytes))}</Alert>
+        <Alert variant="warning">{t("mobile.import.large", { size: formatBytes(contents.bytes) })}</Alert>
       )}
       {actions}
     </Card>
@@ -73,10 +72,11 @@ export function FoundCourse({ found, actions }: { found: Found; actions: ReactNo
 // shows its lessons. The look-up reads titles for the first lessons only
 // (packages/p2p/src/course-outline.cjs), so later ones are counted, not named.
 function Outline({ outline, locale }: { outline: NonNullable<Found["outline"]>; locale: string | undefined }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState<string | null>(null);
   return (
     <View style={{ gap: space[2] }}>
-      <Text variant="eyebrow">{copy.import.outline}</Text>
+      <Text variant="eyebrow">{t("mobile.import.outline")}</Text>
       <ListGroup>
         {outline.flatMap((section) => {
           const isOpen = open === section.id;
@@ -84,7 +84,7 @@ function Outline({ outline, locale }: { outline: NonNullable<Found["outline"]>; 
           const unnamed = section.lessons.length - named.length;
           const rows = [
             <ListRow
-              description={copy.course.lessons(section.lessons.length)}
+              description={t("mobile.course.lessons", { count: section.lessons.length })}
               key={section.id}
               onPress={() => setOpen(isOpen ? null : section.id)}
               selected={isOpen}
@@ -99,7 +99,7 @@ function Outline({ outline, locale }: { outline: NonNullable<Found["outline"]>; 
                     {`• ${titleIn(lesson.titles, locale, lesson.id)}`}
                   </Text>
                 ))}
-                {unnamed > 0 && <Text variant="caption">{copy.import.moreLessons(unnamed)}</Text>}
+                {unnamed > 0 && <Text variant="caption">{t("mobile.import.moreLessons", { count: unnamed })}</Text>}
               </View>,
             );
           }

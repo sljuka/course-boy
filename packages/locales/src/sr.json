@@ -2222,5 +2222,87 @@
   },
   "slashMenu": {
     "courseGroup": "Kurs"
+  },
+  "mobile": {
+    "tabs": {
+      "learn": "Učenje",
+      "programs": "Programi",
+      "channels": "Kanali"
+    },
+    "learn": {
+      "importAction": "Uvezi kurs ili program",
+      "importLabel": "Uvezi",
+      "myCourses": "Moji kursevi",
+      "emptyTitle": "Još nema kurseva",
+      "emptyDescription": "Zatraži od nastavnika kod kursa ili skeniraj njegov QR kod i uvezi ga ovde.",
+      "importButton": "Uvezi kurs",
+      "uiKit": "UI komplet",
+      "loadFailed": "Kursevi nisu mogli da se pročitaju: {{message}}"
+    },
+    "programs": {
+      "emptyTitle": "Još nema programa",
+      "emptyDescription": "Program je niz kurseva jednog nastavnika koje prolaziš redom.",
+      "importButton": "Uvezi program"
+    },
+    "channels": {
+      "emptyTitle": "Još nema kanala",
+      "emptyDescription": "Kanal je stranica nastavnika sa njegovim kursevima i programima. Naći ćeš ga na njegovim kursevima."
+    },
+    "import": {
+      "title": "Uvoz",
+      "subtitle": "Kurs, program ili kanal",
+      "close": "Zatvori",
+      "scanCaption": "Usmeri kameru na nastavnikov QR kod",
+      "cameraAsk": "Matku je potrebna kamera da skenira QR kod.",
+      "cameraAllow": "Dozvoli kameru",
+      "cameraOff": "Kamera je isključena za Matko. Uključi je u Podešavanjima ili nalepi kod ispod.",
+      "openSettings": "Otvori Podešavanja",
+      "notMatkoQr": "Taj QR kod nije Matko kurs.",
+      "codeLabel": "Ili nalepi kod kursa",
+      "codePlaceholder": "Nalepi kod ili link",
+      "codeInvalid": "Ovo nije Matko kod ili link. Proveri da si kopirao sve.",
+      "find": "Pronađi",
+      "finding": "Tražim kurs kod onih koji ga dele…",
+      "kindCourse": "Kurs",
+      "untitled": "Bez naslova",
+      "publishedBy": "Objavio: {{publisher}}",
+      "publisherNamed": "{{name}} ({{id}}…)",
+      "publisherId": "{{id}}…",
+      "noPublisher": "Ne piše",
+      "contents": "Odeljci: {{sections}} · Lekcije: {{lessons}} · Testovi: {{tests}}",
+      "size": "Preuzimanje: {{size}}",
+      "outline": "Šta sadrži",
+      "moreLessons": "Još lekcija: {{count}}",
+      "sharing": "Trenutno ga dele: {{count}}",
+      "tooBig": "Ovaj kurs je prevelik za preuzimanje.",
+      "large": "Ovo je veliko preuzimanje ({{size}}). Proveri da li si to očekivao.",
+      "nobodyOnline": "Niko ko deli ovaj kod trenutno nije na mreži. Pokušaj ponovo kad nastavnikov Matko bude otvoren.",
+      "notMatko": "Ovaj kod nije Matko kurs, program ili kanal.",
+      "programNotYet": "Ovo je program. Programi još ne mogu da se uvezu na telefonu, samo kursevi.",
+      "lookupFailed": "Nije moglo da se pronađe: {{message}}",
+      "tryAgain": "Pokušaj ponovo",
+      "scanAgain": "Skeniraj ponovo",
+      "importButton": "Uvezi kurs",
+      "importing": "Preuzimam kurs…",
+      "failed": "Uvoz nije uspeo: {{message}}"
+    },
+    "course": {
+      "back": "Nazad",
+      "notFound": "Ovog kursa nema na ovom telefonu.",
+      "loadFailed": "Ovaj kurs nije mogao da se pročita: {{message}}",
+      "lessons": "Lekcije: {{count}}",
+      "start": "Počni: {{lesson}}"
+    },
+    "lesson": {
+      "close": "Zatvori lekciju",
+      "previous": "Prethodna",
+      "next": "Sledeća",
+      "finish": "Nazad na kurs",
+      "notFound": "Ove lekcije nema u kursu."
+    },
+    "uiKit": {
+      "title": "UI komplet",
+      "back": "Nazad"
+    }
   }
 }

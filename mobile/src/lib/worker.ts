@@ -7,18 +7,18 @@ import RPC from "bare-rpc";
 import bundle from "../../worker/worker.bundle.mjs";
 
 import { foundCodeFromPeek } from "@matko/course/found-code";
+import protocol from "@matko/p2p/protocol.json";
 import type { FoundCode } from "@matko/course/sharing";
 
 import { documentPath } from "./paths";
 
-// The desktop app's P2P worker, unchanged, running on the phone through Bare
-// Kit (SLJ-20). One per app run, started on first use and kept for as long as
+// The P2P worker (@matko/p2p), the same as the desktop's, running on the
+// phone through Bare Kit (SLJ-20). One per app run, started on first use and kept for as long as
 // the app runs, so imported courses keep seeding while it's open.
 
-// Copy of packages/p2p/src/protocol.json's command numbers (contract 12 in
-// docs/contracts.md), to be replaced by @matko/p2p (SLJ-187).
-const CMD_IMPORT_COURSE = 3;
-const CMD_PEEK_COURSE = 23;
+// The worker's command numbers, shared with the desktop and the seeder
+// (contract 12 in docs/contracts.md).
+const { IMPORT_COURSE: CMD_IMPORT_COURSE, PEEK_COURSE: CMD_PEEK_COURSE } = protocol.commands;
 
 type Rpc = { request(command: number): { send(data: string): void; reply(encoding: string): Promise<string> } };
 

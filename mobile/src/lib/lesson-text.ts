@@ -1,6 +1,5 @@
-// Copy of the desktop's lesson block markers ([matko-block]), to be replaced
-// by @matko/course (SLJ-187).
-//
+import { BLOCK_MARKER_PATTERN } from "@matko/course/lesson-block-markers";
+
 // A lesson body (markdown with `[matko-block]` markers, docs/contracts.md)
 // as plain blocks to show on the phone: headings, paragraphs and list items.
 // A first reader: images, tables, exercises and the desktop's special blocks
@@ -12,7 +11,6 @@ export type LessonBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "item"; text: string };
 
-const BLOCK_MARKER = /^\[matko-block\]: <> \(\w+\)$/;
 
 function plain(text: string): string {
   return text
@@ -37,7 +35,7 @@ export function lessonBlocks(markdown: string): LessonBlock[] {
     const line = raw.trim();
     const heading = /^(#{1,6})\s+(.*)$/.exec(line);
     const item = /^(?:[-*+]|\d+\.)\s+(.*)$/.exec(line);
-    if (!line || BLOCK_MARKER.test(line)) {
+    if (!line || BLOCK_MARKER_PATTERN.test(line)) {
       endParagraph();
     } else if (heading) {
       endParagraph();

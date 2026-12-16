@@ -1,27 +1,38 @@
+import { useTranslation } from "react-i18next";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 
 import { ImportButton } from "@/components/import-button";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup, ListRow } from "@/components/ui/list-group";
 import { Screen } from "@/components/ui/screen";
 import { TabHeader } from "@/components/ui/screen-header";
 import { Text } from "@/components/ui/text";
-import { copy } from "@/copy";
 import { type CourseSummary, listCourses } from "@/lib/courses";
+import { currentLocale } from "@/lib/i18n";
 import { space } from "@/theme/theme";
 
 // Learn: the courses on this phone. (The Continue card and the Downloading
 // group come with progress and background imports.)
 export default function LearnScreen() {
-  const [courses, setCourses] = useState<CourseSummary[]>([]);
+  const { t } = useTranslation();
+  const [courses, setCourses] = useState<CourseSummary[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   // Read again each time the tab shows, so a course imported meanwhile is there.
   useFocusEffect(
     useCallback(() => {
-      setCourses(listCourses());
+      let current = true;
+      listCourses(currentLocale()).then(
+        (found) => current && (setCourses(found), setError(null)),
+        (failure: unknown) => current && setError((failure as Error).message),
+      );
+      return () => {
+        current = false;
+      };
     }, []),
   );
 
@@ -34,26 +45,27 @@ export default function LearnScreen() {
             <>
               {__DEV__ && (
                 <Button onPress={() => router.push("/ui-kit")} size="sm" variant="ghost">
-                  {copy.learn.uiKit}
+                  {t("mobile.learn.uiKit")}
                 </Button>
               )}
               <ImportButton />
             </>
           }
-          title={copy.tabs.learn}
+          title={t("mobile.tabs.learn")}
         />
       }
     >
-      {courses.length === 0 ? (
+      {error && <Alert variant="destructive">{t("mobile.learn.loadFailed", { message: error })}</Alert>}
+      {courses === null ? null : courses.length === 0 ? (
         <EmptyState
-          action={<Button onPress={() => router.push("/import")}>{copy.learn.importButton}</Button>}
-          description={copy.learn.emptyDescription}
-          title={copy.learn.emptyTitle}
+          action={<Button onPress={() => router.push("/import")}>{t("mobile.learn.importButton")}</Button>}
+          description={t("mobile.learn.emptyDescription")}
+          title={t("mobile.learn.emptyTitle")}
         />
       ) : (
         <View style={{ gap: space[2] }}>
           <Text tone="muted" variant="caption" weight="semibold">
-            {copy.learn.myCourses}
+            {t("mobile.learn.myCourses")}
           </Text>
           <ListGroup>
             {courses.map((course) => (

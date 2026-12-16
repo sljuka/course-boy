@@ -1,111 +1,100 @@
-import { Directory, File, Paths } from "expo-file-system";
+import {
+  findCoursePackage,
+  listCoursePackages,
+  packageDirectoryCandidates,
+  readLessonBody,
+  readLessonDefinition,
+  readSectionDefinitions,
+  requestedLocales,
+} from "@matko/course/course-reader";
+import { joinPath } from "@matko/course/course-files";
+import type { Locale } from "@matko/course/locale";
 
-import { orderIds } from "./order-ids";
+import { phoneCourseFiles as files } from "./course-files";
+import { documentPath } from "./paths";
 
-// Copy of the desktop's course reading (manifest, release.json, sections and
-// lessons in order), to be replaced by @matko/course (SLJ-187).
-//
-// Reads imported courses from the phone's courses/ folder, in the package
-// format the desktop writes (docs/contracts.md): an imported course's files
-// are in versions/<v>/ (named by release.json's publishedVersion), else in
-// the course's own folder. Read-only: the phone never edits a course.
+// The courses on the phone, read by @matko/course's reader (SLJ-187), the same
+// code the desktop reads them with: which folder holds an imported course
+// (release.json → versions/<v>/), its sections and lessons in their order,
+// and texts in the student's language, else the course's own. Read-only: the
+// phone never edits a course.
 
 export type CourseSummary = { id: string; title: string; description: string };
 export type LessonRef = { id: string; title: string };
 export type Section = { id: string; title: string; lessons: LessonRef[] };
-export type Course = CourseSummary & { locale: string; sections: Section[] };
+export type Course = CourseSummary & { sections: Section[] };
 export type Lesson = { title: string; markdown: string };
 
-type Localized = { locales?: Record<string, { title?: string; description?: string } | undefined> };
+type Localized = Partial<Record<Locale, { title?: string; description?: string } | undefined>>;
 
-const SECTION_FOLDER = /^section-[a-z0-9-]+$/;
-const LESSON_FILE = /^lesson-[a-z0-9-]+\.json$/;
-
-function readJson<T>(file: File): T {
-  return JSON.parse(file.textSync()) as T;
+function coursesRoot(): string {
+  return joinPath(documentPath(), "courses");
 }
 
-function coursesFolder(): Directory {
-  return new Directory(Paths.document, "courses");
+// The first of `locales` with a non-empty text, else `fallback`.
+function pick(localized: Localized, locales: Locale[], field: "title" | "description", fallback: string): string {
+  for (const locale of locales) {
+    const value = localized[locale]?.[field];
+    if (value) return value;
+  }
+  return fallback;
 }
 
-// The folder holding the course's files: the published version's, if any.
-function courseBase(courseId: string): Directory {
-  const course = new Directory(coursesFolder(), courseId);
-  const release = new File(course, "release.json");
-  const version = release.exists ? readJson<{ publishedVersion?: string }>(release).publishedVersion : undefined;
-  return version ? new Directory(course, "versions", version) : course;
+async function openCourse(courseId: string) {
+  const courseRootPath = joinPath(coursesRoot(), courseId);
+  return findCoursePackage(files, await packageDirectoryCandidates(files, courseRootPath));
 }
 
-type Manifest = Localized & { defaultLocale: string; sectionIds?: unknown };
-
-function readManifest(courseId: string): Manifest | null {
-  const file = new File(courseBase(courseId), "course.json");
-  return file.exists ? readJson<Manifest>(file) : null;
-}
-
-function text(item: Localized, locale: string, field: "title" | "description", fallback: string): string {
-  return item.locales?.[locale]?.[field] ?? fallback;
-}
-
-export function listCourses(): CourseSummary[] {
-  const folder = coursesFolder();
-  if (!folder.exists) return [];
-  return folder
-    .list()
-    .filter((entry): entry is Directory => entry instanceof Directory)
-    .flatMap((entry) => {
-      const manifest = readManifest(entry.name);
-      if (!manifest) return [];
-      const locale = manifest.defaultLocale;
-      return [{ id: entry.name, title: text(manifest, locale, "title", entry.name), description: text(manifest, locale, "description", "") }];
+export async function listCourses(language: Locale): Promise<CourseSummary[]> {
+  const packages = await listCoursePackages(files, coursesRoot());
+  return packages
+    .map(({ manifest, courseRootPath }) => {
+      const locales = requestedLocales(language, manifest.defaultLocale);
+      return {
+        // The folder's name: what the course's routes open it by.
+        id: courseRootPath.slice(courseRootPath.lastIndexOf("/") + 1),
+        title: pick(manifest.locales, locales, "title", manifest.id),
+        description: pick(manifest.locales, locales, "description", ""),
+      };
     })
     .sort((left, right) => left.title.localeCompare(right.title));
 }
 
-export function readCourse(courseId: string): Course | null {
-  const manifest = readManifest(courseId);
-  if (!manifest) return null;
-  const locale = manifest.defaultLocale;
-  const base = courseBase(courseId);
-  const sectionFolders = base
-    .list()
-    .filter((entry): entry is Directory => entry instanceof Directory && SECTION_FOLDER.test(entry.name))
-    .map((entry) => entry.name);
-
-  const sections = orderIds(manifest.sectionIds, sectionFolders).map((sectionId): Section => {
-    const folder = new Directory(base, sectionId);
-    const section = readJson<Localized & { lessonIds?: unknown }>(new File(folder, "section.json"));
-    const lessonIds = folder
-      .list()
-      .filter((entry): entry is File => entry instanceof File && LESSON_FILE.test(entry.name))
-      .map((entry) => entry.name.replace(/\.json$/, ""));
-    const lessons = orderIds(section.lessonIds, lessonIds).map((lessonId) => ({
-      id: lessonId,
-      title: text(readJson<Localized>(new File(folder, `${lessonId}.json`)), locale, "title", lessonId),
-    }));
-    return { id: sectionId, title: text(section, locale, "title", sectionId), lessons };
-  });
+export async function readCourse(courseId: string, language: Locale): Promise<Course | null> {
+  const coursePackage = await openCourse(courseId);
+  if (!coursePackage) return null;
+  const { manifest, packageDirectoryPath } = coursePackage;
+  const locales = requestedLocales(language, manifest.defaultLocale);
+  const sections = await readSectionDefinitions(files, coursePackage);
 
   return {
     id: courseId,
-    title: text(manifest, locale, "title", courseId),
-    description: text(manifest, locale, "description", ""),
-    locale,
-    sections,
+    title: pick(manifest.locales, locales, "title", manifest.id),
+    description: pick(manifest.locales, locales, "description", ""),
+    sections: await Promise.all(
+      sections.map(async (section) => ({
+        id: section.id,
+        title: pick(section.locales, locales, "title", section.id),
+        lessons: await Promise.all(
+          section.lessonIds.map(async (lessonId) => {
+            const lesson = await readLessonDefinition(files, packageDirectoryPath, section.id, lessonId);
+            return { id: lessonId, title: pick(lesson.locales, locales, "title", lessonId) };
+          }),
+        ),
+      })),
+    ),
   };
 }
 
-export function readLesson(courseId: string, sectionId: string, lessonId: string): Lesson | null {
-  const manifest = readManifest(courseId);
-  if (!manifest) return null;
-  const locale = manifest.defaultLocale;
-  const folder = new Directory(courseBase(courseId), sectionId);
-  const meta = new File(folder, `${lessonId}.json`);
-  if (!meta.exists) return null;
-  const body = new File(folder, "locales", locale, `${lessonId}.md`);
+export async function readLesson(courseId: string, sectionId: string, lessonId: string, language: Locale): Promise<Lesson | null> {
+  const coursePackage = await openCourse(courseId);
+  if (!coursePackage) return null;
+  const { manifest, packageDirectoryPath } = coursePackage;
+  const locales = requestedLocales(language, manifest.defaultLocale);
+  const definition = await readLessonDefinition(files, packageDirectoryPath, sectionId, lessonId).catch(() => null);
+  if (!definition) return null;
   return {
-    title: text(readJson<Localized>(meta), locale, "title", lessonId),
-    markdown: body.exists ? body.textSync() : "",
+    title: pick(definition.locales, locales, "title", lessonId),
+    markdown: await readLessonBody(files, packageDirectoryPath, sectionId, lessonId, locales),
   };
 }

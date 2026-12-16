@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type BarcodeScanningResult, CameraView, useCameraPermissions } from "expo-camera";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -13,8 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { StackHeader } from "@/components/ui/screen-header";
 import { Text } from "@/components/ui/text";
 import { Viewfinder } from "@/components/ui/viewfinder";
-import { copy } from "@/copy";
-import { shareCodeFromText } from "@/lib/share-code";
+import { shareCodeFromText } from "@matko/course/app-links";
 import { type FoundCourse as Found, importCourse, PeekError, peekCode } from "@/lib/worker";
 import { space } from "@/theme/theme";
 
@@ -34,9 +34,10 @@ type Step =
   | { kind: "importing"; code: string; found: Found };
 
 export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<Step>({ kind: "scan" });
   const [pasted, setPasted] = useState("");
-  const [caption, setCaption] = useState<string>(copy.import.scanCaption);
+  const [caption, setCaption] = useState<string>(t("mobile.import.scanCaption"));
   const [error, setError] = useState<string | null>(null);
   // The last QR code that wasn't a Matko code: the camera reports it many
   // times a second while it's in view, so it's only looked at once.
@@ -52,7 +53,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
       const found = await peekCode(code);
       if (id !== lookup.current) return;
       if (found.kind !== "course") {
-        setStep({ kind: "problem", code, message: copy.import.programNotYet });
+        setStep({ kind: "problem", code, message: t("mobile.import.programNotYet") });
       } else {
         setStep({ kind: "found", code, found });
       }
@@ -60,10 +61,10 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
       if (id !== lookup.current) return;
       const message =
         failure instanceof PeekError && failure.code === "NOT_FOUND"
-          ? copy.import.nobodyOnline
+          ? t("mobile.import.nobodyOnline")
           : failure instanceof PeekError && failure.code === "NOT_MATKO"
-            ? copy.import.notMatko
-            : copy.import.lookupFailed((failure as Error).message);
+            ? t("mobile.import.notMatko")
+            : t("mobile.import.lookupFailed", { message: (failure as Error).message });
       setStep({ kind: "problem", code, message });
     }
   }
@@ -80,7 +81,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
     const code = shareCodeFromText(data);
     if (!code) {
       lastRejected.current = data;
-      setCaption(copy.import.notMatkoQr);
+      setCaption(t("mobile.import.notMatkoQr"));
       return;
     }
     void find(code);
@@ -89,7 +90,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
   function scanAgain() {
     lookup.current += 1;
     lastRejected.current = null;
-    setCaption(copy.import.scanCaption);
+    setCaption(t("mobile.import.scanCaption"));
     setError(null);
     setStep({ kind: "scan" });
   }
@@ -101,7 +102,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
       const courseId = await importCourse(code);
       router.replace(`/course/${courseId}`);
     } catch (failure) {
-      setError(copy.import.failed((failure as Error).message));
+      setError(t("mobile.import.failed", { message: (failure as Error).message }));
       setStep({ kind: "found", code, found });
     }
   }
@@ -111,7 +112,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
   return (
     <Screen
       header={
-        <StackHeader leave="close" leaveLabel={copy.import.close} onLeave={() => router.back()} subtitle={copy.import.subtitle} title={copy.import.title} />
+        <StackHeader leave="close" leaveLabel={t("mobile.import.close")} onLeave={() => router.back()} subtitle={t("mobile.import.subtitle")} title={t("mobile.import.title")} />
       }
     >
       {step.kind === "scan" && (
@@ -119,23 +120,23 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
           <Camera caption={caption} onScanned={onScanned} />
           <Card>
             <Text tone="muted" variant="caption" weight="semibold">
-              {copy.import.codeLabel}
+              {t("mobile.import.codeLabel")}
             </Text>
             <Input
-              accessibilityLabel={copy.import.codeLabel}
+              accessibilityLabel={t("mobile.import.codeLabel")}
               autoCapitalize="none"
               autoCorrect={false}
               onChangeText={setPasted}
-              placeholder={copy.import.codePlaceholder}
+              placeholder={t("mobile.import.codePlaceholder")}
               value={pasted}
             />
             {pasted.trim() !== "" && !pastedCode && (
               <Text tone="destructive" variant="caption">
-                {copy.import.codeInvalid}
+                {t("mobile.import.codeInvalid")}
               </Text>
             )}
             <Button disabled={!pastedCode} onPress={() => pastedCode && find(pastedCode)} size="lg">
-              {copy.import.find}
+              {t("mobile.import.find")}
             </Button>
           </Card>
         </>
@@ -145,10 +146,10 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
         <Card>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
             <Spinner />
-            <Text style={{ flex: 1 }}>{copy.import.finding}</Text>
+            <Text style={{ flex: 1 }}>{t("mobile.import.finding")}</Text>
           </View>
           <Button onPress={scanAgain} size="lg" variant="secondary">
-            {copy.import.scanAgain}
+            {t("mobile.import.scanAgain")}
           </Button>
         </Card>
       )}
@@ -158,7 +159,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
           actions={
             <View style={{ flexDirection: "row", gap: space[2.5] }}>
               <Button disabled={step.kind === "importing"} onPress={scanAgain} size="lg" style={{ flex: 1 }} variant="secondary">
-                {copy.import.scanAgain}
+                {t("mobile.import.scanAgain")}
               </Button>
               <Button
                 disabled={step.kind === "importing" || step.found.contents?.limit != null}
@@ -166,7 +167,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
                 size="lg"
                 style={{ flex: 1 }}
               >
-                {copy.import.importButton}
+                {t("mobile.import.importButton")}
               </Button>
             </View>
           }
@@ -176,7 +177,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
       {step.kind === "importing" && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
           <Spinner />
-          <Text variant="caption">{copy.import.importing}</Text>
+          <Text variant="caption">{t("mobile.import.importing")}</Text>
         </View>
       )}
 
@@ -185,10 +186,10 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
           <Alert variant="warning">{step.message}</Alert>
           <View style={{ flexDirection: "row", gap: space[2.5] }}>
             <Button onPress={scanAgain} size="lg" style={{ flex: 1 }} variant="secondary">
-              {copy.import.scanAgain}
+              {t("mobile.import.scanAgain")}
             </Button>
             <Button onPress={() => find(step.code)} size="lg" style={{ flex: 1 }}>
-              {copy.import.tryAgain}
+              {t("mobile.import.tryAgain")}
             </Button>
           </View>
         </Card>
@@ -202,13 +203,14 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
 // The viewfinder in its three states: asking for the camera, the camera
 // turned off in Settings, and scanning.
 function Camera({ caption, onScanned }: { caption: string; onScanned: (result: BarcodeScanningResult) => void }) {
+  const { t } = useTranslation();
   const [permission, requestPermission] = useCameraPermissions();
-  if (!permission) return <Viewfinder caption={copy.import.scanCaption} />;
+  if (!permission) return <Viewfinder caption={t("mobile.import.scanCaption")} />;
   if (!permission.granted) {
     return permission.canAskAgain ? (
-      <Viewfinder action={<Button onPress={requestPermission}>{copy.import.cameraAllow}</Button>} caption={copy.import.cameraAsk} />
+      <Viewfinder action={<Button onPress={requestPermission}>{t("mobile.import.cameraAllow")}</Button>} caption={t("mobile.import.cameraAsk")} />
     ) : (
-      <Viewfinder action={<Button onPress={() => Linking.openSettings()}>{copy.import.openSettings}</Button>} caption={copy.import.cameraOff} />
+      <Viewfinder action={<Button onPress={() => Linking.openSettings()}>{t("mobile.import.openSettings")}</Button>} caption={t("mobile.import.cameraOff")} />
     );
   }
   return (

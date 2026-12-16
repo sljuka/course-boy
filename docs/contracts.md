@@ -60,12 +60,17 @@ drift risk, not a pattern to copy.
   `Record<Locale, …>` typed by `en.json`, so a language without its file, or a file
   missing a key of `en.json`, doesn't compile.
 - `detectLocale()` in [src/lib/i18n.ts](../src/lib/i18n.ts:1) needs a matching branch per
-  locale.
+  locale, and so does `phoneLocale()` in [mobile/src/lib/i18n.ts](../mobile/src/lib/i18n.ts:1).
+- The top-level `mobile` key holds the phone app's words (SLJ-187 step 5) and belongs to
+  the phone alone: the desktop never uses a `mobile.*` key, and the phone uses only
+  `mobile.*` keys. Both apps load the whole files, so the parity rules above cover it. No
+  plural keys there (`_one`/`_other`): Serbian would need a third form; counts are
+  written "Lessons: {{count}}".
 
 Enforced by `npm run check:i18n` (`packages/locales/check-i18n.mjs`, which also catches
-extra keys) and the typecheck. Adding a locale is therefore a four-place change: the JSON
-file and its line in `translations`, the `locales` list, the `detectLocale()` branch, and
-`src/lib/locale-flags.ts`.
+extra keys) and the typecheck. Adding a locale is therefore a five-place change: the JSON
+file and its line in `translations`, the `locales` list, the `detectLocale()` and
+`phoneLocale()` branches, and `src/lib/locale-flags.ts`.
 
 ## 4. Lesson block markers: known types are checked, unknown types are kept
 
@@ -1144,8 +1149,8 @@ Adding a worker command touches:
 `packages/p2p/src/worker-client.test.mjs` checks that every `CMD.X` / `EVENT.X` in the worker and
 in `electron/bare-worker.ts` exists in `protocol.json`, and that no number is used twice.
 It also starts the real worker on a local testnet through the client. The phone app
-(`mobile/src/lib/worker.ts`) still copies its one command number, until it joins the
-workspace and reads `@matko/p2p/protocol.json` (SLJ-187 step 5).
+(`mobile/src/lib/worker.ts`) reads its command numbers from `@matko/p2p/protocol.json` too
+(by path, SLJ-187 step 5).
 
 ## Third-party extensions (not yet built)
 

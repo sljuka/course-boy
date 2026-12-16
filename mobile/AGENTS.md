@@ -47,8 +47,11 @@ Same rules as the desktop (docs/working-conventions.md), in React Native:
   eyebrow): React Native doesn't inherit type from a parent.
 - **Screens keep clear of the status bar and gesture bar** through `Screen`, which takes the
   system's insets (react-native-safe-area-context). Don't pad for them by hand.
-- **No words in screens.** Every string the app shows is in `src/copy.ts`, until the phone app
-  moves to i18next and the desktop's locale files.
+- **No words in screens.** Every string goes through i18next (`useTranslation`, `t("mobile.…")`)
+  from the shared locale files, `../packages/locales/src/*.json`, under their top-level
+  `mobile` key, in every language (`npm run check:i18n` at the repo root). The phone uses only
+  `mobile.*` keys, the desktop never does (contract 3 in docs/contracts.md). No plural keys:
+  write counts as "Lessons: {{count}}". The language follows the phone's (`src/lib/i18n.ts`).
 - **Icons** are drawn stand-ins (`Glyph`) until the app has an icon set.
 - Imports use `@/` for `src/` (tsconfig `paths`, which Expo's Metro reads).
 
@@ -64,8 +67,19 @@ Same rules as the desktop (docs/working-conventions.md), in React Native:
   itself), `course/[courseId]` and `course/[courseId]/[sectionId]/[lessonId]` sit on
   the root stack. Every screen draws its own header, so the navigators' headers are off.
 - Data comes from `src/lib`: `worker.ts` (the desktop's P2P worker through Bare Kit, started once
-  in the root layout) and `courses.ts` (imported courses read from disk in the desktop's package
-  format, ordered like the desktop: `order-ids.ts`).
+  in the root layout) and `courses.ts` (imported courses read through @matko/course's
+  shared course reader, over `course-files.ts`, the phone's CourseFiles).
+
+## Shared packages (SLJ-187)
+
+The phone uses the repo's shared packages **by path**, not as an npm workspace member: mobile/
+keeps its own install and lockfile. tsconfig `paths` map `@matko/course/*`, `@matko/locales`
+and `@matko/p2p/*` to `../packages/*/src`, and `metro.config.js` watches those folders. Use
+them rather than copying desktop logic: course types, reading and ordering, share codes and
+links (`@matko/course/app-links`), a code's look-up (`@matko/course/found-code`), the worker's
+command numbers (`@matko/p2p/protocol.json`) and the words (`@matko/locales`). What the phone
+imports from them must stay free of Node, DOM and React and of runtime dependencies; if a
+package ever needs one, the phone has to join the workspace properly first.
 - Docs: https://docs.expo.dev/router/introduction.md
 
 ## Building with EAS
