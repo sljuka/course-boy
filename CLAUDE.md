@@ -232,7 +232,9 @@ profile.
   versioning, lesson block markers, exercise kinds, sharing codes and the language list
   are imported as `@matko/course/<file>` by the desktop app, the main process and (later)
   the phone app and seeder. It runs anywhere: no Node, Electron, React, DOM or `@/`
-  imports (enforced in `eslint.config.mjs`). Desktop-only helpers stay in `src/lib`.
+  imports, and relative imports without their file extension, which
+  Metro on the phone needs (both enforced in `eslint.config.mjs`; `npx eslint --fix` drops
+  an extension). Desktop-only helpers stay in `src/lib`.
   Reading a course from disk is there too (`course-reader.ts`), through `CourseFiles`
   (list a folder, read a text file), which each app implements for its own file system
   (`electron/node-course-files.ts`); `course-reader.contract.ts` is the test every

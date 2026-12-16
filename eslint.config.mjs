@@ -20,6 +20,40 @@ function scopeToTypeScript(config) {
   );
 }
 
+// Shared packages are read by Metro on the phone as well as by Vite and tsc, and Metro
+// only finds `./x` written without its file extension (SLJ-187). `--fix` drops it.
+// JSON keeps its extension: no tool resolves a JSON import without one.
+const CODE_EXTENSION = /^(\.{1,2}\/.*)\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
+const noImportExtensions = {
+  meta: {
+    type: "problem",
+    fixable: "code",
+    messages: {
+      extension:
+        "Import '{{ path }}' without its extension: the package is shared with the phone app, whose bundler (Metro) resolves extensionless paths.",
+    },
+  },
+  create(context) {
+    function check(source) {
+      if (source?.type !== "Literal" || typeof source.value !== "string") return;
+      const match = CODE_EXTENSION.exec(source.value);
+      if (!match) return;
+      context.report({
+        node: source,
+        messageId: "extension",
+        data: { path: source.value },
+        fix: (fixer) => fixer.replaceText(source, JSON.stringify(match[1])),
+      });
+    }
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source),
+    };
+  },
+};
+
 export default [
   {
     // "dist"/"dist-electron" are build output, never source — the old
@@ -248,7 +282,9 @@ export default [
     // and nothing from the desktop app (`@/…`). An app adapts the package to
     // its platform, never the other way round.
     files: ["packages/course/**/*.{ts,tsx}", "packages/locales/**/*.{ts,tsx}"],
+    plugins: { matko: { rules: { "no-import-extensions": noImportExtensions } } },
     rules: {
+      "matko/no-import-extensions": "error",
       "no-restricted-imports": [
         "error",
         {
