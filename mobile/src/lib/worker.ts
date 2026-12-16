@@ -6,6 +6,9 @@ import RPC from "bare-rpc";
 // (npm run bundle:worker).
 import bundle from "../../worker/worker.bundle.mjs";
 
+import { foundCodeFromPeek } from "@matko/course/found-code";
+import type { FoundCode } from "@matko/course/sharing";
+
 import { documentPath } from "./paths";
 
 // The desktop app's P2P worker, unchanged, running on the phone through Bare
@@ -60,24 +63,12 @@ export async function importCourse(code: string): Promise<string> {
 }
 
 // What a code is, read from those sharing it, without importing anything
-// (the desktop's Import does the same first, SLJ-153): a course's or a
-// program's manifest, who published it, how many are sharing it, and what
-// importing would bring. See peekCourse in packages/p2p/src/main.cjs.
-export type PeekedCode = {
-  kind?: "course" | "program";
-  manifest: { id?: string; defaultLocale?: string; locales?: Record<string, { title?: string; description?: string } | undefined> } | null;
-  publisherId: string | null;
-  publisherName?: string | null;
-  peers?: number;
-  contents: {
-    bytes: number | null;
-    files: number | null;
-    lessons: number;
-    sections: number;
-    tests: number;
-    limit: "COURSE_TOO_BIG" | "TOO_MANY_FILES" | null;
-  } | null;
-};
+// (the desktop's Import does the same first, SLJ-153): its title and
+// description in each language, who published it, what importing would
+// bring and the course's outline. Everything in it comes from a stranger's
+// drive, so it's read through @matko/course's foundCodeFromPeek, which keeps
+// only well-formed fields and caps the texts.
+export type FoundCourse = Extract<FoundCode, { status: "found" }> & { peers: number | null };
 
 // Why a code couldn't be looked up: nobody sharing it is online, it isn't
 // Matko's, or something else went wrong.
@@ -90,10 +81,14 @@ export class PeekError extends Error {
   }
 }
 
-export async function peekCode(code: string): Promise<PeekedCode> {
+export async function peekCode(code: string): Promise<FoundCourse> {
   const request = worker().request(CMD_PEEK_COURSE);
   request.send(JSON.stringify({ driveKey: code, withContents: true }));
   const result = JSON.parse((await request.reply("utf-8")) || "{}");
   if (result.error) throw new PeekError(result.code ?? "ERROR", result.error);
-  return result as PeekedCode;
+  const found = foundCodeFromPeek(result);
+  if (found.status !== "found") throw new PeekError("NOT_MATKO", "Not a Matko code");
+  // How many this phone reached who have it (SLJ-127).
+  const peers = typeof result.peers === "number" && Number.isInteger(result.peers) && result.peers >= 0 ? result.peers : null;
+  return { ...found, peers };
 }

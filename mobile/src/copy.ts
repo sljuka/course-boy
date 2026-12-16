@@ -44,6 +44,8 @@ export const copy = {
     publisher: (name: string | null, id: string) => (name ? `${name} (${id}…)` : `${id}…`),
     contents: (sections: number, lessons: number, tests: number) => `Sections: ${sections} · Lessons: ${lessons} · Tests: ${tests}`,
     size: (size: string) => `Download: ${size}`,
+    outline: "What's in it",
+    moreLessons: (count: number) => (count === 1 ? "and 1 more lesson" : `and ${count} more lessons`),
     sharing: (count: number) => (count === 1 ? "1 person sharing it" : `${count} people sharing it`),
     tooBig: "This course is too big to download.",
     large: (size: string) => `This is a large download (${size}). Make sure that's what you expected.`,

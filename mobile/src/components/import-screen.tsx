@@ -15,7 +15,7 @@ import { Text } from "@/components/ui/text";
 import { Viewfinder } from "@/components/ui/viewfinder";
 import { copy } from "@/copy";
 import { shareCodeFromText } from "@/lib/share-code";
-import { importCourse, type PeekedCode, PeekError, peekCode } from "@/lib/worker";
+import { type FoundCourse as Found, importCourse, PeekError, peekCode } from "@/lib/worker";
 import { space } from "@/theme/theme";
 
 // Import, like the desktop's (SLJ-153): a code (scanned, pasted, or from a
@@ -29,9 +29,9 @@ import { space } from "@/theme/theme";
 type Step =
   | { kind: "scan" }
   | { kind: "finding"; code: string }
-  | { kind: "found"; code: string; found: PeekedCode }
+  | { kind: "found"; code: string; found: Found }
   | { kind: "problem"; code: string; message: string }
-  | { kind: "importing"; code: string; found: PeekedCode };
+  | { kind: "importing"; code: string; found: Found };
 
 export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
   const [step, setStep] = useState<Step>({ kind: "scan" });
@@ -51,7 +51,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
     try {
       const found = await peekCode(code);
       if (id !== lookup.current) return;
-      if (found.kind === "program") {
+      if (found.kind !== "course") {
         setStep({ kind: "problem", code, message: copy.import.programNotYet });
       } else {
         setStep({ kind: "found", code, found });
@@ -94,7 +94,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
     setStep({ kind: "scan" });
   }
 
-  async function onImport(code: string, found: PeekedCode) {
+  async function onImport(code: string, found: Found) {
     setStep({ kind: "importing", code, found });
     setError(null);
     try {
