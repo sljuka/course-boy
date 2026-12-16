@@ -1429,7 +1429,12 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   `peekCourse` with `withContents` reads a course's or a program's (channel's) manifest
   and `source.json`, and plans the copy from the drive's listing alone
   (`planDownload`, `packages/p2p/src/download-limits.cjs`). That gives the size, the file count, a
-  course's sections, lessons and tests, or the download limit it crosses.
+  course's sections, lessons and tests, or the download limit it crosses. Alongside, it
+  reads a course's outline (`packages/p2p/src/course-outline.cjs`, SLJ-187): its sections
+  and lessons in the reader's order, with their titles in every language, from the small
+  files only (section.json, and the first 60 lessons' files). It's null when it doesn't
+  come in time, so the look-up never fails over it. The phone shows it; the desktop's card
+  doesn't yet.
   `foundCodeFromPeek` (`packages/course/src/found-code.ts`) keeps only well-formed fields, since it all
   comes from a stranger's drive. The dialog shows it (`FoundCodeCard`), with a note when
   the publisher isn't one the student has imported from.

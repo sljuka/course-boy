@@ -95,6 +95,10 @@ describe('imports that wait', () => {
     expect(await card.locator('[data-testid="found-code-contents"]').innerText()).toBe('Sections: 1 · Lessons: 1 · Tests: 0')
     expect(await card.locator('[data-testid="found-code-size"]').innerText()).toMatch(/B · files: \d+$/)
     await card.locator('[data-testid="found-code-new-publisher"]').waitFor()
+    // Its outline, read from the teacher's drive (SLJ-187): the phone shows it.
+    expect((await student.evaluate((code) => window.sharing.findCode(code), code)).outline).toEqual([
+      { id: expect.stringMatching(/^section-/), lessons: [{ id: expect.stringMatching(/^lesson-/), titles: { en: 'Lesson' } }], titles: { en: 'Section' } },
+    ])
     expect(await student.locator('[data-testid="import-confirm"]').innerText()).toBe('Import course')
     expect(await student.evaluate(() => window.sharing.listImports())).toEqual([])
 

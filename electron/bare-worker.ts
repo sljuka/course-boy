@@ -212,6 +212,9 @@ export async function peekCourse(
   contents: PeekedDriveContents | null
   kind?: 'course' | 'program'
   manifest: unknown
+  // A course's sections and lessons (packages/p2p/src/course-outline.cjs),
+  // checked by `foundCodeFromPeek`.
+  outline?: unknown
   peers?: number
   publisherId: string | null
   publisherName?: string | null

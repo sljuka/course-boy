@@ -18,6 +18,7 @@ const fsp = require('bare-fs/promises')
 const path = require('bare-path')
 const { isValidCourseId } = require('./course-id.cjs')
 const { movedToKey, unchangedFileKeys, verifySource } = require('./course-source.cjs')
+const { readCourseOutline } = require('./course-outline.cjs')
 const { createMaintainers, requestHash } = require('./maintainers.cjs')
 const { clearOldVersions, publishedClearingIsSafe } = require('./drive-storage.cjs')
 const { keepCurrentVersion, manifestOf } = require('./drive-keeping.cjs')
@@ -494,12 +495,22 @@ async function start() {
       if (!manifest || !isValidCourseId(manifest.id)) throw notMatko()
       const sourceBuffer = await read(SOURCE_FILE_KEY).catch(() => null)
       const source = sourceBuffer ? parseJson(sourceBuffer) : null
-      return {
+      const remaining = Math.max(deadline - Date.now(), 5_000)
+      const [contents, outline] = await Promise.all([
         // What importing it would bring onto this computer (SLJ-153), for
         // the student to check before importing.
-        contents: withContents ? await planPeek(drive, Math.max(deadline - Date.now(), 5_000)) : null,
+        withContents ? planPeek(drive, remaining) : null,
+        // A course's sections and lessons (course-outline.cjs), or null when
+        // they didn't come in time: the look-up never fails over them.
+        withContents && kind === 'course'
+          ? withTimeout(readCourseOutline(drive, manifest), remaining, 'OUTLINE_TIMEOUT').catch(() => null)
+          : null,
+      ])
+      return {
+        contents,
         kind,
         manifest,
+        outline,
         // How many people this device reached who have it (SLJ-127): who it
         // could be downloaded from right now.
         peers: drive.core.peers.length,

@@ -119,6 +119,9 @@ export type FoundCode =
       courseCount: number | null
       // Courses only.
       contentRating: string | null
+      // A course's sections and lessons, in order (null: not read in time,
+      // or not a course).
+      outline: FoundCodeOutline | null
       publisherId: string | null
       publisherName: string | null
       status: 'found'
@@ -127,6 +130,14 @@ export type FoundCode =
     }
   | { status: 'nobody-online' }
   | { status: 'not-matko' }
+
+// Titles per language; a lesson's are null past the first ones the look-up
+// reads (packages/p2p/src/course-outline.cjs).
+export type FoundCodeOutline = Array<{
+  id: string
+  lessons: Array<{ id: string; titles: Partial<Record<string, string>> | null }>
+  titles: Partial<Record<string, string>>
+}>
 
 export type FoundCodeContents = {
   bytes: number | null

@@ -24,6 +24,7 @@ describe("foundCodeFromPeek", () => {
       courseCount: null,
       kind: "course",
       locales: { en: { description: "About", title: "Math 5" }, sr: { description: "", title: "Matematika 5" } },
+      outline: null,
       publisherId: "4y9dgb89",
       publisherName: "Ana",
       status: "found",
@@ -62,5 +63,46 @@ describe("foundCodeFromPeek", () => {
     if (found.status !== "found") throw new Error("not found");
     expect(Object.keys(found.locales)).toEqual(["en"]);
     expect(found.locales.en?.title).toHaveLength(200);
+  });
+});
+
+describe("a course's outline", () => {
+  const manifest = { locales: { en: { description: "", title: "Course" } }, version: "1.0" };
+
+  it("keeps well-formed sections and lessons, with their titles capped", () => {
+    const found = foundCodeFromPeek({
+      manifest,
+      outline: [
+        {
+          id: "section-01-a",
+          lessons: [
+            { id: "lesson-01-a", titles: { en: "x".repeat(500), "not a locale": "no", sr: "" } },
+            { id: "lesson-02-b", titles: null },
+            { id: "../escape", titles: { en: "dropped" } },
+          ],
+          titles: { en: "Start", sr: "Početak" },
+        },
+        { id: 42, lessons: [], titles: {} },
+        "nonsense",
+      ],
+    });
+
+    expect(found.status === "found" && found.outline).toEqual([
+      {
+        id: "section-01-a",
+        lessons: [
+          { id: "lesson-01-a", titles: { en: "x".repeat(200) } },
+          { id: "lesson-02-b", titles: null },
+        ],
+        titles: { en: "Start", sr: "Početak" },
+      },
+    ]);
+  });
+
+  it("is null when there's none, and for a program", () => {
+    const course = foundCodeFromPeek({ manifest });
+    expect(course.status === "found" && course.outline).toBeNull();
+    const program = foundCodeFromPeek({ kind: "program", manifest, outline: [{ id: "section-01-a", lessons: [], titles: {} }] });
+    expect(program.status === "found" && program.outline).toBeNull();
   });
 });

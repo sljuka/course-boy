@@ -1,5 +1,5 @@
 import { normalizePublisherName } from "./publishers";
-import type { FoundCode, FoundCodeContents } from "./sharing";
+import type { FoundCode, FoundCodeContents, FoundCodeOutline } from "./sharing";
 
 // The worker's look-up of a code (packages/p2p/src/main.cjs `peekCourse`) as what the
 // Import dialog shows (SLJ-153). Everything in it comes from whoever shares
@@ -12,6 +12,7 @@ type Peeked = {
   contents?: unknown;
   kind?: unknown;
   manifest?: unknown;
+  outline?: unknown;
   publisherId?: unknown;
   publisherName?: unknown;
 };
@@ -36,6 +37,47 @@ function contentsFrom(value: unknown): FoundCodeContents | null {
     sections: count(raw.sections),
     tests: count(raw.tests),
   };
+}
+
+const MAX_OUTLINE_SECTIONS = 200;
+const MAX_OUTLINE_LESSONS = 2_000;
+const LOCALE_PATTERN = /^[a-z]{2}(?:-[A-Za-z]{2,4})?$/;
+
+function titlesFrom(value: unknown): Partial<Record<string, string>> {
+  if (!value || typeof value !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([locale, title]) => LOCALE_PATTERN.test(locale) && typeof title === "string" && title.trim())
+      .slice(0, 10)
+      .map(([locale, title]) => [locale, (title as string).slice(0, MAX_TITLE_LENGTH)]),
+  );
+}
+
+function idFrom(value: unknown): string | null {
+  return typeof value === "string" && /^[a-z0-9-]{1,128}$/.test(value) ? value : null;
+}
+
+// The outline a course's code look-up read (packages/p2p/src/course-outline.cjs):
+// well-formed sections and lessons only, at most MAX_OUTLINE_LESSONS in all.
+function outlineFrom(value: unknown): FoundCodeOutline | null {
+  if (!Array.isArray(value)) return null;
+  let lessonsLeft = MAX_OUTLINE_LESSONS;
+  const outline: FoundCodeOutline = [];
+
+  for (const rawSection of value.slice(0, MAX_OUTLINE_SECTIONS)) {
+    const section = (rawSection && typeof rawSection === "object" ? rawSection : {}) as Record<string, unknown>;
+    const id = idFrom(section.id);
+    if (!id) continue;
+    const lessons = (Array.isArray(section.lessons) ? section.lessons : [])
+      .map((rawLesson) => (rawLesson && typeof rawLesson === "object" ? rawLesson : {}) as Record<string, unknown>)
+      .map((lesson) => ({ id: idFrom(lesson.id), titles: lesson.titles === null ? null : titlesFrom(lesson.titles) }))
+      .filter((lesson): lesson is { id: string; titles: Partial<Record<string, string>> | null } => lesson.id !== null)
+      .slice(0, lessonsLeft);
+    lessonsLeft -= lessons.length;
+    outline.push({ id, lessons, titles: titlesFrom(section.titles) });
+  }
+
+  return outline;
 }
 
 export function foundCodeFromPeek(peeked: Peeked): FoundCode {
@@ -67,6 +109,7 @@ export function foundCodeFromPeek(peeked: Peeked): FoundCode {
     courseCount: isProgram ? (Array.isArray(manifest.courses) ? manifest.courses.length : 0) : null,
     kind: isProgram ? (manifest.kind === "channel" ? "channel" : "program") : "course",
     locales,
+    outline: isProgram ? null : outlineFrom(peeked.outline),
     publisherId: typeof peeked.publisherId === "string" ? peeked.publisherId.slice(0, 128) : null,
     publisherName: normalizePublisherName(typeof peeked.publisherName === "string" ? peeked.publisherName : "") || null,
     status: "found",
