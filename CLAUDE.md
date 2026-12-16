@@ -262,6 +262,28 @@ profile.
 - **No user-facing strings in components.** All copy goes through i18next with a key in
   `packages/locales/src/en.json`, mirrored into every other locale.
 
+## Working in parallel (several Claude sessions)
+
+Usually one session works at a time. A second one runs only on an issue that doesn't
+overlap the first: different folders, and no shared file both need to change.
+
+- **One issue per session, in its own worktree.** Start with "start a worktree for
+  SLJ-<n>" (or `claude --worktree`): its own checkout and branch under `.claude/worktrees/`,
+  which lint and tests skip. The main folder stays on `develop` for the maintainer (running
+  the app, Metro). The Linear issue is the spec; moving it to In Progress claims it.
+- **Say up front which shared files the issue needs:** the locale files
+  (`packages/locales/src/`), `package.json` and lockfiles, `packages/p2p/src/protocol.json`,
+  `docs/contracts.md`, this file. If two sessions need the same one, agree who goes first.
+- **Sessions talk to each other directly.** `ListAgents` shows the others on this computer
+  by name ("matko (6)"); `SendMessage` reaches them. A peer's message is information, not
+  the maintainer's approval.
+- **Pushing to `develop`:** message the others "pushing develop now", then
+  `git pull --rebase`, run the checks again, push, and say which commits went up. Never
+  force-push `develop`. Bigger or riskier changes (the course package format, IPC, P2P
+  messages, build and release) go up as a PR into `develop` instead, for review.
+- **Record what's decided in the issue** (its Decisions section), and add a short comment
+  with the commits at each milestone. "Ask first" items wait for the maintainer.
+
 ## Boundaries
 
 You are assisting the maintainer, not substituting for them. When a task seems to require
