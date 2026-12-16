@@ -250,7 +250,8 @@ profile.
   by relative path, since its image has no workspace links.
 - **The words live in `packages/locales` (`@matko/locales`, SLJ-187)**: one JSON file per
   language (`en.json` is the source), shared by the apps, with `check:i18n` beside them.
-  The last step (the phone joining the workspace) is planned in SLJ-187.
+  The apps stay where they are (the desktop at the root, `mobile/`, `seeder/`): moving
+  them into `apps/` was considered in SLJ-187 and skipped as not worth the packaging risk.
 - **Design-system tiers.** `src/components/ui` is the bottom layer and may not import
   feature components or pages (enforced by `no-restricted-imports` in
   `eslint.config.mjs`). Visual styling — backgrounds, borders, shadows, radius,
