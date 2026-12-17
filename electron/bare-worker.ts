@@ -458,6 +458,43 @@ export function onBoardChanged(listener: (driveKey: string) => void): void {
   boardChangedListeners.add(listener)
 }
 
+// "My seeders" (SLJ-188, seeders.ts): the worker finds a seeder by its key
+// and keeps a channel with it, carries frames both ways, and signs requests
+// with the publishing identity (refused while it's locked).
+export async function seederConnect(seederKey: string): Promise<void> {
+  await sendCommand(CMD.SEEDER_CONNECT, { seederKey })
+}
+
+export async function seederDisconnect(seederKey: string): Promise<void> {
+  await sendCommand(CMD.SEEDER_DISCONNECT, { seederKey })
+}
+
+// False when there's no open channel with that seeder.
+export async function seederSend(seederKey: string, frame: unknown): Promise<boolean> {
+  return (await sendCommand<{ sent: boolean }>(CMD.SEEDER_SEND, { frame, peer: seederKey })).sent
+}
+
+export async function seederSign<T>(input: {
+  body: Record<string, unknown>
+  date: number
+  seederKey: string
+  seq: number
+  type: string
+}): Promise<T> {
+  return (await sendCommand<{ request: T }>(CMD.SEEDER_SIGN, input)).request
+}
+
+const seederFrameListeners = new Set<(seederKey: string, frame: unknown) => void>()
+const seederOnlineListeners = new Set<(seederKey: string, online: boolean) => void>()
+
+export function onSeederFrame(listener: (seederKey: string, frame: unknown) => void): void {
+  seederFrameListeners.add(listener)
+}
+
+export function onSeederOnline(listener: (seederKey: string, online: boolean) => void): void {
+  seederOnlineListeners.add(listener)
+}
+
 const maintainerJoinedListeners = new Set<(joined: MaintainerJoined) => void>()
 
 export function onMaintainerJoined(listener: (joined: MaintainerJoined) => void): void {
@@ -591,6 +628,16 @@ export function spawnBareWorker(): void {
         if (command === EVENT.MAINTAINER_JOINED) {
           const joined = parse<MaintainerJoined>(data)
           if (joined) for (const listener of maintainerJoinedListeners) listener(joined)
+          return
+        }
+        if (command === EVENT.SEEDER_FRAME) {
+          const event = parse<{ frame?: unknown; peer?: string }>(data)
+          if (event?.peer) for (const listener of seederFrameListeners) listener(event.peer, event.frame)
+          return
+        }
+        if (command === EVENT.SEEDER_ONLINE) {
+          const event = parse<{ online?: boolean; seeder?: string }>(data)
+          if (event?.seeder) for (const listener of seederOnlineListeners) listener(event.seeder, Boolean(event.online))
           return
         }
         const driveKey = parse<{ driveKey?: string }>(data)?.driveKey

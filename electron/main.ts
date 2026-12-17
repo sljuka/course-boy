@@ -23,6 +23,8 @@ import {
   onBoardChanged,
   onDriveChanged,
   onMaintainerJoined,
+  onSeederFrame,
+  onSeederOnline,
   openIdentity,
   peekCourse,
   publishCourse,
@@ -31,12 +33,17 @@ import {
   sealIdentity,
   seedCourse,
   seedProgram,
+  seederConnect,
+  seederDisconnect,
+  seederSend,
+  seederSign,
   setIdentity,
   sharedCourseOp,
   spawnBareWorker,
   stopBareWorker,
   stopSharing,
 } from './bare-worker'
+import { createSeeders, type SeedersState, type SignedRequest } from './seeders'
 import type { BoardCursor } from '@matko/course/course-board'
 import { createCourseBoards, DEFAULT_BOARD_SETTINGS, type CourseBoards, type CourseBoardsState } from './course-boards'
 import { createCourseProgress } from './course-progress'
@@ -316,6 +323,8 @@ function openProfileServices(dataDir: string) {
       setIdentity: whileOpen(async (key: Buffer | null) => {
         const publisherId = await setIdentity(key)
         void courseBoards?.sync()
+        // Requests to the teacher's seeders made while it was locked (SLJ-188).
+        if (key) void seeders?.signWaiting()
         return publisherId
       }),
     },
@@ -346,6 +355,8 @@ function openProfileServices(dataDir: string) {
   // The channel (SLJ-31), created after the services it builds on; read
   // lazily by the ones that need its name or code.
   let channels: ChannelsService | null = null
+  // The teacher's own seeders (SLJ-188), made once the sharing services exist.
+  let seeders: ReturnType<typeof createSeeders> | null = null
   let courseBoards: CourseBoards | null = null
   let courseActivity: CourseActivityService | null = null
   // The name this teacher's courses carry: their channel's, else (no channel
@@ -481,7 +492,11 @@ function openProfileServices(dataDir: string) {
     hasConsent: () => publisherIdentity.exists(),
     listInstalledVersions: listImportedCourseVersions,
     listPublishedCourseIds: listPublishedLocalCourseIds,
-    onShared: () => void channels?.sync(),
+    onShared: (courseId) => {
+      void channels?.sync()
+      const code = courseSharingStore.get('published')[courseId]?.code
+      if (code) void seeders?.keepEverywhere(code, 'course')
+    },
     readInstalledVersion: readImportedCourseVersion,
     switchInstalledVersion: switchImportedCourseVersion,
     store: {
@@ -697,7 +712,11 @@ function openProfileServices(dataDir: string) {
         ? normalizePublisherName(given)
         : normalizePublisherName(preferencesStore.get('nickname')) || normalizePublisherName(getActiveProfile()?.name)
     },
-    publish: (programId) => programSharing.publish(programId),
+    publish: async (programId) => {
+      const result = await programSharing.publish(programId)
+      void seeders?.keepEverywhere(result.code, 'channel')
+      return result
+    },
     publishedCourses: () => courseSharing.publishedCourses(),
     readChannel: (programId) => readProgram(programId).catch(() => null),
     readOwnChannelId: () => programSharingStore.get('ownChannelId') ?? null,
@@ -782,12 +801,39 @@ function openProfileServices(dataDir: string) {
     },
   })
 
+  // "My seeders" (SLJ-188): what's published goes to the teacher's own
+  // seeders too, kept in the profile's seeders.json.
+  const seedersStore = new Store<SeedersState>({ cwd: dataDir, defaults: { leaving: [], seeders: [] }, name: 'seeders' })
+  seeders = createSeeders({
+    published: () => {
+      const ownChannelId = programSharingStore.get('ownChannelId')
+      return [
+        ...Object.values(courseSharingStore.get('published')).flatMap((entry) =>
+          entry.code ? [{ code: entry.code, kind: 'course' as const }] : [],
+        ),
+        ...Object.entries(programSharingStore.get('published')).flatMap(([programId, entry]) =>
+          entry.code ? [{ code: entry.code, kind: programId === ownChannelId ? ('channel' as const) : ('program' as const) }] : [],
+        ),
+      ]
+    },
+    store: { read: () => seedersStore.store, write: (state) => (seedersStore.store = state) },
+    worker: {
+      connect: whileOpen(seederConnect),
+      disconnect: whileOpen(seederDisconnect),
+      send: whileOpen(seederSend),
+      sign: whileOpen((input) => seederSign<SignedRequest>(input)),
+    },
+  })
+  const openedSeeders = seeders
+
   return {
     channels,
     courseActivity: activity,
     courseBoards: boardsOpened,
+    seeders: openedSeeders,
     close() {
       closed = true
+      openedSeeders.stop()
       void mcp.stop()
       for (const stop of stopWatchingSharing) stop()
       boardsOpened.stop()
@@ -852,6 +898,13 @@ onActivityChanged((driveKey) => {
 
 onMaintainerJoined((joined) => {
   void profile.maintainers.onJoined(joined).catch((error) => console.error('[maintainers] join failed:', error))
+})
+
+// The teacher's seeders (SLJ-188): a frame from one (a result or its status),
+// and one coming online or going offline.
+onSeederFrame((seederKey, frame) => profile.seeders.onFrame(seederKey, frame))
+onSeederOnline((seederKey, online) => {
+  void profile.seeders.onOnline(seederKey, online).catch((error) => console.error('[seeders] sending failed:', error))
 })
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -1308,9 +1361,12 @@ ipcMain.handle('programs:publish', async (_event, programId: unknown) => {
   }
   await readProgram(programId)
   const result = await profile.programSharing.publish(programId)
+  const isChannel = programId === profile.programSharingStore.get('ownChannelId')
+  // The teacher's seeders keep it too (SLJ-188).
+  void profile.seeders.keepEverywhere(result.code, isChannel ? 'channel' : 'program')
   // Your channel (SLJ-31): your courses carry its name, so they go online
   // again with the new one.
-  if (programId === profile.programSharingStore.get('ownChannelId')) profile.courseSharing.onConsentGiven()
+  if (isChannel) profile.courseSharing.onConsentGiven()
   return result
 })
 
@@ -2196,6 +2252,7 @@ function startProfile(): void {
         ? Promise.all([
             opened.courseSharing.start(),
             opened.programSharing.start(),
+            opened.seeders.start(),
             opened.maintainers.start(),
             opened.courseBoards.start().then(() => opened.courseActivity.sync()),
           ])
