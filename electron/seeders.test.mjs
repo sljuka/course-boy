@@ -21,7 +21,7 @@ let folders = 0
 const code = () => IdEncoding.normalize(crypto.randomBytes(32))
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
-function setup({ published = [] } = {}) {
+function setup({ published = [], signDelay = false } = {}) {
   const dataDir = path.join(root, `seeder-${folders++}`)
   fs.mkdirSync(dataDir)
   const seederKey = crypto.randomBytes(32).toString('hex')
@@ -47,6 +47,8 @@ function setup({ published = [] } = {}) {
       },
       async sign({ body, date, seederKey: key, seq, type }) {
         if (locked) throw new Error('The identity is locked')
+        // The real worker answers over RPC, a moment later.
+        if (signDelay) await new Promise((resolve) => setTimeout(resolve, 1))
         return messages.createRequest({ body, date, keyPair: teacher, seederKey: key, seq, type })
       },
     },
@@ -80,6 +82,20 @@ describe('my seeders', () => {
 
     expect(t.seeders.list()).toMatchObject([{ name: 'Home server', online: true, pairing: 'paired', waiting: 0 }])
     expect(readKeptList(t.dataDir).map((entry) => [entry.code, entry.askedBy])).toEqual([[course, [t.publisher]]])
+  })
+
+  it('gives every request its own number and sends them in order, also when signing takes a while', async () => {
+    const published = [code(), code(), code()].map((item) => ({ code: item, kind: 'course' }))
+    const t = setup({ published, signDelay: true })
+    await t.seeders.onOnline(t.seederKey, true)
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    for (let i = 0; i < 20; i++) await settle()
+
+    const seqs = t.sent.map((frame) => frame.seq)
+    expect(seqs).toEqual([...seqs].sort((a, b) => a - b))
+    expect(new Set(seqs).size).toBe(seqs.length)
+    expect(readKeptList(t.dataDir).map((entry) => entry.code).sort()).toEqual(published.map((item) => item.code).sort())
+    expect(t.seeders.list()).toMatchObject([{ refused: [], waiting: 0 }])
   })
 
   it('refuses a code that is not a pairing code, and one already added', async () => {
@@ -165,6 +181,8 @@ describe('my seeders', () => {
     await t.seeders.add(t.pairingCode(), 'Home server')
     const course = code()
     await t.seeders.keepEverywhere(course, 'course')
+    // The status asked after it was accepted, answered before the admin acts.
+    for (let i = 0; i < 5; i++) await settle()
     adminRemove(t.dataDir, course)
 
     await t.seeders.keepEverywhere(course, 'course')
