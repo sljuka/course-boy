@@ -84,6 +84,9 @@ passwordForm.addEventListener('submit', async (event) => {
 let accounts = []
 // The account whose password is being reset, if any: its row shows a field.
 let resetting = null
+// The account about to become the admin (SLJ-188): its row asks for the
+// admin's own password.
+let promoting = null
 
 function accountRow(account) {
   const item = element('li')
@@ -103,12 +106,45 @@ function accountRow(account) {
     const remove = element('button', 'quiet', t('remove'))
     remove.type = 'button'
     remove.addEventListener('click', () => removeAccount(account.name))
-    actions.append(reset, remove)
+    const promote = element('button', 'quiet', t('makeAdmin'))
+    promote.type = 'button'
+    promote.addEventListener('click', () => {
+      promoting = promoting === account.name ? null : account.name
+      renderAccounts()
+    })
+    actions.append(reset, promote, remove)
     top.append(actions)
   }
   item.append(top, element('div', 'meta', when(account.createdAt)))
   if (resetting === account.name) item.append(resetForm(account.name))
+  if (promoting === account.name) item.append(makeAdminForm(account.name))
   return item
+}
+
+// Making another account the admin: the admin's own password, then they're
+// a normal account and signed out (web.mjs).
+function makeAdminForm(name) {
+  const form = element('form', 'inline-form')
+  const label = element('label')
+  label.append(element('span', '', t('makeAdminHint', { name })))
+  const input = element('input')
+  Object.assign(input, { autocomplete: 'current-password', name: 'current', required: true, type: 'password' })
+  label.append(input)
+  const submit = element('button', '', t('makeAdmin'))
+  submit.type = 'submit'
+  form.append(label, submit)
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (!window.confirm(t('confirmMakeAdmin', { name }))) return
+    const result = await post('api/accounts/make-admin', { current: input.value, name })
+    if (!result.ok) {
+      say(byId('accounts-message'), result.body.error === 'wrong' ? 'wrongCurrent' : accountErrorKey(result), { bad: true })
+      return
+    }
+    promoting = null
+    onChange()
+  })
+  return form
 }
 
 function resetForm(name) {

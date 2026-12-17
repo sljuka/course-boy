@@ -30,6 +30,33 @@ and every course they show on it stays online (SLJ-194). Those aren't on the lis
 themselves; `status` shows them under what they're kept for, and removing the channel
 or program drops them, unless they're on the list on their own too.
 
+### Teachers' Matko (pairing, SLJ-188)
+
+A teacher can pair their Matko with the seeder once; from then on every Publish of a
+course, program or channel also keeps it here, and their Matko shows "Kept online by"
+it. The admin makes a one-time pairing code (good for an hour) on the page's **Teachers**
+section, or here, and the teacher pastes it in Matko → Settings → Sharing → My seeders:
+
+```sh
+node seeder/cli.mjs pair             # a pairing code (the seeder must have run once)
+node seeder/cli.mjs teachers         # paired teachers, by Publisher ID
+node seeder/cli.mjs unpair <id>      # forget one; what only they asked for goes
+node seeder/cli.mjs removed          # codes removed while a teacher had asked for them
+node seeder/cli.mjs allow <code>     # let a removed code be added again
+```
+
+- **Who asked for what:** each code records who asked for it: "here" (the page or the
+  command line) or paired teachers. It's kept while anyone still does. A teacher can only
+  drop their own; `list` and the page say who asked.
+- **Removing** a code a teacher asked for (on the page or with `remove`) also marks it
+  **removed**, so their next Publish doesn't add it back; their Matko is told. Adding it
+  by hand, or `allow`, lets it back. A code only added here is just removed.
+- **A teacher can leave** by removing the seeder in their Matko: what only they asked
+  for goes. The admin can unpair any teacher too.
+- Requests from Matko are signed with the teacher's publishing identity and checked
+  here; the seeder never holds an identity. Any number of teachers can pair with one
+  seeder (a school's). They share its disk, and its admin can read every course on it.
+
 ### The web page
 
 `run --web <port>` (or `MATKO_SEED_WEB_PORT`) also serves a small page for people who'd
@@ -53,7 +80,10 @@ every network). It never shows a course's content, and can't publish.
 #### Accounts
 
 The page has accounts. The first one is the **admin**: it adds and removes the others
-and resets their passwords, and can't be removed itself. Everyone signed in can add
+and resets their passwords, and can't be removed itself. There's always exactly one:
+the admin can make another account the admin instead (**Make admin**, with their own
+password; they're then a normal account, signed out), and so can anyone on the
+computer with `node seeder/cli.mjs make-admin <name>`, if the admin has left. Everyone signed in can add
 and remove what's kept, and change their own password.
 
 - **Once an account exists,** the page asks everyone to sign in, on this computer too.
@@ -73,6 +103,7 @@ Accounts from the command line, for the first account on a server or a lost pass
 node seeder/cli.mjs add-user <name>        # the first is the admin
 node seeder/cli.mjs reset-password <name>  # signs it out everywhere
 node seeder/cli.mjs remove-user <name>     # never the admin
+node seeder/cli.mjs make-admin <name>      # another account becomes the admin
 node seeder/cli.mjs accounts
 # in Docker:
 docker exec -it matko-seeder node seeder/cli.mjs reset-password <name>
@@ -197,4 +228,5 @@ Then `systemctl enable --now matko-seeder`, and add codes as the same user:
   import from it alone, and it fetches a new version, on the host's network (the app
   uses it; on Docker's bridge network it couldn't reach a teacher on the same home
   network). Still to confirm there: that it keeps a course across a reboot (SLJ-194).
-- Pairing with the app, so every Publish adds the course on its own (SLJ-188).
+- Each paired teacher's own disk use: the page shows how many codes each keeps, and the
+  disk overall (the worker doesn't measure courses one by one yet).

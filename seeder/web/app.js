@@ -5,6 +5,7 @@
 import { loadAccounts, renderAccounts, whenAccountChanges } from './account.js'
 import { renderKept, renderPreview, startKept, stopKept } from './kept.js'
 import { getJson, whenSignedOut } from './page.js'
+import { renderTeachers, showTeachers } from './teachers.js'
 import { currentLanguage, setLanguage, t } from './text.js'
 
 const byId = (id) => document.getElementById(id)
@@ -32,6 +33,7 @@ async function showView() {
   byId('seeder').hidden = !mayUse
   byId('account-bar').hidden = mode !== 'signed-in'
   byId('accounts-section').hidden = !(mode === 'signed-in' && admin)
+  showTeachers(mode === 'open' || (mode === 'signed-in' && admin))
   if (mode !== 'signed-in') byId('password-form').hidden = true
   renderWords()
 
@@ -51,6 +53,7 @@ byId('language').addEventListener('change', (event) => {
   renderKept()
   renderPreview()
   renderAccounts()
+  renderTeachers()
 })
 
 renderWords()
