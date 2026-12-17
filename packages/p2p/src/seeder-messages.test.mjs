@@ -9,8 +9,11 @@ import {
   createRequest,
   createResult,
   createStatus,
+  decodePairingCode,
   dropRequest,
+  encodePairingCode,
   keepRequest,
+  pairRequest,
   parseResult,
   parseStatus,
 } from './seeder-messages.cjs'
@@ -123,6 +126,33 @@ describe('seeder requests', () => {
     const request = keepRequest({ ...options, seq: 1 }, code, 'course')
     const reordered = { ...request, body: { kind: request.body.kind, code: request.body.code } }
     expect(checkRequest(reordered, context).status).toBe('ok')
+  })
+})
+
+describe('pairing', () => {
+  const token = crypto.randomBytes(32).toString('hex')
+
+  it('reads back a pairing code', () => {
+    const code = encodePairingCode(Buffer.from(seederKey, 'hex'), Buffer.from(token, 'hex'))
+    expect(code).toMatch(/^[a-z0-9]{52}-[a-z0-9]{52}$/)
+    expect(decodePairingCode(`  ${code.toUpperCase()} `)).toEqual({ seederKey, token })
+    expect(decodePairingCode('nope')).toBeNull()
+    expect(decodePairingCode(`${code}-x`)).toBeNull()
+  })
+
+  it('takes a pair request from a teacher not paired yet', () => {
+    const request = pairRequest({ ...options, keyPair: otherTeacher, seq: 1 }, token)
+    const outcome = checkRequest(request, context)
+    expect(outcome.status).toBe('ok')
+    expect(outcome.request.body).toEqual({ token })
+  })
+
+  it('still checks a pair request’s signature and seeder', () => {
+    const request = pairRequest({ ...options, keyPair: otherTeacher, seq: 1 }, token)
+    expect(checkRequest({ ...request, body: { token: seederKey } }, context).reason).toBe('bad-signature')
+    expect(checkRequest(pairRequest({ ...options, seederKey: otherSeeder, seq: 1 }, token), context).reason).toBe(
+      'wrong-seeder',
+    )
   })
 })
 

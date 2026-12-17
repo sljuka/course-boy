@@ -2,6 +2,10 @@
 // seeders"): what the records hold, how they're signed, and what each side
 // accepts from the other.
 //
+// - **Pairing:** the seeder makes a one-time pairing code, its own key and a
+//   random token. The app connects to that key (the transport proves it's
+//   the seeder) and sends a signed "pair" request with the token; the seeder
+//   checks the token and adds the teacher's Publisher ID to its paired list.
 // - **Requests** go from the app to a seeder it's paired with: keep a code,
 //   drop a code, send your status, forget me. Each is signed with the
 //   teacher's publishing identity (its creator key, whose public key is the
@@ -33,7 +37,7 @@ const REQUEST_CONTEXT = Buffer.from('matko-seeder-request/1')
 const VERSION = 1
 
 // The request types version 1 knows.
-const REQUEST_TYPES = ['keep', 'drop', 'status', 'unpair']
+const REQUEST_TYPES = ['pair', 'keep', 'drop', 'status', 'unpair']
 const KINDS = ['course', 'program', 'channel']
 
 // A request dated later than this ahead of the receiver's clock is refused, so
@@ -108,6 +112,7 @@ function bodyProblem(type, body) {
     return Object.keys(body).length === 2 ? null : 'invalid'
   }
   if (type === 'drop') return HEX_KEY.test(body.code ?? '') && Object.keys(body).length === 1 ? null : 'invalid'
+  if (type === 'pair') return HEX_KEY.test(body.token ?? '') && Object.keys(body).length === 1 ? null : 'invalid'
   // status and unpair carry nothing.
   return Object.keys(body).length === 0 ? null : 'invalid'
 }
@@ -144,7 +149,9 @@ function dropRequest(options, code) {
 // What a seeder makes of a request. `seederKey` is its own key (hex);
 // `isPaired(publisherHex)` whether that teacher is paired with it;
 // `lastSeq(publisherHex)` the highest number it has accepted from them (0 if
-// none). Returns one of:
+// none). A "pair" request is the one a teacher sends before being paired: it
+// isn't refused as not paired, and the seeder checks its token instead.
+// Returns one of:
 // - { status: 'ok', request }: act on it, then remember its seq.
 // - { status: 'ignored', reason: 'unknown-type', request }: correctly signed
 //   and in order, of a type this side doesn't know. Remember its seq, do
@@ -165,7 +172,7 @@ function checkRequest(record, { isPaired, lastSeq, now = Date.now(), seederKey }
   if (Buffer.byteLength(canonicalJson(body)) > MAX_BODY_BYTES) return refused('invalid')
 
   if (seeder !== seederKey) return refused('wrong-seeder')
-  if (!isPaired(publisher)) return refused('not-paired')
+  if (type !== 'pair' && !isPaired(publisher)) return refused('not-paired')
   const payload = signablePayload({ body, date, publisher, seeder, seq, type })
   if (!sodium.crypto_sign_verify_detached(Buffer.from(sig, 'hex'), payload, Buffer.from(publisher, 'hex'))) {
     return refused('bad-signature')
@@ -177,6 +184,27 @@ function checkRequest(record, { isPaired, lastSeq, now = Date.now(), seederKey }
   if (!REQUEST_TYPES.includes(type)) return { reason: 'unknown-type', request, status: 'ignored' }
   if (bodyProblem(type, body)) return refused('invalid')
   return { request, status: 'ok' }
+}
+
+// --- Pairing codes -------------------------------------------------------------
+
+// A pairing code: the seeder's key and a one-time token, each as z-base-32 (like a
+// course's code), joined by a dash.
+function encodePairingCode(seederKey, token) {
+  return `${IdEncoding.normalize(seederKey)}-${IdEncoding.normalize(token)}`
+}
+
+// { seederKey, token } (hex) from a pasted or scanned pairing code, or null.
+function decodePairingCode(text) {
+  const parts = String(text ?? '').trim().toLowerCase().split('-')
+  if (parts.length !== 2) return null
+  const seederKey = codeToHex(parts[0])
+  const token = codeToHex(parts[1])
+  return seederKey && token ? { seederKey, token } : null
+}
+
+function pairRequest(options, token) {
+  return createRequest({ ...options, body: { token }, type: 'pair' })
 }
 
 // --- From the seeder ---------------------------------------------------------
@@ -265,8 +293,11 @@ module.exports = {
   createRequest,
   createResult,
   createStatus,
+  decodePairingCode,
   dropRequest,
+  encodePairingCode,
   keepRequest,
+  pairRequest,
   parseResult,
   parseStatus,
 }
