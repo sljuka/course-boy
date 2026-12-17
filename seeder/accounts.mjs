@@ -1,7 +1,9 @@
 // Accounts for the seeder's web page (SLJ-194): who may manage what a seeder
 // keeps. The first account is the admin, made on the page's first visit (or
 // with `cli.mjs add-user`); it adds and removes the others and resets their
-// passwords, and is the only admin, so it can't be removed.
+// passwords, and is the only admin, so it can't be removed. The admin can
+// make another account the admin instead (`makeAdmin`, SLJ-188): there's
+// always exactly one.
 //
 // <data>/accounts.json  { accounts: [{ name, admin, salt, hash, createdAt }] }
 // <data>/sessions.json  { sessions: { <sha256 of the token>: { name, expiresAt } } }
@@ -122,6 +124,21 @@ export function setPassword(dataDir, name, password) {
   Object.assign(account, hashPassword(checkedPassword(password)))
   writeAccounts(dataDir, accounts)
   endSessionsOf(dataDir, account.name)
+}
+
+// Makes another account the admin, in one write: it becomes the admin and the
+// old admin a normal account, signed out everywhere. Throws 'unknown' (no
+// such account) or 'already' (it's the admin already).
+export function makeAdmin(dataDir, name) {
+  const accounts = readAccounts(dataDir)
+  const account = findAccount(accounts, name)
+  if (!account) throw new AccountError('unknown', `There's no account named "${name}".`)
+  if (account.admin) throw new AccountError('already', `"${account.name}" is the admin already.`)
+  const previous = accounts.filter((other) => other.admin)
+  for (const other of accounts) other.admin = other === account
+  writeAccounts(dataDir, accounts)
+  for (const other of previous) endSessionsOf(dataDir, other.name)
+  return { name: account.name, previous: previous.map((other) => other.name) }
 }
 
 // Removes an account and ends its sessions. Never the admin.

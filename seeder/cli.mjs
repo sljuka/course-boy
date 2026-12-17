@@ -6,8 +6,10 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { createAccount, listAccounts, removeAccount, setPassword } from './accounts.mjs'
-import { addCode, codeFromInput, readKeptList, removeCode } from './kept-list.mjs'
+import { createAccount, listAccounts, makeAdmin, removeAccount, setPassword } from './accounts.mjs'
+import { adminAdd, adminRemove, adminUnpair, newPairingCode } from './admin.mjs'
+import { HERE, codeFromInput, readKeptList } from './kept-list.mjs'
+import { allowCode, readPairing } from './pairing.mjs'
 import { STATUS_FILE, isRunning, runSeeder, short } from './run.mjs'
 import { DEFAULT_MIN_FREE, parseSize } from './space.mjs'
 
@@ -19,10 +21,18 @@ const USAGE = `Usage: node seeder/cli.mjs <command> [--data <dir>]
   list             The codes on the list
   status           What the running seeder keeps now
 
+  pair             A one-time code to pair a teacher's Matko with this seeder
+                   (good for an hour; needs the seeder to have run once)
+  teachers         The paired teachers (their Publisher IDs)
+  unpair <id>      Forget a teacher; what only they asked for goes
+  removed          Codes removed while a teacher had asked for them
+  allow <code>     Let a removed code be added again
+
   accounts               The web page's accounts
   add-user <name>        Add one (the first is the admin); asks for its password
   reset-password <name>  A new password for one; it's signed out everywhere
   remove-user <name>     Remove one (never the admin)
+  make-admin <name>      Make another account the admin instead
 
 --data <dir>  Where the seeder keeps everything (default: $MATKO_SEED_DATA,
               or ~/.matko-seed). One running seeder per folder.
@@ -197,18 +207,60 @@ async function main(argv) {
     }
     case 'add': {
       const code = requireCode(input)
-      console.log(addCode(dataDir, code) ? `Added ${short(code)}.` : `${short(code)} is already on the list.`)
+      const { added, allowed } = adminAdd(dataDir, code)
+      if (allowed) console.log(`${short(code)} is allowed again.`)
+      console.log(added ? `Added ${short(code)}.` : `${short(code)} is already on the list.`)
       return 0
     }
     case 'remove': {
       const code = requireCode(input)
-      console.log(removeCode(dataDir, code) ? `Removed ${short(code)}.` : `${short(code)} wasn't on the list.`)
+      const { forTeachers, removed } = adminRemove(dataDir, code)
+      console.log(removed ? `Removed ${short(code)}.` : `${short(code)} wasn't on the list.`)
+      if (forTeachers.length > 0) {
+        console.log(`Teachers had asked for it (${forTeachers.map(short).join(', ')}): it's refused until \`allow ${short(code)}\`.`)
+      }
       return 0
     }
     case 'list': {
       const listed = readKeptList(dataDir)
-      for (const { addedAt, code } of listed) console.log(`${code}  added ${addedAt}`)
+      for (const { addedAt, askedBy, code } of listed) {
+        const by = askedBy.map((asker) => (asker === HERE ? 'here' : short(asker))).join(', ')
+        console.log(`${code}  added ${addedAt}  by ${by}`)
+      }
       if (listed.length === 0) console.log('The list is empty.')
+      return 0
+    }
+    case 'pair': {
+      const code = newPairingCode(dataDir)
+      if (!code) throw new Error('Run the seeder once first (node seeder/cli.mjs run): the code names its key.')
+      console.log(`In Matko: Settings → Sharing → My seeders → Add a seeder, and paste:\n\n${code}\n\nGood once, for an hour.`)
+      return 0
+    }
+    case 'teachers': {
+      const { teachers } = readPairing(dataDir)
+      const listed = readKeptList(dataDir)
+      for (const { pairedAt, publisher } of teachers) {
+        const count = listed.filter((entry) => entry.askedBy.includes(publisher)).length
+        console.log(`${publisher}  paired ${pairedAt}  ${count} kept`)
+      }
+      if (teachers.length === 0) console.log('No teachers paired yet: node seeder/cli.mjs pair')
+      return 0
+    }
+    case 'unpair': {
+      const publisher = String(input ?? '').trim().toLowerCase()
+      const { dropped, unpaired } = adminUnpair(dataDir, publisher)
+      console.log(unpaired ? `Unpaired ${short(publisher)}; ${dropped.length} code(s) only they asked for are gone.` : `${short(publisher)} wasn't paired.`)
+      return 0
+    }
+    case 'removed': {
+      const { removed } = readPairing(dataDir)
+      for (const { at, code } of removed) console.log(`${code}  removed ${at}`)
+      if (removed.length === 0) console.log('Nothing removed.')
+      return 0
+    }
+    case 'allow': {
+      const code = requireCode(input)
+      console.log(allowCode(dataDir, code) ? `${short(code)} can be added again.` : `${short(code)} wasn't removed.`)
       return 0
     }
     case 'status':
@@ -236,6 +288,12 @@ async function main(argv) {
       const name = requireName(input)
       removeAccount(dataDir, name)
       console.log(`Removed ${name}.`)
+      return 0
+    }
+    case 'make-admin': {
+      const name = requireName(input)
+      const { name: made, previous } = makeAdmin(dataDir, name)
+      console.log(`${made} is the admin now${previous.length ? `; ${previous.join(', ')} is a normal account, signed out everywhere` : ''}.`)
       return 0
     }
     default:

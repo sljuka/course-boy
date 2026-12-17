@@ -7,6 +7,10 @@
 // A kept channel or program also keeps everything it lists, including what's
 // added to it later (SLJ-194, wanted.mjs).
 //
+// It serves its own key, so teachers' apps paired with it find it, and
+// answers their requests (SLJ-188, requests.mjs): what a paired teacher
+// publishes is added to the list, asked for by them.
+//
 // Every few seconds it lines the worker up with the list (so `add` and
 // `remove` reach a running seeder), and writes `<data>/status.json` for
 // `status`. It logs what changes: a code kept or dropped, a new version kept,
@@ -18,7 +22,8 @@
 //
 // <data>/
 //   store/        the worker's Corestore (the courses' blocks)
-//   kept.json     the codes to keep (kept-list.mjs)
+//   kept.json     the codes to keep, and who asked for each (kept-list.mjs)
+//   pairing.json  paired teachers, pairing tokens, removed codes (pairing.mjs)
 //   status.json   what the running seeder keeps now
 //   seeder.pid    the running seeder, so two never share one store
 import fs from 'node:fs'
@@ -28,11 +33,13 @@ import protocol from '../packages/p2p/src/protocol.json' with { type: 'json' }
 import { startWorker } from '../packages/p2p/src/worker-client.mjs'
 import { readKeptList } from './kept-list.mjs'
 import { lookUp } from './look.mjs'
+import { handleFrame } from './requests.mjs'
 import { DEFAULT_MIN_FREE, diskOf, folderSize, spaceState } from './space.mjs'
 import { wantedCodes } from './wanted.mjs'
 import { startWebServer } from './web.mjs'
 
 const CMD = protocol.commands
+const EVENT = protocol.events
 const WORKER_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '../packages/p2p/src/main.cjs')
 export const STATUS_FILE = 'status.json'
 export const PID_FILE = 'seeder.pid'
@@ -111,11 +118,38 @@ export async function runSeeder({
       log(`worker stopped unexpectedly (${signal ?? `exit ${code}`}); stopping`)
       void stop(1)
     },
+    onEvent: (event, data) => {
+      if (event === EVENT.SEEDER_FRAME) void answer(data)
+    },
     onStderr: (text) => {
       for (const line of text.split('\n').filter(Boolean)) log(`worker: ${line}`)
     },
     workerPath: WORKER_PATH,
   })
+
+  // This seeder's key (hex), once it serves its topic: what pairing codes name.
+  let seederKey = null
+
+  // A frame from a teacher's app (SLJ-188): act on it and answer.
+  async function answer(data) {
+    if (!seederKey) return
+    let peer
+    let replies
+    try {
+      const parsed = JSON.parse(data)
+      peer = parsed.peer
+      replies = handleFrame(dataDir, { frame: parsed.frame, seederKey, state: () => ({ kept: keptNow, space }) })
+    } catch (error) {
+      log(`can't answer a teacher's app: ${error.message}`)
+      return
+    }
+    for (const reply of replies) {
+      if (reply.type === 'result' && reply.status === 'refused' && reply.reason !== 'replayed') {
+        log(`refused a request from a teacher's app: ${reply.reason}`)
+      }
+      await worker.request(CMD.SEEDER_SEND, { frame: reply, peer }).catch(() => {})
+    }
+  }
 
   // code -> what was last logged about it ("state version"), to log changes only.
   const active = new Map()
@@ -211,6 +245,7 @@ export async function runSeeder({
       kept,
       pid: process.pid,
       running: true,
+      seederKey,
       space,
       updatedAt: new Date().toISOString(),
       waiting: [...waiting],
@@ -256,6 +291,11 @@ export async function runSeeder({
     await stop(1)
     throw new Error(`The worker didn't start: ${error.message}`)
   }
+  try {
+    seederKey = (await worker.request(CMD.SEEDER_SERVE, {})).seederKey
+  } catch (error) {
+    log(`teachers' apps can't reach this seeder: ${error.message}`)
+  }
   log(`seeder running on ${dataDir} (${bootstrap ? 'local test network' : 'public network'})`)
   await loop()
 
@@ -265,6 +305,7 @@ export async function runSeeder({
         ...web,
         dataDir,
         lookup: (code) => lookUp(worker, code),
+        seederKey: () => seederKey,
         state: () => ({ kept: keptNow, recent, running: !stopping, space, waiting: [...waiting] }),
       })
       log(`web page on http://${web.host?.includes(':') ? `[${web.host}]` : (web.host ?? '127.0.0.1')}:${webServer.port}/${web.open ? ' (open: something in front of it checks who it is)' : ''}`)
