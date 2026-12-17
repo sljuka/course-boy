@@ -35,7 +35,7 @@ or program drops them, unless they're on the list on their own too.
 A teacher can pair their Matko with the seeder once; from then on every Publish of a
 course, program or channel also keeps it here, and their Matko shows "Kept online by"
 it. The admin makes a one-time pairing code (good for an hour) on the page's **Teachers**
-section, or here, and the teacher pastes it in Matko → Settings → Sharing → My seeders:
+section, or here, and the teacher pastes it in Matko → Settings → My seeders:
 
 ```sh
 node seeder/cli.mjs pair             # a pairing code (the seeder must have run once)

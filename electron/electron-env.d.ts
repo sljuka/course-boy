@@ -186,6 +186,17 @@ interface Window {
     ) => Promise<import('@matko/course/course-board').BoardSettings>
     setShown: (courseId: string, shown: boolean) => Promise<void>
   }
+  // "My seeders" (SLJ-188): electron/seeders.ts, through preload.ts.
+  seeders: {
+    add: (pairingCode: string, name: string) => Promise<{ key: string }>
+    keptOnlineBy: (
+      target: { courseId: string } | { programId: string },
+    ) => Promise<import('../src/lib/seeders').KeptOnlineBy[]>
+    list: () => Promise<import('../src/lib/seeders').SeederInfo[]>
+    onChanged: (callback: () => void) => () => void
+    remove: (key: string) => Promise<void>
+    rename: (key: string, name: string) => Promise<void>
+  }
   // Course activity (SLJ-168).
   activity: {
     get: (courseId: string) => Promise<import('@matko/course/course-activity').CourseActivity>

@@ -33,7 +33,9 @@ import {
   type SeederStatus,
 } from '@matko/p2p/seeder-replies.cjs'
 
-export type { SeederKind, SeederStatus }
+import type { KeptOnlineBy, SeederInfo } from '../src/lib/seeders'
+
+export type { KeptOnlineBy, SeederInfo, SeederKind, SeederStatus }
 
 // A signed request, as the worker made it (seeder-messages.cjs createRequest).
 export type SignedRequest = { body: Record<string, unknown>; seq: number; type: string; [key: string]: unknown }
@@ -66,31 +68,6 @@ export type SeedersState = {
   seeders: StoredSeeder[]
 }
 
-// What My seeders shows for one.
-export type SeederInfo = {
-  addedAt: string
-  key: string
-  keptCount: number
-  name: string
-  online: boolean
-  pairing: StoredSeeder['pairing']
-  refused: StoredSeeder['refused']
-  removedCount: number
-  statusAt: string | null
-  waiting: number
-}
-
-// What a course's (or program's) page shows: its seeders and how each has it.
-export type KeptOnlineBy = {
-  name: string
-  online: boolean
-  // 'kept' (has `version`), 'fetching', 'error', 'removed' by the seeder's
-  // admin, 'refused', or 'waiting' (asked, not answered yet).
-  state: 'kept' | 'fetching' | 'error' | 'removed' | 'refused' | 'waiting'
-  statusAt: string | null
-  version: string | null
-}
-
 export type SeedersDeps = {
   store: { read(): SeedersState; write(state: SeedersState): void }
   worker: {
@@ -116,12 +93,14 @@ const defaultSetTimer = (run: () => void, ms: number) => {
   return { cancel: () => clearTimeout(timer) }
 }
 
+// Its message starts with the code in capitals ("LOCKED: …"): Electron's IPC
+// passes on only an error's message (src/lib/seeders.ts reads it back).
 export class SeederError extends Error {
   constructor(
     readonly code: 'invalid-code' | 'already-added' | 'locked',
     message: string,
   ) {
-    super(message)
+    super(`${code.toUpperCase().replace('-', '_')}: ${message}`)
   }
 }
 

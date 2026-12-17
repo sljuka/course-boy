@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { PeersCount } from "@/components/peers-count";
+import { KeptOnlineBy } from "@/components/seeders/kept-online-by";
 import { ShareCodeFields } from "@/components/share-code-fields";
 import { CardDescription } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -60,6 +61,7 @@ export function CourseCode({ courseId }: { courseId: string }) {
               : t("courseSharing.statusSharing")}
         </CardDescription>
       </div>
+      <KeptOnlineBy target={{ courseId }} />
     </div>
   );
 }

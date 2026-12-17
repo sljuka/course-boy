@@ -2340,5 +2340,45 @@
       "title": "UI kit",
       "back": "Back"
     }
+  },
+  "seeders": {
+    "title": "My seeders",
+    "description": "Computers you run that keep what you publish online while this computer is off: a Raspberry Pi, a home server, an Umbrel. Pair one once; every Publish then keeps the course on it too.",
+    "add": "Add a seeder",
+    "addDescription": "On the seeder's page, open Teachers and choose “Pair a teacher’s Matko” (or run node seeder/cli.mjs pair on it), then paste the code here. It's good once, for an hour.",
+    "codeLabel": "Pairing code",
+    "nameLabel": "Name",
+    "namePlaceholder": "Home server",
+    "addButton": "Add",
+    "cancel": "Cancel",
+    "empty": "No seeders yet.",
+    "online": "Online",
+    "offline": "Offline",
+    "pairing": "Pairing…",
+    "pairingFailed": "Couldn't pair: the code was wrong, already used, or older than an hour. Make a new one on the seeder.",
+    "kept": "Kept in full: {{count}}",
+    "waiting": "Waiting to send: {{count}}",
+    "removedByAdmin": "Removed by its admin: {{count}}",
+    "refused": "Refused: {{count}}",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}}?",
+    "removeDescription": "It stops keeping what only you asked it to keep, now or the next time it's online.",
+    "errors": {
+      "INVALID_CODE": "That isn't a seeder's pairing code. Copy all of it, the dash included.",
+      "ALREADY_ADDED": "This seeder is already in My seeders.",
+      "LOCKED": "Unlock your publishing identity first: adding a seeder is signed with it.",
+      "failed": "Couldn't add the seeder: {{message}}"
+    },
+    "keptOnlineBy": "Kept online by:",
+    "state": {
+      "kept": "{{name}} has {{version}}",
+      "keptNoVersion": "{{name}} has it",
+      "fetching": "{{name}} is fetching it",
+      "error": "{{name}} can't fetch it",
+      "removed": "{{name}}: removed by its admin",
+      "refused": "{{name}} refused it",
+      "waiting": "{{name}}: not sent yet",
+      "offline": "{{state}} (offline)"
+    }
   }
 }

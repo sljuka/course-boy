@@ -233,7 +233,7 @@ async function main(argv) {
     case 'pair': {
       const code = newPairingCode(dataDir)
       if (!code) throw new Error('Run the seeder once first (node seeder/cli.mjs run): the code names its key.')
-      console.log(`In Matko: Settings → Sharing → My seeders → Add a seeder, and paste:\n\n${code}\n\nGood once, for an hour.`)
+      console.log(`In Matko: Settings → My seeders → Add a seeder, and paste:\n\n${code}\n\nGood once, for an hour.`)
       return 0
     }
     case 'teachers': {

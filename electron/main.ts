@@ -804,6 +804,7 @@ function openProfileServices(dataDir: string) {
   // "My seeders" (SLJ-188): what's published goes to the teacher's own
   // seeders too, kept in the profile's seeders.json.
   const seedersStore = new Store<SeedersState>({ cwd: dataDir, defaults: { leaving: [], seeders: [] }, name: 'seeders' })
+  let seedersChangedTimer: ReturnType<typeof setTimeout> | undefined
   seeders = createSeeders({
     published: () => {
       const ownChannelId = programSharingStore.get('ownChannelId')
@@ -815,6 +816,13 @@ function openProfileServices(dataDir: string) {
           entry.code ? [{ code: entry.code, kind: programId === ownChannelId ? ('channel' as const) : ('program' as const) }] : [],
         ),
       ]
+    },
+    // The window reads My seeders and "Kept online by" again; a burst of
+    // changes (a status, several results) is one notice.
+    onChange: () => {
+      if (closed) return
+      clearTimeout(seedersChangedTimer)
+      seedersChangedTimer = setTimeout(() => win?.webContents.send('seeders:changed'), 200)
     },
     store: { read: () => seedersStore.store, write: (state) => (seedersStore.store = state) },
     worker: {
@@ -1350,6 +1358,34 @@ ipcMain.handle('programs:remove', async (_event, programId: unknown) => {
   await profile.programSharing.forget(programId)
   profile.courseProgress.forgetProgram(programId)
   return removeProgram(programId)
+})
+
+// "My seeders" (SLJ-188, electron/seeders.ts): the teacher's own seeders.
+// Adding one signs its pairing, so the identity must be unlocked (main says
+// LOCKED: otherwise, src/lib/seeders.ts).
+ipcMain.handle('seeders:list', () => profile.seeders.list())
+ipcMain.handle('seeders:add', async (_event, pairingCode: unknown, name: unknown) => {
+  if (typeof pairingCode !== 'string' || typeof name !== 'string') throw new Error('Invalid seeder')
+  return profile.seeders.add(pairingCode, name)
+})
+ipcMain.handle('seeders:remove', async (_event, key: unknown) => {
+  if (typeof key !== 'string') throw new Error('Invalid seeder')
+  await profile.seeders.remove(key)
+})
+ipcMain.handle('seeders:rename', (_event, key: unknown, name: unknown) => {
+  if (typeof key !== 'string' || typeof name !== 'string') throw new Error('Invalid seeder')
+  profile.seeders.rename(key, name)
+})
+// How the teacher's seeders have one of their courses or programs.
+ipcMain.handle('seeders:kept-online-by', (_event, target: unknown) => {
+  const { courseId, programId } = (target ?? {}) as { courseId?: unknown; programId?: unknown }
+  const code =
+    typeof courseId === 'string'
+      ? profile.courseSharingStore.get('published')[courseId]?.code
+      : typeof programId === 'string'
+        ? profile.programSharingStore.get('published')[programId]?.code
+        : null
+  return code ? profile.seeders.keptOnlineBy(code) : []
 })
 
 // Phase 2: Publish puts the program online (signed, so the identity must be
