@@ -80,6 +80,8 @@ export type SeedersDeps = {
   // Everything this teacher has published, to keep on a newly paired seeder.
   published(): Array<{ code: string; kind: SeederKind }>
   onChange?(): void
+  // How often an online seeder is asked for its status (STATUS_EVERY_MS).
+  statusEveryMs?: number
   now?: () => Date
   setTimer?: (run: () => void, ms: number) => { cancel(): void }
 }
@@ -107,6 +109,7 @@ export class SeederError extends Error {
 export function createSeeders(deps: SeedersDeps) {
   const now = deps.now ?? (() => new Date())
   const setTimer = deps.setTimer ?? defaultSetTimer
+  const statusEveryMs = deps.statusEveryMs ?? STATUS_EVERY_MS
   const online = new Set<string>()
   const statusTimers = new Map<string, { cancel(): void }>()
   let stopped = false
@@ -172,7 +175,7 @@ export function createSeeders(deps: SeedersDeps) {
       const request = await sign(key, { body: {}, type: 'status' }).catch(() => null)
       if (request) await deps.worker.send(key, request)
     }
-    statusTimers.set(key, setTimer(() => void askStatus(key), STATUS_EVERY_MS))
+    statusTimers.set(key, setTimer(() => void askStatus(key), statusEveryMs))
   }
 
   function keepAllPublishedOn(key: string) {
@@ -184,6 +187,7 @@ export function createSeeders(deps: SeedersDeps) {
 
   function onResult(key: string, result: SeederResult) {
     let paired = false
+    let accepted = false
     update((state) => {
       const leaving = state.leaving.find((entry) => entry.key === key)
       if (leaving) {
@@ -199,6 +203,9 @@ export function createSeeders(deps: SeedersDeps) {
         seeder.pairing = result.status === 'ok' ? 'paired' : 'failed'
         paired = seeder.pairing === 'paired'
       }
+      // A new code accepted: its state (fetching, then kept) is worth asking
+      // for now, not at the next minute.
+      accepted = request?.type === 'keep' && result.status === 'ok'
       if (result.status === 'refused' && result.reason !== 'replayed') {
         const code = typeof request?.body?.code === 'string' ? request.body.code : null
         seeder.refused = [...seeder.refused, { at: now().toISOString(), code, reason: result.reason ?? 'refused' }].slice(-MAX_REFUSED)
@@ -207,6 +214,8 @@ export function createSeeders(deps: SeedersDeps) {
     if (read().leaving.every((entry) => entry.key !== key) && !find(read(), key)) void deps.worker.disconnect(key)
     if (paired) {
       keepAllPublishedOn(key)
+      void askStatus(key)
+    } else if (accepted) {
       void askStatus(key)
     }
   }
@@ -369,9 +378,13 @@ export function createSeeders(deps: SeedersDeps) {
         .flatMap((seeder): KeptOnlineBy[] => {
           const base = { name: seeder.name, online: online.has(seeder.key), statusAt: seeder.statusAt, version: null }
           if (seeder.status?.removed.some((entry) => entry.code === hex)) return [{ ...base, state: 'removed' }]
+          // A refusal newer than the last status wins: that status is from
+          // before (its admin removed it since).
+          const refusedAt = [...seeder.refused].reverse().find((entry) => entry.code === hex)?.at ?? null
+          if (refusedAt && (!seeder.statusAt || refusedAt >= seeder.statusAt)) return [{ ...base, state: 'refused' }]
           const item = seeder.status?.items.find((entry) => entry.code === hex)
           if (item) return [{ ...base, state: item.state, version: item.version }]
-          if (seeder.refused.some((entry) => entry.code === hex)) return [{ ...base, state: 'refused' }]
+          if (refusedAt) return [{ ...base, state: 'refused' }]
           const asked =
             seeder.queue.some((request) => request.body?.code === hex) ||
             seeder.unsigned.some((request) => request.body?.code === hex)

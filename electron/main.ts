@@ -824,6 +824,9 @@ function openProfileServices(dataDir: string) {
       clearTimeout(seedersChangedTimer)
       seedersChangedTimer = setTimeout(() => win?.webContents.send('seeders:changed'), 200)
     },
+    // Test-only: ask seeders for their status more often than every minute
+    // (e2e/sharing-my-seeders.e2e.mjs). Unset in the app.
+    statusEveryMs: Number(process.env.MATKO_SEEDER_STATUS_MS) || undefined,
     store: { read: () => seedersStore.store, write: (state) => (seedersStore.store = state) },
     worker: {
       connect: whileOpen(seederConnect),
