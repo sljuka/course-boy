@@ -33,8 +33,8 @@ describe('the seeder list (seeder/kept-list.mjs)', () => {
     expect(addCode(dataDir, code)).toBe(false)
     expect(addCode(dataDir, other, new Date('2026-11-10T11:00:00Z'))).toBe(true)
     expect(readKeptList(dataDir)).toEqual([
-      { addedAt: '2026-11-10T10:00:00.000Z', code },
-      { addedAt: '2026-11-10T11:00:00.000Z', code: other },
+      { addedAt: '2026-11-10T10:00:00.000Z', askedBy: ['here'], code },
+      { addedAt: '2026-11-10T11:00:00.000Z', askedBy: ['here'], code: other },
     ])
     expect(removeCode(dataDir, code)).toBe(true)
     expect(removeCode(dataDir, code)).toBe(false)
@@ -48,5 +48,27 @@ describe('the seeder list (seeder/kept-list.mjs)', () => {
     fs.writeFileSync(path.join(dataDir, 'kept.json'), '{ not json')
     expect(() => readKeptList(dataDir)).toThrow()
     expect(() => addCode(dataDir, code)).toThrow()
+  })
+})
+
+// SLJ-188: who asked for each code.
+describe('who asked for a code (seeder/kept-list.mjs)', () => {
+  it('counts a list from before as added here, and keeps a code while anyone asks for it', async () => {
+    const { HERE, addCode, dropAllAsks, dropAsk, readKeptList } = await import('./kept-list.mjs')
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-kept-asked-'))
+    try {
+      const code = 'ybndrfg8ejkmcpqxot1uwisza345h769ybndrfg8ejkmcpqxot1u'
+      fs.writeFileSync(path.join(dir, 'kept.json'), JSON.stringify({ codes: [{ addedAt: '2026-11-10T10:00:00.000Z', code }] }))
+      expect(readKeptList(dir)[0].askedBy).toEqual([HERE])
+      const ana = 'a'.repeat(64)
+      expect(addCode(dir, code, new Date(), ana)).toBe(true)
+      expect(addCode(dir, code, new Date(), ana)).toBe(false)
+      expect(dropAsk(dir, code, HERE)).toEqual({ removed: false })
+      expect(readKeptList(dir)[0].askedBy).toEqual([ana])
+      expect(dropAllAsks(dir, ana)).toEqual([code])
+      expect(readKeptList(dir)).toEqual([])
+    } finally {
+      fs.rmSync(dir, { force: true, recursive: true })
+    }
   })
 })

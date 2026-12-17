@@ -210,10 +210,12 @@ function pairRequest(options, token) {
 // --- From the seeder ---------------------------------------------------------
 
 // Why the seeder didn't do what was asked: the admin removed that code and
-// doesn't allow it, the disk is too full, the code couldn't be looked up, or
-// the request itself was refused (checkRequest's reasons).
+// doesn't allow it, the disk is too full, the code couldn't be looked up, a
+// pairing code was wrong, used or too old, or the request itself was refused
+// (checkRequest's reasons).
 const RESULT_REASONS = [
   'not-allowed',
+  'bad-token',
   'no-space',
   'not-found',
   'invalid',

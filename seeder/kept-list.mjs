@@ -1,6 +1,12 @@
 // The seeder's list of codes to keep (SLJ-144): `<data>/kept.json`, edited by
 // `add` and `remove` and read by `run`, which keeps every code on it and
 // notices when it changes. Written atomically: a temp file, then a rename.
+//
+// Each code records who asked for it (SLJ-188), `askedBy`: "here" (added on
+// this seeder, by its page or command line) and the Publisher IDs (hex) of
+// paired teachers whose Publish added it. A code stays while anyone still
+// asks for it. Lists from before have no `askedBy`: their codes count as
+// added here.
 import fs from 'node:fs'
 import path from 'node:path'
 import IdEncoding from 'hypercore-id-encoding'
@@ -36,8 +42,16 @@ export function readKeptList(dataDir) {
   }
   const parsed = JSON.parse(text)
   if (!Array.isArray(parsed?.codes)) throw new Error(`${file} has no "codes" list`)
-  return parsed.codes.filter((entry) => typeof entry?.code === 'string' && codeFromInput(entry.code))
+  return parsed.codes
+    .filter((entry) => typeof entry?.code === 'string' && codeFromInput(entry.code))
+    .map((entry) => ({
+      ...entry,
+      askedBy: Array.isArray(entry.askedBy) && entry.askedBy.length > 0 ? entry.askedBy : [HERE],
+    }))
 }
+
+// Who added a code on the seeder itself, in `askedBy`.
+export const HERE = 'here'
 
 function writeKeptList(dataDir, codes) {
   fs.mkdirSync(dataDir, { recursive: true })
@@ -47,15 +61,45 @@ function writeKeptList(dataDir, codes) {
   fs.renameSync(temp, file)
 }
 
-// Adds a code; false if it was already on the list.
-export function addCode(dataDir, code, now = new Date()) {
+// Adds a code, asked for by `by` (HERE, or a teacher's Publisher ID); false if
+// `by` had already asked for it.
+export function addCode(dataDir, code, now = new Date(), by = HERE) {
   const codes = readKeptList(dataDir)
-  if (codes.some((entry) => entry.code === code)) return false
-  writeKeptList(dataDir, [...codes, { addedAt: now.toISOString(), code }])
+  const found = codes.find((entry) => entry.code === code)
+  if (found?.askedBy.includes(by)) return false
+  if (found) found.askedBy = [...found.askedBy, by]
+  writeKeptList(dataDir, found ? codes : [...codes, { addedAt: now.toISOString(), askedBy: [by], code }])
   return true
 }
 
-// Removes a code; false if it wasn't on the list.
+// `by` no longer asks for a code: it goes when nobody else asks for it.
+// { removed } is true when the code left the list.
+export function dropAsk(dataDir, code, by) {
+  const codes = readKeptList(dataDir)
+  const found = codes.find((entry) => entry.code === code)
+  if (!found || !found.askedBy.includes(by)) return { removed: false }
+  found.askedBy = found.askedBy.filter((asker) => asker !== by)
+  writeKeptList(dataDir, found.askedBy.length === 0 ? codes.filter((entry) => entry !== found) : codes)
+  return { removed: found.askedBy.length === 0 }
+}
+
+// `by` no longer asks for anything (a teacher unpaired): the codes only they
+// asked for go. Returns those codes.
+export function dropAllAsks(dataDir, by) {
+  const codes = readKeptList(dataDir)
+  const gone = []
+  const left = codes.flatMap((entry) => {
+    if (!entry.askedBy.includes(by)) return [entry]
+    const askedBy = entry.askedBy.filter((asker) => asker !== by)
+    if (askedBy.length > 0) return [{ ...entry, askedBy }]
+    gone.push(entry.code)
+    return []
+  })
+  if (gone.length > 0 || left.some((entry, index) => entry !== codes[index])) writeKeptList(dataDir, left)
+  return gone
+}
+
+// Removes a code whoever asked for it (the admin); false if it wasn't on the list.
 export function removeCode(dataDir, code) {
   const codes = readKeptList(dataDir)
   const left = codes.filter((entry) => entry.code !== code)
