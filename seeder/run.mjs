@@ -129,10 +129,16 @@ export async function runSeeder({
 
   // This seeder's key (hex), once it serves its topic: what pairing codes name.
   let seederKey = null
+  // Settles with that key (null if serving failed). An app can connect while
+  // the topic is still being announced: its frames wait for this rather than
+  // being dropped.
+  let resolveServing
+  const serving = new Promise((resolve) => (resolveServing = resolve))
 
-  // A frame from a teacher's app (SLJ-188): act on it and answer.
+  // A frame from a teacher's app (SLJ-188): act on it and answer. One that
+  // can't be answered gets no reply; the app sends it again later.
   async function answer(data) {
-    if (!seederKey) return
+    if (!(await serving)) return
     let peer
     let replies
     try {
@@ -265,6 +271,7 @@ export async function runSeeder({
   async function stop(exitCode = 0) {
     if (stopping) return done
     stopping = true
+    resolveServing(null)
     clearTimeout(timer)
     await webServer?.close().catch(() => {})
     await worker.stop().catch(() => {})
@@ -296,6 +303,7 @@ export async function runSeeder({
   } catch (error) {
     log(`teachers' apps can't reach this seeder: ${error.message}`)
   }
+  resolveServing(seederKey)
   log(`seeder running on ${dataDir} (${bootstrap ? 'local test network' : 'public network'})`)
   await loop()
 

@@ -21,19 +21,29 @@ let folders = 0
 const code = () => IdEncoding.normalize(crypto.randomBytes(32))
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
-function setup({ published = [], signDelay = false } = {}) {
-  const dataDir = path.join(root, `seeder-${folders++}`)
-  fs.mkdirSync(dataDir)
-  const seederKey = crypto.randomBytes(32).toString('hex')
-  const teacher = crypto.keyPair()
+function setup({ dataDir: sharedDir, published = [], signDelay = false } = {}) {
+  // Another computer of the same teacher: the same seeder and identity.
+  const dataDir = sharedDir?.dataDir ?? path.join(root, `seeder-${folders++}`)
+  if (!sharedDir) fs.mkdirSync(dataDir)
+  const seederKey = sharedDir?.seederKey ?? crypto.randomBytes(32).toString('hex')
+  const teacher = sharedDir?.teacher ?? crypto.keyPair()
   let state = { leaving: [], seeders: [] }
   let locked = false
   let seederOnline = true
+  // 'answer': the seeder answers; 'drop': it takes nothing and says nothing
+  // (still starting); 'lose': it acts, but the answer never arrives.
+  let replies = 'answer'
+  let clock = Date.now()
+  const timers = []
   const sent = []
 
   const seeders = createSeeders({
+    now: () => new Date(clock),
     published: () => published,
-    setTimer: () => ({ cancel() {} }),
+    setTimer: (run) => {
+      timers.push(run)
+      return { cancel() {} }
+    },
     store: { read: () => state, write: (next) => (state = next) },
     worker: {
       async connect() {},
@@ -41,8 +51,11 @@ function setup({ published = [], signDelay = false } = {}) {
       async send(key, frame) {
         if (!seederOnline || key !== seederKey) return false
         sent.push(frame)
+        if (replies === 'drop') return true
         // The seeder answers at once.
-        for (const reply of handleFrame(dataDir, { frame, seederKey })) seeders.onFrame(key, reply)
+        const answers = handleFrame(dataDir, { frame, now: clock, seederKey })
+        if (replies === 'lose') return true
+        for (const reply of answers) seeders.onFrame(key, reply)
         return true
       },
       async sign({ body, date, seederKey: key, seq, type }) {
@@ -57,6 +70,14 @@ function setup({ published = [], signDelay = false } = {}) {
     messages.encodePairingCode(Buffer.from(seederKey, 'hex'), Buffer.from(newPairingToken(dataDir), 'hex'))
   return {
     dataDir,
+    // Time passes and the status timers run.
+    later: async (ms) => {
+      clock += ms
+      for (const run of timers.splice(0)) run()
+      for (let i = 0; i < 10; i++) await settle()
+    },
+    replies: (value) => (replies = value),
+    sameSeeder: { dataDir, seederKey, teacher },
     goOffline: () => (seederOnline = false),
     goOnline: async () => {
       seederOnline = true
@@ -175,19 +196,161 @@ describe('my seeders', () => {
     expect(t.seeders.list()[0].keptCount).toBe(1)
   })
 
-  it('learns that the admin removed a course, and that keeping it again is refused', async () => {
+  it('learns that the admin removed a course; asking again is refused, and said once', async () => {
     const t = setup()
     await t.seeders.onOnline(t.seederKey, true)
     await t.seeders.add(t.pairingCode(), 'Home server')
     const course = code()
     await t.seeders.keepEverywhere(course, 'course')
-    // The status asked after it was accepted, answered before the admin acts.
     for (let i = 0; i < 5; i++) await settle()
     adminRemove(t.dataDir, course)
+
+    await t.later(60_000)
+    expect(t.seeders.keptOnlineBy(course)).toEqual([expect.objectContaining({ state: 'removed' })])
+    // Every start reshares it: refused each time, listed once.
+    for (let i = 0; i < 3; i++) {
+      await t.seeders.keepEverywhere(course, 'course')
+      for (let j = 0; j < 5; j++) await settle()
+    }
+    expect(t.state().seeders[0].refused).toEqual([expect.objectContaining({ code: IdEncoding.decode(course).toString('hex'), reason: 'not-allowed' })])
+  })
+
+  it('shows a keep the admin refuses, when its status had not said so yet', async () => {
+    const t = setup()
+    await t.seeders.onOnline(t.seederKey, true)
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    const course = code()
+    await t.seeders.keepEverywhere(course, 'course')
+    for (let i = 0; i < 5; i++) await settle()
+    adminRemove(t.dataDir, course)
+    // A status from before it was kept.
+    t.state().seeders[0].status = null
 
     await t.seeders.keepEverywhere(course, 'course')
     expect(t.state().seeders[0].refused).toEqual([expect.objectContaining({ reason: 'not-allowed' })])
     expect(t.seeders.keptOnlineBy(course)).toEqual([expect.objectContaining({ state: 'refused' })])
+  })
+
+  it('asks a seeder to keep each code once, however often it is reshared', async () => {
+    const t = setup()
+    await t.seeders.onOnline(t.seederKey, true)
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    for (let i = 0; i < 5; i++) await settle()
+    const course = code()
+    t.goOffline()
+    await t.seeders.onOnline(t.seederKey, false)
+    // Every start reshares what's published; a month of starts, offline.
+    for (let i = 0; i < 5; i++) await t.seeders.keepEverywhere(course, 'course')
+    t.lock(true)
+    for (let i = 0; i < 5; i++) await t.seeders.keepEverywhere(course, 'course')
+    expect(t.state().seeders[0].queue.filter((request) => request.type === 'keep')).toHaveLength(1)
+    expect(t.state().seeders[0].unsigned).toEqual([])
+
+    t.lock(false)
+    await t.goOnline()
+    for (let i = 0; i < 10; i++) await settle()
+    const keeps = t.sent.filter((frame) => frame.type === 'keep')
+    // Its status lists it now: resharing again asks for nothing.
+    await t.seeders.keepEverywhere(course, 'course')
+    expect(t.sent.filter((frame) => frame.type === 'keep')).toEqual(keeps)
+    expect(keeps).toHaveLength(1)
+  })
+
+  it('pairs again with a seeder that never heard it was removed', async () => {
+    const t = setup()
+    await t.seeders.onOnline(t.seederKey, true)
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    for (let i = 0; i < 3; i++) await t.seeders.keepEverywhere(code(), 'course')
+    // Removed while it's offline, and its "unpair" is lost with this profile.
+    t.goOffline()
+    await t.seeders.onOnline(t.seederKey, false)
+    await t.seeders.remove(t.seederKey)
+    t.state().leaving = []
+
+    await t.goOnline()
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    for (let i = 0; i < 5; i++) await settle()
+    expect(t.seeders.list()).toMatchObject([{ pairing: 'paired', refused: [] }])
+  })
+
+  it('pairs from another computer with the same identity', async () => {
+    const first = setup()
+    await first.seeders.onOnline(first.seederKey, true)
+    await first.seeders.add(first.pairingCode(), 'Home server')
+    for (let i = 0; i < 3; i++) await first.seeders.keepEverywhere(code(), 'course')
+
+    const second = setup({ dataDir: first.sameSeeder })
+    await second.seeders.onOnline(second.seederKey, true)
+    await second.later(1000)
+    await second.seeders.add(second.pairingCode(), 'Home server')
+    expect(second.seeders.list()).toMatchObject([{ pairing: 'paired' }])
+  })
+
+  it('counts a pairing as done when the seeder took it but its answer was lost', async () => {
+    const course = code()
+    const t = setup({ published: [{ code: course, kind: 'course' }] })
+    await t.seeders.onOnline(t.seederKey, true)
+    t.replies('lose')
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    expect(t.seeders.list()[0].pairing).toBe('pending')
+
+    // The connection drops before the answer; on the next one it's sent again.
+    t.replies('answer')
+    await t.seeders.onOnline(t.seederKey, false)
+    await t.goOnline()
+    for (let i = 0; i < 5; i++) await settle()
+    expect(t.seeders.list()).toMatchObject([{ pairing: 'paired', refused: [] }])
+    expect(readKeptList(t.dataDir).map((entry) => entry.code)).toEqual([course])
+  })
+
+  it('sends again a request the seeder dropped without answering, on the same connection', async () => {
+    const t = setup()
+    await t.seeders.onOnline(t.seederKey, true)
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    for (let i = 0; i < 5; i++) await settle()
+    t.replies('drop')
+    const course = code()
+    await t.seeders.keepEverywhere(course, 'course')
+    expect(readKeptList(t.dataDir)).toEqual([])
+
+    t.replies('answer')
+    await t.later(1000) // not yet a status round
+    expect(readKeptList(t.dataDir)).toEqual([])
+    await t.later(60_000)
+    expect(readKeptList(t.dataDir).map((entry) => entry.code)).toEqual([course])
+    expect(t.seeders.list()[0].waiting).toBe(0)
+  })
+
+  it('removes a seeder while the identity is locked: the "unpair" waits to be signed', async () => {
+    const course = code()
+    const t = setup()
+    await t.seeders.onOnline(t.seederKey, true)
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    await t.seeders.keepEverywhere(course, 'course')
+    t.lock(true)
+    await t.seeders.remove(t.seederKey)
+    expect(t.seeders.list()).toEqual([])
+    expect(t.state().leaving).toMatchObject([{ queue: [], unsigned: [{ type: 'unpair' }] }])
+    expect(readKeptList(t.dataDir).map((entry) => entry.code)).toEqual([course])
+
+    t.lock(false)
+    await t.seeders.signWaiting()
+    expect(t.state().leaving).toEqual([])
+    expect(readKeptList(t.dataDir)).toEqual([])
+  })
+
+  it('removes a seeder still pairing: it may have taken the pairing already', async () => {
+    const t = setup()
+    await t.seeders.onOnline(t.seederKey, true)
+    t.replies('lose')
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    t.replies('answer')
+    await t.seeders.remove(t.seederKey)
+    // The pairing is still on its way, unanswered: a status round later the
+    // "unpair" goes.
+    await t.later(60_000)
+    expect(t.state().leaving).toEqual([])
+    expect(t.sent.at(-1)).toMatchObject({ type: 'unpair' })
   })
 
   it('removes a seeder: it drops what only this teacher asked for, also once back online', async () => {

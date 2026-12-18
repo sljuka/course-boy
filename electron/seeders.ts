@@ -16,8 +16,21 @@
 //   of the teacher's and how it's doing, and what its admin removed. That's
 //   what My seeders and a course's "Kept online by" show.
 // - **Removing one** sends "unpair": the seeder drops what only this teacher
-//   asked for and forgets them. If it's offline, the request waits (in
-//   `leaving`) and the seeder is gone from the list at once.
+//   asked for and forgets them. If it's offline, or the identity is locked,
+//   the request waits (in `leaving`, unsigned until it's unlocked) and the
+//   seeder is gone from the list at once.
+// - **One request at a time** is on its way to a seeder: the next goes when
+//   it's answered. One with no answer for a status round (STATUS_EVERY_MS) is
+//   sent again: the seeder may have dropped it (still starting, or a file it
+//   couldn't read), or its answer was lost. Since nothing after it went, a
+//   "replayed" refusal then means the seeder took it the first time. (Sending
+//   several at once, a later one taken would make a dropped earlier one look
+//   replayed, and it would be lost.)
+// - **Request numbers** only go up per teacher and seeder, and the seeder
+//   refuses one not above the last it took. A pairing starts them at the time
+//   in milliseconds, so pairing again (after a removal it never heard of, or
+//   from another computer with the same identity) starts above anything it
+//   has seen.
 //
 // The worker carries the frames (packages/p2p/src/seeder-link.cjs) and signs;
 // this file decides what to send, and keeps the state in the profile's
@@ -62,10 +75,19 @@ export type StoredSeeder = {
 }
 
 export type SeedersState = {
-  // Seeders the teacher removed while they were offline: their "unpair"
-  // waits here.
-  leaving: Array<{ key: string; queue: SignedRequest[] }>
+  // Seeders the teacher removed while they were offline (or the identity was
+  // locked): their "unpair" waits here. `seq` and `unsigned` are optional:
+  // entries written before they existed have neither.
+  leaving: LeavingSeeder[]
   seeders: StoredSeeder[]
+}
+
+export type LeavingSeeder = {
+  key: string
+  queue: SignedRequest[]
+  // The last request number used with this seeder.
+  seq?: number
+  unsigned?: UnsignedRequest[]
 }
 
 export type SeedersDeps = {
@@ -117,10 +139,11 @@ export function createSeeders(deps: SeedersDeps) {
   // refuses a number not above the last it accepted, so a request that
   // overtook another would make that one look replayed.
   const lanes = new Map<string, Promise<unknown>>()
-  // The highest number sent on a seeder's current connection: what's above it
-  // still has to go. Forgotten when the connection opens or closes, so
-  // everything unanswered is sent again.
-  const sentUpTo = new Map<string, number>()
+  // The request on its way to each seeder, and when it went (ms), on the
+  // current connection: forgotten when it's answered, when the connection
+  // opens or closes, and after a status round without an answer, so it's
+  // sent again.
+  const inFlight = new Map<string, { at: number; seq: number }>()
   let stopped = false
 
   const read = () => deps.store.read()
@@ -131,6 +154,9 @@ export function createSeeders(deps: SeedersDeps) {
     deps.onChange?.()
   }
   const find = (state: SeedersState, key: string) => state.seeders.find((seeder) => seeder.key === key)
+  const findLeaving = (state: SeedersState, key: string) => state.leaving.find((entry) => entry.key === key)
+  // What's signed and waiting for one seeder, in the list or leaving it.
+  const queueOf = (state: SeedersState, key: string) => find(state, key)?.queue ?? findLeaving(state, key)?.queue ?? []
 
   function inLane<T>(key: string, task: () => Promise<T>): Promise<T> {
     const run = (lanes.get(key) ?? Promise.resolve()).then(task, task)
@@ -144,8 +170,9 @@ export function createSeeders(deps: SeedersDeps) {
   // Signs a request for `key` with its next number. Throws SeederError
   // 'locked' while the identity is locked. Only inside the seeder's lane.
   async function sign(key: string, request: UnsignedRequest): Promise<SignedRequest> {
-    const seeder = find(read(), key)
-    const seq = (seeder?.seq ?? read().leaving.find((entry) => entry.key === key)?.queue.at(-1)?.seq ?? 0) + 1
+    const state = read()
+    const leaving = findLeaving(state, key)
+    const seq = (find(state, key)?.seq ?? leaving?.seq ?? leaving?.queue.at(-1)?.seq ?? 0) + 1
     let signed: SignedRequest
     try {
       signed = await deps.worker.sign({ ...request, date: now().getTime(), seederKey: key, seq })
@@ -153,16 +180,32 @@ export function createSeeders(deps: SeedersDeps) {
       throw new SeederError('locked', (error as Error).message)
     }
     update((state) => {
-      const stored = find(state, key)
-      if (stored) stored.seq = Math.max(stored.seq, seq)
+      const stored = find(state, key) ?? findLeaving(state, key)
+      if (stored) stored.seq = Math.max(stored.seq ?? 0, seq)
     })
     return signed
   }
 
+  // Whether the seeder already has, or will get, a "keep" for this code: one
+  // waiting, or the code in its last status (kept or fetching). Every start
+  // reshares what's published, so without this each start would queue the
+  // same keeps again. One its admin removed is asked for again: the admin may
+  // have allowed it since, and if not, the refusal says so.
+  function alreadyAsked(seeder: StoredSeeder | undefined, code: unknown) {
+    if (!seeder) return false
+    const sameKeep = (request: UnsignedRequest) => request.type === 'keep' && request.body?.code === code
+    return (
+      seeder.queue.some(sameKeep) ||
+      seeder.unsigned.some(sameKeep) ||
+      (seeder.status?.items.some((item) => item.code === code) ?? false)
+    )
+  }
+
   // Queues a request for one seeder: signed now if the identity is unlocked,
-  // else kept to sign later.
+  // else kept to sign later. A "keep" it already has is skipped.
   function queue(key: string, request: UnsignedRequest) {
     return inLane(key, async () => {
+      if (request.type === 'keep' && alreadyAsked(find(read(), key), request.body.code)) return
       try {
         const signed = await sign(key, request)
         update((state) => find(state, key)?.queue.push(signed))
@@ -176,36 +219,42 @@ export function createSeeders(deps: SeedersDeps) {
 
   const flush = (key: string) => inLane(key, () => sendWaiting(key))
 
-  // Sends what an online seeder hasn't been sent on this connection, oldest
-  // first. A request stays queued until its result arrives. Only inside the
-  // seeder's lane.
+  // Sends the oldest waiting request to an online seeder, unless one is on
+  // its way already. A request stays queued until its result arrives (which
+  // sends the next). Only inside the seeder's lane.
   async function sendWaiting(key: string) {
-    if (!online.has(key) || stopped) return
-    const state = read()
-    const queued = find(state, key)?.queue ?? state.leaving.find((entry) => entry.key === key)?.queue ?? []
-    for (const request of queued) {
-      if (request.seq <= (sentUpTo.get(key) ?? 0)) continue
-      if (!(await deps.worker.send(key, request))) return
-      sentUpTo.set(key, request.seq)
-    }
+    if (!online.has(key) || stopped || inFlight.has(key)) return
+    const request = queueOf(read(), key)[0]
+    if (!request) return
+    // Marked before sending: the answer can arrive before send() returns.
+    inFlight.set(key, { at: now().getTime(), seq: request.seq })
+    if (!(await deps.worker.send(key, request)) && inFlight.get(key)?.seq === request.seq) inFlight.delete(key)
+  }
+
+  // A request with no answer for a status round goes again. Only inside the
+  // seeder's lane.
+  function resendUnanswered(key: string) {
+    const sent = inFlight.get(key)
+    if (sent && sent.at <= now().getTime() - statusEveryMs) inFlight.delete(key)
   }
 
   async function askStatus(key: string) {
     statusTimers.get(key)?.cancel()
     if (!online.has(key) || stopped) return
-    if (find(read(), key)?.pairing === 'paired') {
+    await inLane(key, async () => {
+      resendUnanswered(key)
       // Queued behind what's waiting, so it can't overtake it; an older
       // unanswered one is dropped. Skipped while the identity is locked.
-      await inLane(key, async () => {
-        const request = await sign(key, { body: {}, type: 'status' }).catch(() => null)
-        if (!request) return
+      const request =
+        find(read(), key)?.pairing === 'paired' ? await sign(key, { body: {}, type: 'status' }).catch(() => null) : null
+      if (request) {
         update((state) => {
           const seeder = find(state, key)
           if (seeder) seeder.queue = [...seeder.queue.filter((entry) => entry.type !== 'status'), request]
         })
-        await sendWaiting(key)
-      })
-    }
+      }
+      await sendWaiting(key)
+    })
     statusTimers.set(key, setTimer(() => void askStatus(key), statusEveryMs))
   }
 
@@ -217,13 +266,16 @@ export function createSeeders(deps: SeedersDeps) {
   }
 
   function onResult(key: string, result: SeederResult) {
+    if (inFlight.get(key)?.seq === result.seq) inFlight.delete(key)
     let paired = false
     let accepted = false
     update((state) => {
-      const leaving = state.leaving.find((entry) => entry.key === key)
+      const leaving = findLeaving(state, key)
       if (leaving) {
         leaving.queue = leaving.queue.filter((request) => request.seq !== result.seq)
-        if (leaving.queue.length === 0) state.leaving = state.leaving.filter((entry) => entry !== leaving)
+        if (leaving.queue.length === 0 && !leaving.unsigned?.length) {
+          state.leaving = state.leaving.filter((entry) => entry !== leaving)
+        }
         return
       }
       const seeder = find(state, key)
@@ -231,7 +283,11 @@ export function createSeeders(deps: SeedersDeps) {
       const request = seeder.queue.find((entry) => entry.seq === result.seq)
       seeder.queue = seeder.queue.filter((entry) => entry.seq !== result.seq)
       if (request?.type === 'pair') {
-        seeder.pairing = result.status === 'ok' ? 'paired' : 'failed'
+        // "Replayed": the seeder took this pairing already (its answer was
+        // lost and it was sent again), or a later request from this teacher,
+        // which only a paired teacher can make. Paired either way.
+        const taken = result.status === 'ok' || (result.status === 'refused' && result.reason === 'replayed')
+        seeder.pairing = taken ? 'paired' : 'failed'
         paired = seeder.pairing === 'paired'
       }
       // A new code accepted: its state (fetching, then kept) is worth asking
@@ -239,10 +295,17 @@ export function createSeeders(deps: SeedersDeps) {
       accepted = request?.type === 'keep' && result.status === 'ok'
       if (result.status === 'refused' && result.reason !== 'replayed') {
         const code = typeof request?.body?.code === 'string' ? request.body.code : null
-        seeder.refused = [...seeder.refused, { at: now().toISOString(), code, reason: result.reason ?? 'refused' }].slice(-MAX_REFUSED)
+        const reason = result.reason ?? 'refused'
+        // The same refusal again (a removed course, asked for at every start)
+        // replaces the old one rather than piling up.
+        seeder.refused = [
+          ...seeder.refused.filter((entry) => entry.code !== code || entry.reason !== reason),
+          { at: now().toISOString(), code, reason },
+        ].slice(-MAX_REFUSED)
       }
     })
-    if (read().leaving.every((entry) => entry.key !== key) && !find(read(), key)) void deps.worker.disconnect(key)
+    if (!findLeaving(read(), key) && !find(read(), key)) void deps.worker.disconnect(key)
+    else void flush(key)
     if (paired) {
       keepAllPublishedOn(key)
       void askStatus(key)
@@ -268,12 +331,12 @@ export function createSeeders(deps: SeedersDeps) {
       for (const timer of statusTimers.values()) timer.cancel()
       statusTimers.clear()
       online.clear()
-      sentUpTo.clear()
+      inFlight.clear()
     },
 
     // The worker: a seeder's channel opened or closed.
     async onOnline(key: string, isOnline: boolean) {
-      sentUpTo.delete(key)
+      inFlight.delete(key)
       if (isOnline) online.add(key)
       else online.delete(key)
       deps.onChange?.()
@@ -311,8 +374,14 @@ export function createSeeders(deps: SeedersDeps) {
       if (!decoded) throw new SeederError('invalid-code', "This isn't a seeder's pairing code")
       const { seederKey: key, token } = decoded
       if (find(read(), key)) throw new SeederError('already-added', 'This seeder is already in My seeders')
+      // What was on its way belonged to the removed entry (its "unpair").
+      inFlight.delete(key)
       update((state) => {
+        const leaving = findLeaving(state, key)
         state.leaving = state.leaving.filter((entry) => entry.key !== key)
+        // Numbered from the time, so the pairing is above anything this
+        // seeder took from this teacher before (see the top of the file).
+        const seq = Math.max(now().getTime(), leaving?.seq ?? 0, leaving?.queue.at(-1)?.seq ?? 0)
         state.seeders.push({
           addedAt: now().toISOString(),
           key,
@@ -320,7 +389,7 @@ export function createSeeders(deps: SeedersDeps) {
           pairing: 'pending',
           queue: [],
           refused: [],
-          seq: 0,
+          seq,
           status: null,
           statusAt: null,
           unsigned: [],
@@ -344,21 +413,32 @@ export function createSeeders(deps: SeedersDeps) {
     },
 
     // Removes a seeder: it's asked to drop what only this teacher asked for,
-    // now or once it's online.
+    // now or once it's online (and the identity is unlocked). Also one still
+    // pairing: it may have taken the pairing already. A failed pairing has
+    // nothing to undo.
     async remove(key: string) {
       const seeder = find(read(), key)
       if (!seeder) return
-      const request = await inLane(key, async () => {
-        const unpair = seeder.pairing === 'paired' ? await sign(key, { body: {}, type: 'unpair' }).catch(() => null) : null
+      const unpairs = seeder.pairing !== 'failed'
+      await inLane(key, async () => {
+        const request: UnsignedRequest = { body: {}, type: 'unpair' }
+        let unpair: SignedRequest | null = null
+        if (unpairs) {
+          try {
+            unpair = await sign(key, request)
+          } catch (error) {
+            if (!(error instanceof SeederError)) throw error
+          }
+        }
         update((state) => {
+          const seq = find(state, key)?.seq ?? 0
           state.seeders = state.seeders.filter((entry) => entry.key !== key)
-          if (unpair) state.leaving.push({ key, queue: [unpair] })
+          if (unpairs) state.leaving.push({ key, queue: unpair ? [unpair] : [], seq, unsigned: unpair ? [] : [request] })
         })
-        return unpair
       })
       statusTimers.get(key)?.cancel()
-      if (request && online.has(key)) await flush(key)
-      else if (!request) await deps.worker.disconnect(key)
+      if (unpairs && online.has(key)) await flush(key)
+      else if (!unpairs) await deps.worker.disconnect(key)
     },
 
     rename(key: string, name: string) {
@@ -389,6 +469,27 @@ export function createSeeders(deps: SeedersDeps) {
           if (stored) stored.unsigned = []
         })
         for (const request of waiting) await queue(seeder.key, request)
+      }
+      for (const entry of read().leaving) {
+        if (!entry.unsigned?.length) continue
+        await inLane(entry.key, async () => {
+          for (const request of findLeaving(read(), entry.key)?.unsigned ?? []) {
+            let signed: SignedRequest
+            try {
+              signed = await sign(entry.key, request)
+            } catch (error) {
+              if (error instanceof SeederError) return
+              throw error
+            }
+            update((state) => {
+              const leaving = findLeaving(state, entry.key)
+              if (!leaving) return
+              leaving.queue.push(signed)
+              leaving.unsigned = (leaving.unsigned ?? []).slice(1)
+            })
+          }
+          await sendWaiting(entry.key)
+        })
       }
     },
 

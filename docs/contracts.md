@@ -1186,7 +1186,14 @@ times, so:
   needs a new context string (`matko-seeder-request/2`) and the old one kept.
 - **A request's number only goes up per teacher and seeder** (the app's `seq`, the seeder's
   `lastSeq`): requests are signed when queued, possibly days before they're sent, so their
-  order is the number's, not the clock's.
+  order is the number's, not the clock's. A pairing starts the numbers at the time in
+  milliseconds, so pairing again (after a removal the seeder never heard of, or from another
+  computer with the same identity) starts above anything the seeder took before.
+- **One request at a time is on its way to a seeder**: the app sends the next when the last
+  is answered, and sends one again after a status round without an answer. The seeder
+  refuses a number not above the last it took, so with several on their way, a later one
+  taken would make a dropped earlier one look replayed. That is also why `replayed`, for a
+  request sent again, means the seeder took it the first time (for `pair`: paired).
 - **Codes travel as hex**, are stored and shown as z-base-32 (`codeToHex` reads either).
 
 `seeder-messages.test.mjs`, `seeder/requests.test.mjs` and `electron/seeders.test.mjs` cover the
