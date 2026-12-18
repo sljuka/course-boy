@@ -159,6 +159,7 @@ describe('launch', () => {
       'deleteSectionTest',
       'get',
       'getDiskUsage',
+      'getDraftChangedItems',
       'getLessonTestDraft',
       'getSectionTestDraft',
       'getUnusedDraftAssets',
@@ -2982,6 +2983,56 @@ describe('release notes', () => {
     await notesDialog.getByText('Added subtraction.').waitFor()
     expect(await notesDialog.innerText()).toContain('Recommended update')
     expect(await notesDialog.innerText()).toContain('Added lesson "Subtraction" in "Numbers"')
+  })
+})
+
+// SLJ-157: the explorer colors what changed since the newest version, and
+// Commit clears it.
+describe('changed items in the explorer', () => {
+  it('marks an edited lesson, its section faintly, and clears the marks on Commit', async () => {
+    const { page } = harness
+    const ids = await page.evaluate(async () => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Changed Marks' } },
+        supportedLocales: ['en'],
+      })
+      const { sectionId } = await window.courses.createSection({ courseId, title: 'Numbers' })
+      await window.courses.createLesson({ courseId, sectionId, title: 'Addition' })
+      await window.courses.createLesson({ courseId, sectionId, title: 'Subtraction' })
+      const first = await window.courses.cutVersion({ courseId, releaseType: 'minor' })
+      return { courseId, first: first.version }
+    })
+    const row = (title) => page.locator('[data-testid="explorer-item-title"]').filter({ hasText: new RegExp(`^${title}`) })
+    const changeOf = (title) => row(title).first().getAttribute('data-change')
+
+    await page.evaluate((id) => {
+      location.hash = `#/drafts/${id}`
+    }, ids.courseId)
+    await row('Addition').first().waitFor()
+    // Right after a version: nothing marked.
+    await expect.poll(() => changeOf('Numbers')).toBe('none')
+    expect(await changeOf('Addition')).toBe('none')
+
+    // Renamed in its editor: saved by autosave, then marked.
+    await row('Addition').first().click()
+    await page.locator('[id^="draft-document-title-"]').fill('Addition and sums')
+    await expect.poll(() => changeOf('Addition and sums'), { timeout: 15_000 }).toBe('changed')
+    expect(await row('Addition and sums').first().getAttribute('title')).toBe(`Changed since version ${ids.first}`)
+    expect(await changeOf('Subtraction')).toBe('none')
+    expect(await changeOf('Numbers')).toBe('inside')
+    expect(await changeOf('E2E Changed Marks')).toBe('inside')
+
+    // Committed (from the course's root): the marks go.
+    await row('E2E Changed Marks').first().click()
+    await page.locator('[data-testid="commit-new-version"]').click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByText(`Changes since ${ids.first}`).waitFor()
+    await dialog.getByRole('button', { name: 'Cut new version' }).click()
+    await expect.poll(() => changeOf('Addition and sums'), { timeout: 15_000 }).toBe('none')
+    expect(await changeOf('Numbers')).toBe('none')
+    expect(await changeOf('E2E Changed Marks')).toBe('none')
+    await page.keyboard.press('Escape')
   })
 })
 

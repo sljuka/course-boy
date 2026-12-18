@@ -103,6 +103,9 @@ interface Window {
     previewDraftChanges: (
       courseId: string,
     ) => Promise<import('@matko/course/course-package').DraftChangesPreview>
+    getDraftChangedItems: (
+      courseId: string,
+    ) => Promise<import('@matko/course/course-package').DraftChangedItems>
     cutVersion: (
       input: import('@matko/course/course-package').CutCourseVersionInput,
     ) => Promise<import('@matko/course/course-package').CutCourseVersionResult>

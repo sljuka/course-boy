@@ -1160,6 +1160,28 @@ export type DraftChangesPreview = {
   missingAssets: Array<{ filename: string; location: CourseChangeLocation }>;
 };
 
+// Which of the draft's items differ from its newest version (added or
+// edited), by id, for the editor's explorer to mark (SLJ-157). Unlike
+// `CourseChange` (stored in changelog.json, named by title), this is never
+// stored. Empty before the first version.
+export type DraftChangedItems = {
+  // The version they're measured against, or null before the first commit.
+  baseVersion: string | null;
+  // course.json beyond the order of its sections: title, languages, tags, …
+  course: boolean;
+  // Sections removed or reordered: no row of their own, so the course shows
+  // that something inside it changed.
+  courseChangedInside: boolean;
+  // A section itself: its section.json beyond its order of lessons and tests,
+  // its intro, or the whole section when it's new.
+  sectionIds: string[];
+  // Sections whose lessons or tests were removed or reordered.
+  sectionIdsChangedInside: string[];
+  lessonIds: string[];
+  // Lesson tests (`test-…`) and standalone ones (`section-test-…`).
+  testIds: string[];
+};
+
 // One entry of a version's cumulative changelog.json (newest first).
 export type CourseChangelogEntry = {
   changes: CourseChange[];

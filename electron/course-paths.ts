@@ -13,6 +13,7 @@ import {
 import type {
   ApplyCourseSvgPresetInput,
   CourseChangelogEntry,
+  DraftChangedItems,
   DraftChangesPreview,
   ApplyCourseSvgPresetResult,
   ContentRating,
@@ -71,7 +72,7 @@ import {
 } from "@matko/course/course-versioning";
 import { createCourseId, isValidCourseId } from "@matko/course/course-id";
 import { slugifyCourseName } from "@matko/course/course-slug";
-import { computeCourseChanges, findMissingAssets, readChangelog } from "./course-changes";
+import { computeChangedItemIds, computeCourseChanges, findMissingAssets, readChangelog } from "./course-changes";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
 import { transliterateSerbianLatinToCyrillic } from "@matko/course/serbian-transliteration";
 import {
@@ -2488,6 +2489,24 @@ export async function previewLocalCourseDraftChanges(courseId: string): Promise<
     baseVersion: newest ? path.basename(newest.directoryPath) : null,
     changes: await computeCourseChanges(draftDirectoryPath, newest?.directoryPath ?? null),
     missingAssets: await findMissingAssets(draftDirectoryPath),
+  };
+}
+
+// Which of the draft's items differ from its newest version, by id, for the
+// editor's explorer (SLJ-157). Nothing for a course without a draft (an
+// imported one) or before its first version.
+export async function getLocalCourseDraftChangedItems(courseId: string): Promise<DraftChangedItems> {
+  const localCoursesRoot = await ensureLocalCoursesRoot();
+  const courseRootPath = resolveCourseRootPath(localCoursesRoot, courseId);
+  const draftDirectoryPath = getDraftDirectoryPath(courseRootPath);
+  const hasDraft = await fs
+    .access(path.join(draftDirectoryPath, "course.json"))
+    .then(() => true, () => false);
+  const newest = hasDraft ? await findMostRecentSnapshot(path.join(courseRootPath, "versions")) : null;
+
+  return {
+    baseVersion: newest ? path.basename(newest.directoryPath) : null,
+    ...(await computeChangedItemIds(draftDirectoryPath, newest?.directoryPath ?? null)),
   };
 }
 

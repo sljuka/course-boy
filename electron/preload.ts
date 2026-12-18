@@ -31,6 +31,7 @@ import type {
   CourseDiskUsage,
   CourseSummary,
   CourseVersionHistory,
+  DraftChangedItems,
   DraftChangesPreview,
   CutCourseVersionInput,
   CutCourseVersionResult,
@@ -168,6 +169,10 @@ contextBridge.exposeInMainWorld('courses', {
   // What committing the draft now would record (release notes), read-only.
   previewDraftChanges(courseId: string) {
     return ipcRenderer.invoke('courses:preview-draft-changes', courseId) as Promise<DraftChangesPreview>
+  },
+  // Which items the draft changed since its newest version, by id (SLJ-157).
+  getDraftChangedItems(courseId: string) {
+    return ipcRenderer.invoke('courses:draft-changed-items', courseId) as Promise<DraftChangedItems>
   },
   cutVersion(input: CutCourseVersionInput) {
     return ipcRenderer.invoke('courses:cut-version', input) as Promise<CutCourseVersionResult>

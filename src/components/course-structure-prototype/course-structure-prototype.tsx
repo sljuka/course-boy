@@ -55,6 +55,8 @@ import {
 } from "@/lib/course-queries";
 import { describeCourseGap } from "@/components/draft-details/describe-course-gap";
 import { IndicatorDot } from "@/components/ui/indicator-dot";
+import { ExplorerItemTitle } from "@/components/ui/explorer-item-title";
+import { useDraftChangedItemsQuery } from "@/lib/course-queries";
 import type { CourseItemGap } from "@matko/course/course-gaps";
 
 type DocumentNode = {
@@ -82,6 +84,18 @@ type SectionNode = {
   id: string;
   title: string;
   type: "section";
+};
+
+// What changed since the newest version, for a row's color (SLJ-157):
+// the item itself, or only something inside it.
+type RowChange = "changed" | "inside" | undefined;
+
+type ChangedItems = {
+  // Null before the first version (and for an imported course): no marks.
+  baseVersion: string | null;
+  isChanged: (id: string) => boolean;
+  // Lessons or tests removed or reordered in it.
+  isChangedInside: (sectionId: string) => boolean;
 };
 
 type PendingCreate =
@@ -146,6 +160,24 @@ export function CourseStructurePrototype({
   const [pendingTitle, setPendingTitle] = useState("");
   const [pendingError, setPendingError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<PendingExplorerDelete | null>(null);
+
+  const changedItemsQuery = useDraftChangedItemsQuery(courseId);
+  const changedItemIds = new Set([
+    ...(changedItemsQuery.data?.sectionIds ?? []),
+    ...(changedItemsQuery.data?.lessonIds ?? []),
+    ...(changedItemsQuery.data?.testIds ?? []),
+  ]);
+  const sectionIdsChangedInside = changedItemsQuery.data?.sectionIdsChangedInside ?? [];
+  const changedItems: ChangedItems = {
+    baseVersion: changedItemsQuery.data?.baseVersion ?? null,
+    isChanged: (id) => changedItemIds.has(id),
+    isChangedInside: (sectionId) => sectionIdsChangedInside.includes(sectionId),
+  };
+  const rootChange: RowChange = changedItemsQuery.data?.course
+    ? "changed"
+    : changedItemIds.size > 0 || sectionIdsChangedInside.length > 0 || changedItemsQuery.data?.courseChangedInside
+      ? "inside"
+      : undefined;
 
   const createSectionMutation = useCreateCourseSectionMutation();
   const createLessonMutation = useCreateCourseLessonMutation();
@@ -340,6 +372,8 @@ export function CourseStructurePrototype({
             <ExplorerRow
               canMoveDown={false}
               canMoveUp={false}
+              change={rootChange}
+              changedSinceVersion={changedItems.baseVersion}
               icon={BookOpen}
               isExpanded={isCourseRootExpanded}
               isFixed
@@ -373,7 +407,8 @@ export function CourseStructurePrototype({
                 ) : (
                   sectionNodes.map((node) => (
                     <SectionRow
-                  courseId={courseId}
+                      changedItems={changedItems}
+                      courseId={courseId}
                       key={node.id}
                       node={node}
                       onAddDocument={() => startAddDocument(node.id)}
@@ -435,6 +470,7 @@ export function CourseStructurePrototype({
 }
 
 function SectionRow({
+  changedItems,
   courseId,
   node,
   onAddDocument,
@@ -451,6 +487,7 @@ function SectionRow({
   sectionIsExpanded,
   selectedNodeId,
 }: {
+  changedItems: ChangedItems;
   courseId: string;
   node: SectionNode;
   onAddDocument: () => void;
@@ -467,11 +504,26 @@ function SectionRow({
   sectionIsExpanded: boolean;
   selectedNodeId: string;
 }) {
+  const version = changedItems.baseVersion;
+  const childChange = (id: string): RowChange => (changedItems.isChanged(id) ? "changed" : undefined);
+  const sectionChange: RowChange = changedItems.isChanged(node.id)
+    ? "changed"
+    : changedItems.isChangedInside(node.id) ||
+        node.children.some(
+          (child) =>
+            changedItems.isChanged(child.id) ||
+            (child.type === "document" && changedItems.isChanged(resolveTestIdForLesson(child.id))),
+        )
+      ? "inside"
+      : undefined;
+
   return (
     <div>
       <ExplorerRow
         canMoveDown={false}
         canMoveUp={false}
+        change={sectionChange}
+        changedSinceVersion={version}
         gaps={node.gaps}
         hasIncompleteChildren={node.children.some(
           (child) => child.gaps.length > 0 || (child.type === "document" && child.testGaps.length > 0),
@@ -507,6 +559,8 @@ function SectionRow({
                 <ExplorerRow
                   canMoveDown={false}
                   canMoveUp={false}
+                  change={childChange(child.id)}
+                  changedSinceVersion={version}
                   gaps={child.gaps}
                   icon={FileText}
                   isFixed
@@ -547,6 +601,8 @@ function SectionRow({
                     <ExplorerRow
                       canMoveDown={false}
                       canMoveUp={false}
+                      change={childChange(resolveTestIdForLesson(child.id))}
+                      changedSinceVersion={version}
                       gaps={child.testGaps}
                       icon={FlaskConical}
                       isFixed
@@ -573,6 +629,8 @@ function SectionRow({
               <ExplorerRow
                 canMoveDown={false}
                 canMoveUp={false}
+                change={childChange(child.id)}
+                changedSinceVersion={version}
                 gaps={child.gaps}
                 icon={FlaskConical}
                 isFixed
@@ -684,6 +742,8 @@ function ExplorerRow({
   autoFocus = false,
   canMoveDown,
   canMoveUp,
+  change,
+  changedSinceVersion,
   gaps,
   hasIncompleteChildren = false,
   icon: Icon,
@@ -714,6 +774,11 @@ function ExplorerRow({
   autoFocus?: boolean;
   canMoveDown: boolean;
   canMoveUp: boolean;
+  // Changed since the newest version (`changedSinceVersion`), the item itself
+  // or only something inside it: its title turns yellow (SLJ-157). No marks
+  // without a version.
+  change?: RowChange;
+  changedSinceVersion?: string | null;
   // What's missing in one of the course's languages: a red dot after the
   // title, with the list in its tooltip. `hasIncompleteChildren`: something
   // inside (a section's documents and tests) is, so a closed section shows it.
@@ -823,7 +888,19 @@ function ExplorerRow({
               />
             ) : (
               <div className="flex w-full min-w-0 items-center gap-1.5 rounded-sm px-1 py-1 text-left text-sm text-foreground">
-                <span className="truncate">{title || `Untitled ${label.toLowerCase()}`}</span>
+                <ExplorerItemTitle
+                  change={changedSinceVersion ? (change ?? "none") : "none"}
+                  data-testid="explorer-item-title"
+                  hint={
+                    changedSinceVersion && change
+                      ? t(change === "changed" ? "explorer.changedSince" : "explorer.changedInside", {
+                          version: changedSinceVersion,
+                        })
+                      : undefined
+                  }
+                >
+                  {title || `Untitled ${label.toLowerCase()}`}
+                </ExplorerItemTitle>
                 {((gaps?.length ?? 0) > 0 || hasIncompleteChildren) && (
                   <Tooltip>
                     <TooltipTrigger

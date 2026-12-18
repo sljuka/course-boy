@@ -4,7 +4,9 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { computeCourseChanges, findMissingAssets } from "./course-changes";
+import { resolveTestIdForLesson } from "@matko/course/course-test-id";
+
+import { computeChangedItemIds, computeCourseChanges, findMissingAssets } from "./course-changes";
 import {
   createLocalCourseDraft,
   createLocalCourseLesson,
@@ -12,6 +14,7 @@ import {
   createLocalCourseSectionTest,
   cutLocalCourseVersion,
   deleteLocalCourseLesson,
+  deleteLocalCourseSection,
   ensureLocalCoursesRoot,
   removeLocalCourseSectionIntro,
   updateLocalCourseDraftMetadata,
@@ -401,5 +404,185 @@ describe("exercise media", () => {
         test: testWithMedia("../../secret.png"),
       }),
     ).rejects.toThrow("Test data is invalid");
+  });
+});
+
+describe("computeChangedItemIds (SLJ-157)", () => {
+  async function seedWithVersionPath() {
+    const course = await seedCutCourse();
+    const courseRoot = path.dirname(course.draftDir);
+    const newestVersion = async () =>
+      path.join(courseRoot, "versions", (await fs.readdir(path.join(courseRoot, "versions"))).sort().at(-1)!);
+
+    return { ...course, changedIds: async () => computeChangedItemIds(course.draftDir, await newestVersion()) };
+  }
+
+  it("marks nothing right after a cut, and before any version exists", async () => {
+    const course = await seedWithVersionPath();
+    const none = {
+      course: false,
+      courseChangedInside: false,
+      lessonIds: [],
+      sectionIds: [],
+      sectionIdsChangedInside: [],
+      testIds: [],
+    };
+
+    expect(await course.changedIds()).toEqual(none);
+    expect(await computeChangedItemIds(course.draftDir, null)).toEqual(none);
+  });
+
+  it("names edited and added items by id, and not a section whose only change is a new lesson", async () => {
+    const course = await seedWithVersionPath();
+
+    await updateLocalCourseLessonContent({
+      courseId: course.courseId,
+      lessonId: course.lessonId,
+      locales: { en: { body: "New text" } },
+      sectionId: course.sectionId,
+    });
+    const { lessonId: secondId } = await createLocalCourseLesson({
+      courseId: course.courseId,
+      sectionId: course.sectionId,
+      title: "Subtraction",
+    });
+    const { sectionId: newSectionId } = await createLocalCourseSection({ courseId: course.courseId, title: "Fractions" });
+    // Same title as the edited lesson: told apart by id.
+    const { lessonId: newSectionLessonId } = await createLocalCourseLesson({
+      courseId: course.courseId,
+      sectionId: newSectionId,
+      title: "Addition",
+    });
+    const { testId } = await createLocalCourseSectionTest({
+      courseId: course.courseId,
+      sectionId: course.sectionId,
+      title: "Final quiz",
+    });
+
+    expect(await course.changedIds()).toEqual({
+      course: false,
+      // A new section changes the course's list of sections.
+      courseChangedInside: true,
+      lessonIds: [course.lessonId, secondId, newSectionLessonId].sort(),
+      sectionIds: [newSectionId],
+      // Lessons and a test added: the section's lists changed.
+      sectionIdsChangedInside: [course.sectionId],
+      testIds: [testId],
+    });
+  });
+
+  it("marks a section for its own edits and its intro, and the course for its own", async () => {
+    const course = await seedWithVersionPath();
+
+    await updateLocalCourseSectionIntro({
+      courseId: course.courseId,
+      locales: { en: { body: "[matko-block]: <> (markdown)\nWelcome." } },
+      sectionId: course.sectionId,
+    });
+    expect((await course.changedIds()).sectionIds).toEqual([course.sectionId]);
+
+    await cutLocalCourseVersion({ courseId: course.courseId, releaseType: "minor" });
+    await updateLocalCourseSection({
+      courseId: course.courseId,
+      locales: { en: { description: "Start here", title: "Basics" } },
+      sectionId: course.sectionId,
+    });
+    await updateLocalCourseDraftMetadata({
+      contentRating: "all-ages",
+      courseId: course.courseId,
+      defaultLocale: "en",
+      descriptiveTags: [],
+      locales: { en: { description: "All about numbers", title: "Numbers" } },
+      supportedLocales: ["en"],
+    });
+
+    expect(await course.changedIds()).toEqual({
+      course: true,
+      courseChangedInside: false,
+      lessonIds: [],
+      sectionIds: [course.sectionId],
+      sectionIdsChangedInside: [],
+      testIds: [],
+    });
+  });
+
+  it("doesn't look at media: a new file marks nothing", async () => {
+    const course = await seedWithVersionPath();
+
+    await uploadCourseAssetFromBytes({
+      courseId: course.courseId,
+      data: new TextEncoder().encode("<svg/>").buffer,
+      filename: "diagram.svg",
+      kind: "image",
+    });
+
+    expect(await course.changedIds()).toMatchObject({ course: false, lessonIds: [], sectionIds: [], testIds: [] });
+  });
+
+  it("marks the section when a lesson is removed or its lessons are reordered, and the course for a section", async () => {
+    const course = await seedWithVersionPath();
+    await createLocalCourseLesson({ courseId: course.courseId, sectionId: course.sectionId, title: "Subtraction" });
+    const { sectionId: otherSectionId } = await createLocalCourseSection({ courseId: course.courseId, title: "Fractions" });
+    await createLocalCourseLesson({ courseId: course.courseId, sectionId: otherSectionId, title: "Halves" });
+    await cutLocalCourseVersion({ courseId: course.courseId, releaseType: "minor" });
+
+    await deleteLocalCourseLesson({ courseId: course.courseId, lessonId: course.lessonId, sectionId: course.sectionId });
+    expect(await course.changedIds()).toMatchObject({
+      courseChangedInside: false,
+      lessonIds: [],
+      sectionIds: [],
+      sectionIdsChangedInside: [course.sectionId],
+    });
+
+    // Committed, then reordered (by hand: the app has no reorder yet).
+    await createLocalCourseLesson({ courseId: course.courseId, sectionId: course.sectionId, title: "Addition" });
+    await cutLocalCourseVersion({ courseId: course.courseId, releaseType: "minor" });
+    const sectionFile = path.join(course.draftDir, course.sectionId, "section.json");
+    const section = JSON.parse(await fs.readFile(sectionFile, "utf8"));
+    const versionsDir = path.join(path.dirname(course.draftDir), "versions");
+    const newest = (await fs.readdir(versionsDir)).sort().at(-1)!;
+    const committed = JSON.parse(await fs.readFile(path.join(versionsDir, newest, course.sectionId, "section.json"), "utf8"));
+    expect(committed.lessonIds).toHaveLength(2);
+    // Written as the app writes (a new file renamed into place): the cut
+    // hard-links unchanged files, so writing in place would change the version too.
+    const writeSection = async (json: unknown) => {
+      await fs.writeFile(`${sectionFile}.tmp`, JSON.stringify(json));
+      await fs.rename(`${sectionFile}.tmp`, sectionFile);
+    };
+    await writeSection({ ...section, lessonIds: [...committed.lessonIds].reverse() });
+    expect(await course.changedIds()).toMatchObject({
+      lessonIds: [],
+      sectionIds: [],
+      sectionIdsChangedInside: [course.sectionId],
+    });
+
+    // A section removed: the course.
+    await writeSection(committed);
+    await deleteLocalCourseSection({ courseId: course.courseId, sectionId: otherSectionId });
+    expect(await course.changedIds()).toMatchObject({
+      courseChangedInside: true,
+      sectionIds: [],
+      sectionIdsChangedInside: [],
+    });
+  });
+
+  it("ignores an autosave's file in flight", async () => {
+    const course = await seedWithVersionPath();
+    const sectionDir = path.join(course.draftDir, course.sectionId);
+
+    await fs.writeFile(path.join(sectionDir, "section.json.tmp-1-2"), "{}");
+    await fs.writeFile(path.join(sectionDir, `${course.lessonId}.json.tmp-1-2`), "{}");
+
+    expect(await course.changedIds()).toMatchObject({ lessonIds: [], sectionIds: [], sectionIdsChangedInside: [] });
+  });
+
+  it("marks a lesson's test by its test id", async () => {
+    const course = await seedWithVersionPath();
+    const testId = resolveTestIdForLesson(course.lessonId);
+    const sectionDir = path.join(course.draftDir, (await fs.readdir(course.draftDir)).find((name) => name.startsWith("section-"))!);
+
+    await fs.writeFile(path.join(sectionDir, `${testId}.json`), JSON.stringify({ exercises: [], id: testId }));
+
+    expect((await course.changedIds()).testIds).toEqual([testId]);
   });
 });

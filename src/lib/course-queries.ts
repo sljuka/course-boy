@@ -17,6 +17,7 @@ import type {
   CreateCourseSectionTestResult,
   CutCourseVersionInput,
   CutCourseVersionResult,
+  DraftChangedItems,
   DraftChangesPreview,
   UnusedDraftAsset,
   DeleteCourseLessonInput,
@@ -392,6 +393,16 @@ export function useDraftChangesPreviewQuery(courseId: string, enabled: boolean) 
     queryKey: ["courses", "draft-changes", courseId],
     queryFn: () => window.courses.previewDraftChanges(courseId),
     refetchOnMount: "always",
+  });
+}
+
+// Which of the draft's items changed since its newest version, by id, for the
+// explorer's marks (SLJ-157). Its key sits under the course's detail key, so
+// every edit, Commit and Revert (which all invalidate that) refetches it.
+export function useDraftChangedItemsQuery(courseId: string) {
+  return useQuery<DraftChangedItems>({
+    queryKey: ["courses", "detail", courseId, "changed-items"],
+    queryFn: () => window.courses.getDraftChangedItems(courseId),
   });
 }
 

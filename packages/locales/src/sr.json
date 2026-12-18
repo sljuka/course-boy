@@ -35,6 +35,8 @@
     "rename": "Preimenuj",
     "incomplete": "Nedovršeno",
     "incompleteInside": "Nešto unutra nije dovršeno",
+    "changedSince": "Promenjeno od verzije {{version}}",
+    "changedInside": "Nešto unutra je promenjeno od verzije {{version}}",
     "gapTitle": "Nema naslova na jeziku: {{language}}",
     "gapPrompt": "Nema postavke na jeziku: {{language}} (zadatak {{exercise}})"
   },

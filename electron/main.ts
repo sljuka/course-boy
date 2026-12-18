@@ -105,6 +105,7 @@ import {
   removeLocalCourse,
   revertLocalCourseDraftToVersion,
   previewLocalCourseDraftChanges,
+  getLocalCourseDraftChangedItems,
   updateLocalCourseDraftMetadata,
   updateLocalCourseLessonContent,
   updateLocalCourseSectionIntro,
@@ -1087,6 +1088,10 @@ ipcMain.handle('preferences:reset-onboarding', () => {
 
 ipcMain.handle('courses:preview-draft-changes', (_event, courseId: string) =>
   previewLocalCourseDraftChanges(courseId),
+)
+
+ipcMain.handle('courses:draft-changed-items', (_event, courseId: string) =>
+  getLocalCourseDraftChangedItems(courseId),
 )
 
 ipcMain.handle('courses:list', (_event, locale?: Locale) => {
