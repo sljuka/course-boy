@@ -347,7 +347,7 @@ describe('a program on the seeder keeps the courses it lists (SLJ-194)', () => {
       status: 'found',
       title: 'E2E Seeded Program',
     })
-    expect(await (await webChange('add', `matko://import/${programCode}`)).json()).toEqual({ changed: true, code: programCode })
+    expect(await (await webChange('add', `matko://import/${programCode}`)).json()).toEqual({ allowed: false, changed: true, code: programCode })
 
     await expect.poll(() => keptFor(programCode)?.state, { interval: 250, timeout: 60_000 }).toBe('kept')
     await expect.poll(() => keptFor(first.code)?.state, { interval: 250, timeout: 60_000 }).toBe('kept')
@@ -383,7 +383,8 @@ describe('a program on the seeder keeps the courses it lists (SLJ-194)', () => {
     dumpSeederLog()
     // Another site can't remove it; the page can.
     expect((await webChange('remove', programCode, { Origin: 'https://example.com' })).status).toBe(403)
-    expect(await (await webChange('remove', programCode)).json()).toEqual({ changed: true, code: programCode })
+    // Added here, not by a paired teacher (SLJ-188): just removed.
+    expect(await (await webChange('remove', programCode)).json()).toEqual({ changed: true, code: programCode, forTeachers: [] })
     await expect.poll(() => status().length, { interval: 250, timeout: 20_000 }).toBe(0)
     seeder.kill('SIGTERM')
     await expect.poll(() => seeder.exitCode, { timeout: 15_000 }).toBe(0)

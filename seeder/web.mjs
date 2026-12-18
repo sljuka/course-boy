@@ -33,12 +33,15 @@ import {
   endSession,
   hasAccounts,
   listAccounts,
+  makeAdmin,
   removeAccount,
   SESSION_DAYS,
   sessionAccount,
   setPassword,
 } from './accounts.mjs'
-import { addCode, codeFromInput, readKeptList, removeCode } from './kept-list.mjs'
+import { adminAdd, adminRemove, adminUnpair, newPairingCode } from './admin.mjs'
+import { codeFromInput, readKeptList } from './kept-list.mjs'
+import { allowCode, readPairing } from './pairing.mjs'
 import { diskOf } from './space.mjs'
 
 const PAGE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'web')
@@ -48,6 +51,7 @@ const FILES = {
   '/app.css': ['app.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/kept.js': ['kept.js', 'text/javascript; charset=utf-8'],
+  '/teachers.js': ['teachers.js', 'text/javascript; charset=utf-8'],
   '/page.js': ['page.js', 'text/javascript; charset=utf-8'],
   '/text.js': ['text.js', 'text/javascript; charset=utf-8'],
 }
@@ -126,7 +130,16 @@ const MAX_LOOKUPS = 2
 // `lookUp`); without it the page adds codes unseen. `setupOpen`: anyone may
 // make the first account (see above). Resolves to { close, port } once
 // listening.
-export function startWebServer({ dataDir, host = '127.0.0.1', lookup = null, open = false, port, setupOpen = false, state }) {
+export function startWebServer({
+  dataDir,
+  host = '127.0.0.1',
+  lookup = null,
+  open = false,
+  port,
+  seederKey = () => null,
+  setupOpen = false,
+  state,
+}) {
   // address -> { failures, until }: wrong sign-ins, kept in memory.
   const failures = new Map()
   let lookups = 0
@@ -210,7 +223,18 @@ export function startWebServer({ dataDir, host = '127.0.0.1', lookup = null, ope
         send(res, 200, {}, undefined, { 'Set-Cookie': clearedCookie })
         return true
     }
-    if (!['/api/password', '/api/accounts', '/api/accounts/add', '/api/accounts/remove', '/api/accounts/reset'].includes(url.pathname)) return false
+    if (
+      ![
+        '/api/password',
+        '/api/accounts',
+        '/api/accounts/add',
+        '/api/accounts/remove',
+        '/api/accounts/reset',
+        '/api/accounts/make-admin',
+      ].includes(url.pathname)
+    ) {
+      return false
+    }
     if (!who.account) {
       send(res, 401, { error: 'signed-out' })
       return true
@@ -239,7 +263,24 @@ export function startWebServer({ dataDir, host = '127.0.0.1', lookup = null, ope
       send(res, 200, { accounts: listAccounts(dataDir) })
       return true
     }
-    const { name, password } = await readJson(req)
+    const { current, name, password } = await readJson(req)
+    // Making another account the admin (SLJ-188): the admin's own password
+    // first, since it can't be undone from this account. The old admin is
+    // signed out, this session included.
+    if (url.pathname === '/api/accounts/make-admin') {
+      if (blocked(req)) {
+        send(res, 429, { error: 'wait' })
+        return true
+      }
+      if (!checkPassword(dataDir, who.account.name, current)) {
+        failed(req)
+        send(res, 401, { error: 'wrong' })
+        return true
+      }
+      makeAdmin(dataDir, name)
+      send(res, 200, { signedOut: true }, undefined, { 'Set-Cookie': clearedCookie })
+      return true
+    }
     if (url.pathname === '/api/accounts/add') createAccount(dataDir, { name, password })
     else if (url.pathname === '/api/accounts/remove') removeAccount(dataDir, name)
     else setPassword(dataDir, name, password)
@@ -281,7 +322,15 @@ export function startWebServer({ dataDir, host = '127.0.0.1', lookup = null, ope
           send(res, 500, { error: error.message })
           return
         }
-        send(res, 200, { added, disk: diskOf(dataDir), kept, recent, running, space, waiting })
+        // Paired teachers and removed codes (SLJ-188), with how many codes each
+        // teacher asked for.
+        const pairing = readPairing(dataDir)
+        const teachers = pairing.teachers.map(({ pairedAt, publisher }) => ({
+          count: added.filter((entry) => entry.askedBy.includes(publisher)).length,
+          pairedAt,
+          publisher,
+        }))
+        send(res, 200, { added, disk: diskOf(dataDir), kept, recent, removed: pairing.removed, running, space, teachers, waiting })
         return
       }
 
@@ -327,8 +376,46 @@ export function startWebServer({ dataDir, host = '127.0.0.1', lookup = null, ope
           send(res, 400, { error: 'invalid' })
           return
         }
-        const changed = url.pathname === '/api/add' ? addCode(dataDir, code) : removeCode(dataDir, code)
-        send(res, 200, { changed, code })
+        if (url.pathname === '/api/add') {
+          const { added, allowed } = adminAdd(dataDir, code)
+          send(res, 200, { allowed, changed: added, code })
+        } else {
+          const { forTeachers, removed } = adminRemove(dataDir, code)
+          send(res, 200, { changed: removed, code, forTeachers })
+        }
+        return
+      }
+
+      // The admin's (SLJ-188): a pairing code for a teacher's Matko,
+      // unpairing a teacher, and allowing a removed code again.
+      if (req.method === 'POST' && ['/api/pair', '/api/unpair', '/api/allow'].includes(url.pathname)) {
+        if (!isFromPage(req)) {
+          send(res, 403, { error: 'forbidden' })
+          return
+        }
+        if (who.mode === 'signed-in' && !who.account?.admin) {
+          send(res, 403, { error: 'admin' })
+          return
+        }
+        const body = await readJson(req)
+        if (url.pathname === '/api/pair') {
+          const code = newPairingCode(dataDir, { seederKey: seederKey() })
+          send(res, code ? 200 : 409, code ? { code } : { error: 'not-serving' })
+        } else if (url.pathname === '/api/unpair') {
+          const publisher = String(body.publisher ?? '')
+          if (!/^[0-9a-f]{64}$/.test(publisher)) {
+            send(res, 400, { error: 'invalid' })
+            return
+          }
+          send(res, 200, adminUnpair(dataDir, publisher))
+        } else {
+          const code = codeFromInput(body.code)
+          if (!code) {
+            send(res, 400, { error: 'invalid' })
+            return
+          }
+          send(res, 200, { allowed: allowCode(dataDir, code), code })
+        }
         return
       }
 

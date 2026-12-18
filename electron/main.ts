@@ -23,6 +23,8 @@ import {
   onBoardChanged,
   onDriveChanged,
   onMaintainerJoined,
+  onSeederFrame,
+  onSeederOnline,
   openIdentity,
   peekCourse,
   publishCourse,
@@ -31,12 +33,18 @@ import {
   sealIdentity,
   seedCourse,
   seedProgram,
+  seederConnect,
+  seederDisconnect,
+  seederSend,
+  seederSign,
   setIdentity,
   sharedCourseOp,
   spawnBareWorker,
   stopBareWorker,
   stopSharing,
 } from './bare-worker'
+import { codeToHex } from '@matko/p2p/seeder-replies.cjs'
+import { createSeeders, type SeedersState, type SignedRequest } from './seeders'
 import type { BoardCursor } from '@matko/course/course-board'
 import { createCourseBoards, DEFAULT_BOARD_SETTINGS, type CourseBoards, type CourseBoardsState } from './course-boards'
 import { createCourseProgress } from './course-progress'
@@ -317,6 +325,8 @@ function openProfileServices(dataDir: string) {
       setIdentity: whileOpen(async (key: Buffer | null) => {
         const publisherId = await setIdentity(key)
         void courseBoards?.sync()
+        // Requests to the teacher's seeders made while it was locked (SLJ-188).
+        if (key) void seeders?.signWaiting()
         return publisherId
       }),
     },
@@ -347,6 +357,8 @@ function openProfileServices(dataDir: string) {
   // The channel (SLJ-31), created after the services it builds on; read
   // lazily by the ones that need its name or code.
   let channels: ChannelsService | null = null
+  // The teacher's own seeders (SLJ-188), made once the sharing services exist.
+  let seeders: ReturnType<typeof createSeeders> | null = null
   let courseBoards: CourseBoards | null = null
   let courseActivity: CourseActivityService | null = null
   // The name this teacher's courses carry: their channel's, else (no channel
@@ -482,7 +494,11 @@ function openProfileServices(dataDir: string) {
     hasConsent: () => publisherIdentity.exists(),
     listInstalledVersions: listImportedCourseVersions,
     listPublishedCourseIds: listPublishedLocalCourseIds,
-    onShared: () => void channels?.sync(),
+    onShared: (courseId) => {
+      void channels?.sync()
+      const code = courseSharingStore.get('published')[courseId]?.code
+      if (code) void seeders?.keepEverywhere(code, 'course')
+    },
     readInstalledVersion: readImportedCourseVersion,
     switchInstalledVersion: switchImportedCourseVersion,
     store: {
@@ -698,7 +714,11 @@ function openProfileServices(dataDir: string) {
         ? normalizePublisherName(given)
         : normalizePublisherName(preferencesStore.get('nickname')) || normalizePublisherName(getActiveProfile()?.name)
     },
-    publish: (programId) => programSharing.publish(programId),
+    publish: async (programId) => {
+      const result = await programSharing.publish(programId)
+      void seeders?.keepEverywhere(result.code, 'channel')
+      return result
+    },
     publishedCourses: () => courseSharing.publishedCourses(),
     readChannel: (programId) => readProgram(programId).catch(() => null),
     readOwnChannelId: () => programSharingStore.get('ownChannelId') ?? null,
@@ -783,12 +803,61 @@ function openProfileServices(dataDir: string) {
     },
   })
 
+  // "My seeders" (SLJ-188): what's published goes to the teacher's own
+  // seeders too, kept in the profile's seeders.json.
+  const seedersStore = new Store<SeedersState>({ cwd: dataDir, defaults: { leaving: [], seeders: [] }, name: 'seeders' })
+  let seedersChangedTimer: ReturnType<typeof setTimeout> | undefined
+  seeders = createSeeders({
+    published: () => {
+      const ownChannelId = programSharingStore.get('ownChannelId')
+      return [
+        ...Object.values(courseSharingStore.get('published')).flatMap((entry) =>
+          entry.code ? [{ code: entry.code, kind: 'course' as const }] : [],
+        ),
+        ...Object.entries(programSharingStore.get('published')).flatMap(([programId, entry]) =>
+          entry.code ? [{ code: entry.code, kind: programId === ownChannelId ? ('channel' as const) : ('program' as const) }] : [],
+        ),
+      ]
+    },
+    // My seeders names what a seeder won't keep by the course or program.
+    targetOf: (code) => {
+      const courseId = Object.entries(courseSharingStore.get('published')).find(
+        ([, entry]) => entry.code && codeToHex(entry.code) === code,
+      )?.[0]
+      if (courseId) return { courseId }
+      const programId = Object.entries(programSharingStore.get('published')).find(
+        ([, entry]) => entry.code && codeToHex(entry.code) === code,
+      )?.[0]
+      return programId ? { programId } : null
+    },
+    // The window reads My seeders and "Kept online by" again; a burst of
+    // changes (a status, several results) is one notice.
+    onChange: () => {
+      if (closed) return
+      clearTimeout(seedersChangedTimer)
+      seedersChangedTimer = setTimeout(() => win?.webContents.send('seeders:changed'), 200)
+    },
+    // Test-only: ask seeders for their status more often than every minute
+    // (e2e/sharing-my-seeders.e2e.mjs). Unset in the app.
+    statusEveryMs: Number(process.env.MATKO_SEEDER_STATUS_MS) || undefined,
+    store: { read: () => seedersStore.store, write: (state) => (seedersStore.store = state) },
+    worker: {
+      connect: whileOpen(seederConnect),
+      disconnect: whileOpen(seederDisconnect),
+      send: whileOpen(seederSend),
+      sign: whileOpen((input) => seederSign<SignedRequest>(input)),
+    },
+  })
+  const openedSeeders = seeders
+
   return {
     channels,
     courseActivity: activity,
     courseBoards: boardsOpened,
+    seeders: openedSeeders,
     close() {
       closed = true
+      openedSeeders.stop()
       void mcp.stop()
       for (const stop of stopWatchingSharing) stop()
       boardsOpened.stop()
@@ -853,6 +922,13 @@ onActivityChanged((driveKey) => {
 
 onMaintainerJoined((joined) => {
   void profile.maintainers.onJoined(joined).catch((error) => console.error('[maintainers] join failed:', error))
+})
+
+// The teacher's seeders (SLJ-188): a frame from one (a result or its status),
+// and one coming online or going offline.
+onSeederFrame((seederKey, frame) => profile.seeders.onFrame(seederKey, frame))
+onSeederOnline((seederKey, online) => {
+  void profile.seeders.onOnline(seederKey, online).catch((error) => console.error('[seeders] sending failed:', error))
 })
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -1304,6 +1380,34 @@ ipcMain.handle('programs:remove', async (_event, programId: unknown) => {
   return removeProgram(programId)
 })
 
+// "My seeders" (SLJ-188, electron/seeders.ts): the teacher's own seeders.
+// Adding one signs its pairing, so the identity must be unlocked (main says
+// LOCKED: otherwise, src/lib/seeders.ts).
+ipcMain.handle('seeders:list', () => profile.seeders.list())
+ipcMain.handle('seeders:add', async (_event, pairingCode: unknown, name: unknown) => {
+  if (typeof pairingCode !== 'string' || typeof name !== 'string') throw new Error('Invalid seeder')
+  return profile.seeders.add(pairingCode, name)
+})
+ipcMain.handle('seeders:remove', async (_event, key: unknown) => {
+  if (typeof key !== 'string') throw new Error('Invalid seeder')
+  await profile.seeders.remove(key)
+})
+ipcMain.handle('seeders:rename', (_event, key: unknown, name: unknown) => {
+  if (typeof key !== 'string' || typeof name !== 'string') throw new Error('Invalid seeder')
+  profile.seeders.rename(key, name)
+})
+// How the teacher's seeders have one of their courses or programs.
+ipcMain.handle('seeders:kept-online-by', (_event, target: unknown) => {
+  const { courseId, programId } = (target ?? {}) as { courseId?: unknown; programId?: unknown }
+  const code =
+    typeof courseId === 'string'
+      ? profile.courseSharingStore.get('published')[courseId]?.code
+      : typeof programId === 'string'
+        ? profile.programSharingStore.get('published')[programId]?.code
+        : null
+  return code ? profile.seeders.keptOnlineBy(code) : []
+})
+
 // Phase 2: Publish puts the program online (signed, so the identity must be
 // unlocked: the renderer asks for it first), and returns its code.
 ipcMain.handle('programs:publish', async (_event, programId: unknown) => {
@@ -1313,9 +1417,12 @@ ipcMain.handle('programs:publish', async (_event, programId: unknown) => {
   }
   await readProgram(programId)
   const result = await profile.programSharing.publish(programId)
+  const isChannel = programId === profile.programSharingStore.get('ownChannelId')
+  // The teacher's seeders keep it too (SLJ-188).
+  void profile.seeders.keepEverywhere(result.code, isChannel ? 'channel' : 'program')
   // Your channel (SLJ-31): your courses carry its name, so they go online
   // again with the new one.
-  if (programId === profile.programSharingStore.get('ownChannelId')) profile.courseSharing.onConsentGiven()
+  if (isChannel) profile.courseSharing.onConsentGiven()
   return result
 })
 
@@ -2201,6 +2308,7 @@ function startProfile(): void {
         ? Promise.all([
             opened.courseSharing.start(),
             opened.programSharing.start(),
+            opened.seeders.start(),
             opened.maintainers.start(),
             opened.courseBoards.start().then(() => opened.courseActivity.sync()),
           ])

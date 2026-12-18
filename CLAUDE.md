@@ -161,6 +161,11 @@ display was already off when the run started.
   `electron/bare-worker.ts` start the worker through one client
   (`packages/p2p/src/worker-client.mjs`) and share its RPC numbers (`packages/p2p/src/protocol.json`,
   contract 12 in docs/contracts.md).
+  A teacher pairs their own seeder with the app once (Settings → My seeders, SLJ-188,
+  `electron/seeders.ts`; the seeder's page or `pair` gives a one-time code), and from then on
+  every Publish asks it to keep the course, program or channel. The requests are signed with
+  the publishing identity in the worker and queued in the profile until the seeder is online;
+  the seeder records who asked for each code and its admin can remove any (contract 13).
   A course can have several maintainers (SLJ-11): its drive is signed by their keys
   together (`hyper-multisig`), and a version goes online only when more than half of
   them approve it (`electron/maintainers.ts`, `packages/p2p/src/shared-course.cjs`,

@@ -5,6 +5,7 @@ import type { ActivitySettings, ActivitySummary, CourseActivity } from '@matko/c
 import type { CourseProgressState, CourseSpree, RecordTestResultInput } from '@matko/course/course-progress'
 import type { ApprovalsList, MaintainersInfo, ProposalReview } from '@matko/course/maintainers'
 import type { McpStatus } from '../src/lib/mcp'
+import type { KeptOnlineBy, SeederInfo } from '../src/lib/seeders'
 import type { PublisherEntry } from '@matko/course/publishers'
 import type { PeekCourseResult, ProgramManifest, ProgramSharingInfo, ProgramSummary } from '@matko/course/program-package'
 import type { ProfileRemovalSummary, ProfilesState, RemoveProfileResult } from '../src/lib/profiles'
@@ -300,6 +301,33 @@ contextBridge.exposeInMainWorld('mcp', {
   },
   setEnabled(enabled: boolean) {
     return ipcRenderer.invoke('mcp:set-enabled', enabled) as Promise<McpStatus>
+  },
+})
+
+// "My seeders" (SLJ-188): the teacher's own seeders, which keep what they
+// publish online while this computer is off.
+contextBridge.exposeInMainWorld('seeders', {
+  add(pairingCode: string, name: string) {
+    return ipcRenderer.invoke('seeders:add', pairingCode, name) as Promise<{ key: string }>
+  },
+  keptOnlineBy(target: { courseId: string } | { programId: string }) {
+    return ipcRenderer.invoke('seeders:kept-online-by', target) as Promise<KeptOnlineBy[]>
+  },
+  list() {
+    return ipcRenderer.invoke('seeders:list') as Promise<SeederInfo[]>
+  },
+  onChanged(callback: () => void) {
+    const listener = () => callback()
+    ipcRenderer.on('seeders:changed', listener)
+    return () => {
+      ipcRenderer.removeListener('seeders:changed', listener)
+    }
+  },
+  remove(key: string) {
+    return ipcRenderer.invoke('seeders:remove', key) as Promise<void>
+  },
+  rename(key: string, name: string) {
+    return ipcRenderer.invoke('seeders:rename', key, name) as Promise<void>
   },
 })
 

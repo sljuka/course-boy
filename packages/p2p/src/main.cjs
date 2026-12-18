@@ -25,6 +25,8 @@ const { keepCurrentVersion, manifestOf } = require('./drive-keeping.cjs')
 const { NoSymlinkLocaldrive, assertNoSymlinksOnDisk } = require('./drive-safety.cjs')
 const { limitConnections } = require('./connection-limit.cjs')
 const { createBoards } = require('./board-sync.cjs')
+const { createSeederLink, seederTopic } = require('./seeder-link.cjs')
+const { createRequest } = require('./seeder-messages.cjs')
 const { DOWNLOAD_LIMITS, assertFreeSpace, blobSize, planDownload } = require('./download-limits.cjs')
 const { withDownloadRetries } = require('./import-retry.cjs')
 const {
@@ -247,6 +249,7 @@ async function start() {
   // store, so this computer serves them alone. hex driveKey -> { state, ... }
   const keptDrives = new Map()
 
+  let seederLink = null // SLJ-188: see useSeederLink below
   swarm.on('connection', (conn, peerInfo) => {
     const peerKeyHex = peerInfo.publicKey.toString('hex')
     connectionsByPeerKey.set(peerKeyHex, conn)
@@ -259,7 +262,22 @@ async function start() {
     }
     // After replicate(), so the boards share Hypercore's Protomux.
     boards.attach(conn)
+    seederLink?.attach(conn, peerInfo.publicKey)
   })
+
+  // The link with a teacher's seeders (SLJ-188, seeder-link.cjs): made by the
+  // first SEEDER_SERVE (this worker is a seeder) or SEEDER_CONNECT (an app),
+  // and attached to every connection from then on, the ones already open too.
+  function useSeederLink(role) {
+    if (seederLink) return seederLink
+    seederLink = createSeederLink({
+      onFrame: (peer, frame) => notifyMain(EVENT.SEEDER_FRAME, { frame, peer }),
+      onOnline: (seeder, online) => notifyMain(EVENT.SEEDER_ONLINE, { online, seeder }),
+      role,
+    })
+    for (const [peerKeyHex, conn] of connectionsByPeerKey) seederLink.attach(conn, Buffer.from(peerKeyHex, 'hex'))
+    return seederLink
+  }
 
   function onGatedRequest(request) {
     const record = invites.get(request.inviteId.toString('hex'))
@@ -2148,6 +2166,73 @@ async function start() {
       } catch (error) {
         if (error.code !== 'CANCELLED' && error.code !== 'NOT_FOUND') console.error('[worker] failed to find a program:', error)
         req.reply(JSON.stringify({ code: error.code, error: error.message }))
+      }
+      return
+    }
+
+    // SLJ-188: the seeder's side. Serves its topic, so apps that know its key
+    // find it; replies with that key (for its pairing codes).
+    if (req.command === CMD.SEEDER_SERVE) {
+      try {
+        useSeederLink('seeder')
+        const discovery = swarm.join(seederTopic(swarmKeyPair.publicKey), { client: false, server: true })
+        await discovery.flushed()
+        req.reply(JSON.stringify({ seederKey: swarmKeyPair.publicKey.toString('hex') }))
+      } catch (error) {
+        req.reply(JSON.stringify({ error: error.message }))
+      }
+      return
+    }
+
+    // SLJ-188: the app's side. Finds a seeder by its key and keeps a channel
+    // with it whenever it's connected (SEEDER_ONLINE says when).
+    if (req.command === CMD.SEEDER_CONNECT) {
+      try {
+        const { seederKey } = JSON.parse(req.data.toString())
+        const link = useSeederLink('app')
+        link.connect(seederKey)
+        swarm.join(seederTopic(seederKey), { client: true, server: false })
+        req.reply(JSON.stringify({ online: link.isOpen(seederKey) }))
+      } catch (error) {
+        req.reply(JSON.stringify({ error: error.message }))
+      }
+      return
+    }
+
+    if (req.command === CMD.SEEDER_DISCONNECT) {
+      try {
+        const { seederKey } = JSON.parse(req.data.toString())
+        seederLink?.disconnect(seederKey)
+        await swarm.leave(seederTopic(seederKey))
+        req.reply(JSON.stringify({}))
+      } catch (error) {
+        req.reply(JSON.stringify({ error: error.message }))
+      }
+      return
+    }
+
+    // A frame to a seeder (from an app) or to an app (from a seeder):
+    // { sent: false } when there's no open channel with that key.
+    if (req.command === CMD.SEEDER_SEND) {
+      try {
+        const { frame, peer } = JSON.parse(req.data.toString())
+        req.reply(JSON.stringify({ sent: Boolean(seederLink?.send(peer, frame)) }))
+      } catch (error) {
+        req.reply(JSON.stringify({ error: error.message }))
+      }
+      return
+    }
+
+    // Signs a request to a seeder with the publishing identity's creator key
+    // (the Publisher ID), so the app can queue it signed (seeder-messages.cjs).
+    // Needs the identity unlocked.
+    if (req.command === CMD.SEEDER_SIGN) {
+      try {
+        const { body, date, seederKey, seq, type } = JSON.parse(req.data.toString())
+        const keyPair = creatorKeyPair(requireIdentity())
+        req.reply(JSON.stringify({ request: createRequest({ body, date, keyPair, seederKey, seq, type }) }))
+      } catch (error) {
+        req.reply(JSON.stringify({ code: error.code ?? null, error: error.message }))
       }
       return
     }

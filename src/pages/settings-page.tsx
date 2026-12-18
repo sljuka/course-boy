@@ -9,6 +9,7 @@ import { PublisherIdentitySettings } from "@/components/identity/publisher-ident
 import { PageContent } from "@/components/page-content";
 import { ProfileNameSetting } from "@/components/profile/profile-name-setting";
 import { RemoveProfileSetting } from "@/components/profile/remove-profile-setting";
+import { MySeeders } from "@/components/seeders/my-seeders";
 import { ReadAloudSettings } from "@/components/read-aloud-settings";
 import { SoundEffectsSettings } from "@/components/sound-effects-settings";
 import { CardDescription, CardTitle } from "@/components/ui/card";
@@ -197,6 +198,13 @@ export const SettingsPage = () => {
         <BackgroundSettings />
         <PublisherIdentitySettings />
       </SettingsSection>
+      {/* My seeders (SLJ-188): the teacher's own seeders, which keep what they
+          publish online while this computer is off. */}
+      {role === "teacher" && (
+        <SettingsSection data-testid="seeders-settings" description={t("seeders.description")} title={t("seeders.title")}>
+          <MySeeders />
+        </SettingsSection>
+      )}
       {/* Course boards (SLJ-149): the board name, boards on or off here, and
           how much of your own courses' boards this computer keeps. */}
       <SettingsSection

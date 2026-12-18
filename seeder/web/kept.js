@@ -2,6 +2,7 @@
 // to add a code (which first shows what the code is), and the recent log.
 // Polls /api/state while shown.
 import { element, getJson, post, say as sayUnder } from './page.js'
+import { renderTeachers } from './teachers.js'
 import { bytes, currentLanguage, shortCode, t, when } from './text.js'
 
 // The seeder's last report, from /api/state.
@@ -31,7 +32,12 @@ function describe(entry, code) {
   return { kind, name, state, stateClass: entry.state ?? 'fetching', updating }
 }
 
-function keptItem(entry, { code, listedFor }) {
+// Who asked for a code (SLJ-188): "here", and paired teachers.
+function askedByText(askedBy = []) {
+  return askedBy.map((asker) => (asker === 'here' ? t('addedHere') : t('teacher', { id: shortCode(asker) }))).join(', ')
+}
+
+function keptItem(entry, { askedBy = [], code, listedFor }) {
   const item = element('li', listedFor ? 'listed' : '')
   item.dataset.code = code
   const { kind, name, state, stateClass, updating } = describe(entry, code)
@@ -44,11 +50,17 @@ function keptItem(entry, { code, listedFor }) {
   if (!listedFor) {
     const remove = element('button', 'quiet', t('remove'))
     remove.type = 'button'
-    remove.addEventListener('click', () => removeCode(code, name || shortCode(code)))
+    const forTeachers = askedBy.some((asker) => asker !== 'here')
+    remove.addEventListener('click', () => removeCode(code, name || shortCode(code), forTeachers))
     top.append(remove)
   }
   item.append(top)
-  const parts = [kind, listedFor ? t('listedBy', { name: listedFor }) : null, entry ? t('peers', { count: entry.peers ?? 0 }) : null].filter(Boolean)
+  const parts = [
+    kind,
+    listedFor ? t('listedBy', { name: listedFor }) : null,
+    !listedFor && askedBy.length ? t('addedBy', { who: askedByText(askedBy) }) : null,
+    entry ? t('peers', { count: entry.peers ?? 0 }) : null,
+  ].filter(Boolean)
   const meta = element('div', 'meta')
   meta.append(element('span', `state-${stateClass}`, state))
   if (updating) meta.append(document.createTextNode(' · '), element('span', 'state-fetching', updating))
@@ -90,13 +102,14 @@ export function renderKept() {
       addListed(entry.driveKey, entry.title ?? shortCode(entry.driveKey))
     }
   }
-  for (const { code } of latest.added) {
+  for (const { askedBy, code } of latest.added) {
     shown.add(code)
     const entry = byCode.get(code)
-    items.push(keptItem(entry, { code }))
+    items.push(keptItem(entry, { askedBy, code }))
     addListed(code, entry?.title ?? shortCode(code))
   }
   list.replaceChildren(...items)
+  renderTeachers(latest)
   document.getElementById('empty').hidden = latest.added.length > 0
   if (addedCode && byCode.get(addedCode)?.title) say('')
 
@@ -149,8 +162,8 @@ async function refresh() {
   renderKept()
 }
 
-async function removeCode(code, name) {
-  if (!window.confirm(t('confirmRemove', { name }))) return
+async function removeCode(code, name, forTeachers = false) {
+  if (!window.confirm(t(forTeachers ? 'confirmRemoveTeacherCode' : 'confirmRemove', { name }))) return
   try {
     const { ok } = await post('api/remove', { code })
     say(ok ? 'removed' : 'failed', !ok)

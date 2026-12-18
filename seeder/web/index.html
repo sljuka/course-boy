@@ -92,6 +92,29 @@
           <p class="empty" id="empty" data-text="nothing" hidden></p>
         </section>
 
+        <!-- The admin's (SLJ-188): teachers' apps paired with this seeder, and
+             codes removed while a teacher had asked for them (teachers.js). -->
+        <section aria-labelledby="teachers-heading" id="teachers-section" hidden>
+          <h2 id="teachers-heading" data-text="teachers"></h2>
+          <p class="hint" data-text="teachersHint"></p>
+          <ul class="kept" id="teachers"></ul>
+          <p class="empty" id="no-teachers" data-text="noTeachers" hidden></p>
+          <button id="pair" type="button" data-text="pairButton"></button>
+          <div class="pair-code" id="pair-code" hidden>
+            <div class="add-row">
+              <input id="pair-code-value" readonly spellcheck="false" aria-labelledby="pair-code-hint" />
+              <button class="quiet" id="pair-copy" type="button" data-text="copy"></button>
+            </div>
+            <p class="hint" id="pair-code-hint" data-text="pairCodeHint"></p>
+          </div>
+          <p class="message" id="teachers-message" role="status"></p>
+          <div id="removed-section" hidden>
+            <h3 data-text="removedCodes"></h3>
+            <p class="hint" data-text="removedHint"></p>
+            <ul class="kept" id="removed"></ul>
+          </div>
+        </section>
+
         <!-- The admin's: who else can use the page. -->
         <section aria-labelledby="accounts-heading" id="accounts-section" hidden>
           <h2 id="accounts-heading" data-text="accounts"></h2>

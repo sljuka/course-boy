@@ -77,11 +77,11 @@ describe('the seeder web page (seeder/web.mjs)', () => {
 
   it('adds and removes a code or link, and refuses anything else', async () => {
     const { base, dataDir } = await start()
-    expect(await (await change(base, 'add', { code: `matko://import/${code}` })).json()).toEqual({ changed: true, code })
-    expect(await (await change(base, 'add', { code })).json()).toEqual({ changed: false, code })
+    expect(await (await change(base, 'add', { code: `matko://import/${code}` })).json()).toEqual({ allowed: false, changed: true, code })
+    expect(await (await change(base, 'add', { code })).json()).toEqual({ allowed: false, changed: false, code })
     expect(readKeptList(dataDir).map((entry) => entry.code)).toEqual([code])
     expect((await change(base, 'add', { code: 'not a code' })).status).toBe(400)
-    expect(await (await change(base, 'remove', { code })).json()).toEqual({ changed: true, code })
+    expect(await (await change(base, 'remove', { code })).json()).toEqual({ changed: true, code, forTeachers: [] })
     expect(readKeptList(dataDir)).toEqual([])
   })
 
@@ -249,5 +249,51 @@ describe('accounts on the seeder web page (SLJ-194)', () => {
     expect((await change(base, 'login', { name: 'Ana', password: 'correct horse' }, { Origin: 'https://evil.example' })).status).toBe(403)
     const cookie = cookieOf(await change(base, 'login', { name: 'Ana', password: 'correct horse' }))
     expect((await change(base, 'accounts/add', { name: 'Eve', password: 'correct horse' }, { Cookie: cookie, 'X-Matko-Seeder': '' })).status).toBe(403)
+  })
+
+  // SLJ-188: paired teachers, removed codes, and moving the admin role.
+  it('lets the admin pair a teacher, unpair them and allow a removed code; others may not', async () => {
+    const seederKey = 'ab'.repeat(32)
+    const { base, dataDir } = await start({ seederKey: () => seederKey })
+    createAccount(dataDir, { name: 'Ana', password: 'correct horse' })
+    createAccount(dataDir, { name: 'Marko', password: 'battery staple' })
+    const admin = cookieOf(await change(base, 'login', { name: 'Ana', password: 'correct horse' }))
+    const marko = cookieOf(await change(base, 'login', { name: 'Marko', password: 'battery staple' }))
+
+    const paired = await (await change(base, 'pair', {}, { Cookie: admin })).json()
+    expect(paired.code).toMatch(/^[a-z0-9]{52}-[a-z0-9]{52}$/)
+    expect((await change(base, 'pair', {}, { Cookie: marko })).status).toBe(403)
+
+    // A teacher asked for a code; removing it marks it removed for them.
+    const teacher = 'cd'.repeat(32)
+    const { addCode } = await import('./kept-list.mjs')
+    addCode(dataDir, code, new Date(), teacher)
+    expect(await (await change(base, 'remove', { code }, { Cookie: marko })).json()).toEqual({ changed: true, code, forTeachers: [teacher] })
+    const state = await (await fetch(`${base}/api/state`, { headers: { Cookie: admin } })).json()
+    expect(state.removed).toEqual([expect.objectContaining({ askedBy: [teacher], code })])
+    expect(state.teachers).toEqual([])
+    expect(await (await change(base, 'allow', { code }, { Cookie: admin })).json()).toEqual({ allowed: true, code })
+
+    expect((await change(base, 'unpair', { publisher: 'nope' }, { Cookie: admin })).status).toBe(400)
+    expect(await (await change(base, 'unpair', { publisher: teacher }, { Cookie: admin })).json()).toEqual({ dropped: [], unpaired: false })
+  })
+
+  it("says there's no pairing code before the seeder serves its key", async () => {
+    const { base } = await start()
+    expect((await change(base, 'pair', {})).status).toBe(409)
+  })
+
+  it('moves the admin role with the admin’s own password, and signs the old admin out', async () => {
+    const { base, dataDir } = await start()
+    createAccount(dataDir, { name: 'Ana', password: 'correct horse' })
+    createAccount(dataDir, { name: 'Marko', password: 'battery staple' })
+    const admin = cookieOf(await change(base, 'login', { name: 'Ana', password: 'correct horse' }))
+    const move = (current) => change(base, 'accounts/make-admin', { current, name: 'Marko' }, { Cookie: admin })
+
+    expect((await move('wrong password')).status).toBe(401)
+    expect((await move('correct horse')).status).toBe(200)
+    expect(await session(base, admin)).toMatchObject({ mode: 'login' })
+    const marko = cookieOf(await change(base, 'login', { name: 'Marko', password: 'battery staple' }))
+    expect(await session(base, marko)).toEqual({ admin: true, mode: 'signed-in', name: 'Marko' })
   })
 })

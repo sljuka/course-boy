@@ -1168,6 +1168,38 @@ It also starts the real worker on a local testnet through the client. The phone 
 (`mobile/src/lib/worker.ts`) reads its command numbers from `@matko/p2p/protocol.json` too
 (by path, SLJ-187 step 5).
 
+## 13. A teacher's app and their seeders speak one versioned, signed protocol
+
+"My seeders" (SLJ-188): the app (`electron/seeders.ts`) and a paired seeder
+(`seeder/requests.mjs`) talk on a `matko-seeder/1` channel (`packages/p2p/src/seeder-link.cjs`)
+in the records of `packages/p2p/src/seeder-messages.cjs` (signing and checks, in the worker
+and the seeder) and `seeder-replies.cjs` (what signs nothing: pairing codes, results, status;
+the app's main process reads these). A teacher's app and their seeder update at different
+times, so:
+
+- **Every record carries `type` and `v`.** A request of a type the seeder doesn't know, but
+  correctly signed and in order, is answered `ignored`, never refused: new kinds (payments,
+  SLJ-189) can be added without breaking an older seeder, or an older app.
+- **What a request's signature covers is a fixed byte layout** (`signablePayload`): the
+  seeder's key, the Publisher ID, the number, the date, the type and the body as canonical
+  JSON. Changing it breaks every request already queued in teachers' profiles; a new layout
+  needs a new context string (`matko-seeder-request/2`) and the old one kept.
+- **A request's number only goes up per teacher and seeder** (the app's `seq`, the seeder's
+  `lastSeq`): requests are signed when queued, possibly days before they're sent, so their
+  order is the number's, not the clock's. A pairing starts the numbers at the time in
+  milliseconds, so pairing again (after a removal the seeder never heard of, or from another
+  computer with the same identity) starts above anything the seeder took before.
+- **One request at a time is on its way to a seeder**: the app sends the next when the last
+  is answered, and sends one again after a status round without an answer. The seeder
+  refuses a number not above the last it took, so with several on their way, a later one
+  taken would make a dropped earlier one look replayed. That is also why `replayed`, for a
+  request sent again, means the seeder took it the first time (for `pair`: paired).
+- **Codes travel as hex**, are stored and shown as z-base-32 (`codeToHex` reads either).
+
+`seeder-messages.test.mjs`, `seeder/requests.test.mjs` and `electron/seeders.test.mjs` cover the
+format, the seeder's answers and the app's queue; `e2e/sharing-my-seeders.e2e.mjs` the whole path
+between real apps and a real seeder.
+
 ## Third-party extensions (not yet built)
 
 Raised as a "could we do a VSCode-style extension model?" question, not yet designed or

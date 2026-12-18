@@ -2342,5 +2342,52 @@
       "title": "UI komplet",
       "back": "Nazad"
     }
+  },
+  "seeders": {
+    "title": "Moji uređaji za čuvanje",
+    "description": "Računari koje ti držiš i koji drže na mreži ono što objaviš dok je ovaj računar isključen: Raspberry Pi, kućni server, Umbrel. Poveži ga jednom; posle svakog objavljivanja i on čuva kurs.",
+    "add": "Dodaj uređaj za čuvanje",
+    "addDescription": "Na stranici uređaja otvori Nastavnici i izaberi „Poveži Matko nastavnika” (ili na njemu pokreni node seeder/cli.mjs pair), pa ovde nalepi kod. Važi jednom, sat vremena.",
+    "codeLabel": "Kod za povezivanje",
+    "nameLabel": "Ime",
+    "namePlaceholder": "Kućni server",
+    "addButton": "Dodaj",
+    "cancel": "Otkaži",
+    "empty": "Još nema uređaja za čuvanje.",
+    "online": "Na mreži",
+    "offline": "Van mreže",
+    "pairing": "Povezivanje…",
+    "pairingFailed": "Povezivanje nije uspelo: kod je pogrešan, već iskorišćen ili stariji od sat vremena. Napravi novi na uređaju.",
+    "kept": "Čuva u celosti: {{count}}",
+    "waiting": "Čeka slanje: {{count}}",
+    "removedByAdmin": "Uklonio administrator: {{count}}",
+    "refused": "Odbijeno: {{count}}",
+    "issues": {
+      "removed": "{{title}}: uklonio administrator",
+      "noSpace": "{{title}}: nema dovoljno mesta",
+      "notFound": "{{title}}: nije ga pronašao na mreži",
+      "refused": "{{title}}: odbijeno",
+      "unknownTitle": "Nešto što više ne objavljujete"
+    },
+    "remove": "Ukloni",
+    "removeTitle": "Ukloniti {{name}}?",
+    "removeDescription": "Prestaje da čuva ono što si samo ti tražio, odmah ili kad sledeći put bude na mreži.",
+    "errors": {
+      "INVALID_CODE": "To nije kod za povezivanje uređaja. Kopiraj ga ceo, zajedno s crticom.",
+      "ALREADY_ADDED": "Ovaj uređaj je već u tvojim uređajima za čuvanje.",
+      "LOCKED": "Prvo otključaj svoj identitet za objavljivanje: dodavanje uređaja se njime potpisuje.",
+      "failed": "Uređaj nije mogao da se doda: {{message}}"
+    },
+    "keptOnlineBy": "Na mreži ga drže:",
+    "state": {
+      "kept": "{{name}} ima {{version}}",
+      "keptNoVersion": "{{name}} ga ima",
+      "fetching": "{{name}} ga preuzima",
+      "error": "{{name}} ne može da ga preuzme",
+      "removed": "{{name}}: uklonio administrator",
+      "refused": "{{name}} ga je odbio",
+      "waiting": "{{name}}: još nije poslato",
+      "offline": "{{state}} (van mreže)"
+    }
   }
 }

@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { PeersCount } from "@/components/peers-count";
+import { KeptOnlineBy } from "@/components/seeders/kept-online-by";
 import { ShareCodeFields } from "@/components/share-code-fields";
 import { useProgramQuery, useProgramSharingQuery } from "@/lib/program-queries";
 
@@ -37,6 +38,7 @@ export function ProgramCode({ programId }: { programId: string }) {
           <PeersCount count={sharing.peers} subject={program?.kind === "channel" ? "channel" : "program"} />
         </CardDescription>
       )}
+      <KeptOnlineBy target={{ programId }} />
     </div>
   );
 }
