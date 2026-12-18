@@ -35,6 +35,8 @@
     "rename": "Rename",
     "incomplete": "Incomplete",
     "incompleteInside": "Something inside is incomplete",
+    "changedSince": "Changed since version {{version}}",
+    "changedInside": "Something inside changed since version {{version}}",
     "gapTitle": "No title in {{language}}",
     "gapPrompt": "No prompt in {{language}} (exercise {{exercise}})"
   },

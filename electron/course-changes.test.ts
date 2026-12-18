@@ -4,7 +4,9 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { computeCourseChanges, findMissingAssets } from "./course-changes";
+import { resolveTestIdForLesson } from "@matko/course/course-test-id";
+
+import { computeChangedItemIds, computeCourseChanges, findMissingAssets } from "./course-changes";
 import {
   createLocalCourseDraft,
   createLocalCourseLesson,
@@ -401,5 +403,115 @@ describe("exercise media", () => {
         test: testWithMedia("../../secret.png"),
       }),
     ).rejects.toThrow("Test data is invalid");
+  });
+});
+
+describe("computeChangedItemIds (SLJ-157)", () => {
+  async function seedWithVersionPath() {
+    const course = await seedCutCourse();
+    const courseRoot = path.dirname(course.draftDir);
+    const newestVersion = async () =>
+      path.join(courseRoot, "versions", (await fs.readdir(path.join(courseRoot, "versions"))).sort().at(-1)!);
+
+    return { ...course, changedIds: async () => computeChangedItemIds(course.draftDir, await newestVersion()) };
+  }
+
+  it("marks nothing right after a cut, and before any version exists", async () => {
+    const course = await seedWithVersionPath();
+    const none = { course: false, lessonIds: [], sectionIds: [], testIds: [] };
+
+    expect(await course.changedIds()).toEqual(none);
+    expect(await computeChangedItemIds(course.draftDir, null)).toEqual(none);
+  });
+
+  it("names edited and added items by id, and not a section whose only change is a new lesson", async () => {
+    const course = await seedWithVersionPath();
+
+    await updateLocalCourseLessonContent({
+      courseId: course.courseId,
+      lessonId: course.lessonId,
+      locales: { en: { body: "New text" } },
+      sectionId: course.sectionId,
+    });
+    const { lessonId: secondId } = await createLocalCourseLesson({
+      courseId: course.courseId,
+      sectionId: course.sectionId,
+      title: "Subtraction",
+    });
+    const { sectionId: newSectionId } = await createLocalCourseSection({ courseId: course.courseId, title: "Fractions" });
+    // Same title as the edited lesson: told apart by id.
+    const { lessonId: newSectionLessonId } = await createLocalCourseLesson({
+      courseId: course.courseId,
+      sectionId: newSectionId,
+      title: "Addition",
+    });
+    const { testId } = await createLocalCourseSectionTest({
+      courseId: course.courseId,
+      sectionId: course.sectionId,
+      title: "Final quiz",
+    });
+
+    expect(await course.changedIds()).toEqual({
+      course: false,
+      lessonIds: [course.lessonId, secondId, newSectionLessonId].sort(),
+      sectionIds: [newSectionId],
+      testIds: [testId],
+    });
+  });
+
+  it("marks a section for its own edits and its intro, and the course for its own", async () => {
+    const course = await seedWithVersionPath();
+
+    await updateLocalCourseSectionIntro({
+      courseId: course.courseId,
+      locales: { en: { body: "[matko-block]: <> (markdown)\nWelcome." } },
+      sectionId: course.sectionId,
+    });
+    expect((await course.changedIds()).sectionIds).toEqual([course.sectionId]);
+
+    await cutLocalCourseVersion({ courseId: course.courseId, releaseType: "minor" });
+    await updateLocalCourseSection({
+      courseId: course.courseId,
+      locales: { en: { description: "Start here", title: "Basics" } },
+      sectionId: course.sectionId,
+    });
+    await updateLocalCourseDraftMetadata({
+      contentRating: "all-ages",
+      courseId: course.courseId,
+      defaultLocale: "en",
+      descriptiveTags: [],
+      locales: { en: { description: "All about numbers", title: "Numbers" } },
+      supportedLocales: ["en"],
+    });
+
+    expect(await course.changedIds()).toEqual({
+      course: true,
+      lessonIds: [],
+      sectionIds: [course.sectionId],
+      testIds: [],
+    });
+  });
+
+  it("doesn't look at media: a new file marks nothing", async () => {
+    const course = await seedWithVersionPath();
+
+    await uploadCourseAssetFromBytes({
+      courseId: course.courseId,
+      data: new TextEncoder().encode("<svg/>").buffer,
+      filename: "diagram.svg",
+      kind: "image",
+    });
+
+    expect(await course.changedIds()).toEqual({ course: false, lessonIds: [], sectionIds: [], testIds: [] });
+  });
+
+  it("marks a lesson's test by its test id", async () => {
+    const course = await seedWithVersionPath();
+    const testId = resolveTestIdForLesson(course.lessonId);
+    const sectionDir = path.join(course.draftDir, (await fs.readdir(course.draftDir)).find((name) => name.startsWith("section-"))!);
+
+    await fs.writeFile(path.join(sectionDir, `${testId}.json`), JSON.stringify({ exercises: [], id: testId }));
+
+    expect((await course.changedIds()).testIds).toEqual([testId]);
   });
 });

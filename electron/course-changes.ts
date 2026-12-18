@@ -6,6 +6,7 @@ import type {
   CourseChange,
   CourseChangeLocation,
   CourseChangelogEntry,
+  DraftChangedItems,
 } from "@matko/course/course-package";
 import { resolveLessonIdForTest } from "@matko/course/course-test-id";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
@@ -363,6 +364,78 @@ export async function computeCourseChanges(
       locale,
     )),
   ];
+}
+
+// The ids of the draft's items that differ from `versionDirectoryPath` (added
+// or edited; removed ones have no row to mark), for the editor's explorer
+// (SLJ-157). Same hashes as `computeCourseChanges`, and file names carry the
+// ids, so a renamed item or two with the same title are still told apart.
+export async function computeChangedItemIds(
+  draftDirectoryPath: string,
+  versionDirectoryPath: string | null,
+): Promise<Omit<DraftChangedItems, "baseVersion">> {
+  const none = { course: false, lessonIds: [], sectionIds: [], testIds: [] };
+
+  if (!versionDirectoryPath) {
+    return none;
+  }
+
+  const before: Side = {
+    directoryPath: versionDirectoryPath,
+    hashes: await readVersionFileHashes(versionDirectoryPath),
+  };
+  // Runs after every autosave, so only the course's text is hashed: never
+  // assets/, which can hold large media and get no mark anyway (their names
+  // change with their content, see `createAssetFilename`).
+  const textFiles = (await listFiles(draftDirectoryPath)).filter(
+    (file) => !VERSION_ONLY_FILES.has(file) && file.split(path.sep)[0] !== ASSETS_DIRECTORY,
+  );
+  const textHashes = await Promise.all(textFiles.map((file) => hashFile(path.join(draftDirectoryPath, file))));
+  const after: Side = {
+    directoryPath: draftDirectoryPath,
+    hashes: Object.fromEntries(textFiles.map((file, index) => [file, textHashes[index]])),
+  };
+  const sectionIds = new Set<string>();
+  const lessonIds = new Set<string>();
+  const testIds = new Set<string>();
+
+  for (const [file, hash] of Object.entries(after.hashes)) {
+    const parts = file.split(path.sep);
+
+    // Top-level files are course.json, compared below.
+    if (hash === before.hashes[file] || parts.length < 2) {
+      continue;
+    }
+
+    const section = parts[0];
+    const sectionFile = path.join(section, "section.json");
+    const name = path.basename(file, path.extname(file));
+
+    if (!(sectionFile in before.hashes)) {
+      // A new section: it and everything in it.
+      sectionIds.add(section);
+    }
+
+    if (name.startsWith("lesson-")) {
+      lessonIds.add(name);
+    } else if (name.startsWith("test-") || name.startsWith("section-test-")) {
+      testIds.add(name);
+    } else if (file !== sectionFile || (await isSectionEdited(before, after, sectionFile))) {
+      // The intro (in any language), a file this doesn't know yet, or
+      // section.json beyond its order (see `isSectionEdited`).
+      sectionIds.add(section);
+    }
+  }
+
+  const draftManifest = await readJson(path.join(draftDirectoryPath, "course.json"));
+  const versionManifest = await readJson(path.join(versionDirectoryPath, "course.json"));
+
+  return {
+    course: diffCourseManifest(versionManifest, draftManifest).length > 0,
+    lessonIds: [...lessonIds].sort(),
+    sectionIds: [...sectionIds].sort(),
+    testIds: [...testIds].sort(),
+  };
 }
 
 async function locationOf(
