@@ -2360,6 +2360,13 @@
     "waiting": "Waiting to send: {{count}}",
     "removedByAdmin": "Removed by its admin: {{count}}",
     "refused": "Refused: {{count}}",
+    "issues": {
+      "removed": "{{title}}: removed by its admin",
+      "noSpace": "{{title}}: not enough space on it",
+      "notFound": "{{title}}: it couldn't find it online",
+      "refused": "{{title}}: refused",
+      "unknownTitle": "Something you no longer publish"
+    },
     "remove": "Remove",
     "removeTitle": "Remove {{name}}?",
     "removeDescription": "It stops keeping what only you asked it to keep, now or the next time it's online.",

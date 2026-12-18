@@ -3,9 +3,22 @@
 
 export type SeederPairing = "pending" | "paired" | "failed";
 
+// Something a seeder won't keep, for My seeders to list: its admin removed it
+// (`reason` "not-allowed"), or it refused to (another of the seeder's reasons,
+// e.g. "no-space"). Named by the teacher's course or program it is; both null
+// if it's none of theirs any more.
+export type SeederIssue = {
+  at: string;
+  courseId: string | null;
+  programId: string | null;
+  reason: string;
+};
+
 // One of the teacher's seeders, for Settings → My seeders.
 export type SeederInfo = {
   addedAt: string;
+  // What it won't keep and why, once per course and reason, oldest first.
+  issues: SeederIssue[];
   // The seeder's key (hex): what Remove and Rename name it by.
   key: string;
   // How many of the teacher's codes it keeps in full.
@@ -16,8 +29,6 @@ export type SeederInfo = {
   // Requests it refused, newest last: `code` (hex) is what was asked for, if
   // anything; `reason` is the seeder's (e.g. "not-allowed": its admin removed it).
   refused: Array<{ at: string; code: string | null; reason: string }>;
-  // How many of the teacher's codes its admin removed.
-  removedCount: number;
   // When its status last arrived (it's asked every minute while online).
   statusAt: string | null;
   // Requests not answered yet (sent when it's back online).

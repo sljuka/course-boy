@@ -2360,6 +2360,13 @@
     "waiting": "Čeka slanje: {{count}}",
     "removedByAdmin": "Uklonio administrator: {{count}}",
     "refused": "Odbijeno: {{count}}",
+    "issues": {
+      "removed": "{{title}}: uklonio administrator",
+      "noSpace": "{{title}}: nema dovoljno mesta",
+      "notFound": "{{title}}: nije ga pronašao na mreži",
+      "refused": "{{title}}: odbijeno",
+      "unknownTitle": "Nešto što više ne objavljujete"
+    },
     "remove": "Ukloni",
     "removeTitle": "Ukloniti {{name}}?",
     "removeDescription": "Prestaje da čuva ono što si samo ti tražio, odmah ili kad sledeći put bude na mreži.",

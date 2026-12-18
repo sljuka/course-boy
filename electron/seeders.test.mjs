@@ -21,7 +21,7 @@ let folders = 0
 const code = () => IdEncoding.normalize(crypto.randomBytes(32))
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
-function setup({ dataDir: sharedDir, published = [], signDelay = false } = {}) {
+function setup({ dataDir: sharedDir, published = [], signDelay = false, targetOf } = {}) {
   // Another computer of the same teacher: the same seeder and identity.
   const dataDir = sharedDir?.dataDir ?? path.join(root, `seeder-${folders++}`)
   if (!sharedDir) fs.mkdirSync(dataDir)
@@ -40,6 +40,7 @@ function setup({ dataDir: sharedDir, published = [], signDelay = false } = {}) {
   const seeders = createSeeders({
     now: () => new Date(clock),
     published: () => published,
+    targetOf,
     setTimer: (run) => {
       timers.push(run)
       return { cancel() {} }
@@ -215,7 +216,32 @@ describe('my seeders', () => {
     expect(t.state().seeders[0].refused).toEqual([expect.objectContaining({ code: IdEncoding.decode(course).toString('hex'), reason: 'not-allowed' })])
   })
 
-  it('shows a keep the admin refuses, when its status had not said so yet', async () => {
+  it('lists what a seeder won’t keep once each, named by the course it is', async () => {
+    const removed = code()
+    const full = code()
+    const hex = (item) => IdEncoding.decode(item).toString('hex')
+    const t = setup({ targetOf: (item) => (item === hex(removed) ? { courseId: 'course-a' } : null) })
+    await t.seeders.onOnline(t.seederKey, true)
+    await t.seeders.add(t.pairingCode(), 'Home server')
+    for (let i = 0; i < 5; i++) await settle()
+    // Its admin removed one (its status says so, and a keep was refused), and
+    // it had no space for another.
+    t.state().seeders[0].status = {
+      disk: { free: 0, used: 1, yours: null },
+      items: [],
+      removed: [{ at: 1000, code: hex(removed) }],
+    }
+    t.state().seeders[0].refused = [
+      { at: new Date(2000).toISOString(), code: hex(removed), reason: 'not-allowed' },
+      { at: new Date(3000).toISOString(), code: hex(full), reason: 'no-space' },
+    ]
+    expect(t.seeders.list()[0].issues).toEqual([
+      { at: new Date(2000).toISOString(), courseId: 'course-a', programId: null, reason: 'not-allowed' },
+      { at: new Date(3000).toISOString(), courseId: null, programId: null, reason: 'no-space' },
+    ])
+  })
+
+  it('shows a keep the admin refuses as removed by its admin, before its status says so', async () => {
     const t = setup()
     await t.seeders.onOnline(t.seederKey, true)
     await t.seeders.add(t.pairingCode(), 'Home server')
@@ -228,7 +254,7 @@ describe('my seeders', () => {
 
     await t.seeders.keepEverywhere(course, 'course')
     expect(t.state().seeders[0].refused).toEqual([expect.objectContaining({ reason: 'not-allowed' })])
-    expect(t.seeders.keptOnlineBy(course)).toEqual([expect.objectContaining({ state: 'refused' })])
+    expect(t.seeders.keptOnlineBy(course)).toEqual([expect.objectContaining({ state: 'removed' })])
   })
 
   it('asks a seeder to keep each code once, however often it is reshared', async () => {

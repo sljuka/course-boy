@@ -43,6 +43,7 @@ import {
   stopBareWorker,
   stopSharing,
 } from './bare-worker'
+import { codeToHex } from '@matko/p2p/seeder-replies.cjs'
 import { createSeeders, type SeedersState, type SignedRequest } from './seeders'
 import type { BoardCursor } from '@matko/course/course-board'
 import { createCourseBoards, DEFAULT_BOARD_SETTINGS, type CourseBoards, type CourseBoardsState } from './course-boards'
@@ -816,6 +817,17 @@ function openProfileServices(dataDir: string) {
           entry.code ? [{ code: entry.code, kind: programId === ownChannelId ? ('channel' as const) : ('program' as const) }] : [],
         ),
       ]
+    },
+    // My seeders names what a seeder won't keep by the course or program.
+    targetOf: (code) => {
+      const courseId = Object.entries(courseSharingStore.get('published')).find(
+        ([, entry]) => entry.code && codeToHex(entry.code) === code,
+      )?.[0]
+      if (courseId) return { courseId }
+      const programId = Object.entries(programSharingStore.get('published')).find(
+        ([, entry]) => entry.code && codeToHex(entry.code) === code,
+      )?.[0]
+      return programId ? { programId } : null
     },
     // The window reads My seeders and "Kept online by" again; a burst of
     // changes (a status, several results) is one notice.

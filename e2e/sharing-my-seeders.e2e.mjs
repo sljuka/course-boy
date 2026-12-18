@@ -200,6 +200,13 @@ describe('my seeders (SLJ-188)', () => {
       })
       .toContain('not-allowed')
     expect(keptCodes()).not.toContain(code)
+    // My seeders names it, and why.
+    await teacher.evaluate(() => {
+      location.hash = '#/settings'
+    })
+    await expect
+      .poll(() => teacher.locator('[data-testid="seeder-issue"]').allInnerTexts(), { timeout: 15_000 })
+      .toEqual(['E2E Paired Course: removed by its admin'])
     await close('teacher')
   })
 

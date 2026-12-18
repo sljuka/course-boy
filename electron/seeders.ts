@@ -46,9 +46,9 @@ import {
   type SeederStatus,
 } from '@matko/p2p/seeder-replies.cjs'
 
-import type { KeptOnlineBy, SeederInfo } from '../src/lib/seeders'
+import type { KeptOnlineBy, SeederInfo, SeederIssue } from '../src/lib/seeders'
 
-export type { KeptOnlineBy, SeederInfo, SeederKind, SeederStatus }
+export type { KeptOnlineBy, SeederInfo, SeederIssue, SeederKind, SeederStatus }
 
 // A signed request, as the worker made it (seeder-messages.cjs createRequest).
 export type SignedRequest = { body: Record<string, unknown>; seq: number; type: string; [key: string]: unknown }
@@ -101,6 +101,9 @@ export type SeedersDeps = {
   }
   // Everything this teacher has published, to keep on a newly paired seeder.
   published(): Array<{ code: string; kind: SeederKind }>
+  // Which of the teacher's courses or programs a code (hex) is, for My
+  // seeders to name it; null if it's none of theirs (any more).
+  targetOf?(code: string): { courseId: string } | { programId: string } | null
   onChange?(): void
   // How often an online seeder is asked for its status (STATUS_EVERY_MS).
   statusEveryMs?: number
@@ -109,6 +112,8 @@ export type SeedersDeps = {
 }
 
 const MAX_REFUSED = 50
+// The seeder's reason for a code its admin removed.
+const REMOVED = 'not-allowed'
 // How often an online seeder is asked for its status.
 export const STATUS_EVERY_MS = 60_000
 
@@ -263,6 +268,35 @@ export function createSeeders(deps: SeedersDeps) {
       const hex = codeToHex(code)
       if (hex) void queue(key, { body: { code: hex, kind }, type: 'keep' })
     }
+  }
+
+  // What My seeders lists under a seeder: each code its admin removed (from
+  // its status, or a "not allowed" refusal) and each other refusal, once per
+  // code and reason, oldest first, named by the course or program it is.
+  function issuesOf(seeder: StoredSeeder): SeederIssue[] {
+    const byCodeAndReason = new Map<string, { at: string; code: string | null; reason: string }>()
+    const note = (entry: { at: string; code: string | null; reason: string }) => {
+      const id = `${entry.code}:${entry.reason}`
+      const known = byCodeAndReason.get(id)
+      if (!known || known.at < entry.at) byCodeAndReason.set(id, entry)
+    }
+    for (const entry of seeder.status?.removed ?? []) {
+      // A removal without its time: when the status said so.
+      const at = entry.at ?? (Date.parse(seeder.statusAt ?? '') || 0)
+      note({ at: new Date(at).toISOString(), code: entry.code, reason: REMOVED })
+    }
+    for (const entry of seeder.refused) note(entry)
+    return [...byCodeAndReason.values()]
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .map((entry) => {
+        const target = entry.code ? (deps.targetOf?.(entry.code) ?? null) : null
+        return {
+          at: entry.at,
+          courseId: target && 'courseId' in target ? target.courseId : null,
+          programId: target && 'programId' in target ? target.programId : null,
+          reason: entry.reason,
+        }
+      })
   }
 
   function onResult(key: string, result: SeederResult) {
@@ -495,6 +529,7 @@ export function createSeeders(deps: SeedersDeps) {
 
     list(): SeederInfo[] {
       return read().seeders.map((seeder) => ({
+        issues: issuesOf(seeder),
         addedAt: seeder.addedAt,
         key: seeder.key,
         keptCount: seeder.status?.items.filter((item) => item.state === 'kept').length ?? 0,
@@ -502,7 +537,6 @@ export function createSeeders(deps: SeedersDeps) {
         online: online.has(seeder.key),
         pairing: seeder.pairing,
         refused: seeder.refused,
-        removedCount: seeder.status?.removed.length ?? 0,
         statusAt: seeder.statusAt,
         waiting: seeder.queue.filter((entry) => entry.type !== 'status').length + seeder.unsigned.length,
       }))
@@ -519,11 +553,14 @@ export function createSeeders(deps: SeedersDeps) {
           if (seeder.status?.removed.some((entry) => entry.code === hex)) return [{ ...base, state: 'removed' }]
           // A refusal newer than the last status wins: that status is from
           // before (its admin removed it since).
-          const refusedAt = [...seeder.refused].reverse().find((entry) => entry.code === hex)?.at ?? null
-          if (refusedAt && (!seeder.statusAt || refusedAt >= seeder.statusAt)) return [{ ...base, state: 'refused' }]
+          // A "not allowed" refusal is the admin's removal, before a status
+          // has said so.
+          const refusal = [...seeder.refused].reverse().find((entry) => entry.code === hex) ?? null
+          const refusedState = refusal?.reason === REMOVED ? 'removed' : 'refused'
+          if (refusal && (!seeder.statusAt || refusal.at >= seeder.statusAt)) return [{ ...base, state: refusedState }]
           const item = seeder.status?.items.find((entry) => entry.code === hex)
           if (item) return [{ ...base, state: item.state, version: item.version }]
-          if (refusedAt) return [{ ...base, state: 'refused' }]
+          if (refusal) return [{ ...base, state: refusedState }]
           const asked =
             seeder.queue.some((request) => request.body?.code === hex) ||
             seeder.unsigned.some((request) => request.body?.code === hex)
