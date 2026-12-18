@@ -14,6 +14,7 @@ import {
   createLocalCourseSectionTest,
   cutLocalCourseVersion,
   deleteLocalCourseLesson,
+  deleteLocalCourseSection,
   ensureLocalCoursesRoot,
   removeLocalCourseSectionIntro,
   updateLocalCourseDraftMetadata,
@@ -418,7 +419,14 @@ describe("computeChangedItemIds (SLJ-157)", () => {
 
   it("marks nothing right after a cut, and before any version exists", async () => {
     const course = await seedWithVersionPath();
-    const none = { course: false, lessonIds: [], sectionIds: [], testIds: [] };
+    const none = {
+      course: false,
+      courseChangedInside: false,
+      lessonIds: [],
+      sectionIds: [],
+      sectionIdsChangedInside: [],
+      testIds: [],
+    };
 
     expect(await course.changedIds()).toEqual(none);
     expect(await computeChangedItemIds(course.draftDir, null)).toEqual(none);
@@ -453,8 +461,12 @@ describe("computeChangedItemIds (SLJ-157)", () => {
 
     expect(await course.changedIds()).toEqual({
       course: false,
+      // A new section changes the course's list of sections.
+      courseChangedInside: true,
       lessonIds: [course.lessonId, secondId, newSectionLessonId].sort(),
       sectionIds: [newSectionId],
+      // Lessons and a test added: the section's lists changed.
+      sectionIdsChangedInside: [course.sectionId],
       testIds: [testId],
     });
   });
@@ -486,8 +498,10 @@ describe("computeChangedItemIds (SLJ-157)", () => {
 
     expect(await course.changedIds()).toEqual({
       course: true,
+      courseChangedInside: false,
       lessonIds: [],
       sectionIds: [course.sectionId],
+      sectionIdsChangedInside: [],
       testIds: [],
     });
   });
@@ -502,7 +516,64 @@ describe("computeChangedItemIds (SLJ-157)", () => {
       kind: "image",
     });
 
-    expect(await course.changedIds()).toEqual({ course: false, lessonIds: [], sectionIds: [], testIds: [] });
+    expect(await course.changedIds()).toMatchObject({ course: false, lessonIds: [], sectionIds: [], testIds: [] });
+  });
+
+  it("marks the section when a lesson is removed or its lessons are reordered, and the course for a section", async () => {
+    const course = await seedWithVersionPath();
+    await createLocalCourseLesson({ courseId: course.courseId, sectionId: course.sectionId, title: "Subtraction" });
+    const { sectionId: otherSectionId } = await createLocalCourseSection({ courseId: course.courseId, title: "Fractions" });
+    await createLocalCourseLesson({ courseId: course.courseId, sectionId: otherSectionId, title: "Halves" });
+    await cutLocalCourseVersion({ courseId: course.courseId, releaseType: "minor" });
+
+    await deleteLocalCourseLesson({ courseId: course.courseId, lessonId: course.lessonId, sectionId: course.sectionId });
+    expect(await course.changedIds()).toMatchObject({
+      courseChangedInside: false,
+      lessonIds: [],
+      sectionIds: [],
+      sectionIdsChangedInside: [course.sectionId],
+    });
+
+    // Committed, then reordered (by hand: the app has no reorder yet).
+    await createLocalCourseLesson({ courseId: course.courseId, sectionId: course.sectionId, title: "Addition" });
+    await cutLocalCourseVersion({ courseId: course.courseId, releaseType: "minor" });
+    const sectionFile = path.join(course.draftDir, course.sectionId, "section.json");
+    const section = JSON.parse(await fs.readFile(sectionFile, "utf8"));
+    const versionsDir = path.join(path.dirname(course.draftDir), "versions");
+    const newest = (await fs.readdir(versionsDir)).sort().at(-1)!;
+    const committed = JSON.parse(await fs.readFile(path.join(versionsDir, newest, course.sectionId, "section.json"), "utf8"));
+    expect(committed.lessonIds).toHaveLength(2);
+    // Written as the app writes (a new file renamed into place): the cut
+    // hard-links unchanged files, so writing in place would change the version too.
+    const writeSection = async (json: unknown) => {
+      await fs.writeFile(`${sectionFile}.tmp`, JSON.stringify(json));
+      await fs.rename(`${sectionFile}.tmp`, sectionFile);
+    };
+    await writeSection({ ...section, lessonIds: [...committed.lessonIds].reverse() });
+    expect(await course.changedIds()).toMatchObject({
+      lessonIds: [],
+      sectionIds: [],
+      sectionIdsChangedInside: [course.sectionId],
+    });
+
+    // A section removed: the course.
+    await writeSection(committed);
+    await deleteLocalCourseSection({ courseId: course.courseId, sectionId: otherSectionId });
+    expect(await course.changedIds()).toMatchObject({
+      courseChangedInside: true,
+      sectionIds: [],
+      sectionIdsChangedInside: [],
+    });
+  });
+
+  it("ignores an autosave's file in flight", async () => {
+    const course = await seedWithVersionPath();
+    const sectionDir = path.join(course.draftDir, course.sectionId);
+
+    await fs.writeFile(path.join(sectionDir, "section.json.tmp-1-2"), "{}");
+    await fs.writeFile(path.join(sectionDir, `${course.lessonId}.json.tmp-1-2`), "{}");
+
+    expect(await course.changedIds()).toMatchObject({ lessonIds: [], sectionIds: [], sectionIdsChangedInside: [] });
   });
 
   it("marks a lesson's test by its test id", async () => {

@@ -94,6 +94,8 @@ type ChangedItems = {
   // Null before the first version (and for an imported course): no marks.
   baseVersion: string | null;
   isChanged: (id: string) => boolean;
+  // Lessons or tests removed or reordered in it.
+  isChangedInside: (sectionId: string) => boolean;
 };
 
 type PendingCreate =
@@ -165,13 +167,15 @@ export function CourseStructurePrototype({
     ...(changedItemsQuery.data?.lessonIds ?? []),
     ...(changedItemsQuery.data?.testIds ?? []),
   ]);
+  const sectionIdsChangedInside = changedItemsQuery.data?.sectionIdsChangedInside ?? [];
   const changedItems: ChangedItems = {
     baseVersion: changedItemsQuery.data?.baseVersion ?? null,
     isChanged: (id) => changedItemIds.has(id),
+    isChangedInside: (sectionId) => sectionIdsChangedInside.includes(sectionId),
   };
   const rootChange: RowChange = changedItemsQuery.data?.course
     ? "changed"
-    : changedItemIds.size > 0
+    : changedItemIds.size > 0 || sectionIdsChangedInside.length > 0 || changedItemsQuery.data?.courseChangedInside
       ? "inside"
       : undefined;
 
@@ -504,7 +508,8 @@ function SectionRow({
   const childChange = (id: string): RowChange => (changedItems.isChanged(id) ? "changed" : undefined);
   const sectionChange: RowChange = changedItems.isChanged(node.id)
     ? "changed"
-    : node.children.some(
+    : changedItems.isChangedInside(node.id) ||
+        node.children.some(
           (child) =>
             changedItems.isChanged(child.id) ||
             (child.type === "document" && changedItems.isChanged(resolveTestIdForLesson(child.id))),
