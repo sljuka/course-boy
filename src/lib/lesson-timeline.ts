@@ -101,10 +101,13 @@ export function serializeTimelineMarker(marker: TimelineMarker): string {
 // cluster to CLUSTER_LINES events.
 
 // Points and ticks keep this far from the bar's ends, so an edge picture isn't cut.
-const EDGE = 24;
-// Room a point needs from the next one (the current one's picture is 32px,
-// plus its badge). Closer, they make a cluster.
-export const POINT_GAP = 38;
+const EDGE = 28;
+// Room a lone point needs from the next one, for its year and name under it.
+// Closer, they make a cluster.
+export const POINT_GAP = 76;
+// A lone point's year and name: at most this wide, this far from the next.
+export const LABEL_WIDTH = 120;
+const LABEL_GAP = 6;
 // A cluster's lines: at most this wide (a name is cut off with "…"), and at
 // most this many before a "+N" line holds the rest.
 export const CLUSTER_WIDTH = 150;
@@ -166,7 +169,7 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
   const dated = markers.length > 0 && markers.every((marker) => isYear(marker.year));
 
   if (!dated) {
-    const width = Math.max(viewport, 2 * EDGE + (markers.length - 1) * POINT_GAP * 1.5);
+    const width = Math.max(viewport, 2 * EDGE + (markers.length - 1) * POINT_GAP * 1.25);
     const last = Math.max(1, markers.length - 1);
     const points = markers.map((_, index) => ({
       cluster: null,
@@ -248,24 +251,36 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
   return { clusters, dated: true, points, ticks, width };
 }
 
-// Which lone points' years fit under them without running into a
-// neighbour's: the current point's always (with its name, so it needs
-// `activeRoom` on each side), then from left to right each one at least
-// POINT_GAP from every year already shown. A clustered point's year is on
-// its line, so it's never shown here.
-export function visiblePointYears(points: TimelineLayout["points"], active: number, activeRoom = 70): boolean[] {
-  const alone = (index: number) => points[index].cluster === null;
-  const shown = points.map((_, index) => index === active && alone(index));
-  const room = (index: number) => (index === active ? activeRoom : POINT_GAP / 2);
-  const clear = (index: number) =>
-    shown.every(
-      (isShown, other) =>
-        !isShown || other === index || Math.abs(points[other].x - points[index].x) >= room(other) + room(index),
-    );
-  points.forEach((_, index) => {
-    if (!shown[index] && alone(index) && clear(index)) shown[index] = true;
+// Every lone point's year and name, in a box under it (SLJ-256): centred on
+// the point, at most LABEL_WIDTH wide, kept clear of its neighbours' boxes
+// and of clusters' lines, and moved inward at the bar's ends. A name that
+// doesn't fit is cut off with "…". Clustered points (null) have their lines.
+export function timelineLabels(layout: TimelineLayout): ({ left: number; width: number } | null)[] {
+  // What each lone point's box may not cross on each side.
+  const order = layout.points.map((_, index) => index).sort((a, b) => layout.points[a].x - layout.points[b].x || a - b);
+  const occupants = order.flatMap((index) => {
+    const point = layout.points[index];
+    if (point.cluster === null) return [{ index, left: point.x, right: point.x }];
+    const cluster = layout.clusters[point.cluster];
+    if (cluster.indices[0] !== index) return [];
+    return cluster.align === "left"
+      ? [{ index: -1, left: cluster.x - 10, right: cluster.x + CLUSTER_WIDTH }]
+      : [{ index: -1, left: cluster.x - CLUSTER_WIDTH, right: cluster.x + 10 }];
   });
-  return shown;
+  const labels: ({ left: number; width: number } | null)[] = layout.points.map(() => null);
+  occupants.forEach((occupant, position) => {
+    if (occupant.index === -1) return;
+    const x = occupant.left;
+    const before = occupants[position - 1];
+    const after = occupants[position + 1];
+    // A lone neighbour gets half the space between; a cluster keeps its lines.
+    const low = Math.max(0, before ? (before.index === -1 ? before.right + LABEL_GAP : (before.right + x + LABEL_GAP) / 2) : 0);
+    const high = Math.min(layout.width, after ? (after.index === -1 ? after.left - LABEL_GAP : (x + after.left - LABEL_GAP) / 2) : layout.width);
+    const width = Math.max(0, Math.min(LABEL_WIDTH, high - low));
+    const left = Math.min(Math.max(x - width / 2, low), high - width);
+    labels[occupant.index] = { left, width };
+  });
+  return labels;
 }
 
 // The lines a cluster shows: its first CLUSTER_LINES events, with the current

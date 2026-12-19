@@ -35,20 +35,20 @@ import {
   timelineOffset,
   timelinePosition,
   timelineYearText,
+  timelineLabels,
   visibleClusterLines,
-  visiblePointYears,
 } from "@/lib/lesson-timeline";
 
 // The selector of a timeline point's place in the lesson: the empty element
 // the `timeline` block renders for students (see timeline-block.tsx).
 export const TIMELINE_MARKER_SELECTOR = "[data-timeline-marker]";
 
-// A lone point is centred POINT_Y below the top margin (TOP), its year under
-// it at YEAR_Y; they need POINT_ROOM above the track. A cluster's lines are LINE_HEIGHT apart,
+// A lone point is centred POINT_Y below the top margin (TOP), its year and
+// name under it from YEAR_Y; they need POINT_ROOM above the track. A cluster's lines are LINE_HEIGHT apart,
 // the lowest just above the track.
 const POINT_Y = 18;
 const YEAR_Y = 36;
-const POINT_ROOM = 52;
+const POINT_ROOM = 72;
 const LINE_HEIGHT = 18;
 const TOP = 8;
 
@@ -134,7 +134,7 @@ export function LessonTimeline({
   }
 
   const active = progress < 0 ? -1 : Math.floor(progress);
-  const showYear = visiblePointYears(layout.points, active);
+  const labels = timelineLabels(layout);
   const now = timelinePosition(layout, progress);
   // A cluster's lines: one per event, plus "+N" holding the rest.
   const clusterLines = layout.clusters.map((cluster) => visibleClusterLines(cluster, active));
@@ -289,20 +289,20 @@ export function LessonTimeline({
           );
         })}
         {markers.map((marker, index) => {
-          if (!showYear[index] || (marker.year === undefined && index !== active)) return null;
-          const point = layout.points[index];
-          // The year it starts (a reign's first year); the current point's name too.
+          const box = labels[index];
+          if (!box) return null;
           return (
             <TimelinePointYear
               aria-live={index === active ? "polite" : undefined}
-              data-testid={index === active ? "lesson-timeline-current" : "lesson-timeline-point-year"}
-              key={`year-${index}`}
+              data-testid={index === active ? "lesson-timeline-current" : "lesson-timeline-point-label"}
+              key={`label-${index}`}
+              left={box.left}
               state={stateOf(index)}
-              x={point.x}
+              width={box.width}
               y={TOP + YEAR_Y}
             >
-              {marker.year !== undefined && timelineYearText(marker.year, bce)}
-              {index === active && <TimelinePointName>{marker.label || t("lessonTimeline.untitled")}</TimelinePointName>}
+              {marker.year !== undefined && <span>{timelineYearText(marker.year, bce)}</span>}
+              <TimelinePointName>{marker.label || t("lessonTimeline.untitled")}</TimelinePointName>
             </TimelinePointYear>
           );
         })}

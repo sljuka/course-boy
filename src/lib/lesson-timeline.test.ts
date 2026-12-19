@@ -11,9 +11,10 @@ import {
   timelineDateText,
   timelineOffset,
   timelinePosition,
+  type TimelineLayout,
   type TimelineMarker,
+  timelineLabels,
   visibleClusterLines,
-  visiblePointYears,
 } from "@/lib/lesson-timeline";
 
 describe("timeline markers", () => {
@@ -179,13 +180,35 @@ describe("timelineDateText", () => {
   });
 });
 
-describe("visiblePointYears", () => {
-  const points = [100, 130, 400, 420, 800].map((x, index) => ({ cluster: index >= 2 && index <= 3 ? 0 : null, end: null, x }));
+describe("timelineLabels", () => {
+  const layout = (points: { cluster: number | null; x: number }[], clusters: TimelineLayout["clusters"] = [], width = 1000) => ({
+    clusters,
+    dated: true,
+    points: points.map((point) => ({ ...point, end: null })),
+    ticks: [],
+    width,
+  });
 
-  it("shows the current lone point's year with room for its name, others where they fit, and no clustered point's", () => {
-    expect(visiblePointYears(points, -1)).toEqual([true, false, false, false, true]);
-    expect(visiblePointYears(points, 1)).toEqual([false, true, false, false, true]);
-    expect(visiblePointYears(points, 2)).toEqual([true, false, false, false, true]);
+  it("centres every lone point's label under it, at most 120px wide", () => {
+    expect(timelineLabels(layout([{ cluster: null, x: 200 }, { cluster: null, x: 600 }]))).toEqual([
+      { left: 140, width: 120 },
+      { left: 540, width: 120 },
+    ]);
+  });
+
+  it("shares the space between close neighbours, and moves a label inward at the bar's ends", () => {
+    expect(timelineLabels(layout([{ cluster: null, x: 28 }, { cluster: null, x: 108 }]))).toEqual([
+      { left: 0, width: 65 },
+      { left: 71, width: 120 },
+    ]);
+  });
+
+  it("keeps a label clear of a cluster's lines, and gives clustered points none", () => {
+    const clusters = [{ align: "left" as const, indices: [1, 2], x: 300 }];
+    const labels = timelineLabels(layout([{ cluster: null, x: 250 }, { cluster: 0, x: 300 }, { cluster: 0, x: 310 }, { cluster: null, x: 500 }], clusters));
+    expect(labels[0]).toEqual({ left: 164, width: 120 });
+    expect(labels.slice(1, 3)).toEqual([null, null]);
+    expect(labels[3]?.left).toBeGreaterThanOrEqual(456);
   });
 });
 

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 // A lesson's timeline (SLJ-35): a bar that stays at the top of the lesson
 // while it scrolls. Points (a dot, an icon, or a small round
-// picture, which may carry an icon as a badge), each with its year under it and a thin stem down to its place on
+// picture, which may carry an icon as a badge), each with its year and name under it and a thin stem down to its place on
 // the track; the track filled up to "now", with the scale's ticks under it.
 // A long bar is a strip wider than the window that slides sideways.
 // Positions come from the caller in pixels along the strip (`x`) and down
@@ -18,7 +18,9 @@ import { cn } from "@/lib/utils"
 //       <TimelinePoint x={…} y={…} state="active" kind="picture">
 //         <TimelinePointImage src={…} /><TimelinePointBadge><Crown /></TimelinePointBadge>
 //       </TimelinePoint>
-//       <TimelinePointYear x={…} y={…} state="active">1389</TimelinePointYear>
+//       <TimelinePointYear left={…} width={…} y={…} state="active">
+//         <span>1389</span><TimelinePointName>Kosovo</TimelinePointName>
+//       </TimelinePointYear>
 //       <TimelineClusterLine x={…} y={…} align="left" state="reached">
 //         <TimelineClusterIcon kind="icon"><Crown /></TimelineClusterIcon>
 //         <TimelineClusterYear>1217</TimelineClusterYear><TimelineClusterName>…</TimelineClusterName>
@@ -201,34 +203,36 @@ function TimelinePointBadge({ className, ...props }: React.ComponentProps<"span"
 }
 
 const timelinePointYearVariants = cva(
-  "absolute flex -translate-x-1/2 items-baseline gap-1.5 whitespace-nowrap tabular-nums text-foreground transition-all duration-300 motion-reduce:transition-none",
+  "absolute flex flex-col items-center bg-background pb-0.5 text-center text-[11px]/4 whitespace-nowrap text-foreground tabular-nums transition-opacity duration-300 motion-reduce:transition-none",
   {
     variants: {
       state: {
-        upcoming: "text-[11px]/4 font-medium opacity-70",
-        reached: "text-[11px]/4 font-medium",
-        active: "z-10 rounded-sm bg-background/90 px-1 text-xs/4 font-bold",
+        upcoming: "font-medium opacity-60",
+        reached: "font-medium",
+        active: "z-10 font-bold text-primary",
       },
     },
     defaultVariants: { state: "upcoming" },
   }
 )
 
-// A point's year, under it; the current point's also carries its name
-// (`TimelinePointName`).
+// A point's year and its name (`TimelinePointName`) under it, in a box from
+// `left`, `width` wide, at `y`.
 function TimelinePointYear({
   className,
+  left,
   state,
   style,
-  x,
+  width,
   y,
   ...props
-}: React.ComponentProps<"span"> & VariantProps<typeof timelinePointYearVariants> & { x: number; y: number }) {
+}: React.ComponentProps<"span"> &
+  VariantProps<typeof timelinePointYearVariants> & { left: number; width: number; y: number }) {
   return (
     <span
       data-slot="timeline-point-year"
       className={cn(timelinePointYearVariants({ state }), className)}
-      style={{ ...style, left: x, top: y }}
+      style={{ ...style, left, top: y, width }}
       {...props}
     />
   )
@@ -238,7 +242,7 @@ function TimelinePointName({ className, ...props }: React.ComponentProps<"span">
   return (
     <span
       data-slot="timeline-point-name"
-      className={cn("max-w-48 truncate font-semibold", className)}
+      className={cn("max-w-full truncate", className)}
       {...props}
     />
   )
