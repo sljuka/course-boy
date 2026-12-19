@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CLUSTER_LINES,
+  groupTimelinePoints,
   layoutTimeline,
   parseTimelineMarker,
   readingLine,
@@ -10,6 +12,7 @@ import {
   timelineOffset,
   timelinePosition,
   type TimelineMarker,
+  visibleClusterLines,
   visiblePointYears,
 } from "@/lib/lesson-timeline";
 
@@ -57,7 +60,8 @@ describe("layoutTimeline", () => {
     // A line every 10 years, the year under every fifth, from 1150 to 1400.
     expect(layout.ticks[1].year - layout.ticks[0].year).toBe(10);
     expect(layout.ticks.filter((tick) => tick.label).map((tick) => tick.year)).toEqual([1150, 1200, 1250, 1300, 1350, 1400]);
-    expect(layout.points.every((point) => point.row === 0)).toBe(true);
+    expect(layout.clusters).toEqual([]);
+    expect(layout.points.every((point) => point.cluster === null)).toBe(true);
   });
 
   it("labels every fifth tick, on round years", () => {
@@ -67,35 +71,55 @@ describe("layoutTimeline", () => {
     expect(layout.ticks.filter((tick) => tick.label).map((tick) => tick.year)).toEqual([600, 700, 800, 900, 1000]);
   });
 
-  it("stretches the bar so close events get room, with finer ticks", () => {
-    // Duklja: 1040, 1041, 1043 and 1046 are years apart.
+  it("groups events close in time into a cluster, and keeps the bar in the window while clusters stay small", () => {
+    // Duklja: 1040, 1042 and 1046 are years apart; 1081 and 1112 stand alone.
     const layout = layoutTimeline(
       [
-        ...[1000, 1040, 1041, 1043, 1081, 1083].map((year): TimelineMarker => ({ label: String(year), year })),
+        ...[1000, 1040, 1042, 1046, 1081].map((year): TimelineMarker => ({ label: String(year), year })),
         { endYear: 1145, label: "Uroš", year: 1112 },
       ],
       1000,
     );
-    expect(layout.width).toBeGreaterThan(1000);
-    // A line every year, the year every five.
-    expect(layout.ticks[1].year - layout.ticks[0].year).toBe(1);
-    expect(layout.ticks.filter((tick) => tick.label).slice(0, 3).map((tick) => tick.year)).toEqual([1000, 1005, 1010]);
-    expect(layout.ticks.at(-1)?.year).toBe(1145);
-    // At 20px a year, 1041 is 20px from 1040, too close: it goes up a row.
-    // 1043 is 60px from 1040, room enough for a point (SLJ-250: 38px).
-    expect(layout.points[1].row).toBe(0);
-    expect(layout.points[2].row).toBe(1);
-    expect(layout.points[3].row).toBe(0);
+    expect(layout.width).toBe(1000);
+    expect(layout.clusters).toEqual([{ align: "left", indices: [1, 2, 3], x: at(layout, 1) }]);
+    expect(layout.points.map((point) => point.cluster)).toEqual([null, 0, 0, 0, null, null]);
+    // Each keeps its own place on the track; the cluster's stem stands at the first.
+    expect(at(layout, 3)).toBeGreaterThan(at(layout, 1));
   });
 
-  it("stacks events in the same year in rows", () => {
+  it("stretches the bar when a cluster would have more than three events", () => {
     const layout = layoutTimeline(
-      [{ label: "Lazar", year: 1371 }, { label: "Kosovo", year: 1389 }, { label: "Milica", year: 1389 }, { label: "Stefan", year: 1389 }],
+      [1000, 1040, 1050, 1060, 1075, 1300].map((year): TimelineMarker => ({ label: String(year), year })),
       1000,
     );
-    expect(layout.points.map((point) => point.row)).toEqual([0, 0, 1, 2]);
-    expect(layout.rows).toBe(3);
+    expect(layout.width).toBeGreaterThan(1000);
+    expect(layout.clusters.every((cluster) => cluster.indices.length <= CLUSTER_LINES)).toBe(true);
+  });
+
+  it("keeps events in the same year in one cluster, earliest in the lesson first, however far it stretches", () => {
+    const layout = layoutTimeline(
+      [
+        { label: "Lazar", year: 1371 },
+        { label: "Kosovo", year: 1389 },
+        { label: "Milica", year: 1389 },
+        { label: "Stefan", year: 1389 },
+        { label: "Đurađ", year: 1389 },
+      ],
+      1000,
+    );
+    expect(layout.clusters.map((cluster) => cluster.indices)).toEqual([[1, 2, 3, 4]]);
     expect(at(layout, 1)).toBe(at(layout, 2));
+    // Stretching couldn't split them, so the bar stays in the window.
+    expect(layout.width).toBe(1000);
+  });
+
+  it("hangs a cluster near the bar's right end to the left of its stem", () => {
+    const layout = layoutTimeline(
+      [{ label: "A", year: 1000 }, { label: "B", year: 1499 }, { label: "C", year: 1500 }],
+      600,
+    );
+    expect(layout.clusters).toEqual([{ align: "right", indices: [1, 2], x: at(layout, 1) }]);
+    expect(layout.width).toBe(600);
   });
 
   it("spans the common era, and draws ranges", () => {
@@ -156,10 +180,30 @@ describe("timelineDateText", () => {
 });
 
 describe("visiblePointYears", () => {
-  const points = [100, 130, 400, 420, 800].map((x, index) => ({ end: null, row: index === 3 ? 1 : 0, x }));
+  const points = [100, 130, 400, 420, 800].map((x, index) => ({ cluster: index >= 2 && index <= 3 ? 0 : null, end: null, x }));
 
-  it("shows the current point's year with room for its name, and others where they fit in their row", () => {
-    expect(visiblePointYears(points, -1)).toEqual([true, false, true, true, true]);
-    expect(visiblePointYears(points, 1)).toEqual([false, true, true, true, true]);
+  it("shows the current lone point's year with room for its name, others where they fit, and no clustered point's", () => {
+    expect(visiblePointYears(points, -1)).toEqual([true, false, false, false, true]);
+    expect(visiblePointYears(points, 1)).toEqual([false, true, false, false, true]);
+    expect(visiblePointYears(points, 2)).toEqual([true, false, false, false, true]);
+  });
+});
+
+describe("groupTimelinePoints", () => {
+  it("joins a point to the group before it while it falls in that group's room", () => {
+    // 0 and 20 touch; 160 is past the cluster's lines (150px from 0) but
+    // touches 190; 320 is past theirs.
+    expect(groupTimelinePoints([0, 20, 160, 190, 320])).toEqual([[0, 1], [2, 3], [4]]);
+    expect(groupTimelinePoints([300, 0, 10])).toEqual([[1, 2], [0]]);
+  });
+});
+
+describe("visibleClusterLines", () => {
+  const cluster = { align: "left" as const, indices: [4, 5, 6, 7, 8], x: 0 };
+
+  it("shows three lines and counts the rest, keeping the current event in view", () => {
+    expect(visibleClusterLines(cluster, -1)).toEqual({ hidden: 2, lines: [4, 5, 6] });
+    expect(visibleClusterLines(cluster, 8)).toEqual({ hidden: 2, lines: [4, 5, 8] });
+    expect(visibleClusterLines({ ...cluster, indices: [1, 2] }, 2)).toEqual({ hidden: 0, lines: [1, 2] });
   });
 });

@@ -94,39 +94,72 @@ export function serializeTimelineMarker(marker: TimelineMarker): string {
   return JSON.stringify(ordered);
 }
 
-// The bar is laid out in pixels for the room it has (`viewport`). Close
-// events get room by stretching it: wider than the window, it slides as the
-// student reads. Points that would still touch go up a row.
+// The bar is laid out in pixels for the room it has (`viewport`). Events
+// close in time make a cluster (SLJ-256): one stem, and a line per event with
+// a small icon, its year and its name. The bar stretches (wider than the
+// window, it slides as the student reads) only as far as it must to keep a
+// cluster to CLUSTER_LINES events.
 
 // Points and ticks keep this far from the bar's ends, so an edge picture isn't cut.
 const EDGE = 24;
-// Room a point needs from the next one in its row (the current one's picture
-// is 32px, plus its badge).
+// Room a point needs from the next one (the current one's picture is 32px,
+// plus its badge). Closer, they make a cluster.
 export const POINT_GAP = 38;
-// How far the bar may stretch to separate close events.
+// A cluster's lines: at most this wide (a name is cut off with "…"), and at
+// most this many before a "+N" line holds the rest.
+export const CLUSTER_WIDTH = 150;
+export const CLUSTER_LINES = 3;
+// How far the bar may stretch to keep clusters small.
 const MAX_PX_PER_YEAR = 20;
 // Ticks (short lines) at least this far apart; every LABEL_EVERY-th one has
 // its year, and the scale starts and ends on one of those.
 const MIN_TICK_GAP = 14;
 const LABEL_EVERY = 5;
-// At most this many rows of points.
-const MAX_ROWS = 3;
 
 // Steps whose labelled ticks (every fifth) land on round years: 5, 10, 50, 100, …
 const TICK_STEPS = [1, 2, 10, 20, 100, 200, 1000, 2000, 10_000];
 
+export type TimelineCluster = {
+  // Its lines hang right of the stem, or, near the bar's right end, left of it.
+  align: "left" | "right";
+  // The events in it, earliest first (the line next to the track).
+  indices: number[];
+  // Where its stem stands: the earliest event's place.
+  x: number;
+};
+
 export type TimelineLayout = {
+  clusters: TimelineCluster[];
   // Whether points sit by their dates (all have a year) or just in order.
   dated: boolean;
-  // Each marker's place on the bar in pixels, its range's end, and its row
-  // (0 next to the track, higher rows above).
-  points: { end: number | null; row: number; x: number }[];
-  rows: number;
+  // Each marker's place on the bar in pixels, its range's end, and the
+  // cluster it's in (an index into `clusters`), or null standing alone.
+  points: { cluster: number | null; end: number | null; x: number }[];
   // Every tick, and whether it has its year written under it.
   ticks: { label: boolean; x: number; year: number }[];
   // The whole bar's width; wider than `viewport` when it scrolls.
   width: number;
 };
+
+// Events left to right (by place, whatever the lesson's order): each joins
+// the group before it while it falls inside that group's room, a lone
+// point's POINT_GAP or a cluster's lines.
+export function groupTimelinePoints(xs: number[]): number[][] {
+  const order = xs.map((_, index) => index).sort((a, b) => xs[a] - xs[b] || a - b);
+  const groups: number[][] = [];
+  let right = -Infinity;
+  for (const index of order) {
+    const current = groups.at(-1);
+    if (current && xs[index] < right) {
+      current.push(index);
+      right = xs[current[0]] + CLUSTER_WIDTH;
+    } else {
+      groups.push([index]);
+      right = xs[index] + POINT_GAP;
+    }
+  }
+  return groups;
+}
 
 export function layoutTimeline(markers: TimelineMarker[], viewport: number): TimelineLayout {
   const room = Math.max(viewport - 2 * EDGE, 1);
@@ -136,33 +169,49 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
     const width = Math.max(viewport, 2 * EDGE + (markers.length - 1) * POINT_GAP * 1.5);
     const last = Math.max(1, markers.length - 1);
     const points = markers.map((_, index) => ({
+      cluster: null,
       end: null,
-      row: 0,
       x: markers.length === 1 ? width / 2 : EDGE + ((width - 2 * EDGE) * index) / last,
     }));
-    return { dated: false, points, rows: 1, ticks: [], width };
+    return { clusters: [], dated: false, points, ticks: [], width };
   }
 
-  const starts = markers.map((marker) => marker.year as number);
   const years = markers.flatMap((marker) => [marker.year as number, ...(isYear(marker.endYear) ? [marker.endYear] : [])]);
   const earliest = Math.min(...years);
   const latest = Math.max(...years);
   const spanYears = Math.max(latest - earliest, 1);
 
-  // Stretch until the closest two different years are a point apart, as far
-  // as MAX_PX_PER_YEAR allows; never narrower than the window.
-  const sorted = [...new Set(starts)].sort((a, b) => a - b);
-  const closest = sorted.slice(1).reduce((gap, year, index) => Math.min(gap, year - sorted[index]), Infinity);
-  const wanted = Number.isFinite(closest) ? Math.min(POINT_GAP / closest, MAX_PX_PER_YEAR) : 0;
-  const pxPerYear = Math.max(wanted, room / spanYears);
+  // The scale for at least `pxPerYear` pixels a year: it starts and ends on
+  // the nearest labelled ticks outside the events, and never leaves the
+  // window part empty.
+  const fit = room / spanYears;
+  const scaleFor = (pxPerYear: number) => {
+    const tickScale = Math.max(pxPerYear, fit);
+    const step = TICK_STEPS.find((candidate) => candidate * tickScale >= MIN_TICK_GAP) ?? TICK_STEPS[TICK_STEPS.length - 1];
+    const labelStep = step * LABEL_EVERY;
+    const first = Math.floor(earliest / labelStep) * labelStep;
+    const last = Math.max(Math.ceil(latest / labelStep) * labelStep, first + labelStep);
+    const scale = Math.max(pxPerYear, room / (last - first));
+    const at = (year: number) => EDGE + (year - first) * scale;
+    return { at, first, last, step };
+  };
 
-  // The scale starts and ends on the nearest labelled ticks outside the events.
-  const step = TICK_STEPS.find((candidate) => candidate * pxPerYear >= MIN_TICK_GAP) ?? TICK_STEPS[TICK_STEPS.length - 1];
-  const labelStep = step * LABEL_EVERY;
-  const first = Math.floor(earliest / labelStep) * labelStep;
-  const last = Math.max(Math.ceil(latest / labelStep) * labelStep, first + labelStep);
-  const scale = Math.max(wanted, room / (last - first));
-  const at = (year: number) => EDGE + (year - first) * scale;
+  // Fit the window, then stretch until no cluster has more than CLUSTER_LINES
+  // events, as far as MAX_PX_PER_YEAR allows. A cluster whose years are too
+  // close to split even then keeps its "+N" line and doesn't stretch the bar.
+  const yearOf = (index: number) => markers[index].year as number;
+  const splittable = (group: number[]) =>
+    group.length > CLUSTER_LINES && (yearOf(group[group.length - 1]) - yearOf(group[0])) * MAX_PX_PER_YEAR > CLUSTER_WIDTH;
+  let pxPerYear = 0;
+  let scale = scaleFor(pxPerYear);
+  let groups = groupTimelinePoints(markers.map((marker) => scale.at(marker.year as number)));
+  while (groups.some(splittable) && pxPerYear < MAX_PX_PER_YEAR) {
+    pxPerYear = Math.min(Math.max(pxPerYear, fit) * 1.25, MAX_PX_PER_YEAR);
+    scale = scaleFor(pxPerYear);
+    groups = groupTimelinePoints(markers.map((marker) => scale.at(marker.year as number)));
+  }
+
+  const { at, first, last, step } = scale;
   const ticks: TimelineLayout["ticks"] = [];
   if (latest > earliest) {
     for (let year = first, index = 0; year <= last; year += step, index += 1) {
@@ -170,42 +219,63 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
     }
   }
 
-  // Rows: each point goes in the lowest row where it clears that row's last point.
-  const rowEnds: number[] = [];
-  const points = markers.map((marker) => {
-    const x = at(marker.year as number);
-    let row = rowEnds.findIndex((end) => x - end >= POINT_GAP);
-    if (row === -1) row = rowEnds.length < MAX_ROWS ? rowEnds.length : rowEnds.indexOf(Math.min(...rowEnds));
-    rowEnds[row] = x;
-    return {
-      end: isYear(marker.endYear) && marker.endYear > (marker.year as number) ? at(marker.endYear) : null,
-      row,
-      x,
-    };
-  });
+  let width = at(last) + EDGE;
+  const points: TimelineLayout["points"] = markers.map((marker) => ({
+    cluster: null,
+    end: isYear(marker.endYear) && marker.endYear > (marker.year as number) ? at(marker.endYear) : null,
+    x: at(marker.year as number),
+  }));
+  const clusters: TimelineCluster[] = [];
+  let previousRight = -Infinity;
+  for (const group of groups) {
+    const x = points[group[0]].x;
+    if (group.length === 1) {
+      previousRight = x + POINT_GAP / 2;
+      continue;
+    }
+    // Near the right end the lines hang left of the stem, when there's room
+    // there; else the bar grows to hold them.
+    let align: TimelineCluster["align"] = "left";
+    if (x + CLUSTER_WIDTH > width - EDGE / 2) {
+      if (x - CLUSTER_WIDTH >= previousRight) align = "right";
+      else width = x + CLUSTER_WIDTH + EDGE;
+    }
+    for (const index of group) points[index].cluster = clusters.length;
+    clusters.push({ align, indices: group, x });
+    previousRight = align === "left" ? x + CLUSTER_WIDTH : x + POINT_GAP / 2;
+  }
 
-  return { dated: true, points, rows: Math.max(1, rowEnds.length), ticks, width: at(last) + EDGE };
+  return { clusters, dated: true, points, ticks, width };
 }
 
-// Which points' years fit under them without running into a neighbour's in
-// the same row: the current point's always (with its name, so it needs
+// Which lone points' years fit under them without running into a
+// neighbour's: the current point's always (with its name, so it needs
 // `activeRoom` on each side), then from left to right each one at least
-// POINT_GAP from every year already shown.
+// POINT_GAP from every year already shown. A clustered point's year is on
+// its line, so it's never shown here.
 export function visiblePointYears(points: TimelineLayout["points"], active: number, activeRoom = 70): boolean[] {
-  const shown = points.map((_, index) => index === active);
+  const alone = (index: number) => points[index].cluster === null;
+  const shown = points.map((_, index) => index === active && alone(index));
   const room = (index: number) => (index === active ? activeRoom : POINT_GAP / 2);
   const clear = (index: number) =>
     shown.every(
       (isShown, other) =>
-        !isShown ||
-        other === index ||
-        points[other].row !== points[index].row ||
-        Math.abs(points[other].x - points[index].x) >= room(other) + room(index),
+        !isShown || other === index || Math.abs(points[other].x - points[index].x) >= room(other) + room(index),
     );
   points.forEach((_, index) => {
-    if (!shown[index] && clear(index)) shown[index] = true;
+    if (!shown[index] && alone(index) && clear(index)) shown[index] = true;
   });
   return shown;
+}
+
+// The lines a cluster shows: its first CLUSTER_LINES events, with the current
+// one swapped in for the last when it's further on, and how many more the
+// "+N" line holds.
+export function visibleClusterLines(cluster: TimelineCluster, active: number): { hidden: number; lines: number[] } {
+  if (cluster.indices.length <= CLUSTER_LINES) return { hidden: 0, lines: cluster.indices };
+  const lines = cluster.indices.slice(0, CLUSTER_LINES);
+  if (cluster.indices.includes(active) && !lines.includes(active)) lines[CLUSTER_LINES - 1] = active;
+  return { hidden: cluster.indices.length - CLUSTER_LINES, lines };
 }
 
 // Where the bar's "now" is, in pixels, for a reading position: `progress` is

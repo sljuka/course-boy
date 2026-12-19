@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 // A lesson's timeline (SLJ-35): a bar that stays at the top of the lesson
-// while it scrolls. Rows of points (a dot, an icon, or a small round
+// while it scrolls. Points (a dot, an icon, or a small round
 // picture, which may carry an icon as a badge), each with its year under it and a thin stem down to its place on
 // the track; the track filled up to "now", with the scale's ticks under it.
 // A long bar is a strip wider than the window that slides sideways.
@@ -19,6 +19,10 @@ import { cn } from "@/lib/utils"
 //         <TimelinePointImage src={…} /><TimelinePointBadge><Crown /></TimelinePointBadge>
 //       </TimelinePoint>
 //       <TimelinePointYear x={…} y={…} state="active">1389</TimelinePointYear>
+//       <TimelineClusterLine x={…} y={…} align="left" state="reached">
+//         <TimelineClusterIcon kind="icon"><Crown /></TimelineClusterIcon>
+//         <TimelineClusterYear>1217</TimelineClusterYear><TimelineClusterName>…</TimelineClusterName>
+//       </TimelineClusterLine>
 //       <TimelineTickMark x={…} y={…} labelled />
 //       <TimelineTick x={…} y={…}>1400</TimelineTick>
 //     </TimelineStrip>
@@ -240,6 +244,82 @@ function TimelinePointName({ className, ...props }: React.ComponentProps<"span">
   )
 }
 
+const timelineClusterLineVariants = cva(
+  "group/timeline-cluster-line absolute flex h-[18px] -translate-y-1/2 items-center gap-1 rounded-sm text-[11px]/4 whitespace-nowrap text-foreground transition-opacity duration-300 outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none",
+  {
+    variants: {
+      // Its icon sits on the stem; the text hangs right of it, or left near
+      // the bar's right end.
+      align: {
+        left: "-translate-x-2 pr-1",
+        right: "-translate-x-[calc(100%-0.5rem)] flex-row-reverse pl-1",
+      },
+      state: {
+        upcoming: "font-medium opacity-60",
+        reached: "font-medium",
+        active: "z-10 bg-background font-bold text-primary",
+      },
+    },
+    defaultVariants: { align: "left", state: "upcoming" },
+  }
+)
+
+// One event of a cluster, its icon centred on (`x`, `y`), at most `width` wide.
+function TimelineClusterLine({
+  align,
+  className,
+  state,
+  style,
+  width,
+  x,
+  y,
+  ...props
+}: React.ComponentProps<"button"> &
+  VariantProps<typeof timelineClusterLineVariants> & { width: number; x: number; y: number }) {
+  return (
+    <button
+      type="button"
+      data-slot="timeline-cluster-line"
+      data-state={state}
+      className={cn(timelineClusterLineVariants({ align, state }), className)}
+      style={{ ...style, left: x, maxWidth: width, top: y }}
+      {...props}
+    />
+  )
+}
+
+const timelineClusterIconVariants = cva(
+  "flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-background text-foreground [&>svg]:size-2.5 group-data-[state=active]/timeline-cluster-line:border-primary group-data-[state=reached]/timeline-cluster-line:border-primary/60",
+  {
+    variants: {
+      // The event's icon, else a tiny portrait, else a dot.
+      kind: {
+        icon: "border-border bg-muted group-data-[state=active]/timeline-cluster-line:bg-primary group-data-[state=active]/timeline-cluster-line:text-primary-foreground",
+        picture: "border-border group-data-[state=upcoming]/timeline-cluster-line:grayscale",
+        dot: "border-transparent bg-transparent after:size-2 after:rounded-full after:bg-muted after:content-[''] group-data-[state=active]/timeline-cluster-line:border-transparent group-data-[state=active]/timeline-cluster-line:after:bg-primary group-data-[state=reached]/timeline-cluster-line:border-transparent group-data-[state=reached]/timeline-cluster-line:after:bg-primary/60",
+        more: "border-dashed border-border text-muted-foreground [&>svg]:size-3",
+      },
+    },
+    defaultVariants: { kind: "dot" },
+  }
+)
+
+function TimelineClusterIcon({
+  className,
+  kind,
+  ...props
+}: React.ComponentProps<"span"> & VariantProps<typeof timelineClusterIconVariants>) {
+  return <span data-slot="timeline-cluster-icon" className={cn(timelineClusterIconVariants({ kind }), className)} {...props} />
+}
+
+function TimelineClusterYear({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="timeline-cluster-year" className={cn("shrink-0 tabular-nums", className)} {...props} />
+}
+
+function TimelineClusterName({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="timeline-cluster-name" className={cn("min-w-0 truncate", className)} {...props} />
+}
+
 const timelineTickMarkVariants = cva("absolute w-px -translate-x-1/2", {
   variants: {
     labelled: {
@@ -289,6 +369,10 @@ function TimelineTick({
 
 export {
   Timeline,
+  TimelineClusterIcon,
+  TimelineClusterLine,
+  TimelineClusterName,
+  TimelineClusterYear,
   TimelineFill,
   TimelinePoint,
   TimelinePointBadge,

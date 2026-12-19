@@ -4050,6 +4050,13 @@ describe('lesson timeline', () => {
       text(paragraphs),
       point({ endYear: 1918, label: 'The Great War', year: 1914 }),
       text(paragraphs),
+      // Four events a year apart make a cluster (SLJ-256): three lines and "+1".
+      point({ icon: 'battle', label: 'Gallipoli', year: 1915 }),
+      text(paragraphs),
+      point({ image: 'e2e-timeline.png', label: 'Verdun', year: 1916 }),
+      text(paragraphs),
+      point({ label: 'Revolution', year: 1917 }),
+      text(paragraphs),
     ].join('\n\n'))
     // Written straight into the course, as the picture test above does.
     const assetsDir = path.join(DATA_DIR, 'courses', ids.courseId, 'draft', 'assets')
@@ -4064,8 +4071,10 @@ describe('lesson timeline', () => {
 
     // The current point's year and name, under it; none before the first.
     const current = page.locator('[data-testid="lesson-timeline-current"]')
+    const lines = page.locator('[data-testid="lesson-timeline-cluster-line"]')
+    const currentLine = page.locator('[data-testid="lesson-timeline-cluster-line"][aria-current="step"]')
     await page.locator('[data-testid="lesson-timeline"]').waitFor({ timeout: 15_000 })
-    expect(await page.locator('[data-testid="lesson-timeline-point"]').count()).toBe(2)
+    expect(await page.locator('[data-testid="lesson-timeline-point"]').count()).toBe(1)
     expect(await current.count()).toBe(0)
     // Marathon shows its picture with the battle badge, and names its kind on
     // hover (in the app's language, which earlier tests may have changed).
@@ -4074,15 +4083,35 @@ describe('lesson timeline', () => {
     expect(await marathon.locator('[data-testid="lesson-timeline-point-badge"] svg').count()).toBe(1)
     expect(await marathon.getAttribute('title')).toMatch(/^.+ · .+ · Marathon$/)
 
-    // Reading down to the end reaches both.
+    // The cluster: a line each for the first three, with their year and name
+    // (Gallipoli's icon, Verdun's tiny portrait), and "+1".
+    expect(await lines.allInnerTexts()).toEqual([
+      expect.stringMatching(/1914\s*The Great War/),
+      expect.stringMatching(/1915\s*Gallipoli/),
+      expect.stringMatching(/1916\s*Verdun/),
+    ])
+    expect(await lines.nth(1).locator('svg').count()).toBe(1)
+    expect(await lines.nth(2).locator('img').count()).toBe(1)
+    expect(await page.locator('[data-testid="lesson-timeline-cluster-more"]').count()).toBe(1)
+
+    // Reading down to the end reaches the last, which takes a line in view.
     const box = await page.locator('[data-testid="lesson-timeline"]').boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + 400)
-    await page.mouse.wheel(0, 20_000)
-    await expect.poll(() => current.innerText().catch(() => '')).toMatch(/1914\s*The Great War/)
+    await page.mouse.wheel(0, 40_000)
+    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1917\s*Revolution/)
+
+    // A line opens its place.
+    await lines.filter({ hasText: 'Gallipoli' }).click()
+    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1915\s*Gallipoli/)
+
+    // "+1" lists the rest (Revolution again, now Gallipoli is current) and opens it.
+    await page.locator('[data-testid="lesson-timeline-cluster-more"]').click()
+    await page.getByRole('menuitem', { name: /Revolution/ }).click()
+    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1917\s*Revolution/)
 
     // A point opens its place: back to Marathon (490 BC in the app's
     // language, which earlier tests may have changed).
-    await page.locator('[data-testid="lesson-timeline-point"]').first().click()
+    await marathon.click()
     await expect.poll(() => current.innerText().catch(() => '')).toMatch(/490\D*Marathon/)
   })
 })

@@ -1,8 +1,15 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Ellipsis } from "lucide-react";
+
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Timeline,
+  TimelineClusterIcon,
+  TimelineClusterLine,
+  TimelineClusterName,
+  TimelineClusterYear,
   TimelineFill,
   TimelinePoint,
   TimelinePointBadge,
@@ -19,6 +26,7 @@ import {
 import { TIMELINE_ICON_COMPONENTS } from "@/components/course-player/timeline-icons";
 import { matkoAssetUrl } from "@matko/course/course-assets";
 import {
+  CLUSTER_WIDTH,
   layoutTimeline,
   readingLine,
   readingProgress,
@@ -27,6 +35,7 @@ import {
   timelineOffset,
   timelinePosition,
   timelineYearText,
+  visibleClusterLines,
   visiblePointYears,
 } from "@/lib/lesson-timeline";
 
@@ -34,18 +43,20 @@ import {
 // the `timeline` block renders for students (see timeline-block.tsx).
 export const TIMELINE_MARKER_SELECTOR = "[data-timeline-marker]";
 
-
-// A row of points: the point (centred POINT_Y down), its year under it.
-const ROW_HEIGHT = 52;
+// A lone point is centred POINT_Y below the top margin (TOP), its year under
+// it at YEAR_Y; they need POINT_ROOM above the track. A cluster's lines are LINE_HEIGHT apart,
+// the lowest just above the track.
 const POINT_Y = 18;
 const YEAR_Y = 36;
+const POINT_ROOM = 52;
+const LINE_HEIGHT = 18;
 const TOP = 8;
 
 // The bar at the top of a lesson with timeline points (SLJ-35). It follows the
 // reading: as each point's place in the text scrolls up under the bar, the
 // bar's "now" moves to it, sliding between points in step with the scroll,
 // and a bar longer than the window slides along to keep "now" in view.
-// Close points go up a row. A point opens its place in the lesson. `contentRef` holds the lesson's
+// Events close in time make a cluster: a line each. A point or line opens its place in the lesson. `contentRef` holds the lesson's
 // rendered blocks, where the points' places are, in the same order as
 // `markers`.
 export function LessonTimeline({
@@ -125,8 +136,15 @@ export function LessonTimeline({
   const active = progress < 0 ? -1 : Math.floor(progress);
   const showYear = visiblePointYears(layout.points, active);
   const now = timelinePosition(layout, progress);
-  const rowTop = (row: number) => TOP + (layout.rows - 1 - row) * ROW_HEIGHT;
-  const trackY = TOP + layout.rows * ROW_HEIGHT;
+  // A cluster's lines: one per event, plus "+N" holding the rest.
+  const clusterLines = layout.clusters.map((cluster) => visibleClusterLines(cluster, active));
+  const mostLines = Math.max(0, ...clusterLines.map(({ hidden, lines }) => lines.length + (hidden > 0 ? 1 : 0)));
+  const trackY = TOP + Math.max(POINT_ROOM, mostLines * LINE_HEIGHT + 4);
+  const lineY = (line: number) => trackY - 4 - LINE_HEIGHT / 2 - line * LINE_HEIGHT;
+  const titleOf = (marker: TimelineMarker) =>
+    [timelineDateText(marker, bce), marker.icon && t(`lessonTimeline.icons.${marker.icon}`), marker.label || t("lessonTimeline.untitled")]
+      .filter(Boolean)
+      .join(" · ");
   const stateOf = (index: number) => (index === active ? "active" : index < active ? "reached" : "upcoming");
 
   return (
@@ -148,17 +166,99 @@ export function LessonTimeline({
             </TimelineTick>
           ) : null,
         )}
-        {layout.points.map((point, index) => (
-          <TimelineStem
-            height={trackY - rowTop(point.row) - POINT_Y}
-            key={`stem-${index}`}
-            reached={index <= active}
-            x={point.x}
-            y={rowTop(point.row) + POINT_Y}
-          />
-        ))}
+        {layout.points.map((point, index) =>
+          point.cluster !== null ? null : (
+            <TimelineStem
+              height={trackY - TOP - POINT_Y}
+              key={`stem-${index}`}
+              reached={index <= active}
+              x={point.x}
+              y={TOP + POINT_Y}
+            />
+          ),
+        )}
+        {layout.clusters.map((cluster, clusterIndex) => {
+          const { hidden, lines } = clusterLines[clusterIndex];
+          const top = lineY(lines.length - 1);
+          return (
+            <TimelineStem
+              height={trackY - top}
+              key={`cluster-stem-${clusterIndex}`}
+              reached={cluster.indices[0] <= active}
+              x={cluster.x}
+              y={hidden > 0 ? lineY(lines.length) : top}
+            />
+          );
+        })}
+        {layout.clusters.map((cluster, clusterIndex) => {
+          const { hidden, lines } = clusterLines[clusterIndex];
+          const rest = cluster.indices.filter((index) => !lines.includes(index));
+          return (
+            <div data-testid="lesson-timeline-cluster" key={`cluster-${clusterIndex}`}>
+              {lines.map((index, line) => {
+                const marker = markers[index];
+                const label = marker.label || t("lessonTimeline.untitled");
+                return (
+                  <TimelineClusterLine
+                    align={cluster.align}
+                    aria-current={index === active ? "step" : undefined}
+                    aria-label={t("lessonTimeline.goTo", { label })}
+                    data-testid="lesson-timeline-cluster-line"
+                    key={index}
+                    onClick={() => goTo(index)}
+                    state={stateOf(index)}
+                    title={titleOf(marker)}
+                    width={CLUSTER_WIDTH}
+                    x={cluster.x}
+                    y={lineY(line)}
+                  >
+                    <TimelineClusterIcon kind={marker.icon ? "icon" : marker.image ? "picture" : "dot"}>
+                      {marker.icon ? (
+                        <TimelinePointIcon icon={marker.icon} />
+                      ) : (
+                        marker.image && <TimelinePointImage alt="" src={matkoAssetUrl(courseId, marker.image)} />
+                      )}
+                    </TimelineClusterIcon>
+                    {marker.year !== undefined && <TimelineClusterYear>{timelineYearText(marker.year, bce)}</TimelineClusterYear>}
+                    <TimelineClusterName>{label}</TimelineClusterName>
+                  </TimelineClusterLine>
+                );
+              })}
+              {hidden > 0 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <TimelineClusterLine
+                        align={cluster.align}
+                        aria-label={t("lessonTimeline.moreLabel", { count: hidden })}
+                        data-testid="lesson-timeline-cluster-more"
+                        state={rest.some((index) => index <= active) ? "reached" : "upcoming"}
+                        width={CLUSTER_WIDTH}
+                        x={cluster.x}
+                        y={lineY(lines.length)}
+                      />
+                    }
+                  >
+                    <TimelineClusterIcon kind="more">
+                      <Ellipsis aria-hidden="true" />
+                    </TimelineClusterIcon>
+                    <TimelineClusterName>{t("lessonTimeline.more", { count: hidden })}</TimelineClusterName>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start">
+                    {rest.map((index) => (
+                      <DropdownMenuItem key={index} onClick={() => goTo(index)}>
+                        {titleOf(markers[index])}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </div>
+          );
+        })}
         {markers.map((marker, index) => {
           const point = layout.points[index];
+          if (point.cluster !== null) return null;
           const label = marker.label || t("lessonTimeline.untitled");
           return (
             <TimelinePoint
@@ -169,9 +269,9 @@ export function LessonTimeline({
               kind={marker.image ? "picture" : marker.icon ? "icon" : "dot"}
               onClick={() => goTo(index)}
               state={stateOf(index)}
-              title={[timelineDateText(marker, bce), marker.icon && t(`lessonTimeline.icons.${marker.icon}`), label].filter(Boolean).join(" · ")}
+              title={titleOf(marker)}
               x={point.x}
-              y={rowTop(point.row) + POINT_Y}
+              y={TOP + POINT_Y}
             >
               {marker.image ? (
                 <>
@@ -199,7 +299,7 @@ export function LessonTimeline({
               key={`year-${index}`}
               state={stateOf(index)}
               x={point.x}
-              y={rowTop(point.row) + YEAR_Y}
+              y={TOP + YEAR_Y}
             >
               {marker.year !== undefined && timelineYearText(marker.year, bce)}
               {index === active && <TimelinePointName>{marker.label || t("lessonTimeline.untitled")}</TimelinePointName>}

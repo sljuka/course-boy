@@ -812,6 +812,8 @@
     "unsupportedBlockDescription": "This block can't be shown or edited in your version. It's kept as it is when you save. Update Matko to edit it."
   },
   "lessonTimeline": {
+    "more": "+{{count}} more",
+    "moreLabel": "{{count}} more events here",
     "slashTitle": "Timeline point",
     "slashSubtext": "Marks where the lesson reaches a moment in time",
     "editorHint": "A point on the timeline at the top of the lesson. Students don't see it here: the timeline moves to it when they read up to this place.",

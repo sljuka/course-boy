@@ -812,6 +812,8 @@
     "unsupportedBlockDescription": "Ovaj blok ne može da se prikaže ni izmeni u tvojoj verziji. Pri čuvanju ostaje nepromenjen. Za izmenu ažuriraj Matko."
   },
   "lessonTimeline": {
+    "more": "još {{count}}",
+    "moreLabel": "Još {{count}} događaja ovde",
     "slashTitle": "Tačka na vremenskoj liniji",
     "slashSubtext": "Označava mesto gde lekcija stiže do jednog trenutka u vremenu",
     "editorHint": "Tačka na vremenskoj liniji na vrhu lekcije. Učenici je ovde ne vide: linija se pomeri do nje kad dočitaju do ovog mesta.",
