@@ -827,7 +827,7 @@
     "replaceImage": "Replace picture",
     "removeImage": "Remove",
     "imageAlt": "What the picture shows",
-    "icon": "Icon (without a picture)",
+    "icon": "Icon (the event type: a badge on the picture)",
     "icons": {
       "none": "No icon",
       "emperor": "Emperor",
@@ -839,7 +839,13 @@
       "church": "Church",
       "document": "Document",
       "state": "State",
-      "migration": "Migration"
+      "migration": "Migration",
+      "coronation": "Coronation",
+      "treaty": "Treaty or peace",
+      "founding": "Founding",
+      "death": "Death",
+      "discovery": "Discovery",
+      "uprising": "Uprising"
     },
     "yearBce": "{{year}} BC",
     "untitled": "Untitled point",

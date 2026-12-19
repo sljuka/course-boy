@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 // A lesson's timeline (SLJ-35): a bar that stays at the top of the lesson
 // while it scrolls. Rows of points (a dot, an icon, or a small round
-// picture), each with its year under it and a thin stem down to its place on
+// picture, which may carry an icon as a badge), each with its year under it and a thin stem down to its place on
 // the track; the track filled up to "now", with the scale's ticks under it.
 // A long bar is a strip wider than the window that slides sideways.
 // Positions come from the caller in pixels along the strip (`x`) and down
@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils"
 //     <TimelineStrip offset={…} width={…} height={…}>
 //       <TimelineTrack y={…}><TimelineFill x={…} /><TimelineRange … /></TimelineTrack>
 //       <TimelineStem x={…} y={…} height={…} />
-//       <TimelinePoint x={…} y={…} state="active">…</TimelinePoint>
+//       <TimelinePoint x={…} y={…} state="active" kind="picture">
+//         <TimelinePointImage src={…} /><TimelinePointBadge><Crown /></TimelinePointBadge>
+//       </TimelinePoint>
 //       <TimelinePointYear x={…} y={…} state="active">1389</TimelinePointYear>
 //       <TimelineTickMark x={…} y={…} labelled />
 //       <TimelineTick x={…} y={…}>1400</TimelineTick>
@@ -122,7 +124,7 @@ function TimelineStem({
 }
 
 const timelinePointVariants = cva(
-  "absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-2 bg-background transition-all duration-300 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none print:transition-none",
+  "absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 bg-background transition-all duration-300 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none print:transition-none",
   {
     variants: {
       state: {
@@ -139,15 +141,15 @@ const timelinePointVariants = cva(
       },
     },
     compoundVariants: [
-      { kind: "dot", state: "upcoming", className: "size-3.5 bg-muted" },
-      { kind: "dot", state: "reached", className: "size-3.5 bg-primary/60" },
-      { kind: "dot", state: "active", className: "size-[18px] bg-primary" },
-      { kind: "picture", state: "upcoming", className: "size-8 opacity-70 grayscale" },
-      { kind: "picture", state: "reached", className: "size-8" },
-      { kind: "picture", state: "active", className: "size-10" },
-      { kind: "icon", state: "upcoming", className: "size-8 bg-muted opacity-70 [&>svg]:size-4" },
-      { kind: "icon", state: "reached", className: "size-8 bg-muted [&>svg]:size-4" },
-      { kind: "icon", state: "active", className: "size-10 bg-primary text-primary-foreground [&>svg]:size-5" },
+      { kind: "dot", state: "upcoming", className: "size-3 bg-muted" },
+      { kind: "dot", state: "reached", className: "size-3 bg-primary/60" },
+      { kind: "dot", state: "active", className: "size-4 bg-primary" },
+      { kind: "picture", state: "upcoming", className: "size-6 opacity-70 grayscale" },
+      { kind: "picture", state: "reached", className: "size-6" },
+      { kind: "picture", state: "active", className: "size-8" },
+      { kind: "icon", state: "upcoming", className: "size-6 bg-muted opacity-70 [&>svg]:size-3.5" },
+      { kind: "icon", state: "reached", className: "size-6 bg-muted [&>svg]:size-3.5" },
+      { kind: "icon", state: "active", className: "size-8 bg-primary text-primary-foreground [&>svg]:size-4" },
     ],
     defaultVariants: { kind: "dot", state: "upcoming" },
   }
@@ -168,7 +170,7 @@ function TimelinePoint({
       type="button"
       data-slot="timeline-point"
       data-state={state}
-      className={cn(timelinePointVariants({ kind, state }), className)}
+      className={cn("group/timeline-point", timelinePointVariants({ kind, state }), className)}
       style={{ ...style, left: x, top: y }}
       {...props}
     />
@@ -176,7 +178,22 @@ function TimelinePoint({
 }
 
 function TimelinePointImage({ className, ...props }: React.ComponentProps<"img">) {
-  return <img data-slot="timeline-point-image" className={cn("size-full object-cover", className)} {...props} />
+  return <img data-slot="timeline-point-image" className={cn("size-full rounded-full object-cover", className)} {...props} />
+}
+
+// What kind of event a picture shows (a crown on the new king's portrait),
+// as a small icon on its top-right edge (SLJ-250).
+function TimelinePointBadge({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="timeline-point-badge"
+      className={cn(
+        "absolute -top-1.5 -right-1.5 flex size-3.5 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-xs group-data-[state=active]/timeline-point:size-4 group-data-[state=active]/timeline-point:border-primary group-data-[state=active]/timeline-point:bg-primary group-data-[state=active]/timeline-point:text-primary-foreground [&>svg]:size-2.5 group-data-[state=active]/timeline-point:[&>svg]:size-3",
+        className
+      )}
+      {...props}
+    />
+  )
 }
 
 const timelinePointYearVariants = cva(
@@ -184,9 +201,9 @@ const timelinePointYearVariants = cva(
   {
     variants: {
       state: {
-        upcoming: "text-xs/4 font-medium opacity-70",
-        reached: "text-xs/4 font-medium",
-        active: "z-10 rounded-sm bg-background/90 px-1 text-sm/4 font-bold",
+        upcoming: "text-[11px]/4 font-medium opacity-70",
+        reached: "text-[11px]/4 font-medium",
+        active: "z-10 rounded-sm bg-background/90 px-1 text-xs/4 font-bold",
       },
     },
     defaultVariants: { state: "upcoming" },
@@ -274,6 +291,7 @@ export {
   Timeline,
   TimelineFill,
   TimelinePoint,
+  TimelinePointBadge,
   TimelinePointImage,
   TimelinePointName,
   TimelinePointYear,

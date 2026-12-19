@@ -827,7 +827,7 @@
     "replaceImage": "Замени слику",
     "removeImage": "Уклони",
     "imageAlt": "Шта слика приказује",
-    "icon": "Икона (без слике)",
+    "icon": "Икона (врста догађаја: знак на слици)",
     "icons": {
       "none": "Без иконе",
       "emperor": "Цар",
@@ -839,7 +839,13 @@
       "church": "Црква",
       "document": "Документ",
       "state": "Држава",
-      "migration": "Сеоба"
+      "migration": "Сеоба",
+      "coronation": "Крунисање",
+      "treaty": "Уговор или мир",
+      "founding": "Оснивање",
+      "death": "Смрт",
+      "discovery": "Откриће",
+      "uprising": "Устанак"
     },
     "yearBce": "{{year}}. п. н. е.",
     "untitled": "Тачка без назива",

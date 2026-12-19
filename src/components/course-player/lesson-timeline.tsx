@@ -5,6 +5,7 @@ import {
   Timeline,
   TimelineFill,
   TimelinePoint,
+  TimelinePointBadge,
   TimelinePointImage,
   TimelinePointName,
   TimelinePointYear,
@@ -34,8 +35,10 @@ import {
 export const TIMELINE_MARKER_SELECTOR = "[data-timeline-marker]";
 
 
-// A row of points: the point (centred 20px down), its year under it.
-const ROW_HEIGHT = 62;
+// A row of points: the point (centred POINT_Y down), its year under it.
+const ROW_HEIGHT = 52;
+const POINT_Y = 18;
+const YEAR_Y = 36;
 const TOP = 8;
 
 // The bar at the top of a lesson with timeline points (SLJ-35). It follows the
@@ -147,11 +150,11 @@ export function LessonTimeline({
         )}
         {layout.points.map((point, index) => (
           <TimelineStem
-            height={trackY - rowTop(point.row) - 20}
+            height={trackY - rowTop(point.row) - POINT_Y}
             key={`stem-${index}`}
             reached={index <= active}
             x={point.x}
-            y={rowTop(point.row) + 20}
+            y={rowTop(point.row) + POINT_Y}
           />
         ))}
         {markers.map((marker, index) => {
@@ -166,12 +169,19 @@ export function LessonTimeline({
               kind={marker.image ? "picture" : marker.icon ? "icon" : "dot"}
               onClick={() => goTo(index)}
               state={stateOf(index)}
-              title={[timelineDateText(marker, bce), label].filter(Boolean).join(" · ")}
+              title={[timelineDateText(marker, bce), marker.icon && t(`lessonTimeline.icons.${marker.icon}`), label].filter(Boolean).join(" · ")}
               x={point.x}
-              y={rowTop(point.row) + 20}
+              y={rowTop(point.row) + POINT_Y}
             >
               {marker.image ? (
-                <TimelinePointImage alt={marker.imageAlt ?? ""} src={matkoAssetUrl(courseId, marker.image)} />
+                <>
+                  <TimelinePointImage alt={marker.imageAlt ?? ""} src={matkoAssetUrl(courseId, marker.image)} />
+                  {marker.icon && (
+                    <TimelinePointBadge data-testid="lesson-timeline-point-badge">
+                      <TimelinePointIcon icon={marker.icon} />
+                    </TimelinePointBadge>
+                  )}
+                </>
               ) : (
                 marker.icon && <TimelinePointIcon icon={marker.icon} />
               )}
@@ -189,7 +199,7 @@ export function LessonTimeline({
               key={`year-${index}`}
               state={stateOf(index)}
               x={point.x}
-              y={rowTop(point.row) + 44}
+              y={rowTop(point.row) + YEAR_Y}
             >
               {marker.year !== undefined && timelineYearText(marker.year, bce)}
               {index === active && <TimelinePointName>{marker.label || t("lessonTimeline.untitled")}</TimelinePointName>}

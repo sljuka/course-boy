@@ -3,16 +3,20 @@
 // teacher puts into the lesson, each marking where in the text the lesson
 // reaches that moment: a label, a year (negative before the common era), an
 // optional end year (a war, a reign), how the date is written when a year
-// alone isn't it ("14th century", "around 1200"), a caption and a small
-// picture from the course's own files, or, without one, an icon from a fixed
-// set (a battle, a ruler, …).
+// alone isn't it ("14th century", "around 1200"), a caption, a small picture
+// from the course's own files and an icon from a fixed set (a battle, a ruler,
+// a coronation, …). With both, the icon is a badge on the picture saying what
+// kind of event it is (SLJ-250): the new king's portrait with a crown.
 //
 // Stored as one line of JSON after the block's marker (see "Lesson block
 // markers" in docs/contracts.md):
 //   [matko-block]: <> (timeline)
 //   {"label":"Kosovska bitka","year":1389,"image":"knez-lazar-3fa1c2d9.png"}
 
-// The icons a point without a picture can have, drawn by the app.
+// The icons a point can have, drawn by the app: who (a ruler, a person) or
+// what happened (a battle, a coronation). Shown in the point's circle, or as
+// a badge on its picture. New ones go at the end: a version that doesn't
+// know an icon drops it.
 export const TIMELINE_ICONS = [
   "emperor",
   "king",
@@ -24,6 +28,12 @@ export const TIMELINE_ICONS = [
   "document",
   "state",
   "migration",
+  "coronation",
+  "treaty",
+  "founding",
+  "death",
+  "discovery",
+  "uprising",
 ] as const;
 export type TimelineIcon = (typeof TIMELINE_ICONS)[number];
 
@@ -32,7 +42,7 @@ export type TimelineMarker = {
   // Shown instead of the year, e.g. "14. vek", "oko 1200".
   dateText?: string;
   endYear?: number;
-  // Shown when there's no picture (one this version doesn't know is dropped).
+  // In the circle, or a badge on the picture (one this version doesn't know is dropped).
   icon?: TimelineIcon;
   // A course asset's filename.
   image?: string;
@@ -89,9 +99,10 @@ export function serializeTimelineMarker(marker: TimelineMarker): string {
 // student reads. Points that would still touch go up a row.
 
 // Points and ticks keep this far from the bar's ends, so an edge picture isn't cut.
-const EDGE = 28;
-// Room a point needs from the next one in its row (a picture is 40px).
-export const POINT_GAP = 46;
+const EDGE = 24;
+// Room a point needs from the next one in its row (the current one's picture
+// is 32px, plus its badge).
+export const POINT_GAP = 38;
 // How far the bar may stretch to separate close events.
 const MAX_PX_PER_YEAR = 20;
 // Ticks (short lines) at least this far apart; every LABEL_EVERY-th one has

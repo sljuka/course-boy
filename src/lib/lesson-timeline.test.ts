@@ -26,6 +26,15 @@ describe("timeline markers", () => {
     expect(serializeTimelineMarker({ icon: "battle", label: "Marica", year: 1371 })).toBe('{"label":"Marica","year":1371,"icon":"battle"}');
   });
 
+  it("keeps a picture and an icon together: the icon is the event's kind, a badge on the picture (SLJ-250)", () => {
+    const line = '{"label":"Krunisanje","year":1217,"image":"kralj-1a2b3c4d.png","icon":"coronation"}';
+    expect(parseTimelineMarker(line)).toEqual({ icon: "coronation", image: "kralj-1a2b3c4d.png", label: "Krunisanje", year: 1217 });
+    expect(serializeTimelineMarker(parseTimelineMarker(line)!)).toBe(line);
+    for (const icon of ["treaty", "founding", "death", "discovery", "uprising"]) {
+      expect(parseTimelineMarker(`{"label":"A","icon":"${icon}"}`)).toEqual({ icon, label: "A" });
+    }
+  });
+
   it("keeps years before the common era and ranges", () => {
     expect(parseTimelineMarker('{"label":"Marathon","year":-490}')).toEqual({ label: "Marathon", year: -490 });
     expect(parseTimelineMarker('{"label":"WWI","year":1914,"endYear":1918}')).toMatchObject({ endYear: 1918 });
@@ -59,10 +68,10 @@ describe("layoutTimeline", () => {
   });
 
   it("stretches the bar so close events get room, with finer ticks", () => {
-    // Duklja: 1040, 1042 and 1046 are years apart.
+    // Duklja: 1040, 1041, 1043 and 1046 are years apart.
     const layout = layoutTimeline(
       [
-        ...[1000, 1040, 1042, 1046, 1081, 1083].map((year): TimelineMarker => ({ label: String(year), year })),
+        ...[1000, 1040, 1041, 1043, 1081, 1083].map((year): TimelineMarker => ({ label: String(year), year })),
         { endYear: 1145, label: "Uroš", year: 1112 },
       ],
       1000,
@@ -72,9 +81,11 @@ describe("layoutTimeline", () => {
     expect(layout.ticks[1].year - layout.ticks[0].year).toBe(1);
     expect(layout.ticks.filter((tick) => tick.label).slice(0, 3).map((tick) => tick.year)).toEqual([1000, 1005, 1010]);
     expect(layout.ticks.at(-1)?.year).toBe(1145);
-    // 1040 and 1042 are 40px apart at 20px a year: the second goes up a row.
+    // At 20px a year, 1041 is 20px from 1040, too close: it goes up a row.
+    // 1043 is 60px from 1040, room enough for a point (SLJ-250: 38px).
     expect(layout.points[1].row).toBe(0);
     expect(layout.points[2].row).toBe(1);
+    expect(layout.points[3].row).toBe(0);
   });
 
   it("stacks events in the same year in rows", () => {

@@ -4045,11 +4045,19 @@ describe('lesson timeline', () => {
       return { courseId, lessonId }
     }, [
       text(paragraphs),
-      point({ label: 'Marathon', year: -490 }),
+      // A picture with an icon: the icon is a badge on it (SLJ-250).
+      point({ icon: 'battle', image: 'e2e-timeline.png', label: 'Marathon', year: -490 }),
       text(paragraphs),
       point({ endYear: 1918, label: 'The Great War', year: 1914 }),
       text(paragraphs),
     ].join('\n\n'))
+    // Written straight into the course, as the picture test above does.
+    const assetsDir = path.join(DATA_DIR, 'courses', ids.courseId, 'draft', 'assets')
+    fs.mkdirSync(assetsDir, { recursive: true })
+    fs.writeFileSync(
+      path.join(assetsDir, 'e2e-timeline.png'),
+      Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'),
+    )
     await page.evaluate(({ courseId, lessonId }) => {
       location.hash = `#/courses/${courseId}/lessons/${lessonId}`
     }, ids)
@@ -4059,6 +4067,12 @@ describe('lesson timeline', () => {
     await page.locator('[data-testid="lesson-timeline"]').waitFor({ timeout: 15_000 })
     expect(await page.locator('[data-testid="lesson-timeline-point"]').count()).toBe(2)
     expect(await current.count()).toBe(0)
+    // Marathon shows its picture with the battle badge, and names its kind on
+    // hover (in the app's language, which earlier tests may have changed).
+    const marathon = page.locator('[data-testid="lesson-timeline-point"]').first()
+    expect(await marathon.locator('img').count()).toBe(1)
+    expect(await marathon.locator('[data-testid="lesson-timeline-point-badge"] svg').count()).toBe(1)
+    expect(await marathon.getAttribute('title')).toMatch(/^.+ · .+ · Marathon$/)
 
     // Reading down to the end reaches both.
     const box = await page.locator('[data-testid="lesson-timeline"]').boundingBox()
