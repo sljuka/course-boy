@@ -76,6 +76,10 @@ const LATIN_DIGRAPH_EXCEPTIONS = [
 // A link's or picture's target ends at the first space or ")": its title
 // after it (`![alt](file.jpg "Caption (18. vek)")`) is prose and is
 // transliterated, parentheses and all.
+// Creative Commons licences in picture credits ("CC BY-SA 3.0 RS", "CC0") are
+// codes, not words: a word list can't keep "SA", since it would keep the word
+// "sa" too. A jurisdiction (RS) only right before punctuation or the end, so
+// "CC BY 3.0 na …" still converts "na".
 const PROTECTED_PATTERN = new RegExp(
   [
     "`[^`\\n]*`",
@@ -85,6 +89,7 @@ const PROTECTED_PATTERN = new RegExp(
     "(?:https?:\\/\\/|www\\.)[^\\s<>()\\[\\]]+",
     "[\\w.+-]+@[\\w-]+\\.[\\w.-]+",
     "[\\w-]+\\.(?:svg|png|jpe?g|gif|webp|avif|mp3|wav|ogg|m4a|mp4|webm|mov|pdf)\\b",
+    "\\bCC(?:0|[ -]BY(?:-(?:SA|NC|ND))*(?:\\s\\d\\.\\d(?:\\s[A-Z]{2,3}(?=[,.;:)\"\\]]|$))?)?)(?![\\p{L}\\d])",
   ].join("|"),
   "giu",
 );

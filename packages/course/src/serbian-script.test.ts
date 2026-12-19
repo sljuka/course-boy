@@ -133,6 +133,18 @@ describe("transliterateSerbianMarkdown", () => {
     );
   });
 
+  it("keeps Creative Commons licences as written, and still converts the word sa", () => {
+    const setting = { keepAsIs: ["Pudelek", "Marcin", "Szala", "RunnerTrees", "Commons"], source: "sr" as const };
+    const credit = (text: string) => transliterateSerbianMarkdown(`[matko-block]: <> (markdown)\n${text}`, setting).split("\n")[1];
+
+    expect(credit("Foto: Pudelek (Marcin Szala), CC BY-SA 3.0 RS, Wikimedia Commons.")).toBe(
+      "Фото: Pudelek (Marcin Szala), CC BY-SA 3.0 RS, Wikimedia Commons.",
+    );
+    expect(credit("Foto: RunnerTrees, CC0, Wikimedia Commons.")).toBe("Фото: RunnerTrees, CC0, Wikimedia Commons.");
+    expect(credit("Rad sa decom (CC BY-NC-ND 4.0).")).toBe("Рад са децом (CC BY-NC-ND 4.0).");
+    expect(credit("Slika CC BY 3.0 na sajtu.")).toBe("Слика CC BY 3.0 на сајту.");
+  });
+
   it("transliterates a picture's whole caption, also with parentheses in it, and keeps its file", () => {
     const line = '![Kralj Mihailo na fresci](02-6437783f64f430b1.jpg "Kralj Mihailo, freska u Stonu (11. vek). Izvor: Wikimedia.")';
 
