@@ -209,7 +209,7 @@ const timelinePointYearVariants = cva(
       state: {
         upcoming: "font-medium opacity-60",
         reached: "font-medium",
-        active: "z-10 font-bold text-primary",
+        active: "z-10 font-bold",
       },
     },
     defaultVariants: { state: "upcoming" },
@@ -261,7 +261,7 @@ const timelineClusterLineVariants = cva(
       state: {
         upcoming: "font-medium opacity-60",
         reached: "font-medium",
-        active: "z-10 bg-background font-bold text-primary",
+        active: "z-10 bg-background font-bold",
       },
     },
     defaultVariants: { align: "left", state: "upcoming" },
