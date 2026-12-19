@@ -1,8 +1,9 @@
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactElement, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Ellipsis } from "lucide-react";
 
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Timeline,
@@ -201,18 +202,22 @@ export function LessonTimeline({
                 const marker = markers[index];
                 const label = marker.label || t("lessonTimeline.untitled");
                 return (
-                  <TimelineClusterLine
-                    align={cluster.align}
-                    aria-current={index === active ? "step" : undefined}
-                    aria-label={t("lessonTimeline.goTo", { label })}
-                    data-testid="lesson-timeline-cluster-line"
+                  <EventTooltip
                     key={index}
-                    onClick={() => goTo(index)}
-                    state={stateOf(index)}
                     title={titleOf(marker)}
-                    width={CLUSTER_WIDTH}
-                    x={cluster.x}
-                    y={lineY(line)}
+                    trigger={
+                      <TimelineClusterLine
+                        align={cluster.align}
+                        aria-current={index === active ? "step" : undefined}
+                        aria-label={t("lessonTimeline.goTo", { label })}
+                        data-testid="lesson-timeline-cluster-line"
+                        onClick={() => goTo(index)}
+                        state={stateOf(index)}
+                        width={CLUSTER_WIDTH}
+                        x={cluster.x}
+                        y={lineY(line)}
+                      />
+                    }
                   >
                     <TimelineClusterIcon kind={marker.icon ? "icon" : marker.image ? "picture" : "dot"}>
                       {marker.icon ? (
@@ -223,7 +228,7 @@ export function LessonTimeline({
                     </TimelineClusterIcon>
                     {marker.year !== undefined && <TimelineClusterYear>{timelineYearText(marker.year, bce, eventYear)}</TimelineClusterYear>}
                     <TimelineClusterName>{label}</TimelineClusterName>
-                  </TimelineClusterLine>
+                  </EventTooltip>
                 );
               })}
               {hidden > 0 && (
@@ -263,17 +268,21 @@ export function LessonTimeline({
           if (point.cluster !== null) return null;
           const label = marker.label || t("lessonTimeline.untitled");
           return (
-            <TimelinePoint
-              aria-current={index === active ? "step" : undefined}
-              aria-label={t("lessonTimeline.goTo", { label })}
-              data-testid="lesson-timeline-point"
+            <EventTooltip
               key={index}
-              kind={marker.image ? "picture" : marker.icon ? "icon" : "dot"}
-              onClick={() => goTo(index)}
-              state={stateOf(index)}
               title={titleOf(marker)}
-              x={point.x}
-              y={TOP + POINT_Y}
+              trigger={
+                <TimelinePoint
+                  aria-current={index === active ? "step" : undefined}
+                  aria-label={t("lessonTimeline.goTo", { label })}
+                  data-testid="lesson-timeline-point"
+                  kind={marker.image ? "picture" : marker.icon ? "icon" : "dot"}
+                  onClick={() => goTo(index)}
+                  state={stateOf(index)}
+                  x={point.x}
+                  y={TOP + POINT_Y}
+                />
+              }
             >
               {marker.image ? (
                 <>
@@ -287,25 +296,30 @@ export function LessonTimeline({
               ) : (
                 marker.icon && <TimelinePointIcon icon={marker.icon} />
               )}
-            </TimelinePoint>
+            </EventTooltip>
           );
         })}
         {markers.map((marker, index) => {
           const box = labels[index];
           if (!box) return null;
           return (
-            <TimelinePointYear
-              aria-live={index === active ? "polite" : undefined}
-              data-testid={index === active ? "lesson-timeline-current" : "lesson-timeline-point-label"}
+            <EventTooltip
               key={`label-${index}`}
-              left={box.left}
-              state={stateOf(index)}
-              width={box.width}
-              y={TOP + YEAR_Y}
+              title={titleOf(marker)}
+              trigger={
+                <TimelinePointYear
+                  aria-live={index === active ? "polite" : undefined}
+                  data-testid={index === active ? "lesson-timeline-current" : "lesson-timeline-point-label"}
+                  left={box.left}
+                  state={stateOf(index)}
+                  width={box.width}
+                  y={TOP + YEAR_Y}
+                />
+              }
             >
               {marker.year !== undefined && <span>{timelineYearText(marker.year, bce, eventYear)}</span>}
               <TimelinePointName>{marker.label || t("lessonTimeline.untitled")}</TimelinePointName>
-            </TimelinePointYear>
+            </EventTooltip>
           );
         })}
       </TimelineStrip>
@@ -332,6 +346,17 @@ function scrollParent(element: HTMLElement): HTMLElement | null {
     if (overflowY === "auto" || overflowY === "scroll") return node;
   }
   return document.scrollingElement as HTMLElement | null;
+}
+
+// An event's whole date, kind and name on hover, also when its name is cut
+// off with "…" (SLJ-256). Opens under the bar, which sits at the window's top.
+function EventTooltip({ children, title, trigger }: { children: ReactNode; title: string; trigger: ReactElement }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={trigger}>{children}</TooltipTrigger>
+      <TooltipContent side="bottom">{title}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 function TimelinePointIcon({ icon }: { icon: NonNullable<TimelineMarker["icon"]> }) {

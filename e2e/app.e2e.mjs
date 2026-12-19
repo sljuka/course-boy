@@ -4081,7 +4081,8 @@ describe('lesson timeline', () => {
     const marathon = page.locator('[data-testid="lesson-timeline-point"]').first()
     expect(await marathon.locator('img').count()).toBe(1)
     expect(await marathon.locator('[data-testid="lesson-timeline-point-badge"] svg').count()).toBe(1)
-    expect(await marathon.getAttribute('title')).toMatch(/^.+ · .+ · Marathon$/)
+    await marathon.hover()
+    await expect.poll(() => page.locator('[data-slot="tooltip-content"]').innerText().catch(() => '')).toMatch(/^.+ · .+ · Marathon$/)
 
     // The cluster: a line each for the first three, with their year and name
     // (Gallipoli's icon, Verdun's tiny portrait), and "+1".
