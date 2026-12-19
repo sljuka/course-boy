@@ -128,8 +128,19 @@ describe("transliterateSerbianMarkdown", () => {
         "```",
         "",
         "[matko-block]: <> (image)",
-        '![Дијаграм](dijagram-0123456789abcdef.svg "Opis")',
+        '![Дијаграм](dijagram-0123456789abcdef.svg "Опис")',
       ].join("\n"),
+    );
+  });
+
+  it("transliterates a picture's whole caption, also with parentheses in it, and keeps its file", () => {
+    const line = '![Kralj Mihailo na fresci](02-6437783f64f430b1.jpg "Kralj Mihailo, freska u Stonu (11. vek). Izvor: Wikimedia.")';
+
+    expect(transliterateSerbianMarkdown(`[matko-block]: <> (image)\n${line}`, { source: "sr" })).toBe(
+      '[matko-block]: <> (image)\n![Краљ Михаило на фресци](02-6437783f64f430b1.jpg "Краљ Михаило, фреска у Стону (11. век). Извор: Wikimedia.")',
+    );
+    expect(transliterateSerbianText("[sajt](https://primer.rs/strana_(o_nama))", "sr")).toBe(
+      "[сајт](https://primer.rs/strana_(o_nama))",
     );
   });
 

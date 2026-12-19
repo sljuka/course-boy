@@ -73,11 +73,14 @@ const LATIN_DIGRAPH_EXCEPTIONS = [
 // Anything that isn't prose, kept exactly as written: inline code, {{…}}
 // placeholders (numeric variables, missing-word blanks, word-type symbols),
 // markdown link targets, <autolinks>, URLs, e-mail addresses, file names.
+// A link's or picture's target ends at the first space or ")": its title
+// after it (`![alt](file.jpg "Caption (18. vek)")`) is prose and is
+// transliterated, parentheses and all.
 const PROTECTED_PATTERN = new RegExp(
   [
     "`[^`\\n]*`",
     "\\{\\{[^{}]*\\}\\}",
-    "\\]\\([^)\\n]*\\)",
+    "\\]\\([^\\s)]*",
     "<[^<>\\s]+>",
     "(?:https?:\\/\\/|www\\.)[^\\s<>()\\[\\]]+",
     "[\\w.+-]+@[\\w-]+\\.[\\w.-]+",
