@@ -224,9 +224,11 @@ describe("timelineLabels", () => {
 
 describe("groupTimelinePoints", () => {
   it("joins a point to the group before it while it falls in that group's room", () => {
-    // 0 and 20 touch; 160 is past the cluster's lines (150px from 0) but
-    // touches 190; 320 is past theirs.
-    expect(groupTimelinePoints([0, 20, 160, 190, 320])).toEqual([[0, 1], [2, 3], [4]]);
+    // 0 and 20 touch; 200 is past the cluster's lines (150px from 0) and
+    // half a point's room, but touches 230; 420 is past theirs.
+    expect(groupTimelinePoints([0, 20, 200, 230, 420])).toEqual([[0, 1], [2, 3], [4]]);
+    // Right after a cluster's lines, a point joins it rather than squeeze its label.
+    expect(groupTimelinePoints([0, 20, 170])).toEqual([[0, 1, 2]]);
     expect(groupTimelinePoints([300, 0, 10])).toEqual([[1, 2], [0]]);
   });
 });

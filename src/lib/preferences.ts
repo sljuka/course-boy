@@ -48,6 +48,9 @@ export type UserPreferences = {
   showBundledCourses?: boolean
   // Course mnemonics in lessons (and tests that allow them); on when unset.
   showMnemonics?: boolean
+  // Lessons and their timeline enlarged (SLJ-251), from the timeline's "…"
+  // menu; off when unset.
+  largeLessonText?: boolean
   // SLJ-129: keep sharing when the window is closed (unset: not asked yet),
   // and start at login (in the menu bar, no window).
   keepSharingInBackground?: boolean

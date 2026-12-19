@@ -153,3 +153,15 @@
     max-width: 100%;
   }
 }
+
+/* A lesson, and its timeline, read larger (SLJ-251): zoom enlarges text,
+   pictures and the timeline's points together, and the timeline lays itself
+   out again for its new width. Printing keeps the chosen print density. */
+[data-lesson-text="large"] {
+  zoom: 1.2;
+}
+@media print {
+  [data-lesson-text="large"] {
+    zoom: 1;
+  }
+}

@@ -12,6 +12,7 @@ import { useVideoPrintFrames } from "@/components/course-player/use-video-print-
 import { hasUnknownBlocks, markdownToBlocks } from "@/lib/lesson-content-markdown";
 import { useAppState } from "@/lib/use-app-state";
 import { useCourseMnemonics } from "@/lib/use-course-mnemonics";
+import { useLargeLessonText } from "@/lib/use-large-lesson-text";
 import { blockNoteLinkOptions } from "@/components/editor-prototype/blocknote-links";
 
 /**
@@ -37,6 +38,8 @@ export function LessonBlocks({
 }) {
   const { theme } = useAppState();
   const { shown: mnemonics } = useCourseMnemonics(courseId);
+  // Larger text (SLJ-251), chosen in the timeline's "…" menu: typeset.css.
+  const [largeText] = useLargeLessonText();
   const blocks = useMemo(() => markdownToBlocks(source), [source]);
   // The source the notice was dismissed for, so it shows again on the next
   // lesson without needing a remount.
@@ -58,7 +61,7 @@ export function LessonBlocks({
   useVideoPrintFrames(contentRef, editor);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" data-lesson-text={largeText ? "large" : undefined}>
       {showUnsupportedNotice && (
         <UnsupportedContentNotice onDismiss={() => setDismissedForSource(source)} />
       )}

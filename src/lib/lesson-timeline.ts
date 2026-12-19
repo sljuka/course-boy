@@ -159,8 +159,9 @@ export function clusterLineWidth(marker: TimelineMarker): number {
 }
 
 // Events left to right (by place, whatever the lesson's order): each joins
-// the group before it while it falls inside that group's room, a lone
-// point's POINT_GAP or a cluster's widest line (`widths`, by event).
+// the group before it while it falls inside that group's room: a lone
+// point's POINT_GAP, or a cluster's widest line (`widths`, by event) plus
+// half of POINT_GAP, so a point after a cluster has room for its label.
 export function groupTimelinePoints(xs: number[], widths: number[] = xs.map(() => CLUSTER_WIDTH)): number[][] {
   const order = xs.map((_, index) => index).sort((a, b) => xs[a] - xs[b] || a - b);
   const groups: number[][] = [];
@@ -169,7 +170,7 @@ export function groupTimelinePoints(xs: number[], widths: number[] = xs.map(() =
     const current = groups.at(-1);
     if (current && xs[index] < right) {
       current.push(index);
-      right = xs[current[0]] + Math.max(...current.map((member) => widths[member]));
+      right = xs[current[0]] + Math.max(...current.map((member) => widths[member])) + POINT_GAP / 2;
     } else {
       groups.push([index]);
       right = xs[index] + POINT_GAP;

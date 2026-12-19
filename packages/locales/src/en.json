@@ -812,6 +812,8 @@
     "unsupportedBlockDescription": "This block can't be shown or edited in your version. It's kept as it is when you save. Update Matko to edit it."
   },
   "lessonTimeline": {
+    "menu": "Timeline and lesson options",
+    "largerText": "Larger text",
     "more": "+{{count}} more",
     "moreLabel": "{{count}} more events here",
     "slashTitle": "Timeline point",

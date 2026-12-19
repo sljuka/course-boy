@@ -1,10 +1,18 @@
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Ellipsis } from "lucide-react";
+import { Ellipsis, MoreHorizontal } from "lucide-react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useLargeLessonText } from "@/lib/use-large-lesson-text";
 import {
   Timeline,
   TimelineClusterIcon,
@@ -74,6 +82,7 @@ export function LessonTimeline({
   const [progress, setProgress] = useState(-1);
   const [viewport, setViewport] = useState(0);
   const layout = useMemo(() => layoutTimeline(markers, viewport), [markers, viewport]);
+  const [largeText, setLargeText] = useLargeLessonText();
 
   // The bar's width decides how far it stretches.
   useEffect(() => {
@@ -151,7 +160,41 @@ export function LessonTimeline({
   const stateOf = (index: number) => (index === active ? "active" : index < active ? "reached" : "upcoming");
 
   return (
-    <Timeline aria-label={t("lessonTimeline.barLabel")} data-testid="lesson-timeline" ref={barRef}>
+    <Timeline
+      aria-label={t("lessonTimeline.barLabel")}
+      data-lesson-text={largeText ? "large" : undefined}
+      data-testid="lesson-timeline"
+      ref={barRef}
+    >
+      {/* The timeline's "…" menu (SLJ-251), in its top-right corner, clear of
+          the points (they keep EDGE from the bar's end). */}
+      <div className="absolute top-1 right-2 z-20 print:hidden">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                aria-label={t("lessonTimeline.menu")}
+                data-testid="lesson-timeline-menu"
+                shape="circle"
+                size="icon-sm"
+                title={t("lessonTimeline.menu")}
+                variant="subtle"
+              />
+            }
+          >
+            <MoreHorizontal aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuCheckboxItem
+              checked={largeText}
+              data-testid="lesson-timeline-larger-text"
+              onCheckedChange={(checked) => setLargeText(checked === true)}
+            >
+              {t("lessonTimeline.largerText")}
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
       <TimelineStrip height={trackY + 30} offset={timelineOffset(layout, now, viewport, layout.points[active]?.x)} width={layout.width}>
         <TimelineTrack y={trackY}>
           {layout.points.map((point, index) =>

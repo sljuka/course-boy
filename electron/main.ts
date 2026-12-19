@@ -261,6 +261,8 @@ type UserPreferences = {
   useProgramThemes?: boolean
   startTestsInteractive?: boolean
   showMnemonics?: boolean
+  // SLJ-251: lessons and their timeline enlarged.
+  largeLessonText?: boolean
   // SLJ-147: sound effects in tests, and their volume.
   soundEffects?: boolean
   soundVolume?: 'quiet' | 'medium' | 'loud'
@@ -1025,6 +1027,10 @@ ipcMain.handle(
 
     if (typeof preferences.showMnemonics === 'boolean') {
       profile.preferencesStore.set('showMnemonics', preferences.showMnemonics)
+    }
+
+    if (typeof preferences.largeLessonText === 'boolean') {
+      profile.preferencesStore.set('largeLessonText', preferences.largeLessonText)
     }
 
     if (typeof preferences.useProgramThemes === 'boolean') {
