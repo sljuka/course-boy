@@ -999,7 +999,11 @@ const lessonId = z.string().describe("The lesson's id, from get_course");
 const language = z
   .string()
   .optional()
-  .describe('A language code the course supports ("en", "sr", "sr-Cyrl"); default: the course\'s main language');
+  .describe(
+    'A language code the course supports ("en", "sr", "sr-Cyrl"); default: the course\'s main language. ' +
+      "A Serbian course may make one script from the other (get_course's serbianScript): " +
+      "changes are written in the script it names as written, and writing the other is refused.",
+  );
 const questions = z.array(questionSchema).min(1);
 const graded = z
   .boolean()
@@ -1140,6 +1144,30 @@ async function courseLanguage(id: string, requested: string | undefined): Promis
   return requested;
 }
 
+// A language a write may change (SLJ-255). A Serbian course can make one
+// script from the other (`serbianScript`): whatever is written in the made
+// one is replaced from the other on the next save, so writing it is refused
+// with what to do instead, rather than answered "ok".
+async function writableLanguage(id: string, requested: string | undefined): Promise<Locale> {
+  const locale = await courseLanguage(id, requested);
+  const { serbianScript } = await ownCourse(id);
+  if (serbianScript && (locale === "sr" || locale === "sr-Cyrl") && locale !== serbianScript.source) {
+    throw new Error(generatedScriptMessage(locale, serbianScript.source));
+  }
+  return locale;
+}
+
+const SCRIPT_NAMES = { sr: "Latin", "sr-Cyrl": "Cyrillic" } as const;
+
+function generatedScriptMessage(locale: "sr" | "sr-Cyrl", source: "sr" | "sr-Cyrl"): string {
+  return (
+    `This course makes its ${SCRIPT_NAMES[locale]} ("${locale}") from its ${SCRIPT_NAMES[source]} ("${source}"), ` +
+    `so a change written in "${locale}" would be replaced. Write it in "${source}" instead: ` +
+    `the ${SCRIPT_NAMES[locale]} is made from it. A word that must stay as written (a name, a code) ` +
+    `goes in the course's "Words to keep as written" list, which the teacher edits in the course's settings.`
+  );
+}
+
 async function ownProgram(id: string) {
   if (!isValidCourseId(id)) throw new Error(`Invalid program id "${id}"`);
   const program = await readProgram(id);
@@ -1222,6 +1250,17 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         description: details.description,
         id: details.id,
         languages: details.supportedLocales,
+        // SLJ-255: which Serbian script the teacher writes; the other is made
+        // from it, and writing that one is refused.
+        ...(details.serbianScript
+          ? {
+              serbianScript: {
+                generated: details.serbianScript.source === "sr" ? "sr-Cyrl" : "sr",
+                keepAsWritten: details.serbianScript.keepAsIs ?? [],
+                written: details.serbianScript.source,
+              },
+            }
+          : {}),
         tags: details.descriptiveTags.map((tag) => ({ color: tag.color, label: tag.label })),
         sections: details.sections.map((section) => ({
           hasIntro: section.intro !== null,
@@ -1327,7 +1366,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       tags?: { color?: string; label: string }[];
       title?: string;
     }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      const locale = await writableLanguage(args.courseId, args.language);
       const details = await ownCourse(args.courseId);
       const current = details.locales[locale] ?? { description: "", title: "" };
       await updateLocalCourseDraftMetadata({
@@ -1367,7 +1406,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       inputSchema: { courseId, language, sectionId, summary: z.string().max(128).optional(), title: z.string().min(1).optional() },
     },
     write(async (args: { courseId: string; language?: string; sectionId: string; summary?: string; title?: string }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      const locale = await writableLanguage(args.courseId, args.language);
       const details = await ownCourse(args.courseId, locale);
       const section = details.sections.find((candidate) => candidate.id === args.sectionId);
       if (!section) throw new Error(`No section "${args.sectionId}"`);
@@ -1390,7 +1429,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       inputSchema: { content: z.string().min(1), courseId, language, sectionId },
     },
     write(async (args: { content: string; courseId: string; language?: string; sectionId: string }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      const locale = await writableLanguage(args.courseId, args.language);
       await updateLocalCourseSectionIntro({
         courseId: args.courseId,
         locales: { [locale]: { body: lessonBodyFromMarkdown(args.content) } },
@@ -1467,7 +1506,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       inputSchema: { content: z.string(), courseId, language, lessonId, sectionId, title: z.string().min(1).optional() },
     },
     write(async (args: { content: string; courseId: string; language?: string; lessonId: string; sectionId: string; title?: string }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      const locale = await writableLanguage(args.courseId, args.language);
       await updateLocalCourseLessonContent({
         courseId: args.courseId,
         lessonId: args.lessonId,
@@ -1503,7 +1542,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         sectionId: string;
         settings?: SettingsInput;
       }) => {
-        const locale = await courseLanguage(args.courseId, args.language);
+        const locale = await writableLanguage(args.courseId, args.language);
         const courseTags = (await ownCourse(args.courseId)).descriptiveTags;
         const previous = await getLocalCourseLessonTestDraft({
           courseId: args.courseId,
@@ -1553,7 +1592,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         settings?: SettingsInput;
         title: string;
       }) => {
-        const locale = await courseLanguage(args.courseId, args.language);
+        const locale = await writableLanguage(args.courseId, args.language);
         const courseTags = (await ownCourse(args.courseId)).descriptiveTags;
         const test = testFromQuestions(
           args.questions,
@@ -1593,7 +1632,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         settings?: SettingsInput;
         testId: string;
       }) => {
-        const locale = await courseLanguage(args.courseId, args.language);
+        const locale = await writableLanguage(args.courseId, args.language);
         const courseTags = (await ownCourse(args.courseId)).descriptiveTags;
         const previous = await getLocalCourseSectionTestDraft({
           courseId: args.courseId,
@@ -1639,7 +1678,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       testId: string;
       title?: string;
     }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      const locale = await writableLanguage(args.courseId, args.language);
       const details = await ownCourse(args.courseId, locale);
       const test = details.sections
         .find((section) => section.id === args.sectionId)

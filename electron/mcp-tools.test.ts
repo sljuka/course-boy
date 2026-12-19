@@ -818,6 +818,45 @@ describe("the tools", () => {
     expect(details?.sections[0]).toMatchObject({ lessons: [{ body: "[matko-block]: <> (markdown)\nNew text.", id: lessonId, title: "Renamed" }], title: "Uno" });
   });
 
+  // SLJ-255: a Serbian course that makes its Cyrillic from its Latin.
+  async function serbianCourse(serbianScript: { source: "sr" | "sr-Cyrl" } | null) {
+    const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vladari" });
+    const { sectionId } = await call<{ sectionId: string }>("create_section", { courseId, title: "Nemanjići" });
+    const { lessonId } = await call<{ lessonId: string }>("create_lesson", { courseId, sectionId, title: "Stefan" });
+    const manifestPath = path.join(await ensureLocalCoursesRoot(), courseId, "draft", "course.json");
+    const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+    manifest.supportedLocales = ["sr", "sr-Cyrl"];
+    manifest.locales["sr-Cyrl"] = { description: "", title: "Владари" };
+    if (serbianScript) manifest.serbianScript = serbianScript;
+    else delete manifest.serbianScript;
+    await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
+    return { courseId, lessonId, sectionId };
+  }
+
+  it("refuse a write in the script a Serbian course makes from the other, saying which to write", async () => {
+    const { courseId, lessonId, sectionId } = await serbianCourse({ source: "sr" });
+
+    await expect(call("write_lesson", { content: "Текст.", courseId, language: "sr-Cyrl", lessonId, sectionId })).rejects.toThrow(
+      'This course makes its Cyrillic ("sr-Cyrl") from its Latin ("sr")',
+    );
+    await expect(call("update_section", { courseId, language: "sr-Cyrl", sectionId, title: "Немањићи" })).rejects.toThrow('Write it in "sr"');
+    // Reading it is fine, and get_course says which script is written.
+    await call("read_lesson", { courseId, language: "sr-Cyrl", lessonId, sectionId });
+    expect(await call("get_course", { courseId })).toMatchObject({
+      serbianScript: { generated: "sr-Cyrl", keepAsWritten: [], written: "sr" },
+    });
+  });
+
+  it("write the source script of such a course, and either script of one that writes both", async () => {
+    const generated = await serbianCourse({ source: "sr" });
+    await call("write_lesson", { ...generated, content: "Tekst.", language: "sr" });
+
+    const both = await serbianCourse(null);
+    await call("write_lesson", { ...both, content: "Tekst.", language: "sr" });
+    await call("write_lesson", { ...both, content: "Текст.", language: "sr-Cyrl" });
+    expect(await call("get_course", { courseId: both.courseId })).not.toHaveProperty("serbianScript");
+  });
+
   it("refuse a language the course doesn't have, as an error the agent sees", async () => {
     const { courseId } = await call<{ courseId: string }>("create_course", { title: "English only" });
 

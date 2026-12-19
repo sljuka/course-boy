@@ -1126,6 +1126,14 @@ besides IPC, and the same rules hold:
   `update_section_test` renames a section test through the editor's own
   `updateLocalCourseSectionTestMetadata`, which writes every language's title at once, so
   the tool passes the other languages' titles on unchanged.
+- **A Serbian course's made script is read-only to agents (SLJ-255):** a course with
+  `serbianScript` makes one script from the other on every save, so a write tool given
+  the made one (`writableLanguage` in mcp-tools.ts: lesson text and titles, section
+  titles, summaries and intros, tests, the course's own title and description) is
+  refused with a message naming the script to write and the course's "Words to keep as
+  written" list, instead of answering "ok" and losing the change. Reads take either
+  script. `get_course` returns `serbianScript` (`written`, `generated`, `keepAsWritten`)
+  when the course has one; a course writing both scripts by hand takes writes in either.
 - **A welcome on connecting:** the server sends instructions (`MCP_INSTRUCTIONS` in
   mcp-tools.ts) telling the agent to call `get_started` when the teacher first talks to
   it, pass its welcome on and ask how to help. The teacher stays in charge: the agent
