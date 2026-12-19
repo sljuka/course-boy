@@ -849,6 +849,7 @@
       "discovery": "Discovery",
       "uprising": "Uprising"
     },
+    "eventYear": "{{year}}",
     "yearBce": "{{year}} BC",
     "untitled": "Untitled point",
     "barLabel": "Lesson timeline",

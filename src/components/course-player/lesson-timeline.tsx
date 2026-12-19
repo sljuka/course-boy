@@ -84,6 +84,8 @@ export function LessonTimeline({
     return () => observer.disconnect();
   }, []);
   const bce = (year: number) => t("lessonTimeline.yearBce", { year });
+  // An event's year: "1389." in Serbian; the scale's ticks keep the number.
+  const eventYear = (year: number) => t("lessonTimeline.eventYear", { year });
 
   useEffect(() => {
     let frame = 0;
@@ -142,7 +144,7 @@ export function LessonTimeline({
   const trackY = TOP + Math.max(POINT_ROOM, mostLines * LINE_HEIGHT + 4);
   const lineY = (line: number) => trackY - 4 - LINE_HEIGHT / 2 - line * LINE_HEIGHT;
   const titleOf = (marker: TimelineMarker) =>
-    [timelineDateText(marker, bce), marker.icon && t(`lessonTimeline.icons.${marker.icon}`), marker.label || t("lessonTimeline.untitled")]
+    [timelineDateText(marker, bce, eventYear), marker.icon && t(`lessonTimeline.icons.${marker.icon}`), marker.label || t("lessonTimeline.untitled")]
       .filter(Boolean)
       .join(" · ");
   const stateOf = (index: number) => (index === active ? "active" : index < active ? "reached" : "upcoming");
@@ -219,7 +221,7 @@ export function LessonTimeline({
                         marker.image && <TimelinePointImage alt="" src={matkoAssetUrl(courseId, marker.image)} />
                       )}
                     </TimelineClusterIcon>
-                    {marker.year !== undefined && <TimelineClusterYear>{timelineYearText(marker.year, bce)}</TimelineClusterYear>}
+                    {marker.year !== undefined && <TimelineClusterYear>{timelineYearText(marker.year, bce, eventYear)}</TimelineClusterYear>}
                     <TimelineClusterName>{label}</TimelineClusterName>
                   </TimelineClusterLine>
                 );
@@ -301,7 +303,7 @@ export function LessonTimeline({
               width={box.width}
               y={TOP + YEAR_Y}
             >
-              {marker.year !== undefined && <span>{timelineYearText(marker.year, bce)}</span>}
+              {marker.year !== undefined && <span>{timelineYearText(marker.year, bce, eventYear)}</span>}
               <TimelinePointName>{marker.label || t("lessonTimeline.untitled")}</TimelinePointName>
             </TimelinePointYear>
           );

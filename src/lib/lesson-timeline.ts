@@ -346,15 +346,28 @@ export function readingProgress(tops: number[], line: number): number {
 
 // How a year is written: as it is in the common era, through `bce` before it
 // (490 BC is year -490; `bce` gets 490 and words it in the student's language).
-export function timelineYearText(year: number, bce: (year: number) => string): string {
-  return year < 0 ? bce(-year) : String(year);
+// A year as written: `bce` writes one before the common era, `ce` one after
+// it. An event's year in Serbian is an ordinal ("1389."); the scale's ticks
+// keep the plain number (`String`).
+export function timelineYearText(
+  year: number,
+  bce: (year: number) => string,
+  ce: (year: number) => string = String,
+): string {
+  return year < 0 ? bce(-year) : ce(year);
 }
 
 // A marker's date as shown: its own wording when it has one ("14. vek"),
-// else its year, or its years for a range ("1914–1918").
-export function timelineDateText(marker: TimelineMarker, bce: (year: number) => string): string {
+// else its year, or its years for a range ("1914–1918"; in Serbian
+// "1914–1918.", the dot only at the end).
+export function timelineDateText(
+  marker: TimelineMarker,
+  bce: (year: number) => string,
+  ce: (year: number) => string = String,
+): string {
   if (marker.dateText) return marker.dateText;
   if (!isYear(marker.year)) return "";
-  const start = timelineYearText(marker.year, bce);
-  return isYear(marker.endYear) && marker.endYear > marker.year ? `${start}–${timelineYearText(marker.endYear, bce)}` : start;
+  if (!(isYear(marker.endYear) && marker.endYear > marker.year)) return timelineYearText(marker.year, bce, ce);
+  const start = marker.year < 0 ? bce(-marker.year) : String(marker.year);
+  return `${start}–${timelineYearText(marker.endYear, bce, ce)}`;
 }

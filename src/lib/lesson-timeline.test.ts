@@ -178,6 +178,13 @@ describe("timelineDateText", () => {
     expect(timelineDateText({ dateText: "14. vek", label: "A", year: 1350 }, bce)).toBe("14. vek");
     expect(timelineDateText({ label: "A" }, bce)).toBe("");
   });
+
+  it("writes an event's year with the language's ordinal, the dot only at a range's end", () => {
+    const ordinal = (year: number) => `${year}.`;
+    expect(timelineDateText({ label: "A", year: 1389 }, bce, ordinal)).toBe("1389.");
+    expect(timelineDateText({ endYear: 1389, label: "A", year: 1371 }, bce, ordinal)).toBe("1371–1389.");
+    expect(timelineDateText({ label: "A", year: -490 }, bce, ordinal)).toBe("490 BC");
+  });
 });
 
 describe("timelineLabels", () => {

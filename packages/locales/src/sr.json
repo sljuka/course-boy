@@ -849,6 +849,7 @@
       "discovery": "Otkriće",
       "uprising": "Ustanak"
     },
+    "eventYear": "{{year}}.",
     "yearBce": "{{year}}. p. n. e.",
     "untitled": "Tačka bez naziva",
     "barLabel": "Vremenska linija lekcije",
