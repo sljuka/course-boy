@@ -100,8 +100,9 @@ export function serializeTimelineMarker(marker: TimelineMarker): string {
 // window, it slides as the student reads) only as far as it must to keep a
 // cluster to CLUSTER_LINES events.
 
-// Points and ticks keep this far from the bar's ends, so an edge picture isn't cut.
-const EDGE = 28;
+// Points and ticks keep this far from the bar's ends: half a label, so an
+// end point's year and name fit centred under it.
+const EDGE = 60;
 // Room a lone point needs from the next one, for its year and name under it.
 // Closer, they make a cluster.
 export const POINT_GAP = 76;
@@ -252,8 +253,8 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
 }
 
 // Every lone point's year and name, in a box under it (SLJ-256): centred on
-// the point, at most LABEL_WIDTH wide, kept clear of its neighbours' boxes
-// and of clusters' lines, and moved inward at the bar's ends. A name that
+// the point, at most LABEL_WIDTH wide, and narrower where a neighbour's box,
+// a cluster's lines or the bar's end is closer on either side. A name that
 // doesn't fit is cut off with "…". Clustered points (null) have their lines.
 export function timelineLabels(layout: TimelineLayout): ({ left: number; width: number } | null)[] {
   // What each lone point's box may not cross on each side.
@@ -276,9 +277,8 @@ export function timelineLabels(layout: TimelineLayout): ({ left: number; width: 
     // A lone neighbour gets half the space between; a cluster keeps its lines.
     const low = Math.max(0, before ? (before.index === -1 ? before.right + LABEL_GAP : (before.right + x + LABEL_GAP) / 2) : 0);
     const high = Math.min(layout.width, after ? (after.index === -1 ? after.left - LABEL_GAP : (x + after.left - LABEL_GAP) / 2) : layout.width);
-    const width = Math.max(0, Math.min(LABEL_WIDTH, high - low));
-    const left = Math.min(Math.max(x - width / 2, low), high - width);
-    labels[occupant.index] = { left, width };
+    const width = Math.max(0, Math.min(LABEL_WIDTH, 2 * Math.min(x - low, high - x)));
+    labels[occupant.index] = { left: x - width / 2, width };
   });
   return labels;
 }

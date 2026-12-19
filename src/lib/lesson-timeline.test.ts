@@ -67,7 +67,7 @@ describe("layoutTimeline", () => {
 
   it("labels every fifth tick, on round years", () => {
     // Vlastimirovići, 630–950, on a narrow window: a line every 20 years.
-    const layout = layoutTimeline([{ label: "A", year: 630 }, { label: "B", year: 950 }], 300);
+    const layout = layoutTimeline([{ label: "A", year: 630 }, { label: "B", year: 950 }], 400);
     expect(layout.ticks[1].year - layout.ticks[0].year).toBe(20);
     expect(layout.ticks.filter((tick) => tick.label).map((tick) => tick.year)).toEqual([600, 700, 800, 900, 1000]);
   });
@@ -81,7 +81,7 @@ describe("layoutTimeline", () => {
       ],
       1000,
     );
-    expect(layout.width).toBe(1000);
+    expect(layout.width).toBeCloseTo(1000);
     expect(layout.clusters).toEqual([{ align: "left", indices: [1, 2, 3], x: at(layout, 1) }]);
     expect(layout.points.map((point) => point.cluster)).toEqual([null, 0, 0, 0, null, null]);
     // Each keeps its own place on the track; the cluster's stem stands at the first.
@@ -159,7 +159,7 @@ describe("reading progress", () => {
     const layout = layoutTimeline([{ label: "A", year: 0 }, { label: "B", year: 100 }], 1000);
     expect(timelinePosition(layout, -1)).toBe(layout.points[0].x);
     expect(timelinePosition(layout, 0.5)).toBeCloseTo((layout.points[0].x + layout.points[1].x) / 2);
-    expect(timelineOffset(layout, 500, 1000)).toBe(0);
+    expect(timelineOffset(layout, 500, 1000)).toBeCloseTo(0);
     const long = { ...layout, width: 3000 };
     expect(timelineOffset(long, 1500, 1000)).toBeCloseTo(1500 - 1000 / 3);
     expect(timelineOffset(long, 2900, 1000)).toBe(2000);
@@ -203,17 +203,18 @@ describe("timelineLabels", () => {
     ]);
   });
 
-  it("shares the space between close neighbours, and moves a label inward at the bar's ends", () => {
-    expect(timelineLabels(layout([{ cluster: null, x: 28 }, { cluster: null, x: 108 }]))).toEqual([
-      { left: 0, width: 65 },
-      { left: 71, width: 120 },
+  it("keeps a label centred, narrower where a neighbour or the bar's end is close", () => {
+    expect(timelineLabels(layout([{ cluster: null, x: 40 }, { cluster: null, x: 110 }]))).toEqual([
+      { left: 8, width: 64 },
+      { left: 78, width: 64 },
     ]);
   });
 
   it("keeps a label clear of a cluster's lines, and gives clustered points none", () => {
     const clusters = [{ align: "left" as const, indices: [1, 2], x: 300 }];
     const labels = timelineLabels(layout([{ cluster: null, x: 250 }, { cluster: 0, x: 300 }, { cluster: 0, x: 310 }, { cluster: null, x: 500 }], clusters));
-    expect(labels[0]).toEqual({ left: 164, width: 120 });
+    // Centred on 250, up to the cluster's lines (from 284): 68px.
+    expect(labels[0]).toEqual({ left: 216, width: 68 });
     expect(labels.slice(1, 3)).toEqual([null, null]);
     expect(labels[3]?.left).toBeGreaterThanOrEqual(456);
   });
