@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Printer } from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { CourseIndexSidePanel } from "@/components/course-player/course-index-panel";
 import { CourseLessonContent } from "@/components/course-player/course-lesson-content";
+import { lessonTimelineMarkers } from "@/components/course-player/lesson-blocks";
+import { LessonTimeline } from "@/components/course-player/lesson-timeline";
 import { MnemonicsToggle } from "@/components/course-player/mnemonics-toggle";
 import { CoursePlayerActions } from "@/components/course-player/course-player-actions";
 import { PrintOptionsMenu } from "@/components/course-player/print-options-menu";
@@ -84,8 +86,12 @@ export function LessonPlayerView({
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [printOptions, setPrintOptions] = useState(defaultLessonPrintOptions);
+  // The lesson's timeline bar spans the page above the text (SLJ-256) and
+  // follows the rendered lesson in `contentRef`.
+  const contentRef = useRef<HTMLDivElement | null>(null);
   usePrintDensity(printOptions.density);
   const activeLesson = playerState.activeStep.item;
+  const timelineMarkers = useMemo(() => lessonTimelineMarkers(activeLesson.body), [activeLesson.body]);
 
   const playerActions = (
     <CoursePlayerActions
@@ -134,6 +140,11 @@ export function LessonPlayerView({
         }
         actions={playerActions}
         keepsActionBarInFullScreen
+        top={
+          timelineMarkers.length > 0 && (
+            <LessonTimeline contentRef={contentRef} courseId={playerState.courseId} markers={timelineMarkers} />
+          )
+        }
       >
         <PrintDocumentHeader
           courseTitle={playerState.courseTitle}
@@ -144,6 +155,7 @@ export function LessonPlayerView({
         />
         <CourseLessonContent
           activeLesson={activeLesson}
+          contentRef={contentRef}
           courseId={playerState.courseId}
           onContinueFromLesson={(lesson) => {
             // Moving past a lesson or a section intro marks it done (SLJ-50);

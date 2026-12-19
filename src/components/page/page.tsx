@@ -44,6 +44,9 @@ type PageProps = {
   // The page's own heading block (title, description, badges) at the top of
   // the scrolling content.
   header?: ReactNode;
+  // Above the content, across the whole body, outside its width cap: the
+  // lesson's timeline bar (SLJ-256), which sticks to the body's top.
+  top?: ReactNode;
 };
 
 // What every page renders inside the layout's `PagePanel`:
@@ -51,6 +54,7 @@ type PageProps = {
 //   row 1  PageToolbar    breadcrumbs · item actions                 (navigation)
 //   row 2  PageActionBar  [left toggle] start · centre · actions [right toggle]
 //   body   [left panel]   PageBody (the only scroll area)   [right panel]
+//                         top (full width), then the capped content
 //
 // Each row shows only when it has something in it. Panels come from the route
 // layout (`PageSidePanelsContext`); on narrow windows (below
@@ -67,6 +71,7 @@ export function Page({
   crumbActions,
   fullBleed,
   header,
+  top,
   keepsActionBarInFullScreen = false,
 }: PageProps) {
   const layoutBreadcrumbs = useLayoutBreadcrumbs();
@@ -125,6 +130,7 @@ export function Page({
           </PageSidePanel>
         )}
         <PageBody className="min-w-0">
+          {top}
           <div
             className={cn(
               "mx-auto flex w-full flex-col gap-4 p-4 sm:p-5 lg:p-6 print:block print:max-w-none print:p-0",

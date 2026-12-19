@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { type RefObject, useMemo, useState } from "react";
 import { BlockNoteView } from "@blocknote/shadcn";
 import "@blocknote/shadcn/style.css";
 import { useCreateBlockNote } from "@blocknote/react";
@@ -7,12 +7,12 @@ import { DocumentEditorContextProvider } from "@/components/editor-prototype/doc
 import { editorPrototypeBlocksToBlockNote } from "@/components/editor-prototype/blocknote-translation";
 import { decorateBlocksWithMnemonics } from "@/components/course-player/lesson-mnemonics";
 import { lessonPlayerSchema } from "@/components/course-player/mnemonic-inline-content";
-import { LessonTimeline } from "@/components/course-player/lesson-timeline";
 import { UnsupportedContentNotice } from "@/components/course-player/unsupported-content-notice";
 import { useVideoPrintFrames } from "@/components/course-player/use-video-print-frames";
 import { hasUnknownBlocks, markdownToBlocks } from "@/lib/lesson-content-markdown";
 import { useAppState } from "@/lib/use-app-state";
 import { useCourseMnemonics } from "@/lib/use-course-mnemonics";
+import type { TimelineMarker } from "@/lib/lesson-timeline";
 import { blockNoteLinkOptions } from "@/components/editor-prototype/blocknote-links";
 
 /**
@@ -23,9 +23,19 @@ import { blockNoteLinkOptions } from "@/components/editor-prototype/blocknote-li
  * stays fully interactive even here: it renders its own live "answer it and
  * check" UI when `editor.isEditable` is false (see `exercise-block.tsx`).
  * The course's mnemonics (SLJ-37) are added to this rendered copy only.
- * A lesson with timeline points (SLJ-35) gets the timeline bar above it.
+ * A lesson with timeline points (SLJ-35) gets the timeline bar, which the
+ * page shows above it across its whole width (`lessonTimelineMarkers`,
+ * lesson-player.tsx); `contentRef` holds the rendered blocks it follows.
  */
-export function LessonBlocks({ courseId, source }: { courseId: string; source: string }) {
+export function LessonBlocks({
+  contentRef,
+  courseId,
+  source,
+}: {
+  contentRef: RefObject<HTMLDivElement | null>;
+  courseId: string;
+  source: string;
+}) {
   const { theme } = useAppState();
   const { shown: mnemonics } = useCourseMnemonics(courseId);
   const blocks = useMemo(() => markdownToBlocks(source), [source]);
@@ -33,10 +43,6 @@ export function LessonBlocks({ courseId, source }: { courseId: string; source: s
   // lesson without needing a remount.
   const [dismissedForSource, setDismissedForSource] = useState<string | null>(null);
   const showUnsupportedNotice = hasUnknownBlocks(blocks) && dismissedForSource !== source;
-  const timelineMarkers = useMemo(
-    () => blocks.flatMap((block) => (block.type === "timeline" ? [block.marker] : [])),
-    [blocks],
-  );
   // Recreated whenever the lesson's own content changes (source or the
   // course it belongs to) — this component isn't necessarily remounted when
   // the student navigates to a different lesson, so `initialContent` (only
@@ -50,14 +56,10 @@ export function LessonBlocks({ courseId, source }: { courseId: string; source: s
     [courseId, source, mnemonics],
   );
   // Videos print as their first frame (see use-video-print-frames.ts).
-  const contentRef = useRef<HTMLDivElement | null>(null);
   useVideoPrintFrames(contentRef, editor);
 
   return (
     <div className="flex flex-col gap-4">
-      {timelineMarkers.length > 0 && (
-        <LessonTimeline contentRef={contentRef} courseId={courseId} markers={timelineMarkers} />
-      )}
       {showUnsupportedNotice && (
         <UnsupportedContentNotice onDismiss={() => setDismissedForSource(source)} />
       )}
@@ -71,4 +73,9 @@ export function LessonBlocks({ courseId, source }: { courseId: string; source: s
       </div>
     </div>
   );
+}
+
+// A lesson's timeline points, in order (SLJ-35).
+export function lessonTimelineMarkers(source: string): TimelineMarker[] {
+  return markdownToBlocks(source).flatMap((block) => (block.type === "timeline" ? [block.marker] : []));
 }
