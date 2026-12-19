@@ -128,6 +128,8 @@ export type TimelineCluster = {
   align: "left" | "right";
   // The events in it, earliest first (the line next to the track).
   indices: number[];
+  // About how wide its widest line is (`clusterLineWidth`).
+  width: number;
   // Where its stem stands: the earliest event's place.
   x: number;
 };
@@ -145,10 +147,21 @@ export type TimelineLayout = {
   width: number;
 };
 
+// About how wide an event's cluster line is: its icon, year and name at
+// 11px (about 6px a letter, bold for the current one), with a little to
+// spare, at most CLUSTER_WIDTH. Only reserves room: the line itself is as
+// wide as its text.
+export function clusterLineWidth(marker: TimelineMarker): number {
+  const letter = 6.3;
+  const year = isYear(marker.year) ? String(Math.abs(marker.year)).length + (marker.year < 0 ? 7 : 1) : 0;
+  const name = marker.label.length || 10;
+  return Math.min(CLUSTER_WIDTH, Math.ceil(16 + 4 + (year ? year * letter + 4 : 0) + name * letter + 10));
+}
+
 // Events left to right (by place, whatever the lesson's order): each joins
 // the group before it while it falls inside that group's room, a lone
-// point's POINT_GAP or a cluster's lines.
-export function groupTimelinePoints(xs: number[]): number[][] {
+// point's POINT_GAP or a cluster's widest line (`widths`, by event).
+export function groupTimelinePoints(xs: number[], widths: number[] = xs.map(() => CLUSTER_WIDTH)): number[][] {
   const order = xs.map((_, index) => index).sort((a, b) => xs[a] - xs[b] || a - b);
   const groups: number[][] = [];
   let right = -Infinity;
@@ -156,7 +169,7 @@ export function groupTimelinePoints(xs: number[]): number[][] {
     const current = groups.at(-1);
     if (current && xs[index] < right) {
       current.push(index);
-      right = xs[current[0]] + CLUSTER_WIDTH;
+      right = xs[current[0]] + Math.max(...current.map((member) => widths[member]));
     } else {
       groups.push([index]);
       right = xs[index] + POINT_GAP;
@@ -208,11 +221,12 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
     group.length > CLUSTER_LINES && (yearOf(group[group.length - 1]) - yearOf(group[0])) * MAX_PX_PER_YEAR > CLUSTER_WIDTH;
   let pxPerYear = 0;
   let scale = scaleFor(pxPerYear);
-  let groups = groupTimelinePoints(markers.map((marker) => scale.at(marker.year as number)));
+  const lineWidths = markers.map(clusterLineWidth);
+  let groups = groupTimelinePoints(markers.map((marker) => scale.at(marker.year as number)), lineWidths);
   while (groups.some(splittable) && pxPerYear < MAX_PX_PER_YEAR) {
     pxPerYear = Math.min(Math.max(pxPerYear, fit) * 1.25, MAX_PX_PER_YEAR);
     scale = scaleFor(pxPerYear);
-    groups = groupTimelinePoints(markers.map((marker) => scale.at(marker.year as number)));
+    groups = groupTimelinePoints(markers.map((marker) => scale.at(marker.year as number)), lineWidths);
   }
 
   const { at, first, last, step } = scale;
@@ -239,14 +253,15 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
     }
     // Near the right end the lines hang left of the stem, when there's room
     // there; else the bar grows to hold them.
+    const lines = Math.max(...group.map((index) => lineWidths[index]));
     let align: TimelineCluster["align"] = "left";
-    if (x + CLUSTER_WIDTH > width - EDGE / 2) {
-      if (x - CLUSTER_WIDTH >= previousRight) align = "right";
-      else width = x + CLUSTER_WIDTH + EDGE;
+    if (x + lines > width - EDGE / 2) {
+      if (x - lines >= previousRight) align = "right";
+      else width = x + lines + EDGE;
     }
     for (const index of group) points[index].cluster = clusters.length;
-    clusters.push({ align, indices: group, x });
-    previousRight = align === "left" ? x + CLUSTER_WIDTH : x + POINT_GAP / 2;
+    clusters.push({ align, indices: group, width: lines, x });
+    previousRight = align === "left" ? x + lines : x + POINT_GAP / 2;
   }
 
   return { clusters, dated: true, points, ticks, width };
@@ -265,8 +280,8 @@ export function timelineLabels(layout: TimelineLayout): ({ left: number; width: 
     const cluster = layout.clusters[point.cluster];
     if (cluster.indices[0] !== index) return [];
     return cluster.align === "left"
-      ? [{ index: -1, left: cluster.x - 10, right: cluster.x + CLUSTER_WIDTH }]
-      : [{ index: -1, left: cluster.x - CLUSTER_WIDTH, right: cluster.x + 10 }];
+      ? [{ index: -1, left: cluster.x - 10, right: cluster.x + cluster.width }]
+      : [{ index: -1, left: cluster.x - cluster.width, right: cluster.x + 10 }];
   });
   const labels: ({ left: number; width: number } | null)[] = layout.points.map(() => null);
   occupants.forEach((occupant, position) => {

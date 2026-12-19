@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   CLUSTER_LINES,
+  clusterLineWidth,
   groupTimelinePoints,
   layoutTimeline,
   parseTimelineMarker,
@@ -82,7 +83,7 @@ describe("layoutTimeline", () => {
       1000,
     );
     expect(layout.width).toBeCloseTo(1000);
-    expect(layout.clusters).toEqual([{ align: "left", indices: [1, 2, 3], x: at(layout, 1) }]);
+    expect(layout.clusters).toEqual([{ align: "left", indices: [1, 2, 3], width: 91, x: at(layout, 1) }]);
     expect(layout.points.map((point) => point.cluster)).toEqual([null, 0, 0, 0, null, null]);
     // Each keeps its own place on the track; the cluster's stem stands at the first.
     expect(at(layout, 3)).toBeGreaterThan(at(layout, 1));
@@ -90,7 +91,8 @@ describe("layoutTimeline", () => {
 
   it("stretches the bar when a cluster would have more than three events", () => {
     const layout = layoutTimeline(
-      [1000, 1040, 1050, 1060, 1075, 1300].map((year): TimelineMarker => ({ label: String(year), year })),
+      // Long names: each cluster line reserves its whole 150px.
+      [1000, 1040, 1050, 1060, 1075, 1300].map((year): TimelineMarker => ({ label: `A rather long event name ${year}`, year })),
       1000,
     );
     expect(layout.width).toBeGreaterThan(1000);
@@ -119,7 +121,7 @@ describe("layoutTimeline", () => {
       [{ label: "A", year: 1000 }, { label: "B", year: 1499 }, { label: "C", year: 1500 }],
       600,
     );
-    expect(layout.clusters).toEqual([{ align: "right", indices: [1, 2], x: at(layout, 1) }]);
+    expect(layout.clusters).toEqual([{ align: "right", indices: [1, 2], width: 72, x: at(layout, 1) }]);
     expect(layout.width).toBe(600);
   });
 
@@ -211,7 +213,7 @@ describe("timelineLabels", () => {
   });
 
   it("keeps a label clear of a cluster's lines, and gives clustered points none", () => {
-    const clusters = [{ align: "left" as const, indices: [1, 2], x: 300 }];
+    const clusters = [{ align: "left" as const, indices: [1, 2], width: 150, x: 300 }];
     const labels = timelineLabels(layout([{ cluster: null, x: 250 }, { cluster: 0, x: 300 }, { cluster: 0, x: 310 }, { cluster: null, x: 500 }], clusters));
     // Centred on 250, up to the cluster's lines (from 284): 68px.
     expect(labels[0]).toEqual({ left: 216, width: 68 });
@@ -229,8 +231,17 @@ describe("groupTimelinePoints", () => {
   });
 });
 
+describe("clusterLineWidth", () => {
+  it("reserves about its icon, year and name, at most 150px", () => {
+    // 16 + 4 + 5 letters of "1389." + 4 + 15 letters, at 6.3px, + 10.
+    expect(clusterLineWidth({ label: "Kneginja Milica", year: 1389 })).toBe(150);
+    expect(clusterLineWidth({ label: "Bar", year: 1042 })).toBe(Math.ceil(16 + 4 + 5 * 6.3 + 4 + 3 * 6.3 + 10));
+    expect(clusterLineWidth({ label: "A name far too long to fit on one line", year: 1042 })).toBe(150);
+  });
+});
+
 describe("visibleClusterLines", () => {
-  const cluster = { align: "left" as const, indices: [4, 5, 6, 7, 8], x: 0 };
+  const cluster = { align: "left" as const, indices: [4, 5, 6, 7, 8], width: 150, x: 0 };
 
   it("shows three lines and counts the rest, keeping the current event in view", () => {
     expect(visibleClusterLines(cluster, -1)).toEqual({ hidden: 2, lines: [4, 5, 6] });
