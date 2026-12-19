@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 
 import { CourseIndexSidePanel } from "@/components/course-player/course-index-panel";
 import { CourseLessonContent } from "@/components/course-player/course-lesson-content";
-import { lessonTimelineMarkers } from "@/components/course-player/lesson-blocks";
 import { LessonTimeline } from "@/components/course-player/lesson-timeline";
 import { MnemonicsToggle } from "@/components/course-player/mnemonics-toggle";
 import { CoursePlayerActions } from "@/components/course-player/course-player-actions";
@@ -24,6 +23,7 @@ import { buildLessonTestPath, isIntroStepId } from "@matko/course/course-utils";
 import { recordStepDone } from "@/lib/course-progress-queries";
 import { buildCourseExercisePool } from "@matko/course/course-exercise-pool";
 import { usePrintDensity } from "@/lib/use-print-density";
+import { lessonTimelineMarkers } from "@/lib/lesson-content-markdown";
 import { lessonAppLink } from "@matko/course/app-links";
 
 // `CoursePlayerReadyState.activeStep` is a `{item: CourseLesson, kind: "lesson"} |

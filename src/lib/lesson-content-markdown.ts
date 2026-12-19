@@ -13,7 +13,7 @@ import {
   blockMarker,
   isKnownBlockType,
 } from "@matko/course/lesson-block-markers";
-import { parseTimelineMarker, serializeTimelineMarker } from "@/lib/lesson-timeline";
+import { parseTimelineMarker, serializeTimelineMarker, type TimelineMarker } from "@/lib/lesson-timeline";
 
 const imageBlockContentPattern = /^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/;
 const linkBlockContentPattern = /^\[([^\]]*)\]\(([^\s)]+)\)$/;
@@ -143,4 +143,9 @@ export function markdownToBlocks(markdown: string): EditorPrototypeBlock[] {
 
 export function hasUnknownBlocks(blocks: EditorPrototypeBlock[]): boolean {
   return blocks.some((block) => block.type === "unknown");
+}
+
+// A lesson's timeline points, in order (SLJ-35).
+export function lessonTimelineMarkers(source: string): TimelineMarker[] {
+  return markdownToBlocks(source).flatMap((block) => (block.type === "timeline" ? [block.marker] : []));
 }

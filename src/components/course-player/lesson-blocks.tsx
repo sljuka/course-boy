@@ -12,7 +12,6 @@ import { useVideoPrintFrames } from "@/components/course-player/use-video-print-
 import { hasUnknownBlocks, markdownToBlocks } from "@/lib/lesson-content-markdown";
 import { useAppState } from "@/lib/use-app-state";
 import { useCourseMnemonics } from "@/lib/use-course-mnemonics";
-import type { TimelineMarker } from "@/lib/lesson-timeline";
 import { blockNoteLinkOptions } from "@/components/editor-prototype/blocknote-links";
 
 /**
@@ -24,8 +23,8 @@ import { blockNoteLinkOptions } from "@/components/editor-prototype/blocknote-li
  * check" UI when `editor.isEditable` is false (see `exercise-block.tsx`).
  * The course's mnemonics (SLJ-37) are added to this rendered copy only.
  * A lesson with timeline points (SLJ-35) gets the timeline bar, which the
- * page shows above it across its whole width (`lessonTimelineMarkers`,
- * lesson-player.tsx); `contentRef` holds the rendered blocks it follows.
+ * page shows above it across its whole width (`lessonTimelineMarkers` in
+ * lesson-content-markdown.ts, lesson-player.tsx); `contentRef` holds the rendered blocks it follows.
  */
 export function LessonBlocks({
   contentRef,
@@ -73,9 +72,4 @@ export function LessonBlocks({
       </div>
     </div>
   );
-}
-
-// A lesson's timeline points, in order (SLJ-35).
-export function lessonTimelineMarkers(source: string): TimelineMarker[] {
-  return markdownToBlocks(source).flatMap((block) => (block.type === "timeline" ? [block.marker] : []));
 }
