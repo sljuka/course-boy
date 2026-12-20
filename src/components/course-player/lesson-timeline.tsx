@@ -69,8 +69,10 @@ const LINE_HEIGHT = 18;
 const TOP = 8;
 // Periods' bands (SLJ-252) take a row each at the top, BAND_ROW apart; the
 // events start under them.
-const BAND_ROW = 20;
+const BAND_ROW = 28;
 const BAND_TOP = 4;
+// A period's name keeps clear of the "…" menu at the bar's right end.
+const MENU_ROOM = 40;
 
 // The bar at the top of a lesson with timeline points (SLJ-35). It follows the
 // reading: as each point's place in the text scrolls up under the bar, the
@@ -182,7 +184,9 @@ export function LessonTimeline({
   const clusterLines = layout.clusters.map((cluster) => visibleClusterLines(cluster, active));
   const mostLines = Math.max(0, ...clusterLines.map(({ hidden, lines }) => lines.length + (hidden > 0 ? 1 : 0)));
   const bandRows = bands.length === 0 ? 0 : Math.max(...bands.map((band) => band.row)) + 1;
-  const top = bandRows === 0 ? TOP : BAND_TOP + bandRows * BAND_ROW + 4;
+  // The events start under the last row's name, overlapping it a little
+  // (they draw on top).
+  const top = bandRows === 0 ? TOP : BAND_TOP + (bandRows - 1) * BAND_ROW + 24;
   const trackY = top + Math.max(POINT_ROOM, mostLines * LINE_HEIGHT + 4);
   const offset = timelineOffset(layout, now, viewport, layout.points[active]?.x);
   // A cluster's rows, earliest event at the top down to the latest, then
@@ -252,8 +256,9 @@ export function LessonTimeline({
                 title={[timelineDateText(period, bce, eventYear), period.label].join(" · ")}
                 trigger={
                   <TimelineBandName
+                    center={(Math.max(band.left, offset) + Math.min(band.right, offset + viewport - MENU_ROOM)) / 2 - band.left}
                     data-testid="lesson-timeline-band-name"
-                    inset={Math.min(Math.max(offset - band.left, 0), Math.max(band.right - band.left - 80, 0))}
+                    width={Math.max(Math.min(band.right, offset + viewport - MENU_ROOM) - Math.max(band.left, offset), 0)}
                   />
                 }
               >

@@ -450,17 +450,25 @@ function TimelineBandSwatch({ className, color, ...props }: Omit<React.Component
   )
 }
 
-// A band's name, kept in view (`inset`: how far the window's left edge is
-// into the band) while the bar slides.
-function TimelineBandName({ className, inset = 0, style, ...props }: React.ComponentProps<"span"> & { inset?: number }) {
+// A band's name, written large across the top of the band and centred on
+// `center` (px from the band's left: the middle of the part in view, so it
+// stays centred while the bar slides), at most `width` wide. Events draw on
+// top of it.
+function TimelineBandName({
+  center,
+  className,
+  style,
+  width,
+  ...props
+}: React.ComponentProps<"span"> & { center: number; width: number }) {
   return (
     <span
       data-slot="timeline-band-name"
       className={cn(
-        "pointer-events-auto relative block truncate px-1.5 text-[13px]/5 font-semibold text-[color-mix(in_oklab,var(--band)_35%,var(--color-foreground))]",
+        "pointer-events-auto absolute top-0 block -translate-x-1/2 truncate px-1.5 text-center text-[22px]/7 font-bold tracking-tight text-[color-mix(in_oklab,var(--band)_55%,var(--color-foreground))]",
         className
       )}
-      style={{ ...style, paddingLeft: inset + 6 }}
+      style={{ ...style, left: center, maxWidth: width }}
       {...props}
     />
   )
