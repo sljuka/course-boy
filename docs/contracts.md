@@ -1158,6 +1158,10 @@ besides IPC, and the same rules hold:
   take a `description` (the per-language one students see). `add_image` copies an image file
   from this computer into the course (`uploadCourseAssetFromBytes`, image types only, at
   most 10 MB) and returns its `image` block for the agent to place in the lesson's blocks.
+  `set_lesson_style` (SLJ-258) sets the course's `style` as Course settings → Lesson style
+  does: the large first letter, and a font file it copies in (`uploadCourseAssetFromBytes`,
+  kind `font`, at most 4 MB) with its name and uses; what's left out stays, and
+  `get_course` reports the style.
   `update_section_test` renames a section test through the editor's own
   `updateLocalCourseSectionTestMetadata`, which writes every language's title at once, so
   the tool passes the other languages' titles on unchanged.

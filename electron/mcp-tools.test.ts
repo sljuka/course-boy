@@ -563,6 +563,7 @@ describe("the tools", () => {
       "list_programs",
       "read_lesson",
       "read_section_test",
+      "set_lesson_style",
       "set_lesson_test",
       "set_section_test_questions",
       "update_course",
@@ -795,6 +796,32 @@ describe("the tools", () => {
     expect(await call("read_lesson", { courseId, lessonId, sectionId })).toMatchObject({
       content: `[matko-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
     });
+  });
+
+  // SLJ-258: the course's lesson style, as Course settings → Lesson style.
+  it("set a course's font and large first letter, keeping what's left out", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { title: "Kings" });
+    const fontPath = path.join(userDataDir, "EBGaramond-VariableFont_wght.ttf");
+    await fs.writeFile(fontPath, Buffer.from("not really a font"));
+
+    const { style } = await call<{ style: { font: { file: string } } }>("set_lesson_style", {
+      courseId,
+      firstLetter: true,
+      fontFilePath: fontPath,
+    });
+    expect(style).toEqual({
+      firstLetter: "large",
+      font: { file: expect.stringMatching(/^ebgaramond-variablefont-wght-[0-9a-f]+\.ttf$/), name: "EB Garamond", use: ["headings", "periods", "firstLetter"] },
+    });
+    expect(await call("set_lesson_style", { courseId, fontUse: ["text", "headings"] })).toEqual({
+      style: { firstLetter: "large", font: { ...style.font, use: ["headings", "text"] } },
+    });
+    expect(await call("get_course", { courseId })).toMatchObject({ style: { firstLetter: "large" } });
+    // A title change keeps the style.
+    await call("update_course", { courseId, title: "Kings and queens" });
+    expect(await call("set_lesson_style", { courseId, removeFont: true })).toEqual({ style: { firstLetter: "large" } });
+    await expect(call("set_lesson_style", { courseId, fontName: "X" })).rejects.toThrow("no font yet");
+    expect(await call("set_lesson_style", { courseId, firstLetter: false })).toEqual({ style: null });
   });
 
   it("refuse an image path that isn't absolute or isn't a file", async () => {

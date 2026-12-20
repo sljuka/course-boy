@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { COURSE_FONT_USES, fontNameFromFilename, type CourseFontUse, type CourseStyle } from "@matko/course/course-style";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -1261,6 +1262,8 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
               },
             }
           : {}),
+        // SLJ-258: how lessons look (set_lesson_style); absent: the app's look.
+        ...(details.style ? { style: details.style } : {}),
         tags: details.descriptiveTags.map((tag) => ({ color: tag.color, label: tag.label })),
         sections: details.sections.map((section) => ({
           hasIntro: section.intro !== null,
@@ -1470,6 +1473,83 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       const caption = args.caption?.trim().replace(/"/g, "'");
       const image = `![${alt}](${uploaded.path}${caption ? ` "${caption}"` : ""})`;
       return { block: `${blockMarker("image")}\n${image}`, filename: uploaded.path };
+    }),
+  );
+
+  // How a course's lessons look (SLJ-258, course.json `style`): the same
+  // setting as Course settings → Lesson style. What's left out stays.
+  server.registerTool(
+    "set_lesson_style",
+    {
+      description:
+        "Sets how a course's lessons look to students, as Course settings → Lesson style does: a large first letter (each lesson's first paragraph opens with a letter three lines tall, as in books), and the course's own font, a font file copied from this computer into the course so it travels with it. Only add a font the teacher may share with students, such as one under the SIL Open Font License, and for Serbian one with Cyrillic letters. Anything left out stays as it is. Returns the course's style.",
+      inputSchema: {
+        courseId,
+        firstLetter: z.boolean().optional().describe("Turn the large first letter on or off"),
+        fontFilePath: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Absolute path of a .woff2, .woff, .otf or .ttf file (at most 4 MB) to use as the course's font, replacing any it has. A variable font (\"…VariableFont…\") keeps bold text bold"),
+        fontName: z.string().min(1).max(80).optional().describe("The font's name as the teacher sees it, e.g. \"EB Garamond\" (default: read from the file name)"),
+        fontUse: z
+          .array(z.enum(COURSE_FONT_USES))
+          .optional()
+          .describe("Where lessons use the font: headings, text (all of the lesson text), periods (timeline period names) and firstLetter. Default for a new font: headings, periods and firstLetter"),
+        removeFont: z.boolean().optional().describe("Remove the course's font (its lessons go back to the app's lettering)"),
+      },
+    },
+    write(async (args: {
+      courseId: string;
+      firstLetter?: boolean;
+      fontFilePath?: string;
+      fontName?: string;
+      fontUse?: CourseFontUse[];
+      removeFont?: boolean;
+    }) => {
+      const details = await ownCourse(args.courseId);
+      if (args.removeFont && (args.fontFilePath || args.fontName || args.fontUse)) {
+        throw new Error("Either remove the font or change it, not both");
+      }
+      const style: CourseStyle = { ...details.style };
+      if (args.firstLetter === true) style.firstLetter = "large";
+      if (args.firstLetter === false) delete style.firstLetter;
+      if (args.removeFont) delete style.font;
+      if (args.fontFilePath) {
+        if (!path.isAbsolute(args.fontFilePath)) throw new Error("The file path must be absolute");
+        const stat = await fs.stat(args.fontFilePath);
+        if (!stat.isFile()) throw new Error(`"${args.fontFilePath}" is not a file`);
+        const data = await fs.readFile(args.fontFilePath);
+        const uploaded = await uploadCourseAssetFromBytes({
+          courseId: args.courseId,
+          data: data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+          filename: path.basename(args.fontFilePath),
+          kind: "font",
+        });
+        style.font = {
+          file: uploaded.path,
+          name: fontNameFromFilename(path.basename(args.fontFilePath)),
+          use: style.font?.use ?? ["headings", "periods", "firstLetter"],
+        };
+      }
+      if (args.fontName || args.fontUse) {
+        if (!style.font) throw new Error("The course has no font yet: give fontFilePath");
+        style.font = {
+          ...style.font,
+          ...(args.fontName ? { name: args.fontName.trim() } : {}),
+          ...(args.fontUse ? { use: COURSE_FONT_USES.filter((use) => args.fontUse!.includes(use)) } : {}),
+        };
+      }
+      await updateLocalCourseDraftMetadata({
+        contentRating: details.contentRating,
+        courseId: details.id,
+        defaultLocale: details.defaultLocale,
+        descriptiveTags: details.descriptiveTags,
+        locales: details.locales,
+        style: style.firstLetter || style.font ? style : null,
+        supportedLocales: details.supportedLocales,
+      });
+      return { style: (await ownCourse(args.courseId)).style };
     }),
   );
 
