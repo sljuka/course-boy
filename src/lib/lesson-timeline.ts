@@ -461,7 +461,7 @@ const ACTIVE_ROOM = 140;
 // screen of the lesson (`remaining`: how much more the page can scroll) the
 // line moves down to the bottom, so the last points are passed one by one
 // rather than all at once when the page stops.
-const READING_LINE = 0.4;
+const READING_LINE = 0.5;
 
 export function readingLine({ bottom, remaining, top }: { bottom: number; remaining: number; top: number }): number {
   return Math.max(top + (bottom - top) * READING_LINE, bottom - remaining);
@@ -469,7 +469,12 @@ export function readingLine({ bottom, remaining, top }: { bottom: number; remain
 
 // The reading progress from where the markers are on screen: `tops` are
 // their distances from the top of the window, in document order, and `line`
-// is the reading line's (`readingLine`). -1 before the first marker.
+// is the reading line's (`readingLine`). -1 before the first marker. Whole
+// while a point's part of the text is read; fractional only while gliding
+// to the next point, in the last GLIDE pixels before its place reaches the
+// line.
+const GLIDE = 120;
+
 export function readingProgress(tops: number[], line: number): number {
   if (tops.length === 0) return -1;
   if (line < tops[0]) return -1;
@@ -477,7 +482,10 @@ export function readingProgress(tops: number[], line: number): number {
     if (tops[index] <= line) {
       const next = tops[index + 1];
       if (next === undefined || next <= tops[index]) return index;
-      return index + Math.min(1, (line - tops[index]) / (next - tops[index]));
+      // Rests on this point while its part of the text is read, and glides
+      // to the next only in the last GLIDE pixels before it reaches the line.
+      const glide = Math.min(GLIDE, next - tops[index]);
+      return index + Math.min(1, Math.max(0, (line - (next - glide)) / glide));
     }
   }
   return -1;

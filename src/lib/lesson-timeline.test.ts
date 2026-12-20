@@ -197,19 +197,21 @@ describe("layoutTimeline", () => {
 });
 
 describe("reading progress", () => {
-  it("is -1 before the first marker, fractional between markers, the last at the end", () => {
+  it("is -1 before the first marker, rests on a marker while its text is read, glides to the next just before it", () => {
     expect(readingProgress([300, 700], 100)).toBe(-1);
-    expect(readingProgress([0, 400], 100)).toBeCloseTo(0.25);
+    expect(readingProgress([0, 400], 100)).toBe(0);
+    expect(readingProgress([0, 400], 280)).toBe(0);
+    expect(readingProgress([0, 400], 340)).toBeCloseTo(0.5);
     expect(readingProgress([-500, -100], 100)).toBe(1);
   });
 
-  it("reads 40% down the text, and sweeps to the bottom in the lesson's last screen", () => {
+  it("reads in the middle of the text, and sweeps to the bottom in the lesson's last screen", () => {
     // Text visible from 100 to 1100 under the bar.
-    expect(readingLine({ bottom: 1100, remaining: 5000, top: 100 })).toBe(500);
+    expect(readingLine({ bottom: 1100, remaining: 5000, top: 100 })).toBe(600);
     expect(readingLine({ bottom: 1100, remaining: 300, top: 100 })).toBe(800);
     expect(readingLine({ bottom: 1100, remaining: 0, top: 100 })).toBe(1100);
     // Points at 900 and 1000, not reachable by scrolling: passed one by one.
-    expect(readingProgress([200, 900, 1000], readingLine({ bottom: 1100, remaining: 300, top: 100 }))).toBeCloseTo(0.86, 1);
+    expect(readingProgress([200, 900, 1000], readingLine({ bottom: 1100, remaining: 300, top: 100 }))).toBeCloseTo(0.17, 2);
     expect(readingProgress([200, 900, 1000], readingLine({ bottom: 1100, remaining: 150, top: 100 }))).toBeCloseTo(1.5);
     expect(readingProgress([200, 900, 1000], readingLine({ bottom: 1100, remaining: 0, top: 100 }))).toBe(2);
   });

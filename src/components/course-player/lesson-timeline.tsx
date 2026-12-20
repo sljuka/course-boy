@@ -112,10 +112,13 @@ export function LessonTimeline({
 
   useEffect(() => {
     let frame = 0;
-    // While the student scrolls down the bar only moves forward: a picture
-    // loading further down makes the page longer, which moves the reading
-    // line back up in the lesson's last screen.
+    // In the lesson's last screen the bar only moves forward while the
+    // student scrolls down, or a picture loads: a picture loading further
+    // down makes the page longer, which moves the reading line back up
+    // there. Elsewhere it follows the text, also when pictures above load and
+    // move the points' places down.
     let lastScrollTop = 0;
+    let layoutChanged = false;
 
     function measure() {
       frame = 0;
@@ -123,16 +126,26 @@ export function LessonTimeline({
       const content = contentRef.current;
       if (!bar || !content) return;
       const places = [...content.querySelectorAll<HTMLElement>(TIMELINE_MARKER_SELECTOR)];
-      const next = readingProgress(places.map((place) => place.getBoundingClientRect().top), currentLine(bar));
+      const text = visibleText(bar);
+      const next = readingProgress(places.map((place) => place.getBoundingClientRect().top), readingLine(text));
       const scrollTop = scrollParent(bar)?.scrollTop ?? 0;
-      const scrollingDown = scrollTop > lastScrollTop;
+      const forwardOnly = (scrollTop > lastScrollTop || layoutChanged) && text.remaining < text.bottom - text.top;
       lastScrollTop = scrollTop;
-      setProgress((previous) => (scrollingDown ? Math.max(previous, next) : next));
+      layoutChanged = false;
+      setProgress((previous) => (forwardOnly ? Math.max(previous, next) : next));
     }
 
     function schedule() {
       if (frame === 0) frame = requestAnimationFrame(measure);
     }
+
+    // The lesson's height changes as its pictures load.
+    const content = contentRef.current;
+    const resized = new ResizeObserver(() => {
+      layoutChanged = true;
+      schedule();
+    });
+    if (content) resized.observe(content);
 
     measure();
     // Scroll events don't bubble; capturing them on the document hears
@@ -142,6 +155,7 @@ export function LessonTimeline({
     return () => {
       document.removeEventListener("scroll", schedule, { capture: true });
       window.removeEventListener("resize", schedule);
+      resized.disconnect();
       if (frame !== 0) cancelAnimationFrame(frame);
     };
   }, [contentRef, points]);
@@ -428,9 +442,6 @@ function visibleText(bar: HTMLElement): { bottom: number; remaining: number; top
   return { bottom, remaining, top: bar.getBoundingClientRect().bottom };
 }
 
-function currentLine(bar: HTMLElement): number {
-  return readingLine(visibleText(bar));
-}
 
 function scrollParent(element: HTMLElement): HTMLElement | null {
   for (let node = element.parentElement; node; node = node.parentElement) {
