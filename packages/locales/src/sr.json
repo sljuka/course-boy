@@ -818,7 +818,8 @@
     "right": "Pored teksta, desno"
   },
   "lessonTimeline": {
-    "menu": "Opcije vremenske linije i lekcije",
+    "show": "Prikaži vremensku liniju",
+    "hide": "Sakrij vremensku liniju",
     "largerText": "Veća slova",
     "more": "još {{count}}",
     "moreLabel": "Još {{count}} događaja ovde",

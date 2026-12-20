@@ -2,13 +2,11 @@ import { type ReactElement, type ReactNode, type RefObject, useEffect, useMemo, 
 import { courseFontVariable, useCourseStyle, usesCourseFont } from "@/lib/use-course-style";
 import { useTranslation } from "react-i18next";
 
-import { Ellipsis, MoreHorizontal } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
@@ -72,8 +70,6 @@ const TOP = 8;
 // events start under them.
 const BAND_ROW = 28;
 const BAND_TOP = 4;
-// A period's name keeps clear of the "…" menu at the bar's right end.
-const MENU_ROOM = 40;
 
 // The bar at the top of a lesson with timeline points (SLJ-35). It follows the
 // reading: as each point's place in the text scrolls up under the bar, the
@@ -105,7 +101,7 @@ export function LessonTimeline({
   const periods = useMemo(() => bar?.periods ?? [], [bar]);
   const layout = useMemo(() => layoutTimeline(points, viewport, { from: bar?.from, to: bar?.to }), [points, viewport, bar]);
   const bands = useMemo(() => layoutTimelineBands(periods, layout), [periods, layout]);
-  const [largeText, setLargeText] = useLargeLessonText();
+  const [largeText] = useLargeLessonText();
 
   // The bar's width decides how far it stretches.
   useEffect(() => {
@@ -217,35 +213,6 @@ export function LessonTimeline({
       ref={barRef}
       style={periodsInCourseFont && courseStyle?.font ? courseFontVariable(courseId, courseStyle.font.file) : undefined}
     >
-      {/* The timeline's "…" menu (SLJ-251), in its top-right corner, clear of
-          the points (they keep EDGE from the bar's end). */}
-      <div className="absolute top-1 right-2 z-20 print:hidden">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                aria-label={t("lessonTimeline.menu")}
-                data-testid="lesson-timeline-menu"
-                shape="circle"
-                size="icon-sm"
-                title={t("lessonTimeline.menu")}
-                variant="subtle"
-              />
-            }
-          >
-            <MoreHorizontal aria-hidden="true" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuCheckboxItem
-              checked={largeText}
-              data-testid="lesson-timeline-larger-text"
-              onCheckedChange={(checked) => setLargeText(checked === true)}
-            >
-              {t("lessonTimeline.largerText")}
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
       <TimelineStrip height={trackY + 30} offset={offset} width={layout.width}>
         {bands.map((band) => {
           const period = periods[band.index];
@@ -267,10 +234,10 @@ export function LessonTimeline({
                 title={[timelineDateText(period, bce, eventYear), period.label].join(" · ")}
                 trigger={
                   <TimelineBandName
-                    center={(Math.max(band.left, offset) + Math.min(band.right, offset + viewport - MENU_ROOM)) / 2 - band.left}
+                    center={(Math.max(band.left, offset) + Math.min(band.right, offset + viewport)) / 2 - band.left}
                     data-testid="lesson-timeline-band-name"
                     font={periodsInCourseFont ? "course" : bar?.font}
-                    width={Math.max(Math.min(band.right, offset + viewport - MENU_ROOM) - Math.max(band.left, offset), 0)}
+                    width={Math.max(Math.min(band.right, offset + viewport) - Math.max(band.left, offset), 0)}
                   />
                 }
               >

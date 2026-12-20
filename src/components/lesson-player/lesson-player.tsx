@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Printer } from "lucide-react";
+import { CalendarRange, Printer } from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +8,7 @@ import { CourseLessonContent } from "@/components/course-player/course-lesson-co
 import { LessonTimeline } from "@/components/course-player/lesson-timeline";
 import { MnemonicsToggle } from "@/components/course-player/mnemonics-toggle";
 import { CoursePlayerActions } from "@/components/course-player/course-player-actions";
+import { PlayerIconButton } from "@/components/course-player/player-icon-button";
 import { PrintOptionsMenu } from "@/components/course-player/print-options-menu";
 import { CoursePlayerShell } from "@/components/course-player/course-player-shell";
 import { PrintDocumentHeader } from "@/components/course-player/print-document-header";
@@ -93,12 +94,29 @@ export function LessonPlayerView({
   const activeLesson = playerState.activeStep.item;
   const timelineMarkers = useMemo(() => lessonTimelineMarkers(activeLesson.body), [activeLesson.body]);
   const timelineBar = useMemo(() => lessonTimelineBar(activeLesson.body), [activeLesson.body]);
+  // The student can hide the timeline for the lesson in front of them; it's
+  // back in the next lesson (not saved, so it isn't forgotten switched off).
+  const [timelineHiddenIn, setTimelineHiddenIn] = useState<string | null>(null);
+  const hasTimeline = timelineMarkers.length > 0;
+  const showsTimeline = hasTimeline && timelineHiddenIn !== activeLesson.id;
 
   const playerActions = (
     <CoursePlayerActions
       copyLink={isIntroStepId(activeLesson.id) ? undefined : lessonAppLink(playerState.courseId, activeLesson.id)}
       mnemonicsToggle={<MnemonicsToggle courseId={playerState.courseId} />}
       onClose={playerState.exitPlayer}
+      timelineToggle={
+        hasTimeline && (
+          <PlayerIconButton
+            label={showsTimeline ? t("lessonTimeline.hide") : t("lessonTimeline.show")}
+            onClick={() => setTimelineHiddenIn(showsTimeline ? activeLesson.id : null)}
+            pressed={showsTimeline}
+            testId="player-timeline-toggle"
+          >
+            <CalendarRange aria-hidden="true" />
+          </PlayerIconButton>
+        )
+      }
       printControl={
         <PrintOptionsMenu
           mode="lesson"
@@ -144,7 +162,7 @@ export function LessonPlayerView({
         actionsInToolbar
         keepsActionBarInFullScreen
         top={
-          timelineMarkers.length > 0 && (
+          showsTimeline && (
             <LessonTimeline bar={timelineBar} contentRef={contentRef} courseId={playerState.courseId} markers={timelineMarkers} />
           )
         }

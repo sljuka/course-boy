@@ -34,6 +34,7 @@ import type { CourseMnemonic } from "@matko/course/mnemonics";
 import { defaultTestPrintOptions } from "@/lib/print-options";
 import { PromptMnemonicsContext } from "@/lib/prompt-mnemonics-context";
 import { useCourseMnemonics } from "@/lib/use-course-mnemonics";
+import { useLargeLessonText } from "@/lib/use-large-lesson-text";
 import { usePrintDensity } from "@/lib/use-print-density";
 import { buildLessonPath } from "@matko/course/course-utils";
 import { recordTestResult, useCourseProgressQuery, useCourseSpree } from "@/lib/course-progress-queries";
@@ -103,6 +104,8 @@ function TestPlayerContent({
   const { t } = useTranslation();
   const [printOptions, setPrintOptions] = useState(defaultTestPrintOptions);
   usePrintDensity(printOptions.density);
+  // The student's Aa choice (SLJ-251), shared with lessons.
+  const [largeText] = useLargeLessonText();
   // Lifted up from `InteractiveTestPlayer` so the stepper can be rendered in
   // this component's own header row (same height as the close button)
   // instead of inside the player's centered content.
@@ -440,6 +443,7 @@ function TestPlayerContent({
         }
         actions={toolbarActions}
         keepsActionBarInFullScreen
+        largeText={largeText}
         // Interactive mode centres its one exercise in the page body's height.
         className={isInteractiveMode ? "min-h-full" : undefined}
         // Interactive mode: the course's spree in the corner (SLJ-134).

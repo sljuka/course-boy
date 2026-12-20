@@ -39,7 +39,7 @@ export function LessonBlocks({
 }) {
   const { theme } = useAppState();
   const { shown: mnemonics } = useCourseMnemonics(courseId);
-  // Larger text (SLJ-251), chosen in the timeline's "…" menu: typeset.css.
+  // Larger text (SLJ-251), chosen with the player bar's Aa button: typeset.css.
   const [largeText] = useLargeLessonText();
   // The course's own font and large first letter (SLJ-258): typeset.css.
   const style = useCourseStyle(courseId);

@@ -46,6 +46,9 @@ type PageProps = {
   // Full screen keeps the action bar (the course player's ✕, print and
   // stepper) instead of hiding it with the other toolbars.
   keepsActionBarInFullScreen?: boolean;
+  // The content reads larger (the student's Aa choice, SLJ-251): the test
+  // player. A lesson enlarges its own blocks and timeline instead.
+  largeText?: boolean;
   // The page's own heading block (title, description, badges) at the top of
   // the scrolling content.
   header?: ReactNode;
@@ -78,6 +81,7 @@ export function Page({
   crumbActions,
   fullBleed,
   header,
+  largeText = false,
   top,
   keepsActionBarInFullScreen = false,
 }: PageProps) {
@@ -163,6 +167,7 @@ export function Page({
               isImmersive && !hasActionBar && "pt-10",
               className,
             )}
+            data-lesson-text={largeText ? "large" : undefined}
           >
             {header && <div className="min-w-0">{header}</div>}
             {children}

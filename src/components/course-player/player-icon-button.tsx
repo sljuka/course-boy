@@ -8,12 +8,15 @@ export function PlayerIconButton({
   children,
   label,
   onClick,
+  pressed,
   shortcut,
   testId,
 }: {
   children: React.ReactNode;
   label: string;
   onClick: () => void;
+  // For an on/off button: whether it's on (read out, and shown highlighted).
+  pressed?: boolean;
   shortcut?: string;
   testId?: string;
 }) {
@@ -23,6 +26,7 @@ export function PlayerIconButton({
         render={
           <Button
             aria-label={label}
+            aria-pressed={pressed}
             data-testid={testId}
             onClick={onClick}
             shape="circle"

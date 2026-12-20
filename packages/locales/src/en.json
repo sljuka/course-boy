@@ -818,7 +818,8 @@
     "right": "Beside the text, right"
   },
   "lessonTimeline": {
-    "menu": "Timeline and lesson options",
+    "show": "Show the timeline",
+    "hide": "Hide the timeline",
     "largerText": "Larger text",
     "more": "+{{count}} more",
     "moreLabel": "{{count}} more events here",
