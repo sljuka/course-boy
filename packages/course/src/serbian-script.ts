@@ -178,7 +178,7 @@ const CODE_FENCE_PATTERN = /^\s*(```|~~~)/;
  * per line, but also keeps block markers and fenced code as they are, and
  * fills an embedded exercise block's JSON with its generated locale. A
  * timeline block's text (label, date, caption, alt text) is transliterated,
- * its picture's filename isn't. A picture's `{"side":…}` line (SLJ-257) is
+ * its picture's filename isn't; so are a timeline bar's period names. A picture's `{"side":…}` line (SLJ-257) is
  * kept as it is. A block
  * type this version doesn't know is copied unchanged: its body may not be
  * prose, so transliterating it could break it.
@@ -200,7 +200,7 @@ export function transliterateSerbianMarkdown(
 
     if (marker) {
       inExerciseBlock = marker[1] === "exercise";
-      inTimelineBlock = marker[1] === "timeline";
+      inTimelineBlock = marker[1] === "timeline" || marker[1] === "timeline-bar";
       inImageBlock = marker[1] === "image";
       inUnknownBlock = !isKnownBlockType(marker[1]);
       inFence = false;
@@ -251,23 +251,27 @@ function transliterateExerciseJsonLine(line: string, setting: SerbianScriptSetti
   }
 }
 
-// A timeline marker's text fields (src/lib/lesson-timeline.ts); `image` is a
-// filename and the years are numbers.
+// A timeline marker's text fields (src/lib/lesson-timeline.ts), also in a
+// timeline bar's periods (SLJ-252); `image` is a filename, `color` a name
+// from a fixed list and the years are numbers.
 const TIMELINE_TEXT_KEYS = new Set(["caption", "dateText", "imageAlt", "label"]);
+
+function transliterateTimelineValue(value: unknown, setting: SerbianScriptSetting): unknown {
+  if (Array.isArray(value)) return value.map((item) => transliterateTimelineValue(item, setting));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, field]) => [
+      key,
+      TIMELINE_TEXT_KEYS.has(key) && typeof field === "string"
+        ? transliterateSerbianText(field, setting.source, { keepAsIs: setting.keepAsIs })
+        : transliterateTimelineValue(field, setting),
+    ]),
+  );
+}
 
 function transliterateTimelineJsonLine(line: string, setting: SerbianScriptSetting): string {
   try {
-    const marker = JSON.parse(line) as Record<string, unknown>;
-    return JSON.stringify(
-      Object.fromEntries(
-        Object.entries(marker).map(([key, value]) => [
-          key,
-          TIMELINE_TEXT_KEYS.has(key) && typeof value === "string"
-            ? transliterateSerbianText(value, setting.source, { keepAsIs: setting.keepAsIs })
-            : value,
-        ]),
-      ),
-    );
+    return JSON.stringify(transliterateTimelineValue(JSON.parse(line), setting));
   } catch {
     return line;
   }

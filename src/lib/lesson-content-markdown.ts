@@ -14,7 +14,14 @@ import {
   blockMarker,
   isKnownBlockType,
 } from "@matko/course/lesson-block-markers";
-import { parseTimelineMarker, serializeTimelineMarker, type TimelineMarker } from "@/lib/lesson-timeline";
+import {
+  parseTimelineBar,
+  parseTimelineMarker,
+  serializeTimelineBar,
+  serializeTimelineMarker,
+  type TimelineBar,
+  type TimelineMarker,
+} from "@/lib/lesson-timeline";
 
 const imageBlockContentPattern = /^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/;
 // A picture beside the text (SLJ-257) has a second line, `{"side":"left"}`.
@@ -56,6 +63,8 @@ function serializeBlock(block: EditorPrototypeBlock): string {
       return `${marker}\n${JSON.stringify(toSharedTestExerciseDefinition(block.exercise))}`;
     case "timeline":
       return `${marker}\n${serializeTimelineMarker(block.marker)}`;
+    case "timeline-bar":
+      return `${marker}\n${serializeTimelineBar(block.bar)}`;
   }
 }
 
@@ -116,6 +125,10 @@ function parseKnownBlockContent(type: KnownBlockType, content: string): EditorPr
       const timelineMarker = parseTimelineMarker(trimmedContent);
       return timelineMarker ? { id, marker: timelineMarker, type } : unknownBlock(type, content);
     }
+    case "timeline-bar": {
+      const bar = parseTimelineBar(trimmedContent);
+      return bar ? { bar, id, type } : unknownBlock(type, content);
+    }
   }
 }
 
@@ -165,4 +178,10 @@ export function hasUnknownBlocks(blocks: EditorPrototypeBlock[]): boolean {
 // A lesson's timeline points, in order (SLJ-35).
 export function lessonTimelineMarkers(source: string): TimelineMarker[] {
   return markdownToBlocks(source).flatMap((block) => (block.type === "timeline" ? [block.marker] : []));
+}
+
+// A lesson's timeline bar settings (SLJ-252): its first `timeline-bar` block.
+export function lessonTimelineBar(source: string): TimelineBar | null {
+  for (const block of markdownToBlocks(source)) if (block.type === "timeline-bar") return block.bar;
+  return null;
 }

@@ -9,6 +9,7 @@ import { getExerciseMedia } from "@matko/course/exercise-media";
 import { ExercisePromptHeader } from "@/components/course-player/exercise-prompt-header";
 import { ExerciseMediaField } from "@/components/exercise-media-field";
 import { ExerciseSpeechField } from "@/components/exercise-speech-field";
+import { CourseBlockCard } from "@/components/editor-prototype/course-block-card";
 import { useDocumentEditorContext } from "@/components/editor-prototype/document-editor-context";
 import {
   getExerciseKindEditor,
@@ -60,7 +61,7 @@ function ExerciseKindPicker({
   const [kind, setKind] = useState<ExerciseKind>("numeric");
 
   return (
-    <div className="flex w-full flex-col gap-2 rounded-lg border border-dashed border-border p-4">
+    <CourseBlockCard icon={FlaskConical} title={t("exerciseEditor.exercise")}>
       <Label htmlFor="inline-exercise-kind">{t("exerciseEditor.exerciseType")}</Label>
       <div className="flex flex-wrap items-center gap-2">
         <Select
@@ -85,7 +86,7 @@ function ExerciseKindPicker({
       <p className="text-sm text-muted-foreground">
         {t(getExerciseKindEditor(kind).descriptionKey, getExerciseKindEditor(kind).descriptionValues)}
       </p>
-    </div>
+    </CourseBlockCard>
   );
 }
 
@@ -100,19 +101,16 @@ function ExerciseAuthoringCard({
   onChange: (exercise: TestExercise) => void;
   supportedLocales: Locale[];
 }) {
+  const { t } = useTranslation();
   const [activeLocale, setActiveLocale] = useState<Locale>(supportedLocales[0]);
-  const FieldsComponent = getExerciseKindEditor(exercise.kind).FieldsComponent;
+  const { FieldsComponent, labelKey } = getExerciseKindEditor(exercise.kind);
 
   return (
-    // gap-4, not gap-3 — matches `ExercisePromptCard`'s own accordion content
-    // spacing (test-editor-prototype-exercise-card.tsx) so a `FieldsComponent`
-    // looks identical whether it's editing a test's exercise or this inline
-    // one. No "Exercise · <kind>" header here either, unlike that reasoning
-    // might suggest matching further — the surrounding block chrome (the
-    // slash-menu item, the drag handle, the dashed border below) already say
-    // "this is an exercise block"; the test card's own header exists because
-    // an exercise there is one row in an otherwise unlabeled list.
-    <div className="flex w-full flex-col gap-4 rounded-lg border border-dashed border-border p-4">
+    // Titled like the other blocks that aren't shown as written (SLJ-252):
+    // "Exercise · Numeric answer". The fields keep gap-4, matching
+    // `ExercisePromptCard`'s accordion (test-editor-prototype-exercise-card.tsx),
+    // so a `FieldsComponent` looks the same in a test and here.
+    <CourseBlockCard icon={FlaskConical} title={`${t("exerciseEditor.exercise")} · ${t(labelKey)}`}>
       <LocalesTabs
         activeLocale={activeLocale}
         locales={supportedLocales}
@@ -138,7 +136,7 @@ function ExerciseAuthoringCard({
           />
         )}
       />
-    </div>
+    </CourseBlockCard>
   );
 }
 

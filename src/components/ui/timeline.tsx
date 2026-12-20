@@ -13,6 +13,9 @@ import { cn } from "@/lib/utils"
 //
 //   <Timeline>
 //     <TimelineStrip offset={…} width={…} height={…}>
+//       <TimelineBand left={…} width={…} y={…} height={…} color="violet" active>
+//         <TimelineBandName inset={…}>Carstvo</TimelineBandName>
+//       </TimelineBand>
 //       <TimelineTrack y={…}><TimelineFill x={…} /><TimelineRange … /></TimelineTrack>
 //       <TimelineStem x={…} y={…} height={…} />
 //       <TimelinePoint x={…} y={…} state="active" kind="picture">
@@ -371,8 +374,102 @@ function TimelineTick({
   )
 }
 
+// A period (SLJ-252): a band from its start to its end, with its name in a
+// solid strip at the top, fading down to the track so the events inside it
+// show through. Stronger while "now" is inside it. An edge the bar cuts off
+// isn't rounded.
+const timelineBandVariants = cva("pointer-events-none absolute flex flex-col", {
+  variants: {
+    color: {
+      red: "[--band:var(--color-red-500)]",
+      amber: "[--band:var(--color-amber-500)]",
+      green: "[--band:var(--color-green-600)]",
+      teal: "[--band:var(--color-teal-500)]",
+      blue: "[--band:var(--color-blue-500)]",
+      violet: "[--band:var(--color-violet-500)]",
+    },
+    active: {
+      true: "[--band-top:55%] [--band-fade:22%]",
+      false: "[--band-top:30%] [--band-fade:12%]",
+    },
+  },
+  defaultVariants: { active: false, color: "red" },
+})
+
+function TimelineBand({
+  active,
+  children,
+  className,
+  color,
+  cutEnd,
+  cutStart,
+  height,
+  left,
+  style,
+  width,
+  y,
+  ...props
+}: Omit<React.ComponentProps<"div">, "color"> &
+  VariantProps<typeof timelineBandVariants> & {
+    cutEnd?: boolean
+    cutStart?: boolean
+    height: number
+    left: number
+    width: number
+    y: number
+  }) {
+  const radius = cn(!cutStart && "rounded-tl-sm", !cutEnd && "rounded-tr-sm")
+  return (
+    <div
+      data-slot="timeline-band"
+      data-active={active ? "" : undefined}
+      className={cn(timelineBandVariants({ active, color }), className)}
+      style={{ ...style, height, left, top: y, width }}
+      {...props}
+    >
+      <div
+        className={cn(
+          "flex h-3.5 shrink-0 items-center overflow-hidden bg-[color-mix(in_oklab,var(--band)_var(--band-top),transparent)] transition-colors",
+          radius
+        )}
+      >
+        {children}
+      </div>
+      <div className="flex-1 bg-linear-to-b from-[color-mix(in_oklab,var(--band)_var(--band-fade),transparent)] to-transparent transition-colors" />
+    </div>
+  )
+}
+
+// A period color's sample, for choosing one.
+function TimelineBandSwatch({ className, color, ...props }: Omit<React.ComponentProps<"span">, "color"> & VariantProps<typeof timelineBandVariants>) {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="timeline-band-swatch"
+      className={cn(timelineBandVariants({ color }), "relative inline-block size-3 shrink-0 rounded-sm bg-(--band)", className)}
+      {...props}
+    />
+  )
+}
+
+// A band's name, kept in view (`inset`: how far the window's left edge is
+// into the band) while the bar slides.
+function TimelineBandName({ className, inset = 0, style, ...props }: React.ComponentProps<"span"> & { inset?: number }) {
+  return (
+    <span
+      data-slot="timeline-band-name"
+      className={cn("pointer-events-auto truncate px-1.5 text-[10px]/3.5 font-semibold text-foreground", className)}
+      style={{ ...style, paddingLeft: inset + 6 }}
+      {...props}
+    />
+  )
+}
+
 export {
   Timeline,
+  TimelineBand,
+  TimelineBandName,
+  TimelineBandSwatch,
   TimelineClusterIcon,
   TimelineClusterLine,
   TimelineClusterName,

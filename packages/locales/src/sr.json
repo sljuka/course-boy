@@ -860,7 +860,29 @@
     "yearBce": "{{year}}. p. n. e.",
     "untitled": "Tačka bez naziva",
     "barLabel": "Vremenska linija lekcije",
-    "goTo": "Idi na: {{label}}"
+    "goTo": "Idi na: {{label}}",
+    "periodLabelPlaceholder": "npr. Srpsko carstvo",
+    "color": "Boja",
+    "colors": {
+      "red": "Crvena",
+      "amber": "Žuta",
+      "green": "Zelena",
+      "teal": "Tirkizna",
+      "blue": "Plava",
+      "violet": "Ljubičasta"
+    },
+    "barTitle": "Podešavanja vremenske linije",
+    "barSubtext": "Godine koje vremenska linija prikazuje i njeni periodi",
+    "barHint": "Podešava vremensku liniju na vrhu lekcije. Jedna po lekciji, bilo gde u njoj; učenici je ovde ne vide.",
+    "from": "Od godine (nije obavezno)",
+    "to": "Do godine (nije obavezno)",
+    "rangeHint": "Bez njih, vremenska linija ide od prve do poslednje tačke. Godine pre nove ere pišu se sa minusom: -490 je 490. p. n. e.",
+    "periods": "Periodi",
+    "periodsHint": "Obojene trake iznad događaja, npr. dinastija ili carstvo.",
+    "addPeriod": "Dodaj period",
+    "removePeriod": "Ukloni period",
+    "periodFrom": "Od godine",
+    "periodUntil": "Do godine"
   },
   "courseUpdates": {
     "availableTitle": "Dostupno ažuriranje: {{version}}",

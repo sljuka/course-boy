@@ -860,7 +860,29 @@
     "yearBce": "{{year}} BC",
     "untitled": "Untitled point",
     "barLabel": "Lesson timeline",
-    "goTo": "Go to {{label}}"
+    "goTo": "Go to {{label}}",
+    "periodLabelPlaceholder": "e.g. Serbian Empire",
+    "color": "Color",
+    "colors": {
+      "red": "Red",
+      "amber": "Yellow",
+      "green": "Green",
+      "teal": "Turquoise",
+      "blue": "Blue",
+      "violet": "Violet"
+    },
+    "barTitle": "Timeline settings",
+    "barSubtext": "The years the timeline shows, and its periods",
+    "barHint": "Sets up the timeline at the top of the lesson. One per lesson, anywhere in it; students don't see it here.",
+    "from": "From year (optional)",
+    "to": "To year (optional)",
+    "rangeHint": "Without them, the timeline goes from the first point to the last. Years before the common era with a minus: -490 is 490 BC.",
+    "periods": "Periods",
+    "periodsHint": "Colored bands above the events, e.g. a dynasty or an empire.",
+    "addPeriod": "Add period",
+    "removePeriod": "Remove period",
+    "periodFrom": "From year",
+    "periodUntil": "Until year"
   },
   "courseUpdates": {
     "availableTitle": "Update available: {{version}}",

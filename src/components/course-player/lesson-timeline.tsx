@@ -15,6 +15,8 @@ import {
 import { useLargeLessonText } from "@/lib/use-large-lesson-text";
 import {
   Timeline,
+  TimelineBand,
+  TimelineBandName,
   TimelineClusterIcon,
   TimelineClusterLine,
   TimelineClusterName,
@@ -37,8 +39,10 @@ import { matkoAssetUrl } from "@matko/course/course-assets";
 import {
   CLUSTER_WIDTH,
   layoutTimeline,
+  layoutTimelineBands,
   readingLine,
   readingProgress,
+  type TimelineBar,
   type TimelineMarker,
   timelineDateText,
   timelineOffset,
@@ -60,6 +64,10 @@ const YEAR_Y = 36;
 const POINT_ROOM = 72;
 const LINE_HEIGHT = 18;
 const TOP = 8;
+// Periods' bands (SLJ-252) take a row each at the top, BAND_ROW apart; the
+// events start under them.
+const BAND_ROW = 16;
+const BAND_TOP = 4;
 
 // The bar at the top of a lesson with timeline points (SLJ-35). It follows the
 // reading: as each point's place in the text scrolls up under the bar, the
@@ -67,12 +75,15 @@ const TOP = 8;
 // and a bar longer than the window slides along to keep "now" in view.
 // Events close in time make a cluster: a line each. A point or line opens its place in the lesson. `contentRef` holds the lesson's
 // rendered blocks, where the points' places are, in the same order as
-// `markers`.
+// `markers`. The lesson's `timeline-bar` block (`bar`, SLJ-252) sets the range
+// of years shown and the periods, bands above the events.
 export function LessonTimeline({
+  bar,
   contentRef,
   courseId,
-  markers,
+  markers: points,
 }: {
+  bar: TimelineBar | null;
   contentRef: RefObject<HTMLDivElement | null>;
   courseId: string;
   markers: TimelineMarker[];
@@ -81,7 +92,9 @@ export function LessonTimeline({
   const barRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(-1);
   const [viewport, setViewport] = useState(0);
-  const layout = useMemo(() => layoutTimeline(markers, viewport), [markers, viewport]);
+  const periods = useMemo(() => bar?.periods ?? [], [bar]);
+  const layout = useMemo(() => layoutTimeline(points, viewport, { from: bar?.from, to: bar?.to }), [points, viewport, bar]);
+  const bands = useMemo(() => layoutTimelineBands(periods, layout), [periods, layout]);
   const [largeText, setLargeText] = useLargeLessonText();
 
   // The bar's width decides how far it stretches.
@@ -131,7 +144,7 @@ export function LessonTimeline({
       window.removeEventListener("resize", schedule);
       if (frame !== 0) cancelAnimationFrame(frame);
     };
-  }, [contentRef, markers]);
+  }, [contentRef, points]);
 
   function goTo(index: number) {
     const place = contentRef.current?.querySelectorAll<HTMLElement>(TIMELINE_MARKER_SELECTOR)[index];
@@ -151,7 +164,10 @@ export function LessonTimeline({
   // A cluster's lines: one per event, plus "+N" holding the rest.
   const clusterLines = layout.clusters.map((cluster) => visibleClusterLines(cluster, active));
   const mostLines = Math.max(0, ...clusterLines.map(({ hidden, lines }) => lines.length + (hidden > 0 ? 1 : 0)));
-  const trackY = TOP + Math.max(POINT_ROOM, mostLines * LINE_HEIGHT + 4);
+  const bandRows = bands.length === 0 ? 0 : Math.max(...bands.map((band) => band.row)) + 1;
+  const top = bandRows === 0 ? TOP : BAND_TOP + bandRows * BAND_ROW + 4;
+  const trackY = top + Math.max(POINT_ROOM, mostLines * LINE_HEIGHT + 4);
+  const offset = timelineOffset(layout, now, viewport, layout.points[active]?.x);
   const lineY = (line: number) => trackY - 4 - LINE_HEIGHT / 2 - line * LINE_HEIGHT;
   const titleOf = (marker: TimelineMarker) =>
     [timelineDateText(marker, bce, eventYear), marker.icon && t(`lessonTimeline.icons.${marker.icon}`), marker.label || t("lessonTimeline.untitled")]
@@ -195,7 +211,37 @@ export function LessonTimeline({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <TimelineStrip height={trackY + 30} offset={timelineOffset(layout, now, viewport, layout.points[active]?.x)} width={layout.width}>
+      <TimelineStrip height={trackY + 30} offset={offset} width={layout.width}>
+        {bands.map((band) => {
+          const period = periods[band.index];
+          const y = BAND_TOP + band.row * BAND_ROW;
+          return (
+            <TimelineBand
+              active={progress >= 0 && now >= band.left && now <= band.right}
+              color={period.color}
+              cutEnd={band.cutEnd}
+              cutStart={band.cutStart}
+              data-testid="lesson-timeline-band"
+              height={trackY - y}
+              key={`band-${band.index}`}
+              left={band.left}
+              width={band.right - band.left}
+              y={y}
+            >
+              <EventTooltip
+                title={[timelineDateText(period, bce, eventYear), period.label].join(" · ")}
+                trigger={
+                  <TimelineBandName
+                    data-testid="lesson-timeline-band-name"
+                    inset={Math.min(Math.max(offset - band.left, 0), Math.max(band.right - band.left - 80, 0))}
+                  />
+                }
+              >
+                {period.label}
+              </EventTooltip>
+            </TimelineBand>
+          );
+        })}
         <TimelineTrack y={trackY}>
           {layout.points.map((point, index) =>
             point.end === null ? null : <TimelineRange end={point.end} key={index} start={point.x} />,
@@ -215,11 +261,11 @@ export function LessonTimeline({
         {layout.points.map((point, index) =>
           point.cluster !== null ? null : (
             <TimelineStem
-              height={trackY - TOP - POINT_Y}
+              height={trackY - top - POINT_Y}
               key={`stem-${index}`}
               reached={index <= active}
               x={point.x}
-              y={TOP + POINT_Y}
+              y={top + POINT_Y}
             />
           ),
         )}
@@ -242,7 +288,7 @@ export function LessonTimeline({
           return (
             <div data-testid="lesson-timeline-cluster" key={`cluster-${clusterIndex}`}>
               {lines.map((index, line) => {
-                const marker = markers[index];
+                const marker = points[index];
                 const label = marker.label || t("lessonTimeline.untitled");
                 return (
                   <EventTooltip
@@ -297,7 +343,7 @@ export function LessonTimeline({
                   <DropdownMenuContent align="start">
                     {rest.map((index) => (
                       <DropdownMenuItem key={index} onClick={() => goTo(index)}>
-                        {titleOf(markers[index])}
+                        {titleOf(points[index])}
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
@@ -306,7 +352,7 @@ export function LessonTimeline({
             </div>
           );
         })}
-        {markers.map((marker, index) => {
+        {points.map((marker, index) => {
           const point = layout.points[index];
           if (point.cluster !== null) return null;
           const label = marker.label || t("lessonTimeline.untitled");
@@ -323,7 +369,7 @@ export function LessonTimeline({
                   onClick={() => goTo(index)}
                   state={stateOf(index)}
                   x={point.x}
-                  y={TOP + POINT_Y}
+                  y={top + POINT_Y}
                 />
               }
             >
@@ -342,7 +388,7 @@ export function LessonTimeline({
             </EventTooltip>
           );
         })}
-        {markers.map((marker, index) => {
+        {points.map((marker, index) => {
           const box = labels[index];
           if (!box) return null;
           return (
@@ -356,7 +402,7 @@ export function LessonTimeline({
                   left={box.left}
                   state={stateOf(index)}
                   width={box.width}
-                  y={TOP + YEAR_Y}
+                  y={top + YEAR_Y}
                 />
               }
             >

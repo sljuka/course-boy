@@ -20,6 +20,8 @@ const KNOWN_BLOCK_TYPES = {
   image: true,
   markdown: true,
   timeline: true,
+  // The lesson's timeline bar: its range and periods (SLJ-252).
+  "timeline-bar": true,
   video: true,
 } as const;
 

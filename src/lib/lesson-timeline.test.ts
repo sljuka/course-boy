@@ -5,14 +5,19 @@ import {
   clusterLineWidth,
   groupTimelinePoints,
   layoutTimeline,
+  layoutTimelineBands,
+  parseTimelineBar,
   parseTimelineMarker,
   readingLine,
   readingProgress,
+  serializeTimelineBar,
   serializeTimelineMarker,
   timelineDateText,
   timelineOffset,
   timelinePosition,
+  type TimelineBar,
   type TimelineLayout,
+  type TimelinePeriod,
   type TimelineMarker,
   timelineLabels,
   visibleClusterLines,
@@ -50,6 +55,58 @@ describe("timeline markers", () => {
     expect(parseTimelineMarker("not json")).toBeNull();
     expect(parseTimelineMarker('{"year":1389}')).toBeNull();
     expect(parseTimelineMarker("[]")).toBeNull();
+  });
+});
+
+describe("timeline bar (SLJ-252)", () => {
+  it("round-trips a bar: range and periods, keys in a fixed order", () => {
+    const line =
+      '{"from":1100,"to":1500,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"},{"label":"Kraljevina","year":1217,"endYear":1346}]}';
+    const bar = parseTimelineBar(line) as TimelineBar;
+    expect(bar.periods[0]).toEqual({ color: "violet", endYear: 1371, label: "Carstvo", year: 1346 });
+    expect(serializeTimelineBar(bar)).toBe(line);
+    expect(serializeTimelineBar({ periods: [] })).toBe('{"periods":[]}');
+  });
+
+  it("drops a period missing its years and a color it doesn't know, and refuses what isn't a bar", () => {
+    const bar = parseTimelineBar('{"periods":[{"label":"A","year":1200},{"label":"B","year":1200,"endYear":1300,"color":"pink"}],"from":"x"}');
+    expect(bar).toEqual({ periods: [{ endYear: 1300, label: "B", year: 1200 }] });
+    expect(parseTimelineBar("[1]")).toBeNull();
+    expect(parseTimelineBar("not json")).toBeNull();
+  });
+
+  it("shows at least the bar's range, and widens it for a point outside", () => {
+    const points = [{ label: "A", year: 1166 }, { label: "B", year: 1371 }];
+    const ranged = layoutTimeline(points, 1000, { from: 1100, to: 1500 });
+    expect([ranged.ticks[0].year, ranged.ticks.at(-1)?.year]).toEqual([1100, 1500]);
+    const outside = layoutTimeline(points, 1000, { from: 1200, to: 1300 });
+    expect(outside.ticks[0].year).toBe(1150);
+    expect(outside.ticks.at(-1)?.year).toBe(1400);
+  });
+
+  // 1166–1371 on a 1000px window: 1150 at x 60 to 1400 at x 940, 3.52px a year.
+  const layout = layoutTimeline([{ label: "A", year: 1166 }, { label: "B", year: 1371 }], 1000);
+  const period = (label: string, year: number, endYear: number): TimelinePeriod => ({ endYear, label, year });
+
+  it("draws a band from the start year to the end year, stacking the overlapping ones", () => {
+    const bands = layoutTimelineBands(
+      [period("Nemanjići", 1166, 1371), period("Kraljevina", 1217, 1346), period("Carstvo", 1346, 1371)],
+      layout,
+    );
+    expect(bands.map(({ index, row }) => [index, row])).toEqual([[0, 0], [1, 1], [2, 1]]);
+    expect(bands[0].left).toBeCloseTo(60 + 16 * 3.52);
+    expect(bands[0].right).toBeCloseTo(60 + 221 * 3.52);
+    expect(bands[1].right).toBeCloseTo(bands[2].left);
+    expect(bands.every((band) => !band.cutStart && !band.cutEnd)).toBe(true);
+  });
+
+  it("cuts a band at the bar's ends, and leaves out one off the bar or ending before it starts", () => {
+    const bands = layoutTimelineBands([period("Long", 1000, 1200), period("Later", 1500, 1600), period("Backwards", 1300, 1200)], layout);
+    expect(bands).toEqual([{ cutEnd: false, cutStart: true, index: 0, left: 0, right: expect.closeTo(60 + 50 * 3.52), row: 0 }]);
+  });
+
+  it("has no bands when the points have no years", () => {
+    expect(layoutTimelineBands([period("P", 1200, 1300)], layoutTimeline([{ label: "A" }, { label: "B" }], 1000))).toEqual([]);
   });
 });
 
@@ -194,6 +251,7 @@ describe("timelineLabels", () => {
     clusters,
     dated: true,
     points: points.map((point) => ({ ...point, end: null })),
+    scale: null,
     ticks: [],
     width,
   });

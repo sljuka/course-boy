@@ -119,6 +119,15 @@ before it show the lesson without the bar and with the "needs a newer app" notic
 `transliterateSerbianMarkdown` converts its text fields but not `image`. Earlier versions collapse the whole lesson into one markdown
 block when they meet an unknown marker.
 
+The second is `timeline-bar` (SLJ-252): the lesson's timeline settings, one line of
+JSON (`src/lib/lesson-timeline.ts`: optional `from` and `to`, the years the bar shows at
+least, and `periods`, each a `label`, `year`, `endYear` and a `color` from `red`, `amber`,
+`green`, `teal`, `blue`, `violet`; a color this version doesn't know is dropped and the
+first is shown). One per lesson, the first counts; students see the periods as bands
+above the events, not as steps in reading. Versions before it keep the block as written
+and show the "needs a newer app" notice, the bar without bands, and the automatic range.
+`transliterateSerbianMarkdown` converts its periods' names.
+
 An `image` block is one picture line, `![alt](file "caption")`, and since SLJ-257 may
 have a second line, `{"side":"left"}` or `{"side":"right"}`: the picture sits beside the
 text, which flows around it in lessons and print (full width on a narrow column; in the

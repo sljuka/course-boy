@@ -21,6 +21,7 @@ import {
 import { DocumentEditorContextProvider } from "@/components/editor-prototype/document-editor-context";
 import type { EditorPrototypeBlock } from "@/components/editor-prototype/editor-prototype-types";
 import { createExerciseSlashMenuItem } from "@/components/editor-prototype/exercise-block";
+import { createTimelineBarSlashMenuItem } from "@/components/editor-prototype/timeline-bar-block";
 import { createTimelineSlashMenuItem } from "@/components/editor-prototype/timeline-block";
 import { ImagePlacementSelect } from "@/components/editor-prototype/image-placement-select";
 import { LessonLinkButton } from "@/components/editor-prototype/lesson-link-button";
@@ -175,6 +176,10 @@ function DocumentBlockNoteEditor({
                 createTimelineSlashMenuItem(editor, {
                   subtext: t("lessonTimeline.slashSubtext"),
                   title: t("lessonTimeline.slashTitle"),
+                }),
+                createTimelineBarSlashMenuItem(editor, {
+                  subtext: t("lessonTimeline.barSubtext"),
+                  title: t("lessonTimeline.barTitle"),
                 }),
                 createLessonLinkSlashMenuItem({
                   onClick: () => setLessonLinkMode("insert"),

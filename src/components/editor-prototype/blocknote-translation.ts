@@ -7,7 +7,7 @@ import type {
   ImageBlock,
 } from "@/components/editor-prototype/editor-prototype-types";
 import { matkoAssetUrl } from "@matko/course/course-assets";
-import { parseTimelineMarker, serializeTimelineMarker } from "@/lib/lesson-timeline";
+import { parseTimelineBar, parseTimelineMarker, serializeTimelineBar, serializeTimelineMarker } from "@/lib/lesson-timeline";
 import { blockNoteLinkOptions, repairAppLinks } from "@/components/editor-prototype/blocknote-links";
 
 type DocumentEditorSchema = typeof documentEditorSchema;
@@ -116,6 +116,9 @@ export function editorPrototypeBlocksToBlockNote(
       case "timeline":
         result.push({ type: "timeline", props: { data: serializeTimelineMarker(block.marker) } });
         break;
+      case "timeline-bar":
+        result.push({ type: "timelineBar", props: { data: serializeTimelineBar(block.bar) } });
+        break;
       case "markdown":
         result.push(...markdownRunToBlockNoteBlocks(block.source));
         break;
@@ -153,7 +156,7 @@ function extractPlainText(block: DocumentEditorBlock): string {
  * BlockNote's current document back into our own `EditorPrototypeBlock[]`
  * for persistence — the inverse of `editorPrototypeBlocksToBlockNote`.
  * Anything that isn't one of our own structurally-recognized types (the
- * document's first heading, image/video/audio, exercise, timeline, unsupported) is coalesced into
+ * document's first heading, image/video/audio, exercise, timeline, timelineBar, unsupported) is coalesced into
  * contiguous runs and stored as a catch-all `MarkdownBlock`, matching that
  * type's existing role for arbitrary content.
  */
@@ -222,6 +225,16 @@ export function blockNoteBlocksToEditorPrototype(
 
       if (marker) {
         result.push({ id: crypto.randomUUID(), marker, type: "timeline" });
+      }
+      continue;
+    }
+
+    if (block.type === "timelineBar") {
+      flushMarkdownRun();
+      const bar = parseTimelineBar(block.props.data as string);
+
+      if (bar) {
+        result.push({ bar, id: crypto.randomUUID(), type: "timeline-bar" });
       }
       continue;
     }

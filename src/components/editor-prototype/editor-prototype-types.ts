@@ -2,7 +2,7 @@ import type { KnownBlockType } from "@matko/course/lesson-block-markers";
 
 import type { TestExercise } from "@/components/test-editor-prototype-types";
 import type { Locale } from "@/lib/i18n";
-import type { TimelineMarker } from "@/lib/lesson-timeline";
+import type { TimelineBar, TimelineMarker } from "@/lib/lesson-timeline";
 
 export type HeadingBlock = {
   id: string;
@@ -64,6 +64,14 @@ export type TimelineBlock = {
   type: "timeline";
 };
 
+// The lesson's timeline bar (SLJ-252): the range of years it shows and its
+// periods. One per lesson (the first counts); students see nothing here.
+export type TimelineBarBlock = {
+  bar: TimelineBar;
+  id: string;
+  type: "timeline-bar";
+};
+
 // A block this app version can't read: a block type added by a newer
 // version, or an exercise of a kind it doesn't have. Kept exactly as it was
 // read (`blockType` is the marker's type name, `source` its body), so saving
@@ -85,6 +93,7 @@ export type EditorPrototypeBlock =
   | AudioBlock
   | ExerciseBlock
   | TimelineBlock
+  | TimelineBarBlock
   | UnknownBlock;
 
 export type EditorPrototypeBlockType = EditorPrototypeBlock["type"];

@@ -101,6 +101,21 @@ describe("transliterateSerbianMarkdown", () => {
     );
   });
 
+  // SLJ-252: the timeline settings' period names are converted, colors and years aren't.
+  it("converts a timeline bar's period names and keeps its colors and years", () => {
+    const markdown = [
+      "[matko-block]: <> (timeline-bar)",
+      '{"from":1100,"periods":[{"label":"Srpsko carstvo","year":1346,"endYear":1371,"color":"violet"}]}',
+    ].join("\n");
+
+    expect(transliterateSerbianMarkdown(markdown, { source: "sr" })).toBe(
+      [
+        "[matko-block]: <> (timeline-bar)",
+        '{"from":1100,"periods":[{"label":"Српско царство","year":1346,"endYear":1371,"color":"violet"}]}',
+      ].join("\n"),
+    );
+  });
+
   it("keeps block markers and fenced code, and converts the prose", () => {
     const markdown = [
       "[matko-block]: <> (heading)",

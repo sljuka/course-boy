@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   blocksToMarkdown,
   hasUnknownBlocks,
+  lessonTimelineBar,
   markdownToBlocks,
 } from "@/lib/lesson-content-markdown"
 import type { EditorPrototypeBlock } from "@/components/editor-prototype/editor-prototype-types"
@@ -93,6 +94,22 @@ describe("blocksToMarkdown / markdownToBlocks", () => {
     const [beside, full] = markdownToBlocks(markdown)
     expect(beside).toMatchObject({ alt: "Stefan", caption: "Freska", path: "stefan-ab12.jpg", side: "left" })
     expect(full).not.toHaveProperty("side")
+  })
+
+  it("round-trips the timeline settings block, and finds a lesson's first one (SLJ-252)", () => {
+    const line = '{"from":1100,"to":1500,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"}]}'
+    const markdown = `[matko-block]: <> (timeline-bar)\n${line}\n\n[matko-block]: <> (markdown)\nText\n\n[matko-block]: <> (timeline-bar)\n{"periods":[]}`
+    const blocks = markdownToBlocks(markdown)
+    expect(blocks[0]).toMatchObject({ bar: { from: 1100, to: 1500 }, type: "timeline-bar" })
+    expect(blocksToMarkdown(blocks)).toBe(markdown)
+    expect(lessonTimelineBar(markdown)?.periods).toEqual([{ color: "violet", endYear: 1371, label: "Carstvo", year: 1346 }])
+    expect(lessonTimelineBar("[matko-block]: <> (markdown)\nText")).toBeNull()
+  })
+
+  it("keeps a timeline settings block it can't read as it was", () => {
+    const markdown = "[matko-block]: <> (timeline-bar)\nnot json"
+    expect(hasUnknownBlocks(markdownToBlocks(markdown))).toBe(true)
+    expect(blocksToMarkdown(markdownToBlocks(markdown))).toBe(markdown)
   })
 
   it("reads an unknown side as full width", () => {

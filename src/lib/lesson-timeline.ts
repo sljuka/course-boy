@@ -12,6 +12,14 @@
 // markers" in docs/contracts.md):
 //   [matko-block]: <> (timeline)
 //   {"label":"Kosovska bitka","year":1389,"image":"knez-lazar-3fa1c2d9.png"}
+//
+// The bar itself can be set up by a `timeline-bar` block (SLJ-252), one per
+// lesson (the first counts), anywhere in it: the range of years it
+// shows (`from`, `to`; a missing end, or a point outside, stays automatic)
+// and periods, spans of time drawn as colored bands above the events. Periods
+// aren't steps in reading: the bar doesn't stop at them.
+//   [matko-block]: <> (timeline-bar)
+//   {"from":1100,"to":1500,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"}]}
 
 // The icons a point can have, drawn by the app: who (a ruler, a person) or
 // what happened (a battle, a coronation). Shown in the point's circle, or as
@@ -37,6 +45,12 @@ export const TIMELINE_ICONS = [
 ] as const;
 export type TimelineIcon = (typeof TIMELINE_ICONS)[number];
 
+// A period's colors, drawn by the app at a strength readable in light and
+// dark themes. New ones go at the end: a version that doesn't know a color
+// shows the first.
+export const TIMELINE_COLORS = ["red", "amber", "green", "teal", "blue", "violet"] as const;
+export type TimelineColor = (typeof TIMELINE_COLORS)[number];
+
 export type TimelineMarker = {
   caption?: string;
   // Shown instead of the year, e.g. "14. vek", "oko 1200".
@@ -57,6 +71,64 @@ const YEAR_FIELDS = ["endYear", "year"] as const;
 
 const isYear = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && Math.abs(value) <= 1_000_000;
+
+// A span of time on the bar (SLJ-252): a band from `year` to `endYear`.
+export type TimelinePeriod = {
+  color?: TimelineColor;
+  endYear: number;
+  label: string;
+  year: number;
+};
+
+// The lesson's `timeline-bar` block.
+export type TimelineBar = {
+  // The range of years the bar shows at least.
+  from?: number;
+  periods: TimelinePeriod[];
+  to?: number;
+};
+
+// The bar in a block's body, or null when it isn't one. A period missing its
+// name or years is dropped, and so is a color this version doesn't know.
+export function parseTimelineBar(source: string): TimelineBar | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(source);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const bar: TimelineBar = { periods: [] };
+  if (isYear(record.from)) bar.from = record.from;
+  if (isYear(record.to)) bar.to = record.to;
+  for (const item of Array.isArray(record.periods) ? record.periods : []) {
+    if (!item || typeof item !== "object") continue;
+    const period = item as Record<string, unknown>;
+    if (typeof period.label !== "string" || !isYear(period.year) || !isYear(period.endYear)) continue;
+    bar.periods.push({
+      ...((TIMELINE_COLORS as readonly unknown[]).includes(period.color) ? { color: period.color as TimelineColor } : {}),
+      endYear: period.endYear,
+      label: period.label,
+      year: period.year,
+    });
+  }
+  return bar;
+}
+
+// Keys in a fixed order, empty fields left out.
+export function serializeTimelineBar(bar: TimelineBar): string {
+  const ordered: Record<string, unknown> = {};
+  if (isYear(bar.from)) ordered.from = bar.from;
+  if (isYear(bar.to)) ordered.to = bar.to;
+  ordered.periods = bar.periods.map((period) => ({
+    label: period.label,
+    year: period.year,
+    endYear: period.endYear,
+    ...(period.color ? { color: period.color } : {}),
+  }));
+  return JSON.stringify(ordered);
+}
 
 // The marker in a block's body, or null when it isn't one (a newer version's
 // fields are dropped; the block is kept as unknown only when it can't be read).
@@ -141,6 +213,9 @@ export type TimelineLayout = {
   // Each marker's place on the bar in pixels, its range's end, and the
   // cluster it's in (an index into `clusters`), or null standing alone.
   points: { cluster: number | null; end: number | null; x: number }[];
+  // Where a year is on the bar: x = EDGE + (year - first) * pxPerYear (null
+  // when the points have no years).
+  scale: { first: number; pxPerYear: number } | null;
   // Every tick, and whether it has its year written under it.
   ticks: { label: boolean; x: number; year: number }[];
   // The whole bar's width; wider than `viewport` when it scrolls.
@@ -179,7 +254,12 @@ export function groupTimelinePoints(xs: number[], widths: number[] = xs.map(() =
   return groups;
 }
 
-export function layoutTimeline(markers: TimelineMarker[], viewport: number): TimelineLayout {
+// `range`: years the bar shows at least (the lesson's `timeline-bar`).
+export function layoutTimeline(
+  markers: TimelineMarker[],
+  viewport: number,
+  range: { from?: number; to?: number } = {},
+): TimelineLayout {
   const room = Math.max(viewport - 2 * EDGE, 1);
   const dated = markers.length > 0 && markers.every((marker) => isYear(marker.year));
 
@@ -191,10 +271,14 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
       end: null,
       x: markers.length === 1 ? width / 2 : EDGE + ((width - 2 * EDGE) * index) / last,
     }));
-    return { clusters: [], dated: false, points, ticks: [], width };
+    return { clusters: [], dated: false, points, scale: null, ticks: [], width };
   }
 
-  const years = markers.flatMap((marker) => [marker.year as number, ...(isYear(marker.endYear) ? [marker.endYear] : [])]);
+  const years = [
+    ...markers.flatMap((marker) => [marker.year as number, ...(isYear(marker.endYear) ? [marker.endYear] : [])]),
+    ...(isYear(range.from) ? [range.from] : []),
+    ...(isYear(range.to) ? [range.to] : []),
+  ];
   const earliest = Math.min(...years);
   const latest = Math.max(...years);
   const spanYears = Math.max(latest - earliest, 1);
@@ -211,7 +295,7 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
     const last = Math.max(Math.ceil(latest / labelStep) * labelStep, first + labelStep);
     const scale = Math.max(pxPerYear, room / (last - first));
     const at = (year: number) => EDGE + (year - first) * scale;
-    return { at, first, last, step };
+    return { at, first, last, pxPerYear: scale, step };
   };
 
   // Fit the window, then stretch until no cluster has more than CLUSTER_LINES
@@ -230,7 +314,7 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
     groups = groupTimelinePoints(markers.map((marker) => scale.at(marker.year as number)), lineWidths);
   }
 
-  const { at, first, last, step } = scale;
+  const { at, first, last, pxPerYear: finalScale, step } = scale;
   const ticks: TimelineLayout["ticks"] = [];
   if (latest > earliest) {
     for (let year = first, index = 0; year <= last; year += step, index += 1) {
@@ -265,7 +349,46 @@ export function layoutTimeline(markers: TimelineMarker[], viewport: number): Tim
     previousRight = align === "left" ? x + lines : x + POINT_GAP / 2;
   }
 
-  return { clusters, dated: true, points, ticks, width };
+  return { clusters, dated: true, points, scale: { first, pxPerYear: finalScale }, ticks, width };
+}
+
+export type TimelineBand = {
+  // Whether it goes on past the bar's ends (its edge is faded, not square).
+  cutEnd: boolean;
+  cutStart: boolean;
+  // The period's index in the list given.
+  index: number;
+  left: number;
+  right: number;
+  // Its row from the top: overlapping periods stack.
+  row: number;
+};
+
+// Periods' bands on a laid-out bar (SLJ-252): from the start year to the end
+// year, cut at the bar's ends (the bar is laid out for the points and the
+// range, so a long period doesn't squeeze them), each in the first row where
+// it doesn't overlap another. One off the bar, or ending before it starts,
+// has none.
+export function layoutTimelineBands(periods: TimelinePeriod[], layout: TimelineLayout): TimelineBand[] {
+  const { scale } = layout;
+  if (!scale) return [];
+  const at = (year: number) => EDGE + (year - scale.first) * scale.pxPerYear;
+  const spans = periods.flatMap((period, index) => {
+    if (period.endYear <= period.year) return [];
+    const start = at(period.year);
+    const end = at(period.endYear);
+    if (end <= 0 || start >= layout.width) return [];
+    return [{ cutEnd: end > layout.width, cutStart: start < 0, index, left: Math.max(start, 0), right: Math.min(end, layout.width) }];
+  });
+  spans.sort((a, b) => a.left - b.left || b.right - a.right || a.index - b.index);
+  const rowEnds: number[] = [];
+  const bands = spans.map((span) => {
+    let row = rowEnds.findIndex((end) => end <= span.left);
+    if (row === -1) row = rowEnds.length;
+    rowEnds[row] = span.right;
+    return { ...span, row };
+  });
+  return bands.sort((a, b) => a.index - b.index);
 }
 
 // Every lone point's year and name, in a box under it (SLJ-256): centred on

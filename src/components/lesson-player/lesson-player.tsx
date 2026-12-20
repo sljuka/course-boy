@@ -23,7 +23,7 @@ import { buildLessonTestPath, isIntroStepId } from "@matko/course/course-utils";
 import { recordStepDone } from "@/lib/course-progress-queries";
 import { buildCourseExercisePool } from "@matko/course/course-exercise-pool";
 import { usePrintDensity } from "@/lib/use-print-density";
-import { lessonTimelineMarkers } from "@/lib/lesson-content-markdown";
+import { lessonTimelineBar, lessonTimelineMarkers } from "@/lib/lesson-content-markdown";
 import { lessonAppLink } from "@matko/course/app-links";
 
 // `CoursePlayerReadyState.activeStep` is a `{item: CourseLesson, kind: "lesson"} |
@@ -92,6 +92,7 @@ export function LessonPlayerView({
   usePrintDensity(printOptions.density);
   const activeLesson = playerState.activeStep.item;
   const timelineMarkers = useMemo(() => lessonTimelineMarkers(activeLesson.body), [activeLesson.body]);
+  const timelineBar = useMemo(() => lessonTimelineBar(activeLesson.body), [activeLesson.body]);
 
   const playerActions = (
     <CoursePlayerActions
@@ -142,7 +143,7 @@ export function LessonPlayerView({
         keepsActionBarInFullScreen
         top={
           timelineMarkers.length > 0 && (
-            <LessonTimeline contentRef={contentRef} courseId={playerState.courseId} markers={timelineMarkers} />
+            <LessonTimeline bar={timelineBar} contentRef={contentRef} courseId={playerState.courseId} markers={timelineMarkers} />
           )
         }
       >

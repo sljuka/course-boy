@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { History, ImagePlus, Trash2 } from "lucide-react";
 
+import { CourseBlockCard } from "@/components/editor-prototype/course-block-card";
 import { useDocumentEditorContext } from "@/components/editor-prototype/document-editor-context";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TIMELINE_ICON_COMPONENTS } from "@/components/course-player/timeline-icons";
@@ -48,15 +49,12 @@ export function TimelinePointFields({
   }
 
   return (
-    <div
-      className="flex w-full flex-col gap-3 rounded-lg border border-dashed border-border p-4"
-      contentEditable={false}
-      data-testid="timeline-block"
+    <CourseBlockCard
+      hint={t("lessonTimeline.editorHint")}
+      icon={History}
+      testId="timeline-block"
+      title={t("lessonTimeline.slashTitle")}
     >
-      <div className="flex items-center gap-2">
-        <History aria-hidden="true" className="size-4" />
-        <FieldDescription>{t("lessonTimeline.editorHint")}</FieldDescription>
-      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field className="sm:col-span-2">
           <FieldLabel htmlFor={id("label")}>{t("lessonTimeline.label")}</FieldLabel>
@@ -178,7 +176,7 @@ export function TimelinePointFields({
           </Button>
         )}
       </div>
-    </div>
+    </CourseBlockCard>
   );
 }
 
