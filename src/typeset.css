@@ -183,8 +183,13 @@
 .bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"]) {
   clear: both;
 }
+/* The lesson text's own width decides, not the window's (side panels take room). */
+.typeset-course {
+  container-type: inline-size;
+}
 @container (max-width: 520px) {
-  .bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-side]) {
+  /* As specific as the rules above, so it wins inside the query. */
+  .bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="image"][data-side]) {
     float: none;
     width: auto;
     margin: 0;
