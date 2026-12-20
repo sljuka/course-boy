@@ -198,7 +198,7 @@ const TICK_STEPS = [1, 2, 10, 20, 100, 200, 1000, 2000, 10_000];
 export type TimelineCluster = {
   // Its lines hang right of the stem, or, near the bar's right end, left of it.
   align: "left" | "right";
-  // The events in it, earliest first (the line next to the track).
+  // The events in it, earliest first (the top line).
   indices: number[];
   // About how wide its widest line is (`clusterLineWidth`).
   width: number;

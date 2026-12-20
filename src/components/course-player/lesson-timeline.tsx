@@ -168,7 +168,10 @@ export function LessonTimeline({
   const top = bandRows === 0 ? TOP : BAND_TOP + bandRows * BAND_ROW + 4;
   const trackY = top + Math.max(POINT_ROOM, mostLines * LINE_HEIGHT + 4);
   const offset = timelineOffset(layout, now, viewport, layout.points[active]?.x);
-  const lineY = (line: number) => trackY - 4 - LINE_HEIGHT / 2 - line * LINE_HEIGHT;
+  // A cluster's rows, earliest event at the top down to the latest, then
+  // "+N" (the later ones it holds) just above the track.
+  const rowCount = ({ hidden, lines }: { hidden: number; lines: number[] }) => lines.length + (hidden > 0 ? 1 : 0);
+  const rowY = (rows: number, row: number) => trackY - 4 - LINE_HEIGHT / 2 - (rows - 1 - row) * LINE_HEIGHT;
   const titleOf = (marker: TimelineMarker) =>
     [timelineDateText(marker, bce, eventYear), marker.icon && t(`lessonTimeline.icons.${marker.icon}`), marker.label || t("lessonTimeline.untitled")]
       .filter(Boolean)
@@ -270,20 +273,20 @@ export function LessonTimeline({
           ),
         )}
         {layout.clusters.map((cluster, clusterIndex) => {
-          const { hidden, lines } = clusterLines[clusterIndex];
-          const top = lineY(lines.length - 1);
+          const top = rowY(rowCount(clusterLines[clusterIndex]), 0);
           return (
             <TimelineStem
               height={trackY - top}
               key={`cluster-stem-${clusterIndex}`}
               reached={cluster.indices[0] <= active}
               x={cluster.x}
-              y={hidden > 0 ? lineY(lines.length) : top}
+              y={top}
             />
           );
         })}
         {layout.clusters.map((cluster, clusterIndex) => {
           const { hidden, lines } = clusterLines[clusterIndex];
+          const rows = rowCount(clusterLines[clusterIndex]);
           const rest = cluster.indices.filter((index) => !lines.includes(index));
           return (
             <div data-testid="lesson-timeline-cluster" key={`cluster-${clusterIndex}`}>
@@ -304,7 +307,7 @@ export function LessonTimeline({
                         state={stateOf(index)}
                         width={CLUSTER_WIDTH}
                         x={cluster.x}
-                        y={lineY(line)}
+                        y={rowY(rows, line)}
                       />
                     }
                   >
@@ -331,7 +334,7 @@ export function LessonTimeline({
                         state={rest.some((index) => index <= active) ? "reached" : "upcoming"}
                         width={CLUSTER_WIDTH}
                         x={cluster.x}
-                        y={lineY(lines.length)}
+                        y={rowY(rows, lines.length)}
                       />
                     }
                   >
