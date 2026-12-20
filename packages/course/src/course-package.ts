@@ -4,6 +4,7 @@ import type { GradeBand } from "./grade-bands";
 import type { Locale } from "./locale";
 import type { CourseMnemonic } from "./mnemonics";
 import type { CourseAssetKind } from "./course-asset-id";
+import type { CourseStyle } from "./course-style";
 import type { CourseTagDefinition } from "./course-tags";
 import type { CoursePublisher } from "./publishers";
 import type { SerbianScriptSetting } from "./serbian-script";
@@ -51,6 +52,9 @@ export type CourseManifest = {
   sectionIds?: string[];
   slug: string;
   status: CourseStatus;
+  // How lessons look: the course's own font, a large first letter (SLJ-258,
+  // course-style.ts). Missing: the app's look.
+  style?: CourseStyle;
   supportedLocales: Locale[];
   // ISO time of the last write to this package's course content; bumped on
   // every draft save. Missing in some hand-made packages.
@@ -901,6 +905,8 @@ export type CourseDetails = CourseSummary & {
   // Students can open the course index in the player (SLJ-158); false only
   // when the teacher switched it off (`course.json` `courseIndex`).
   courseIndex: boolean;
+  // How lessons look (SLJ-258), or null for the app's look.
+  style: CourseStyle | null;
   // When the course was first created (`course.json` `createdAt`), or null if
   // the package doesn't say.
   createdAt: string | null;
@@ -1066,6 +1072,8 @@ export type UpdateCourseDraftMetadataInput = {
   serbianScript?: SerbianScriptSetting | null;
   // Omitted: keep the course's. null: back to the defaults (SLJ-135).
   gradeBands?: GradeBand[] | null;
+  // Omitted: keep the course's. null: the app's look (SLJ-258).
+  style?: CourseStyle | null;
   supportedLocales: Locale[];
 };
 
@@ -1144,6 +1152,7 @@ export type CourseChange =
         | "gradeBands"
         | "mnemonics"
         | "serbianScript"
+        | "style"
         | "tags"
         | "title";
     }

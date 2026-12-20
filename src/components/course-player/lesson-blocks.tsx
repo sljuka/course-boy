@@ -13,6 +13,7 @@ import { hasUnknownBlocks, markdownToBlocks } from "@/lib/lesson-content-markdow
 import { useAppState } from "@/lib/use-app-state";
 import { useCourseMnemonics } from "@/lib/use-course-mnemonics";
 import { useLargeLessonText } from "@/lib/use-large-lesson-text";
+import { courseFontVariable, useCourseFontFace, useCourseStyle } from "@/lib/use-course-style";
 import { blockNoteLinkOptions } from "@/components/editor-prototype/blocknote-links";
 
 /**
@@ -40,6 +41,10 @@ export function LessonBlocks({
   const { shown: mnemonics } = useCourseMnemonics(courseId);
   // Larger text (SLJ-251), chosen in the timeline's "…" menu: typeset.css.
   const [largeText] = useLargeLessonText();
+  // The course's own font and large first letter (SLJ-258): typeset.css.
+  const style = useCourseStyle(courseId);
+  useCourseFontFace(courseId, style?.font?.file);
+  const fontUses = style?.font?.use.join(" ") || undefined;
   const blocks = useMemo(() => markdownToBlocks(source), [source]);
   // The source the notice was dismissed for, so it shows again on the next
   // lesson without needing a remount.
@@ -65,7 +70,13 @@ export function LessonBlocks({
       {showUnsupportedNotice && (
         <UnsupportedContentNotice onDismiss={() => setDismissedForSource(source)} />
       )}
-      <div className="typeset typeset-course" ref={contentRef}>
+      <div
+        className="typeset typeset-course"
+        data-course-font={fontUses}
+        data-first-letter={style?.firstLetter}
+        ref={contentRef}
+        style={fontUses ? courseFontVariable(courseId) : undefined}
+      >
         <DocumentEditorContextProvider courseId={courseId} supportedLocales={[]}>
           {/* No formatting toolbar: in read-only mode BlockNote shows one above a
               selected file block whose only actions are Download and a preview

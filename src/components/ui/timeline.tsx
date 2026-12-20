@@ -461,6 +461,8 @@ const timelineBandNameVariants = cva(
       font: {
         sans: "font-sans tracking-tight",
         serif: "font-serif",
+        // The course's own font (SLJ-258): `--course-font` on an ancestor.
+        course: "font-[family-name:var(--course-font)]",
       },
     },
     defaultVariants: { font: "sans" },

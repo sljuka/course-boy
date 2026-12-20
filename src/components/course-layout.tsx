@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CourseStyle } from "@matko/course/course-style";
 import { useIsMutating } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -59,6 +60,8 @@ type CourseLayoutOutletContext = {
   // Students can open the course index in the player (SLJ-158).
   courseIndex: boolean;
   courseSections: CourseSectionPreview[];
+  // How lessons look (SLJ-258); null: the app's look.
+  courseStyle: CourseStyle | null;
   courseTitle: string;
   defaultLocale: Locale;
   isCourseDetailsLoading: boolean;
@@ -328,6 +331,7 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
                   courseGradeBands: courseDetailsQuery.data?.gradeBands ?? null,
                   courseIndex: courseDetailsQuery.data?.courseIndex ?? true,
                   courseSections: courseDetailsQuery.data?.sections ?? [],
+                  courseStyle: courseDetailsQuery.data?.style ?? null,
                   courseTitle,
                   courseView,
                   defaultLocale,

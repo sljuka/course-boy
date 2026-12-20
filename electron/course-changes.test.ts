@@ -224,6 +224,40 @@ describe("computeCourseChanges", () => {
     expect(await stored()).toBeUndefined();
   });
 
+  // SLJ-258: how lessons look is kept when a save doesn't send it, written
+  // only as far as the app understands it, dropped by null, and one change.
+  it("stores the lesson style, keeps it when not sent, and lists it as one change", async () => {
+    const course = await seedCutCourse();
+    const save = (style?: unknown) =>
+      updateLocalCourseDraftMetadata({
+        contentRating: "all-ages",
+        courseId: course.courseId,
+        defaultLocale: "en",
+        descriptiveTags: [],
+        locales: { en: { description: "", title: "Numbers" } },
+        supportedLocales: ["en"],
+        ...(style === undefined ? {} : { style: style as never }),
+      });
+    const stored = async () =>
+      JSON.parse(await fs.readFile(path.join(course.draftDir, "course.json"), "utf8")).style;
+
+    await save({
+      firstLetter: "large",
+      font: { file: "serif-0123456789abcdef.woff2", name: "Serif", use: ["periods", "headings", "sparkles"] },
+      sparkles: true,
+    });
+    expect(await stored()).toEqual({
+      firstLetter: "large",
+      font: { file: "serif-0123456789abcdef.woff2", name: "Serif", use: ["headings", "periods"] },
+    });
+    await save();
+    expect((await stored()).firstLetter).toBe("large");
+    expect(await course.changes()).toEqual([{ field: "style", kind: "edited", target: "course" }]);
+
+    await save(null);
+    expect(await stored()).toBeUndefined();
+  });
+
   // SLJ-37: mnemonics live in each language's metadata; saving keeps only
   // valid rows, keeps them across saves that don't send them, and a change is
   // its own entry when cutting a version.

@@ -101,6 +101,8 @@ import {
 } from "@/lib/use-entity-autosave";
 import { DEFAULT_GRADE_BANDS, type GradeBand } from "@matko/course/grade-bands";
 import { GradeBandsEditor } from "@/components/grade-bands-editor";
+import { CourseStyleSettings } from "@/components/draft-details/course-style-settings";
+import type { CourseStyle } from "@matko/course/course-style";
 
 type CourseMetadataDraft = {
   contentRating: ContentRating;
@@ -111,6 +113,8 @@ type CourseMetadataDraft = {
   gradeBands: GradeBand[] | null;
   localizedCourse: Partial<Record<Locale, LocalizedCourseMetadata>>;
   serbianScript: SerbianScriptSetting | null;
+  // How lessons look (SLJ-258); null: the app's look.
+  style: CourseStyle | null;
   supportedLocales: Locale[];
 };
 
@@ -131,6 +135,7 @@ export function CourseMetadataEditor({
   courseId,
   courseIndex,
   courseSections,
+  courseStyle,
   defaultLocale,
   descriptiveTags,
   localizedCourse,
@@ -143,6 +148,7 @@ export function CourseMetadataEditor({
   courseId: string;
   courseIndex: boolean;
   courseSections: CourseSectionPreview[];
+  courseStyle: CourseStyle | null;
   defaultLocale: Locale;
   descriptiveTags: CourseTagDefinition[];
   localizedCourse: Partial<Record<Locale, LocalizedCourseMetadata>>;
@@ -163,6 +169,7 @@ export function CourseMetadataEditor({
     gradeBands: courseGradeBands,
     localizedCourse,
     serbianScript,
+    style: courseStyle,
     supportedLocales,
   }));
   const [draft, setDraft] = useState<CourseMetadataDraft>(seed);
@@ -205,6 +212,7 @@ export function CourseMetadataEditor({
       ),
       gradeBands: value.gradeBands,
       serbianScript: value.serbianScript,
+      style: value.style,
       supportedLocales: value.supportedLocales,
     }),
     [courseId, defaultLocale],
@@ -634,6 +642,24 @@ export function CourseMetadataEditor({
 
             {/* Collecting activity (SLJ-168): likewise once published. */}
             <CourseActivitySettings courseId={courseId} />
+
+            <Accordion>
+              <AccordionItem value="lesson-style">
+                <div className="flex items-center gap-1">
+                  <AccordionTrigger className="flex-none" data-testid="course-style-toggle">
+                    {t("courseStyle.title")}
+                  </AccordionTrigger>
+                  <InfoTooltip aria-label={t("courseStyle.help")}>{t("courseStyle.help")}</InfoTooltip>
+                </div>
+                <AccordionContent>
+                  <CourseStyleSettings
+                    courseId={courseId}
+                    onChange={(style) => setDraft((current) => ({ ...current, style }))}
+                    value={draft.style}
+                  />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
 
             <Accordion>
               <AccordionItem value="grade-bands">

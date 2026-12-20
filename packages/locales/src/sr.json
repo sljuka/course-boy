@@ -756,7 +756,8 @@
       "serbianScript": "Izmenjeno generisanje ćirilice i latinice",
       "mnemonics": "Promenjene mnemotehnike",
       "gradeBands": "Izmenjeni opsezi ocena",
-      "courseIndex": "Promenjeno da li učenici mogu da otvore sadržaj kursa"
+      "courseIndex": "Promenjeno da li učenici mogu da otvore sadržaj kursa",
+      "style": "Promenjen izgled lekcija (slova, prvo slovo)"
     },
     "language": {
       "added": "Dodat jezik: {{language}}",
@@ -2432,5 +2433,26 @@
       "waiting": "{{name}}: još nije poslato",
       "offline": "{{state}} (van mreže)"
     }
+  },
+  "courseStyle": {
+    "title": "Izgled lekcija",
+    "help": "Kako lekcije kursa izgledaju učenicima: veliko prvo slovo i sopstveni font kursa, koji putuje uz njega.",
+    "firstLetter": "Veliko prvo slovo",
+    "firstLetterHint": "Prvi pasus svake lekcije počinje slovom visokim tri reda, kao poglavlja u knjigama.",
+    "font": "Font kursa",
+    "fontHint": "Datoteka fonta (WOFF2, WOFF, OTF ili TTF, do 4 MB) ide uz kurs, pa je vidi svaki učenik. Dodaj samo font koji smeš da deliš, na primer pod licencom SIL Open Font License; za srpski izaberi font sa ćiriličnim slovima.",
+    "addFont": "Dodaj font…",
+    "replaceFont": "Zameni font…",
+    "removeFont": "Ukloni font",
+    "fontFailed": "Ova datoteka ne može da se doda. Izaberi WOFF2, WOFF, OTF ili TTF datoteku od najviše 4 MB.",
+    "fontName": "Naziv fonta",
+    "useFor": "Koristi ga za",
+    "uses": {
+      "headings": "Naslove",
+      "text": "Tekst lekcije",
+      "periods": "Nazive perioda na vremenskoj liniji",
+      "firstLetter": "Veliko prvo slovo"
+    },
+    "sample": "Aa Bb Čč Žž · Аа Бб Ђђ Жж · 1217"
   }
 }

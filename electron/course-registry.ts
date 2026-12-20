@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { parseCourseStyle } from "@matko/course/course-style";
 import type {
   CourseTest,
   CourseDistribution,
@@ -788,6 +789,7 @@ export async function getCourseDetails(
     sectionIds,
     serbianScript: courseRecord.manifest.serbianScript ?? null,
     slug: courseRecord.manifest.slug,
+    style: parseCourseStyle(courseRecord.manifest.style),
     versionCutAt: await readVersionCutAt(courseRecord),
   };
 }

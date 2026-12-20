@@ -1,4 +1,5 @@
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { courseFontVariable, useCourseStyle, usesCourseFont } from "@/lib/use-course-style";
 import { useTranslation } from "react-i18next";
 
 import { Ellipsis, MoreHorizontal } from "lucide-react";
@@ -94,6 +95,9 @@ export function LessonTimeline({
   markers: TimelineMarker[];
 }) {
   const { t } = useTranslation();
+  // Period names in the course's own font when its teacher chose it there
+  // (SLJ-258); it wins over the block's own lettering. lesson-blocks.tsx loads it.
+  const periodsInCourseFont = usesCourseFont(useCourseStyle(courseId), "periods");
   const barRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(-1);
   const [viewport, setViewport] = useState(0);
@@ -205,6 +209,7 @@ export function LessonTimeline({
       data-lesson-text={largeText ? "large" : undefined}
       data-testid="lesson-timeline"
       ref={barRef}
+      style={periodsInCourseFont ? courseFontVariable(courseId) : undefined}
     >
       {/* The timeline's "…" menu (SLJ-251), in its top-right corner, clear of
           the points (they keep EDGE from the bar's end). */}
@@ -258,7 +263,7 @@ export function LessonTimeline({
                   <TimelineBandName
                     center={(Math.max(band.left, offset) + Math.min(band.right, offset + viewport - MENU_ROOM)) / 2 - band.left}
                     data-testid="lesson-timeline-band-name"
-                    font={bar?.font}
+                    font={periodsInCourseFont ? "course" : bar?.font}
                     width={Math.max(Math.min(band.right, offset + viewport - MENU_ROOM) - Math.max(band.left, offset), 0)}
                   />
                 }

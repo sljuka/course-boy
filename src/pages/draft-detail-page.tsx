@@ -23,6 +23,7 @@ export function DraftDetailPage() {
     courseGradeBands,
     courseIndex,
     courseSections,
+    courseStyle,
     courseView,
     defaultLocale,
     isCourseDetailsLoading,
@@ -75,6 +76,7 @@ export function DraftDetailPage() {
         courseId={courseId}
         courseIndex={courseIndex}
         courseSections={courseSections}
+        courseStyle={courseStyle}
         defaultLocale={defaultLocale}
         descriptiveTags={courseDescriptiveTags}
         localizedCourse={localizedCourse}

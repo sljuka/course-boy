@@ -1,7 +1,10 @@
-type CourseAssetKind = "audio" | "image" | "svg" | "video";
+type CourseAssetKind = "audio" | "font" | "image" | "svg" | "video";
 
 const assetExtensionsByKind: Record<CourseAssetKind, Set<string>> = {
   audio: new Set([".mp3", ".wav", ".m4a", ".ogg"]),
+  // A course's own lettering (SLJ-258, course-style.ts). Chromium checks a
+  // web font before using it and drops one that's broken.
+  font: new Set([".woff2", ".woff", ".otf", ".ttf"]),
   image: new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"]),
   // A dedicated kind (rather than reusing "image") so the upload dialog only
   // offers files this exercise kind can actually render as clickable
@@ -18,12 +21,16 @@ const assetMimeTypesByExtension: Record<string, string> = {
   ".mov": "video/quicktime",
   ".mp3": "audio/mpeg",
   ".mp4": "video/mp4",
+  ".otf": "font/otf",
   ".ogg": "audio/ogg",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".ttf": "font/ttf",
   ".wav": "audio/wav",
   ".webm": "video/webm",
   ".webp": "image/webp",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
 };
 
 function extractAssetExtension(filename: string): string {

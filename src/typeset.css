@@ -199,3 +199,41 @@
     margin: 0;
   }
 }
+
+/* A course's own font (SLJ-258), where its teacher chose: lesson-blocks.tsx
+   sets `--course-font` and lists the uses in `data-course-font`. */
+.typeset-course[data-course-font~="text"] .bn-editor {
+  font-family: var(--course-font);
+}
+.typeset-course[data-course-font~="headings"] .bn-editor :is(h1, h2, h3, h4) {
+  font-family: var(--course-font);
+  letter-spacing: 0;
+}
+/* A large first letter, as chapters open in books: the first paragraph with
+   text in it, its letter three lines tall with the text around it. */
+.typeset-course[data-first-letter="large"]
+  .bn-editor
+  > .bn-block-group
+  > .bn-block-outer:nth-child(
+    1 of :has(> .bn-block > .bn-block-content[data-content-type="paragraph"] > .bn-inline-content:not(:empty))
+  )
+  > .bn-block
+  > .bn-block-content
+  > .bn-inline-content::first-letter {
+  initial-letter: 3;
+  color: var(--foreground);
+  font-weight: 600;
+  margin-inline-end: 0.12em;
+}
+.typeset-course[data-first-letter="large"][data-course-font~="firstLetter"]
+  .bn-editor
+  > .bn-block-group
+  > .bn-block-outer:nth-child(
+    1 of :has(> .bn-block > .bn-block-content[data-content-type="paragraph"] > .bn-inline-content:not(:empty))
+  )
+  > .bn-block
+  > .bn-block-content
+  > .bn-inline-content::first-letter {
+  font-family: var(--course-font);
+  font-weight: 500;
+}

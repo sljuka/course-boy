@@ -253,7 +253,7 @@ The player shows it as the section's first step under the id `intro-<section-id>
 (`introStepId`), through the lesson route. Release notes report it as
 `{ target: "section-intro" }`, and a missing file inside it is located there.
 
-`assets/` holds uploaded images/video/audio at the course level (not per-lesson/section) —
+`assets/` holds uploaded images/video/audio, and a course's own font (SLJ-258), at the course level (not per-lesson/section) —
 `uploadLocalCourseAsset` in `course-paths.ts` only ever writes under `draft/assets/`, since
 writers require `status === "draft"`. `uploadCourseAssetFromBytes` is the sibling used for
 BlockNote's own "Upload from device" file input in the document editor (a `File` the
@@ -619,6 +619,22 @@ rejects a non-boolean. It's course content: changing it counts as a change since
 cut (the Commit list says so) and reaches students with the next published version. It
 only hides the index; it doesn't make students go in order (the course page still opens
 any item).
+
+**`style` (SLJ-258)** is an optional `course.json` object: how lessons look to students.
+`{ firstLetter?: "large", font?: { file, name, use } }`. `firstLetter: "large"` opens each
+lesson's first paragraph with a letter three lines tall. `font.file` is a font in the
+course's `assets/` (asset kind `font`: `.woff2`, `.woff`, `.otf`, `.ttf`, at most 4 MB at
+upload), `name` what the teacher calls it, and `use` where lessons use it: any of
+`headings`, `text`, `periods` (timeline period names; it wins over the `timeline-bar`
+block's own `font`) and `firstLetter`. Readers keep only what they understand
+(`parseCourseStyle` in `packages/course/src/course-style.ts`), so a value from a newer app
+or a hand edit drops that part instead of failing the course, and an older app ignores
+the field. The player loads the file as a web font under a family of its own per course
+(`matko-course-<id>`, `use-course-style.ts`), which is why the window's
+Content-Security-Policy allows `font-src matko-asset:`; Chromium checks a web font before
+using it and drops a broken one. Like any asset the file counts as used because its name
+appears in `course.json`. It's course content: changing it counts as a change since the
+last cut and reaches students with the next published version.
 
 **`mnemonics` (SLJ-37)** is an optional field inside each language's entry in
 `course.json`:

@@ -756,7 +756,8 @@
       "serbianScript": "Changed which Serbian script is generated",
       "mnemonics": "Changed the mnemonics",
       "gradeBands": "Changed the grade bands",
-      "courseIndex": "Changed whether students can open the course index"
+      "courseIndex": "Changed whether students can open the course index",
+      "style": "Changed how lessons look (font, first letter)"
     },
     "language": {
       "added": "Added language: {{language}}",
@@ -2432,5 +2433,26 @@
       "waiting": "{{name}}: not sent yet",
       "offline": "{{state}} (offline)"
     }
+  },
+  "courseStyle": {
+    "title": "Lesson style",
+    "help": "How the course's lessons look to students: a large first letter, and a font of the course's own that travels with it.",
+    "firstLetter": "Large first letter",
+    "firstLetterHint": "Each lesson's first paragraph opens with a letter three lines tall, as chapters do in books.",
+    "font": "The course's font",
+    "fontHint": "A font file (WOFF2, WOFF, OTF or TTF, up to 4 MB) goes along with the course, so every student sees it. Add only a font you may share, such as one under the SIL Open Font License; choose one with Cyrillic letters for Serbian.",
+    "addFont": "Add a font…",
+    "replaceFont": "Replace font…",
+    "removeFont": "Remove font",
+    "fontFailed": "This file couldn't be added. Pick a WOFF2, WOFF, OTF or TTF file of at most 4 MB.",
+    "fontName": "Font name",
+    "useFor": "Use it for",
+    "uses": {
+      "headings": "Headings",
+      "text": "Lesson text",
+      "periods": "Period names on the timeline",
+      "firstLetter": "The large first letter"
+    },
+    "sample": "Aa Bb Čč Žž · Аа Бб Ђђ Жж · 1217"
   }
 }

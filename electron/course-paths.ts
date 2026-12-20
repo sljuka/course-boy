@@ -50,6 +50,7 @@ import type {
   UploadCourseAssetResult,
   UnusedDraftAsset,
 } from "@matko/course/course-package";
+import { parseCourseStyle } from "@matko/course/course-style";
 import {
   assetExtensionsByKind,
   assetMimeTypesByExtension,
@@ -2239,8 +2240,12 @@ export async function updateLocalCourseDraftMetadata(
     courseIndex: previousCourseIndex,
     gradeBands: previousGradeBands,
     serbianScript: previousSerbianScript,
+    style: previousStyle,
     ...manifestWithoutSerbianScript
   } = manifest;
+  // How lessons look (SLJ-258): omitted keeps the course's, null drops it.
+  // Only what parseCourseStyle understands is written.
+  const style = input.style === undefined ? parseCourseStyle(previousStyle) : parseCourseStyle(input.style);
   // The course index (SLJ-158): omitted keeps the course's; only "off" is
   // written, so a course that never switched it off has no field.
   if (input.courseIndex !== undefined && typeof input.courseIndex !== "boolean") {
@@ -2268,6 +2273,7 @@ export async function updateLocalCourseDraftMetadata(
     descriptiveTags: input.descriptiveTags,
     locales: syncSerbianLocales(nextLocales, serbianScript),
     ...(serbianScript ? { serbianScript } : {}),
+    ...(style ? { style } : {}),
     supportedLocales,
     updatedAt: new Date().toISOString(),
   });
@@ -2326,6 +2332,10 @@ export async function storeCourseAsset(
   }
 }
 
+// A course's font (SLJ-258) travels to every student: a Latin and Cyrillic
+// font is well under this, a whole family of variable fonts isn't.
+const COURSE_FONT_MAX_BYTES = 4 * 1024 * 1024;
+
 export async function uploadLocalCourseAsset(
   input: UploadCourseAssetInput,
 ): Promise<UploadCourseAssetResult> {
@@ -2365,6 +2375,10 @@ export async function uploadLocalCourseAsset(
 
   if (!mimeType) {
     throw new Error(`Unsupported file type "${extension}"`);
+  }
+
+  if (input.kind === "font" && (await fs.stat(sourcePath)).size > COURSE_FONT_MAX_BYTES) {
+    throw new Error("Font file is too large");
   }
 
   const filename = await storeCourseAsset(
@@ -2407,6 +2421,10 @@ export async function uploadCourseAssetFromBytes(
 
   if (!mimeType) {
     throw new Error(`Unsupported file type "${extension}"`);
+  }
+
+  if (input.kind === "font" && input.data.byteLength > COURSE_FONT_MAX_BYTES) {
+    throw new Error("Font file is too large");
   }
 
   const filename = await storeCourseAsset(

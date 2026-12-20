@@ -331,6 +331,10 @@ function diffCourseManifest(
     changes.push({ field: "tags", kind: "edited", target: "course" });
   }
 
+  if (JSON.stringify(before.style ?? null) !== JSON.stringify(after.style ?? null)) {
+    changes.push({ field: "style", kind: "edited", target: "course" });
+  }
+
   if (JSON.stringify(before.serbianScript ?? null) !== JSON.stringify(after.serbianScript ?? null)) {
     changes.push({ field: "serbianScript", kind: "edited", target: "course" });
   }

@@ -65,7 +65,8 @@ function contentSecurityPolicy(): Plugin {
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' matko-asset: data: blob:",
           "media-src 'self' matko-asset: data: blob:",
-          "font-src 'self' data:",
+          // A course's own font (SLJ-258) is one of its assets.
+          "font-src 'self' data: matko-asset:",
           "connect-src 'self' matko-asset:",
           "object-src 'none'",
           "frame-src 'none'",
