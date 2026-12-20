@@ -29,6 +29,11 @@ type PageProps = {
   actionBarCenter?: ReactNode;
   // Row 2, end: the page's actions (Import, Create, Preview, Commit, Print…).
   actions?: ReactNode;
+  // Put row 2 into row 1 (panel toggle, breadcrumbs, start, actions) instead
+  // of a row of its own: for a page whose action bar holds only a few icon
+  // buttons, such as the lesson player. In full screen, where row 1 hides,
+  // they go back to the action bar (if `keepsActionBarInFullScreen`).
+  actionsInToolbar?: boolean;
   // Row 1: where this page sits (last = this page). Defaults to the route
   // layout's trail (`LayoutBreadcrumbsContext`), if any.
   breadcrumbs?: readonly PageBreadcrumb[];
@@ -53,6 +58,7 @@ type PageProps = {
 //
 //   row 1  PageToolbar    breadcrumbs · item actions                 (navigation)
 //   row 2  PageActionBar  [left toggle] start · centre · actions [right toggle]
+//          (or, with `actionsInToolbar`, all of it in row 1 around the breadcrumbs)
 //   body   [left panel]   PageBody (the only scroll area)   [right panel]
 //                         top (full width), then the capped content
 //
@@ -65,6 +71,7 @@ export function Page({
   actionBarCenter,
   actionBarStart: ownActionBarStart,
   actions,
+  actionsInToolbar = false,
   breadcrumbs,
   children,
   className,
@@ -91,35 +98,51 @@ export function Page({
   // Below the side panels' compact width they become drawers (sheets).
   const isMobile = useIsCompactSidePanels();
   const trail = breadcrumbs ?? layoutBreadcrumbs ?? undefined;
-  const hasToolbar = !isImmersive && Boolean(trail?.length || crumbActions);
-  const hasActionBar =
-    (!isImmersive || keepsActionBarInFullScreen) &&
-    Boolean(panels.left || panels.right || actionBarStart || actionBarCenter || actions);
+  const hasActionBarContent = Boolean(
+    panels.left || panels.right || actionBarStart || actionBarCenter || actions,
+  );
+  // Row 2 merged into row 1 (`actionsInToolbar`), outside full screen.
+  const isMerged = actionsInToolbar && !isImmersive;
+  const hasToolbar =
+    !isImmersive && Boolean(trail?.length || crumbActions || (isMerged && hasActionBarContent));
+  const hasActionBar = !isMerged && (!isImmersive || keepsActionBarInFullScreen) && hasActionBarContent;
+  const leftToggle = panels.left && (
+    <PanelToggle icon={FolderTree} isMobile={isMobile} panel={panels.left} side="left" />
+  );
+  const rightToggle = panels.right && (
+    <PanelToggle icon={PanelRight} isMobile={isMobile} panel={panels.right} side="right" />
+  );
 
   return (
     <>
       {hasToolbar && (
-        <PageToolbar>
+        <PageToolbar className={isMerged ? "px-3" : undefined}>
           <PageToolbarStart>
+            {isMerged && leftToggle}
             {trail && trail.length > 0 && <PageBreadcrumbs items={trail} />}
             {crumbActions}
+            {isMerged && actionBarStart}
           </PageToolbarStart>
+          {isMerged && actionBarCenter && <PageToolbarCenter>{actionBarCenter}</PageToolbarCenter>}
+          {isMerged && (actions || rightToggle) && (
+            // Only as wide as its buttons, so the breadcrumbs get the rest.
+            <PageToolbarEnd className="flex-none">
+              {actions}
+              {rightToggle}
+            </PageToolbarEnd>
+          )}
         </PageToolbar>
       )}
       {hasActionBar && (
         <PageActionBar>
           <PageToolbarStart>
-            {panels.left && (
-              <PanelToggle icon={FolderTree} isMobile={isMobile} panel={panels.left} side="left" />
-            )}
+            {leftToggle}
             {actionBarStart}
           </PageToolbarStart>
           {actionBarCenter && <PageToolbarCenter>{actionBarCenter}</PageToolbarCenter>}
           <PageToolbarEnd>
             {actions}
-            {panels.right && (
-              <PanelToggle icon={PanelRight} isMobile={isMobile} panel={panels.right} side="right" />
-            )}
+            {rightToggle}
           </PageToolbarEnd>
         </PageActionBar>
       )}

@@ -41,7 +41,7 @@ body   [left panel]   PageBody (the only scroll area)   [right panel]
 </Page>
 ```
 
-Each row shows only when it has something in it.
+Each row shows only when it has something in it. A page whose action bar is only a few icon buttons can pass `actionsInToolbar` to put row 2 into row 1, around the breadcrumbs (the lesson player); the breadcrumbs then shorten, earlier crumbs first, to leave the buttons room. In full screen, where row 1 hides, they go back to their own row.
 
 - **Breadcrumbs** say where the page is; the last crumb is the page itself, and each crumb can carry the `icon` its sidebar/explorer item uses. Earlier crumbs navigate (`to`) or select in place (`onSelect`). Pages pass them explicitly; the course editor's layout supplies its trail through `LayoutBreadcrumbsContext` because its "pages" are explorer selections.
 - **Side panels:** a layout can give all its pages in-page side panels through `PageSidePanelsContext` — `left` is the editor's explorer, `right` one card with the course's Versions and Details (the course page's right panel is Details alone). `Page` places them beside the body and puts their toggles at the two ends of the action bar. Each card in a panel is a `PanelCard` (`src/components/ui/panel-card.tsx`): a bordered card with a Linear-style "Title ▾" header that collapses it, and an optional header action. Several sections in one card are `PanelCard variant="section"` inside a `PanelCardGroup`.

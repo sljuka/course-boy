@@ -32,7 +32,8 @@ function CrumbContent({ item }: { item: PageBreadcrumb }) {
   return (
     <>
       {Icon && <Icon aria-hidden="true" />}
-      <span>{item.label}</span>
+      {/* The whole name on hover, since a long one is cut short. */}
+      <span title={item.label}>{item.label}</span>
     </>
   );
 }
@@ -63,7 +64,8 @@ export function PageBreadcrumbs({ items }: { items: readonly PageBreadcrumb[] })
           return (
             <Fragment key={`${index}-${item.label}`}>
               {index > 0 && <BreadcrumbSeparator />}
-              <BreadcrumbItem>
+              {/* Earlier crumbs shorten first; this page's name keeps up to 60%. */}
+              <BreadcrumbItem className={isCurrent ? "max-w-[60%] shrink-0" : undefined}>
                 {isCurrent ? (
                   <BreadcrumbPage>
                     <CrumbContent item={item} />

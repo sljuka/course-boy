@@ -962,7 +962,8 @@ and **only the page's `PageBody` scrolls** — the window never does. Rules that
   `src/lib/use-page-side-panel.ts`): `left` is the explorer, `right` the course's
   Versions. `<Page>` renders each beside its `PageBody` (a drawer on narrow windows,
   see below) and its toggle at that end of the page's second row, the `PageActionBar` — the first
-  row (`PageToolbar`) is breadcrumbs only. The course page (Details, right) and the
+  row (`PageToolbar`) is breadcrumbs only, unless the page merges the two (`actionsInToolbar`,
+  the lesson player), when the toggles sit at the ends of the breadcrumb row. The course page (Details, right) and the
   players (the course index, left, SLJ-158: `CourseIndexSidePanel`) provide their own.
   Each panel's open state persists in the preferences store (`explorerPanel`,
   `versionsPanel`, `courseInfoPanel`, `courseIndexPanel`), all validated in `main.ts` by

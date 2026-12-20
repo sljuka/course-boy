@@ -132,7 +132,7 @@ export function LessonPlayerView({
         // teacher is previewing. No "Lesson 3 of 9" counter: the course index
         // (SLJ-158) shows where the student is.
         actionBarStart={
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {playerState.isPreview && <Badge variant="secondary">{t("courseDetails.previewBadge")}</Badge>}
             {!playerState.isPreview && playerState.isSectionIntro && (
               <CardDescription data-testid="lesson-section-intro">{t("courseDetails.sectionIntro")}</CardDescription>
@@ -140,6 +140,8 @@ export function LessonPlayerView({
           </div>
         }
         actions={playerActions}
+        // A few icon buttons: they sit in the breadcrumb row, not a row of their own.
+        actionsInToolbar
         keepsActionBarInFullScreen
         top={
           timelineMarkers.length > 0 && (
