@@ -97,7 +97,8 @@ export function LessonTimeline({
   const { t } = useTranslation();
   // Period names in the course's own font when its teacher chose it there
   // (SLJ-258); it wins over the block's own lettering. lesson-blocks.tsx loads it.
-  const periodsInCourseFont = usesCourseFont(useCourseStyle(courseId), "periods");
+  const courseStyle = useCourseStyle(courseId);
+  const periodsInCourseFont = usesCourseFont(courseStyle, "periods");
   const barRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(-1);
   const [viewport, setViewport] = useState(0);
@@ -209,7 +210,7 @@ export function LessonTimeline({
       data-lesson-text={largeText ? "large" : undefined}
       data-testid="lesson-timeline"
       ref={barRef}
-      style={periodsInCourseFont ? courseFontVariable(courseId) : undefined}
+      style={periodsInCourseFont && courseStyle?.font ? courseFontVariable(courseId, courseStyle.font.file) : undefined}
     >
       {/* The timeline's "…" menu (SLJ-251), in its top-right corner, clear of
           the points (they keep EDGE from the bar's end). */}

@@ -94,7 +94,7 @@ export function CourseStyleSettings({
         <FieldTitle>{t("courseStyle.font")}</FieldTitle>
         <FieldDescription>{t("courseStyle.fontHint")}</FieldDescription>
         {font && (
-          <FontSample data-testid="course-style-font-sample" fontFamily={courseFontStack(courseId)}>
+          <FontSample data-testid="course-style-font-sample" fontFamily={courseFontStack(courseId, font.file)}>
             {t("courseStyle.sample")}
           </FontSample>
         )}

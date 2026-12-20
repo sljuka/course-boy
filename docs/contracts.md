@@ -630,7 +630,7 @@ block's own `font`) and `firstLetter`. Readers keep only what they understand
 (`parseCourseStyle` in `packages/course/src/course-style.ts`), so a value from a newer app
 or a hand edit drops that part instead of failing the course, and an older app ignores
 the field. The player loads the file as a web font under a family of its own per course
-(`matko-course-<id>`, `use-course-style.ts`), which is why the window's
+and file (`matko-course-<id>-<file>`, `use-course-style.ts`), which is why the window's
 Content-Security-Policy allows `font-src matko-asset:`; Chromium checks a web font before
 using it and drops a broken one. Like any asset the file counts as used because its name
 appears in `course.json`. It's course content: changing it counts as a change since the

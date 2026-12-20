@@ -67,8 +67,10 @@ export function fontNameFromFilename(filename: string): string {
     .trim();
 }
 
-// The CSS family a course's font is loaded under: its own per course, so it
-// never stands in for a font the system has under the same name.
-export function courseFontFamily(courseId: string): string {
-  return `matko-course-${courseId}`;
+// The CSS family a course's font file is loaded under: its own per course and
+// file, so it never stands in for a font the system has under the same name,
+// and a font the course switched away from (still loaded by a page left open)
+// can't be picked instead of the new one.
+export function courseFontFamily(courseId: string, file: string): string {
+  return `matko-course-${courseId}-${file.replace(/[^a-z0-9]+/gi, "-")}`;
 }

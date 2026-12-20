@@ -19,13 +19,13 @@ export function usesCourseFont(style: CourseStyle | null, use: CourseFontUse): b
 
 // The CSS family a course's font goes by, with the app's lettering behind it
 // while the file loads (or if Chromium refused it).
-export function courseFontStack(courseId: string): string {
-  return `"${courseFontFamily(courseId)}", var(--font-sans)`;
+export function courseFontStack(courseId: string, file: string): string {
+  return `"${courseFontFamily(courseId, file)}", var(--font-sans)`;
 }
 
 // `--course-font` for an element whose text uses the course's font.
-export function courseFontVariable(courseId: string): CSSProperties {
-  return { "--course-font": courseFontStack(courseId) } as CSSProperties;
+export function courseFontVariable(courseId: string, file: string): CSSProperties {
+  return { "--course-font": courseFontStack(courseId, file) } as CSSProperties;
 }
 
 // Loads the course's font file (one of its assets) under its own family name
@@ -36,7 +36,7 @@ export function useCourseFontFace(courseId: string, file: string | undefined) {
   useEffect(() => {
     if (!file) return;
     const face = new FontFace(
-      courseFontFamily(courseId),
+      courseFontFamily(courseId, file),
       `url("matko-asset://${courseId}/${encodeURIComponent(file)}")`,
       /variable/i.test(file) ? { display: "swap", weight: "100 900" } : { display: "swap" },
     );

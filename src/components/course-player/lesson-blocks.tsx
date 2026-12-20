@@ -75,7 +75,7 @@ export function LessonBlocks({
         data-course-font={fontUses}
         data-first-letter={style?.firstLetter}
         ref={contentRef}
-        style={fontUses ? courseFontVariable(courseId) : undefined}
+        style={fontUses && style?.font ? courseFontVariable(courseId, style.font.file) : undefined}
       >
         <DocumentEditorContextProvider courseId={courseId} supportedLocales={[]}>
           {/* No formatting toolbar: in read-only mode BlockNote shows one above a

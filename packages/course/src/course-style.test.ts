@@ -42,7 +42,9 @@ describe("fontNameFromFilename", () => {
 });
 
 describe("courseFontFamily", () => {
-  it("is the course's own", () => {
-    expect(courseFontFamily("abcdefghijklmnop")).toBe("matko-course-abcdefghijklmnop");
+  it("is the course's own, and the file's", () => {
+    expect(courseFontFamily("abcdefghijklmnop", "monomakh-regular-e96b1813f46aebb8.ttf")).toBe(
+      "matko-course-abcdefghijklmnop-monomakh-regular-e96b1813f46aebb8-ttf",
+    );
   });
 });
