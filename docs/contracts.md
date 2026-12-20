@@ -119,6 +119,15 @@ before it show the lesson without the bar and with the "needs a newer app" notic
 `transliterateSerbianMarkdown` converts its text fields but not `image`. Earlier versions collapse the whole lesson into one markdown
 block when they meet an unknown marker.
 
+An `image` block is one picture line, `![alt](file "caption")`, and since SLJ-257 may
+have a second line, `{"side":"left"}` or `{"side":"right"}`: the picture sits beside the
+text, which flows around it in lessons and print (full width on a narrow column; in the
+editor it stays full width, with a placement picker in its toolbar). Full-width pictures
+have no second line, so they're written exactly as before. Versions before SLJ-257 can't
+read a picture with the second line and show it empty: the maintainer chose this over a
+new block type, since few students run older versions (SLJ-257).
+`transliterateSerbianMarkdown` copies the side line unchanged.
+
 `blockNoteBlocksToEditorPrototype`'s if-chain in
 [blocknote-translation.ts](../src/components/editor-prototype/blocknote-translation.ts:1)
 is still not exhaustive: its "everything else becomes a markdown run" fallback means a

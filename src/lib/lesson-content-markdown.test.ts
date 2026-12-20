@@ -79,6 +79,29 @@ describe("blocksToMarkdown / markdownToBlocks", () => {
     ])
   })
 
+  it("writes a picture beside the text with its side on a line of its own, and reads it back (SLJ-257)", () => {
+    const blocks: EditorPrototypeBlock[] = [
+      { alt: "Stefan", caption: "Freska", id: "1", path: "stefan-ab12.jpg", side: "left", type: "image" },
+      { alt: "Map", caption: "", id: "2", path: "map-cd34.png", type: "image" },
+    ]
+
+    const markdown = blocksToMarkdown(blocks)
+
+    expect(markdown).toBe(
+      '[matko-block]: <> (image)\n![Stefan](stefan-ab12.jpg "Freska")\n{"side":"left"}\n\n[matko-block]: <> (image)\n![Map](map-cd34.png)',
+    )
+    const [beside, full] = markdownToBlocks(markdown)
+    expect(beside).toMatchObject({ alt: "Stefan", caption: "Freska", path: "stefan-ab12.jpg", side: "left" })
+    expect(full).not.toHaveProperty("side")
+  })
+
+  it("reads an unknown side as full width", () => {
+    const [block] = markdownToBlocks('[matko-block]: <> (image)\n![A](a.png)\n{"side":"middle"}')
+
+    expect(block).toMatchObject({ path: "a.png", type: "image" })
+    expect(block).not.toHaveProperty("side")
+  })
+
   it("round-trips an image block with no caption", () => {
     const blocks: EditorPrototypeBlock[] = [
       { alt: "A diagram", caption: "", id: "1", path: "diagram-ab12cd34.png", type: "image" },

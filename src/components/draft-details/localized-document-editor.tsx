@@ -22,6 +22,7 @@ import { DocumentEditorContextProvider } from "@/components/editor-prototype/doc
 import type { EditorPrototypeBlock } from "@/components/editor-prototype/editor-prototype-types";
 import { createExerciseSlashMenuItem } from "@/components/editor-prototype/exercise-block";
 import { createTimelineSlashMenuItem } from "@/components/editor-prototype/timeline-block";
+import { ImagePlacementSelect } from "@/components/editor-prototype/image-placement-select";
 import { LessonLinkButton } from "@/components/editor-prototype/lesson-link-button";
 import { LessonLinkDialog, type PickedLessonLink } from "@/components/editor-prototype/lesson-link-dialog";
 import { createLessonLinkSlashMenuItem } from "@/components/editor-prototype/lesson-link-slash-item";
@@ -153,6 +154,7 @@ function DocumentBlockNoteEditor({
         <FormattingToolbarController
           formattingToolbar={() => (
             <FormattingToolbar>
+              <ImagePlacementSelect key="imagePlacementSelect" />
               {getFormattingToolbarItems().flatMap((item) => {
                 if (item.key === "fileDownloadButton") return [];
                 if (item.key !== "createLinkButton") return [item];

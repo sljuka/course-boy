@@ -811,6 +811,11 @@
     "unsupportedBlockTitle": "Sadržaj iz novije verzije Matka",
     "unsupportedBlockDescription": "Ovaj blok ne može da se prikaže ni izmeni u tvojoj verziji. Pri čuvanju ostaje nepromenjen. Za izmenu ažuriraj Matko."
   },
+  "imagePlacement": {
+    "full": "Cela širina",
+    "left": "Pored teksta, levo",
+    "right": "Pored teksta, desno"
+  },
   "lessonTimeline": {
     "menu": "Opcije vremenske linije i lekcije",
     "largerText": "Veća slova",

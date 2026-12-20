@@ -165,3 +165,28 @@
     zoom: 1;
   }
 }
+
+/* A picture beside the text (SLJ-257): in a lesson (read-only) and in print it
+   floats to its side, about 40% of the column, and the blocks after it flow
+   around it; a heading starts below it. In the editor it stays full width, so
+   editing around it stays simple. On a narrow column it's full width too. */
+.bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="image"][data-side="left"]) {
+  float: left;
+  width: min(40%, 320px);
+  margin: 0.25rem 1.25rem 0.75rem 0;
+}
+.bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="image"][data-side="right"]) {
+  float: right;
+  width: min(40%, 320px);
+  margin: 0.25rem 0 0.75rem 1.25rem;
+}
+.bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"]) {
+  clear: both;
+}
+@container (max-width: 520px) {
+  .bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-side]) {
+    float: none;
+    width: auto;
+    margin: 0;
+  }
+}

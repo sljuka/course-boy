@@ -1,6 +1,7 @@
 import type {
   EditorPrototypeBlock,
   ExerciseBlock,
+  ImageSide,
   UnknownBlock,
 } from "@/components/editor-prototype/editor-prototype-types";
 import {
@@ -16,6 +17,18 @@ import {
 import { parseTimelineMarker, serializeTimelineMarker, type TimelineMarker } from "@/lib/lesson-timeline";
 
 const imageBlockContentPattern = /^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/;
+// A picture beside the text (SLJ-257) has a second line, `{"side":"left"}`.
+const IMAGE_SIDES = new Set(["left", "right"]);
+
+function parseImageSide(line: string | undefined): ImageSide | undefined {
+  if (!line?.trim().startsWith("{")) return undefined;
+  try {
+    const side = (JSON.parse(line) as { side?: unknown }).side;
+    return typeof side === "string" && IMAGE_SIDES.has(side) ? (side as ImageSide) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 const linkBlockContentPattern = /^\[([^\]]*)\]\(([^\s)]+)\)$/;
 
 function serializeBlock(block: EditorPrototypeBlock): string {
@@ -32,8 +45,9 @@ function serializeBlock(block: EditorPrototypeBlock): string {
       return `${marker}\n${block.source}`;
     case "image": {
       const captionSuffix = block.caption ? ` "${block.caption}"` : "";
+      const sideLine = block.side ? `\n${JSON.stringify({ side: block.side })}` : "";
 
-      return `${marker}\n![${block.alt}](${block.path}${captionSuffix})`;
+      return `${marker}\n![${block.alt}](${block.path}${captionSuffix})${sideLine}`;
     }
     case "video":
     case "audio":
@@ -71,13 +85,16 @@ function parseKnownBlockContent(type: KnownBlockType, content: string): EditorPr
     case "markdown":
       return { id, source: trimmedContent, type };
     case "image": {
-      const match = trimmedContent.match(imageBlockContentPattern);
+      const [pictureLine, sideLine] = trimmedContent.split("\n");
+      const match = pictureLine.trim().match(imageBlockContentPattern);
+      const side = parseImageSide(sideLine);
 
       return {
         alt: match?.[1] ?? "",
         caption: match?.[3] ?? "",
         id,
         path: match?.[2] ?? "",
+        ...(side ? { side } : {}),
         type,
       };
     }

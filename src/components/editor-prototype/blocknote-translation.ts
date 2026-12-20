@@ -93,6 +93,7 @@ export function editorPrototypeBlocksToBlockNote(
           props: {
             caption: block.caption,
             name: block.alt,
+            side: block.side ?? "full",
             url: matkoAssetUrl(courseId, block.path),
           },
         });
@@ -187,6 +188,7 @@ export function blockNoteBlocksToEditorPrototype(
         caption: (block.props.caption as string) ?? "",
         id: crypto.randomUUID(),
         path: assetPathFromUrl(block.props.url as string),
+        ...(block.props.side === "left" || block.props.side === "right" ? { side: block.props.side } : {}),
         type: "image",
       };
       result.push(image);

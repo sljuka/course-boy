@@ -156,6 +156,14 @@ describe("transliterateSerbianMarkdown", () => {
     );
   });
 
+  it("keeps a picture's side line as written (SLJ-257)", () => {
+    const body = '[matko-block]: <> (image)\n![Stefan](stefan.jpg "Freska")\n{"side":"right"}';
+
+    expect(transliterateSerbianMarkdown(body, { source: "sr" })).toBe(
+      '[matko-block]: <> (image)\n![Стефан](stefan.jpg "Фреска")\n{"side":"right"}',
+    );
+  });
+
   it("fills an embedded exercise's generated locale and keeps its structure", () => {
     const exercise = {
       kind: "multiple-choice",

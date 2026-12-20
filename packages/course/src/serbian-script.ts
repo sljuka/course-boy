@@ -178,7 +178,8 @@ const CODE_FENCE_PATTERN = /^\s*(```|~~~)/;
  * per line, but also keeps block markers and fenced code as they are, and
  * fills an embedded exercise block's JSON with its generated locale. A
  * timeline block's text (label, date, caption, alt text) is transliterated,
- * its picture's filename isn't. A block
+ * its picture's filename isn't. A picture's `{"side":…}` line (SLJ-257) is
+ * kept as it is. A block
  * type this version doesn't know is copied unchanged: its body may not be
  * prose, so transliterating it could break it.
  */
@@ -191,6 +192,7 @@ export function transliterateSerbianMarkdown(
   let inFence = false;
   let inExerciseBlock = false;
   let inTimelineBlock = false;
+  let inImageBlock = false;
   let inUnknownBlock = false;
 
   for (const line of lines) {
@@ -199,6 +201,7 @@ export function transliterateSerbianMarkdown(
     if (marker) {
       inExerciseBlock = marker[1] === "exercise";
       inTimelineBlock = marker[1] === "timeline";
+      inImageBlock = marker[1] === "image";
       inUnknownBlock = !isKnownBlockType(marker[1]);
       inFence = false;
       output.push(line);
@@ -212,6 +215,11 @@ export function transliterateSerbianMarkdown(
 
     if (inExerciseBlock && line.trim().startsWith("{")) {
       output.push(transliterateExerciseJsonLine(line, setting));
+      continue;
+    }
+
+    if (inImageBlock && line.trim().startsWith("{")) {
+      output.push(line);
       continue;
     }
 

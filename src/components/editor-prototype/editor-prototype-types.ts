@@ -16,11 +16,16 @@ export type MarkdownBlock = {
   type: "markdown";
 };
 
+// Where a picture sits (SLJ-257): full width when unset, or beside the text
+// on the left or right, the text after it flowing around it.
+export type ImageSide = "left" | "right";
+
 export type ImageBlock = {
   alt: string;
   caption: string;
   id: string;
   path: string;
+  side?: ImageSide;
   type: "image";
 };
 
