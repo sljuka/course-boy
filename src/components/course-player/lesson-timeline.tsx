@@ -61,12 +61,15 @@ export const TIMELINE_MARKER_SELECTOR = "[data-timeline-marker]";
 // the lowest just above the track.
 const POINT_Y = 18;
 const YEAR_Y = 36;
-const POINT_ROOM = 72;
+const POINT_ROOM = 78;
+// A lone point's stem starts under its year and name (two lines), which have
+// no background, so periods' bands show through them.
+const STEM_Y = YEAR_Y + 34;
 const LINE_HEIGHT = 18;
 const TOP = 8;
 // Periods' bands (SLJ-252) take a row each at the top, BAND_ROW apart; the
 // events start under them.
-const BAND_ROW = 16;
+const BAND_ROW = 20;
 const BAND_TOP = 4;
 
 // The bar at the top of a lesson with timeline points (SLJ-35). It follows the
@@ -278,11 +281,11 @@ export function LessonTimeline({
         {layout.points.map((point, index) =>
           point.cluster !== null ? null : (
             <TimelineStem
-              height={trackY - top - POINT_Y}
+              height={trackY - top - STEM_Y}
               key={`stem-${index}`}
               reached={index <= active}
               x={point.x}
-              y={top + POINT_Y}
+              y={top + STEM_Y}
             />
           ),
         )}

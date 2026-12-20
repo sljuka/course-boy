@@ -206,7 +206,7 @@ function TimelinePointBadge({ className, ...props }: React.ComponentProps<"span"
 }
 
 const timelinePointYearVariants = cva(
-  "absolute flex flex-col items-center bg-background pb-0.5 text-center text-[11px]/4 whitespace-nowrap text-foreground tabular-nums transition-opacity duration-300 motion-reduce:transition-none",
+  "absolute flex flex-col items-center pb-0.5 text-center text-[11px]/4 whitespace-nowrap text-foreground tabular-nums transition-opacity duration-300 motion-reduce:transition-none",
   {
     variants: {
       state: {
@@ -264,7 +264,7 @@ const timelineClusterLineVariants = cva(
       state: {
         upcoming: "font-medium opacity-50",
         reached: "font-medium text-muted-foreground",
-        active: "z-10 bg-background font-bold",
+        active: "z-10 font-bold",
       },
     },
     defaultVariants: { align: "left", state: "upcoming" },
@@ -374,11 +374,11 @@ function TimelineTick({
   )
 }
 
-// A period (SLJ-252): a band from its start to its end, with its name in a
-// solid strip at the top, fading down to the track so the events inside it
-// show through. Stronger while "now" is inside it. An edge the bar cuts off
-// isn't rounded.
-const timelineBandVariants = cva("pointer-events-none absolute flex flex-col", {
+// A period (SLJ-252): a band from its start to its end, a gradient from its
+// color at the top down to nothing at the track, with its name written large
+// on it; the events inside show through. Stronger while "now" is inside it.
+// An edge the bar cuts off isn't rounded.
+const timelineBandVariants = cva("pointer-events-none absolute", {
   variants: {
     color: {
       red: "[--band:var(--color-red-500)]",
@@ -389,8 +389,8 @@ const timelineBandVariants = cva("pointer-events-none absolute flex flex-col", {
       violet: "[--band:var(--color-violet-500)]",
     },
     active: {
-      true: "[--band-top:55%] [--band-fade:22%]",
-      false: "[--band-top:30%] [--band-fade:12%]",
+      true: "[--band-top:45%]",
+      false: "[--band-top:22%]",
     },
   },
   defaultVariants: { active: false, color: "red" },
@@ -418,7 +418,6 @@ function TimelineBand({
     width: number
     y: number
   }) {
-  const radius = cn(!cutStart && "rounded-tl-sm", !cutEnd && "rounded-tr-sm")
   return (
     <div
       data-slot="timeline-band"
@@ -429,13 +428,12 @@ function TimelineBand({
     >
       <div
         className={cn(
-          "flex h-3.5 shrink-0 items-center overflow-hidden bg-[color-mix(in_oklab,var(--band)_var(--band-top),transparent)] transition-colors",
-          radius
+          "absolute inset-0 bg-linear-to-b from-[color-mix(in_oklab,var(--band)_var(--band-top),transparent)] to-transparent transition-colors duration-300",
+          !cutStart && "rounded-tl-md",
+          !cutEnd && "rounded-tr-md"
         )}
-      >
-        {children}
-      </div>
-      <div className="flex-1 bg-linear-to-b from-[color-mix(in_oklab,var(--band)_var(--band-fade),transparent)] to-transparent transition-colors" />
+      />
+      {children}
     </div>
   )
 }
@@ -458,7 +456,10 @@ function TimelineBandName({ className, inset = 0, style, ...props }: React.Compo
   return (
     <span
       data-slot="timeline-band-name"
-      className={cn("pointer-events-auto truncate px-1.5 text-[10px]/3.5 font-semibold text-foreground", className)}
+      className={cn(
+        "pointer-events-auto relative block truncate px-1.5 text-[13px]/5 font-semibold text-[color-mix(in_oklab,var(--band)_35%,var(--color-foreground))]",
+        className
+      )}
       style={{ ...style, paddingLeft: inset + 6 }}
       {...props}
     />
