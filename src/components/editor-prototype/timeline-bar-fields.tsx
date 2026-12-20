@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TimelineBandSwatch } from "@/components/ui/timeline";
 import {
   TIMELINE_COLORS,
+  TIMELINE_FONTS,
   type TimelineBar,
   type TimelineColor,
   type TimelinePeriod,
@@ -52,6 +53,24 @@ export function TimelineBarFields({ bar, onChange }: { bar: TimelineBar; onChang
       <FieldSet>
         <FieldLegend variant="label">{t("lessonTimeline.periods")}</FieldLegend>
         <FieldDescription>{t("lessonTimeline.periodsHint")}</FieldDescription>
+        <Field className="w-56">
+          <FieldLabel htmlFor="timeline-bar-font">{t("lessonTimeline.font")}</FieldLabel>
+          <Select
+            onValueChange={(value) => onChange({ ...bar, font: value === "serif" ? "serif" : undefined })}
+            value={bar.font ?? "sans"}
+          >
+            <SelectTrigger data-testid="timeline-bar-font" id="timeline-bar-font">
+              <SelectValue>{(value: string) => t(`lessonTimeline.fonts.${value}`)}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {TIMELINE_FONTS.map((font) => (
+                <SelectItem key={font} value={font}>
+                  {t(`lessonTimeline.fonts.${font}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
         {bar.periods.map((period, index) => (
           <div className="grid items-end gap-3 sm:grid-cols-[1fr_7rem_7rem_9rem_auto]" data-testid="timeline-bar-period" key={index}>
             <Field>

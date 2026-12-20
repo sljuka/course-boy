@@ -121,7 +121,8 @@ block when they meet an unknown marker.
 
 The second is `timeline-bar` (SLJ-252): the lesson's timeline settings, one line of
 JSON (`src/lib/lesson-timeline.ts`: optional `from` and `to`, the years the bar shows at
-least, and `periods`, each a `label`, `year`, `endYear` and a `color` from `red`, `amber`,
+least, `font` (`"serif"`, or the app's sans when absent; another value reads as sans),
+and `periods`, each a `label`, `year`, `endYear` and a `color` from `red`, `amber`,
 `green`, `teal`, `blue`, `violet`; a color this version doesn't know is dropped and the
 first is shown). One per lesson, the first counts; students see the periods as bands
 above the events, not as steps in reading. Versions before it keep the block as written

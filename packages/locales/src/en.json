@@ -882,7 +882,12 @@
     "addPeriod": "Add period",
     "removePeriod": "Remove period",
     "periodFrom": "From year",
-    "periodUntil": "Until year"
+    "periodUntil": "Until year",
+    "font": "Lettering of the names",
+    "fonts": {
+      "sans": "Plain (sans-serif)",
+      "serif": "Book (serif)"
+    }
   },
   "courseUpdates": {
     "availableTitle": "Update available: {{version}}",

@@ -66,6 +66,8 @@ describe("timeline bar (SLJ-252)", () => {
     expect(bar.periods[0]).toEqual({ color: "violet", endYear: 1371, label: "Carstvo", year: 1346 });
     expect(serializeTimelineBar(bar)).toBe(line);
     expect(serializeTimelineBar({ periods: [] })).toBe('{"periods":[]}');
+    expect(serializeTimelineBar(parseTimelineBar('{"font":"serif","periods":[]}') as TimelineBar)).toBe('{"font":"serif","periods":[]}');
+    expect(parseTimelineBar('{"font":"comic","periods":[]}')).toEqual({ periods: [] });
   });
 
   it("drops a period missing its years and a color it doesn't know, and refuses what isn't a bar", () => {

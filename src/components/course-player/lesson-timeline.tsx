@@ -258,6 +258,7 @@ export function LessonTimeline({
                   <TimelineBandName
                     center={(Math.max(band.left, offset) + Math.min(band.right, offset + viewport - MENU_ROOM)) / 2 - band.left}
                     data-testid="lesson-timeline-band-name"
+                    font={bar?.font}
                     width={Math.max(Math.min(band.right, offset + viewport - MENU_ROOM) - Math.max(band.left, offset), 0)}
                   />
                 }

@@ -454,20 +454,31 @@ function TimelineBandSwatch({ className, color, ...props }: Omit<React.Component
 // `center` (px from the band's left: the middle of the part in view, so it
 // stays centred while the bar slides), at most `width` wide. Events draw on
 // top of it.
+const timelineBandNameVariants = cva(
+  "pointer-events-auto absolute top-0 block -translate-x-1/2 truncate px-1.5 text-center text-[22px]/7 font-bold text-[color-mix(in_oklab,var(--band)_55%,var(--color-foreground))]",
+  {
+    variants: {
+      font: {
+        sans: "font-sans tracking-tight",
+        serif: "font-serif",
+      },
+    },
+    defaultVariants: { font: "sans" },
+  }
+)
+
 function TimelineBandName({
   center,
   className,
+  font,
   style,
   width,
   ...props
-}: React.ComponentProps<"span"> & { center: number; width: number }) {
+}: React.ComponentProps<"span"> & VariantProps<typeof timelineBandNameVariants> & { center: number; width: number }) {
   return (
     <span
       data-slot="timeline-band-name"
-      className={cn(
-        "pointer-events-auto absolute top-0 block -translate-x-1/2 truncate px-1.5 text-center text-[22px]/7 font-bold tracking-tight text-[color-mix(in_oklab,var(--band)_55%,var(--color-foreground))]",
-        className
-      )}
+      className={cn(timelineBandNameVariants({ font }), className)}
       style={{ ...style, left: center, maxWidth: width }}
       {...props}
     />

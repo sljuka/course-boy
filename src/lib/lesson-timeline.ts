@@ -15,8 +15,8 @@
 //
 // The bar itself can be set up by a `timeline-bar` block (SLJ-252), one per
 // lesson (the first counts), anywhere in it: the range of years it
-// shows (`from`, `to`; a missing end, or a point outside, stays automatic)
-// and periods, spans of time drawn as colored bands above the events. Periods
+// shows (`from`, `to`; a missing end, or a point outside, stays automatic),
+// the lettering of period names (`font`: "serif", or sans when absent) and periods, spans of time drawn as colored bands above the events. Periods
 // aren't steps in reading: the bar doesn't stop at them.
 //   [matko-block]: <> (timeline-bar)
 //   {"from":1100,"to":1500,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"}]}
@@ -80,8 +80,15 @@ export type TimelinePeriod = {
   year: number;
 };
 
+// The lettering of periods' names: sans (the app's, default) or serif (a
+// book face from the system; both cover Serbian Latin and Cyrillic).
+export const TIMELINE_FONTS = ["sans", "serif"] as const;
+export type TimelineFont = (typeof TIMELINE_FONTS)[number];
+
 // The lesson's `timeline-bar` block.
 export type TimelineBar = {
+  // Periods' names in this lettering (absent: sans).
+  font?: TimelineFont;
   // The range of years the bar shows at least.
   from?: number;
   periods: TimelinePeriod[];
@@ -102,6 +109,7 @@ export function parseTimelineBar(source: string): TimelineBar | null {
   const bar: TimelineBar = { periods: [] };
   if (isYear(record.from)) bar.from = record.from;
   if (isYear(record.to)) bar.to = record.to;
+  if (record.font === "serif") bar.font = "serif";
   for (const item of Array.isArray(record.periods) ? record.periods : []) {
     if (!item || typeof item !== "object") continue;
     const period = item as Record<string, unknown>;
@@ -121,6 +129,7 @@ export function serializeTimelineBar(bar: TimelineBar): string {
   const ordered: Record<string, unknown> = {};
   if (isYear(bar.from)) ordered.from = bar.from;
   if (isYear(bar.to)) ordered.to = bar.to;
+  if (bar.font === "serif") ordered.font = bar.font;
   ordered.periods = bar.periods.map((period) => ({
     label: period.label,
     year: period.year,

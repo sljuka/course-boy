@@ -882,7 +882,12 @@
     "addPeriod": "Додај период",
     "removePeriod": "Уклони период",
     "periodFrom": "Од године",
-    "periodUntil": "До године"
+    "periodUntil": "До године",
+    "font": "Слова назива",
+    "fonts": {
+      "sans": "Обична (без серифа)",
+      "serif": "Књишка (са серифима)"
+    }
   },
   "courseUpdates": {
     "availableTitle": "Доступно ажурирање: {{version}}",
