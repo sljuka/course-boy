@@ -119,6 +119,11 @@ export function LessonTimeline({
   const bce = (year: number) => t("lessonTimeline.yearBce", { year });
   // An event's year: "1389." in Serbian; the scale's ticks keep the number.
   const eventYear = (year: number) => t("lessonTimeline.eventYear", { year });
+  // An event's date as the bar shows it: its own wording when the teacher gave
+  // one ("oko 830–850.", "7. vek"), so an uncertain date doesn't look exact;
+  // otherwise its year.
+  const markerDateLabel = (marker: TimelineMarker) =>
+    marker.dateText || timelineYearText(marker.year!, bce, eventYear);
 
   useEffect(() => {
     let frame = 0;
@@ -347,7 +352,7 @@ export function LessonTimeline({
                         marker.image && <TimelinePointImage alt="" src={matkoAssetUrl(courseId, marker.image)} />
                       )}
                     </TimelineClusterIcon>
-                    {marker.year !== undefined && <TimelineClusterYear>{timelineYearText(marker.year, bce, eventYear)}</TimelineClusterYear>}
+                    {marker.year !== undefined && <TimelineClusterYear>{markerDateLabel(marker)}</TimelineClusterYear>}
                     <TimelineClusterName>{label}</TimelineClusterName>
                   </EventTooltip>
                 );
@@ -438,7 +443,7 @@ export function LessonTimeline({
                 />
               }
             >
-              {marker.year !== undefined && <span>{timelineYearText(marker.year, bce, eventYear)}</span>}
+              {marker.year !== undefined && <span className="max-w-full truncate">{markerDateLabel(marker)}</span>}
               <TimelinePointName>{marker.label || t("lessonTimeline.untitled")}</TimelinePointName>
             </EventTooltip>
           );
@@ -448,13 +453,13 @@ export function LessonTimeline({
   );
 }
 
-// The text visible under the bar, from the top of the window, and how much
-// more the lesson can scroll.
-function visibleText(bar: HTMLElement): { bottom: number; remaining: number; top: number } {
+// The text visible under the bar, from the top of the window, and how far the
+// lesson has scrolled and can still scroll.
+function visibleText(bar: HTMLElement): { bottom: number; remaining: number; scrolled: number; top: number } {
   const scroller = scrollParent(bar);
   const bottom = scroller && scroller !== document.scrollingElement ? scroller.getBoundingClientRect().bottom : window.innerHeight;
   const remaining = scroller ? scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight : 0;
-  return { bottom, remaining, top: bar.getBoundingClientRect().bottom };
+  return { bottom, remaining, scrolled: scroller?.scrollTop ?? 0, top: bar.getBoundingClientRect().bottom };
 }
 
 

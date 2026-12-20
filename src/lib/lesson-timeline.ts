@@ -466,14 +466,30 @@ export function timelineOffset(layout: TimelineLayout, now: number, viewport: nu
 const ACTIVE_ROOM = 140;
 
 // Where the reader is: a line READING_LINE of the way down the text under
-// the bar (`top` to `bottom`, from the top of the window). In the last
-// screen of the lesson (`remaining`: how much more the page can scroll) the
-// line moves down to the bottom, so the last points are passed one by one
-// rather than all at once when the page stops.
+// the bar (`top` to `bottom`, from the top of the window). Over the last
+// stretch of scrolling (`remaining`: how much more the page can scroll,
+// `scrolled`: how far it has) the line moves down to the bottom, so the last
+// points are passed one by one rather than all at once when the page stops.
+// That stretch is the last screen's lower half, or the whole of a short page,
+// which still starts with the line in the middle.
 const READING_LINE = 0.5;
 
-export function readingLine({ bottom, remaining, top }: { bottom: number; remaining: number; top: number }): number {
-  return Math.max(top + (bottom - top) * READING_LINE, bottom - remaining);
+export function readingLine({
+  bottom,
+  remaining,
+  scrolled = Infinity,
+  top,
+}: {
+  bottom: number;
+  remaining: number;
+  scrolled?: number;
+  top: number;
+}): number {
+  const middle = top + (bottom - top) * READING_LINE;
+  const stretch = Math.min(scrolled + remaining, bottom - middle);
+  // A page that doesn't scroll: everything on it is in view, so read.
+  if (stretch <= 0) return bottom;
+  return middle + (bottom - middle) * Math.min(1, Math.max(0, 1 - remaining / stretch));
 }
 
 // The reading progress from where the markers are on screen: `tops` are

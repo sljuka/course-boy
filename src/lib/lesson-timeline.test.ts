@@ -212,6 +212,15 @@ describe("reading progress", () => {
     expect(readingLine({ bottom: 1100, remaining: 5000, top: 100 })).toBe(600);
     expect(readingLine({ bottom: 1100, remaining: 300, top: 100 })).toBe(800);
     expect(readingLine({ bottom: 1100, remaining: 0, top: 100 })).toBe(1100);
+    // A short page, scrolling 200 in all: from the middle at the top to the
+    // bottom at the end, evenly.
+    expect(readingLine({ bottom: 1100, remaining: 200, scrolled: 0, top: 100 })).toBe(600);
+    expect(readingLine({ bottom: 1100, remaining: 100, scrolled: 100, top: 100 })).toBe(850);
+    expect(readingLine({ bottom: 1100, remaining: 0, scrolled: 200, top: 100 })).toBe(1100);
+    // A long page: as before.
+    expect(readingLine({ bottom: 1100, remaining: 300, scrolled: 4000, top: 100 })).toBe(800);
+    // One that doesn't scroll at all.
+    expect(readingLine({ bottom: 1100, remaining: 0, scrolled: 0, top: 100 })).toBe(1100);
     // Points at 900 and 1000, not reachable by scrolling: passed one by one.
     expect(readingProgress([200, 900, 1000], readingLine({ bottom: 1100, remaining: 300, top: 100 }))).toBeCloseTo(0.17, 2);
     expect(readingProgress([200, 900, 1000], readingLine({ bottom: 1100, remaining: 150, top: 100 }))).toBeCloseTo(1.5);
