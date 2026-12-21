@@ -1167,6 +1167,11 @@ besides IPC, and the same rules hold:
   name); the map is copied into the course like the editor's presets. The other three
   can carry an `image` (`file`: a filename `add_image` returned, and `alt`), stored as
   the exercise's media (SLJ-56) with its alt text in the question's language.
+  `update_course` also adds languages (`addLanguages`; never removes one, and a new
+  language starts with the main language's title and description) and can have a Serbian
+  course make one script from the other (`serbianScript`, the written script, as Course
+  settings does). It refuses that when the course already makes one, or has the
+  would-be-made script written by hand, so no text is ever replaced.
   `update_course` sets the course's tags (by label; a known label keeps its id), questions
   carry tags by label, and the test tools take `settings` (graded, partial credit,
   randomization rules by tag label, a final test's `includeCourseExercises` and

@@ -1159,6 +1159,47 @@ async function writableLanguage(id: string, requested: string | undefined): Prom
   return locale;
 }
 
+// Adds languages to a course, and for Serbian may have the app make one
+// script from the other (`serbianScript`, SLJ-17), as the course's settings
+// do. Never removes a language, and never replaces text written by hand: a
+// course that already makes one script, or has the would-be-made one
+// written, is refused.
+async function addCourseLanguages(id: string, requested: string[], script: "sr" | "sr-Cyrl" | undefined): Promise<void> {
+  for (const candidate of requested) {
+    if (!isLocale(candidate)) throw new Error(`Unknown language "${candidate}" (use "en", "sr" or "sr-Cyrl")`);
+  }
+  const details = await ownCourse(id);
+  const added = (requested as Locale[]).filter((candidate) => !details.supportedLocales.includes(candidate));
+  if (script !== undefined) {
+    const made = script === "sr" ? "sr-Cyrl" : "sr";
+    if (details.serbianScript) {
+      if (details.serbianScript.source === script) {
+        script = undefined;
+      } else {
+        throw new Error(
+          `This course already makes its ${SCRIPT_NAMES[details.serbianScript.source === "sr" ? "sr-Cyrl" : "sr"]} from its ${SCRIPT_NAMES[details.serbianScript.source]}; ` +
+            "the teacher changes which script is written in the course's settings.",
+        );
+      }
+    } else if (details.supportedLocales.includes(made)) {
+      throw new Error(
+        `This course already has its ${SCRIPT_NAMES[made]} ("${made}") written by hand; making it from the ${SCRIPT_NAMES[script]} ` +
+          "would replace that text. The teacher can choose this in the course's settings.",
+      );
+    }
+  }
+  if (added.length === 0 && script === undefined) return;
+  await updateLocalCourseDraftMetadata({
+    contentRating: details.contentRating,
+    courseId: details.id,
+    defaultLocale: details.defaultLocale,
+    descriptiveTags: details.descriptiveTags,
+    locales: details.locales,
+    ...(script ? { serbianScript: { source: script } } : {}),
+    supportedLocales: [...details.supportedLocales, ...added],
+  });
+}
+
 const SCRIPT_NAMES = { sr: "Latin", "sr-Cyrl": "Cyrillic" } as const;
 
 function generatedScriptMessage(locale: "sr" | "sr-Cyrl", source: "sr" | "sr-Cyrl"): string {
@@ -1351,11 +1392,27 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     "update_course",
     {
       description:
-        "Changes a course's title or description, in one of its languages, or its tags (which questions carry, for tests' randomization rules).",
+        "Changes a course's title or description, in one of its languages, or its tags (which questions carry, for tests' randomization rules). " +
+        "It also adds languages to the course (never removes one): a new language's title and description start as the main language's, " +
+        "and its lessons are empty until written with write_lesson in that language. Languages are added before the title and " +
+        "description are changed, so one call can add a language and name the course in it.",
       inputSchema: {
+        addLanguages: z
+          .array(z.string())
+          .optional()
+          .describe('Languages to add to the course: "en", "sr" or "sr-Cyrl". One it already has is left as it is'),
         courseId,
         description: z.string().optional(),
         language,
+        serbianScript: z
+          .enum(["sr", "sr-Cyrl"])
+          .optional()
+          .describe(
+            'For Serbian: the script the teacher writes in, "sr" (Latin) or "sr-Cyrl" (Cyrillic); the app then makes the other ' +
+              "script from it and keeps it in step, and both are on the course. Refused when the course already makes one script " +
+              "from the other, or has the other script written by hand (making it would replace that text): the teacher changes " +
+              "that in the course's settings.",
+          ),
         tags: z
           .array(z.object({ color: z.enum(courseTagColorOptions as [string, ...string[]]).optional(), label: z.string().min(1) }))
           .optional()
@@ -1364,12 +1421,16 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       },
     },
     write(async (args: {
+      addLanguages?: string[];
       courseId: string;
       description?: string;
       language?: string;
+      serbianScript?: "sr" | "sr-Cyrl";
       tags?: { color?: string; label: string }[];
       title?: string;
     }) => {
+      await addCourseLanguages(args.courseId, args.addLanguages ?? [], args.serbianScript);
+      if (args.description === undefined && args.tags === undefined && args.title === undefined) return null;
       const locale = await writableLanguage(args.courseId, args.language);
       const details = await ownCourse(args.courseId);
       const current = details.locales[locale] ?? { description: "", title: "" };

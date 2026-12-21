@@ -856,6 +856,36 @@ describe("the tools", () => {
     expect(details?.sections[0]).toMatchObject({ lessons: [{ body: "[matko-block]: <> (markdown)\nNew text.", id: lessonId, title: "Renamed" }], title: "Uno" });
   });
 
+  it("add languages to a course, and have Serbian's Cyrillic made from its Latin", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vizantija" });
+    const { sectionId } = await call<{ sectionId: string }>("create_section", { courseId, title: "Carstvo" });
+    const { lessonId } = await call<{ lessonId: string }>("create_lesson", { content: "Car **Konstantin**.", courseId, sectionId, title: "Carigrad" });
+
+    // English, named in the same call; then the Cyrillic made from the Latin.
+    await call("update_course", { addLanguages: ["en"], courseId, language: "en", title: "Byzantium" });
+    await call("update_course", { courseId, serbianScript: "sr" });
+    expect(await call("get_course", { courseId })).toMatchObject({
+      languages: ["en", "sr", "sr-Cyrl"],
+      serbianScript: { generated: "sr-Cyrl", written: "sr" },
+      title: "Vizantija",
+    });
+    await call("write_lesson", { content: "Emperor **Constantine**.", courseId, language: "en", lessonId, sectionId, title: "Constantinople" });
+    const root = await ensureLocalCoursesRoot();
+    expect((await getCourseDetails(root, courseId, "en"))?.sections[0].lessons[0]).toMatchObject({ body: expect.stringContaining("Emperor"), title: "Constantinople" });
+    expect((await getCourseDetails(root, courseId, "sr-Cyrl"))?.sections[0].lessons[0]).toMatchObject({ body: expect.stringContaining("Константин"), title: "Цариград" });
+
+    // Asking again changes nothing; never another written script, or an unknown language.
+    await call("update_course", { addLanguages: ["en", "sr"], courseId, serbianScript: "sr" });
+    await expect(call("update_course", { courseId, serbianScript: "sr-Cyrl" })).rejects.toThrow("already makes its Cyrillic from its Latin");
+    await expect(call("update_course", { addLanguages: ["de"], courseId })).rejects.toThrow('Unknown language "de"');
+  });
+
+  it("never make a script that was written by hand", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vladari" });
+    await call("update_course", { addLanguages: ["sr-Cyrl"], courseId });
+    await expect(call("update_course", { courseId, serbianScript: "sr" })).rejects.toThrow("written by hand");
+  });
+
   // SLJ-255: a Serbian course that makes its Cyrillic from its Latin.
   async function serbianCourse(serbianScript: { source: "sr" | "sr-Cyrl" } | null) {
     const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vladari" });
