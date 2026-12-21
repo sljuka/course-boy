@@ -64,9 +64,12 @@ function createAssetFilename(originalFilename: string, contentHash: string): str
   const baseName = extension
     ? originalFilename.slice(0, -extension.length)
     : originalFilename;
-  const slug = slugifyAssetBaseName(baseName) || "asset";
+  const hash = contentHash.slice(0, ASSET_HASH_LENGTH);
+  // A file copied from another course's assets already ends in its hash
+  // ("font-e96b….ttf"): it isn't added a second time.
+  const slug = slugifyAssetBaseName(baseName).replace(new RegExp(`(^|-)${hash}$`), "") || "asset";
 
-  return `${slug}-${contentHash.slice(0, ASSET_HASH_LENGTH)}${extension}`;
+  return `${slug}-${hash}${extension}`;
 }
 
 // The same bytes uploaded under a different original name ("photo.png" vs

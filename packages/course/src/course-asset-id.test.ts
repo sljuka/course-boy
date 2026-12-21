@@ -42,6 +42,17 @@ describe("createAssetFilename", () => {
     );
   });
 
+  it("doesn't add the hash again to a file copied from another course's assets", () => {
+    expect(createAssetFilename("monomakh-regular-0123456789abcdef.ttf", HASH_A)).toBe(
+      "monomakh-regular-0123456789abcdef.ttf",
+    );
+    expect(createAssetFilename("0123456789abcdef.png", HASH_A)).toBe("asset-0123456789abcdef.png");
+    // Another file's hash in the name is just part of the name.
+    expect(createAssetFilename("old-fedcba9876543210.png", HASH_A)).toBe(
+      "old-fedcba9876543210-0123456789abcdef.png",
+    );
+  });
+
   it("falls back to a generic base name when nothing slugifiable remains", () => {
     expect(createAssetFilename("???.mp3", HASH_A)).toBe("asset-0123456789abcdef.mp3");
   });
