@@ -914,6 +914,13 @@
       "serif": "Book (serif)"
     }
   },
+  "courseTimeline": {
+    "inLesson": "In the lesson “{{lesson}}”",
+    "previous": "Previous",
+    "next": "Next",
+    "openLesson": "Open the lesson",
+    "undated": "Not on the timeline, without a year or shown as steps: {{count}}"
+  },
   "courseUpdates": {
     "availableTitle": "Update available: {{version}}",
     "availableDescription": "Your teacher published a new version of this course.",
@@ -1689,7 +1696,8 @@
     "tabs": {
       "course": "Course",
       "board": "Board",
-      "activity": "Activity"
+      "activity": "Activity",
+      "timeline": "Timeline"
     },
     "empty": "No messages yet. Write the first one.",
     "teacherBadge": "Teacher",

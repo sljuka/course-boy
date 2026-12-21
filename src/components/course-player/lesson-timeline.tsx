@@ -81,16 +81,24 @@ const BAND_TOP = 4;
 // rendered blocks, where the points' places are, in the same order as
 // `markers`. The lesson's `timeline-bar` block (`bar`, SLJ-252) sets the range
 // of years shown and the periods, bands above the events.
+//
+// The course's timeline (SLJ-253) uses the same bar without a text to follow:
+// `selected` is the chosen event (the bar's "now"), and choosing one calls
+// `onSelect` instead of scrolling a lesson.
 export function LessonTimeline({
   bar,
   contentRef,
   courseId,
   markers,
+  onSelect,
+  selected,
 }: {
   bar: TimelineBar | null;
-  contentRef: RefObject<HTMLDivElement | null>;
+  contentRef?: RefObject<HTMLDivElement | null>;
   courseId: string;
   markers: TimelineMarker[];
+  onSelect?: (index: number) => void;
+  selected?: number;
 }) {
   const { t } = useTranslation();
   // Period names in the course's own font when its teacher chose it there
@@ -98,7 +106,9 @@ export function LessonTimeline({
   const courseStyle = useCourseStyle(courseId);
   const periodsInCourseFont = usesCourseFont(courseStyle, "periods");
   const barRef = useRef<HTMLDivElement | null>(null);
-  const [progress, setProgress] = useState(-1);
+  const [readingAt, setProgress] = useState(-1);
+  const following = onSelect === undefined;
+  const progress = following ? readingAt : (selected ?? -1);
   const [viewport, setViewport] = useState(0);
   // As steps (SLJ-260), the events have no years and the bar no periods.
   const points = useMemo(() => timelineEventsAsShown(markers, bar), [markers, bar]);
@@ -134,11 +144,12 @@ export function LessonTimeline({
     // move the points' places down.
     let lastScrollTop = 0;
     let layoutChanged = false;
+    if (!following) return;
 
     function measure() {
       frame = 0;
       const bar = barRef.current;
-      const content = contentRef.current;
+      const content = contentRef?.current;
       if (!bar || !content) return;
       const places = [...content.querySelectorAll<HTMLElement>(TIMELINE_MARKER_SELECTOR)];
       const text = visibleText(bar);
@@ -155,7 +166,7 @@ export function LessonTimeline({
     }
 
     // The lesson's height changes as its pictures load.
-    const content = contentRef.current;
+    const content = contentRef?.current;
     const resized = new ResizeObserver(() => {
       layoutChanged = true;
       schedule();
@@ -173,10 +184,14 @@ export function LessonTimeline({
       resized.disconnect();
       if (frame !== 0) cancelAnimationFrame(frame);
     };
-  }, [contentRef, points]);
+  }, [contentRef, following, points]);
 
   function goTo(index: number) {
-    const place = contentRef.current?.querySelectorAll<HTMLElement>(TIMELINE_MARKER_SELECTOR)[index];
+    if (onSelect) {
+      onSelect(index);
+      return;
+    }
+    const place = contentRef?.current?.querySelectorAll<HTMLElement>(TIMELINE_MARKER_SELECTOR)[index];
     const bar = barRef.current;
     if (!place || !bar) return;
     // Lands just above the reading line, where it counts as reached.

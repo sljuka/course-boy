@@ -914,6 +914,13 @@
       "serif": "Књишка (са серифима)"
     }
   },
+  "courseTimeline": {
+    "inLesson": "У лекцији „{{lesson}}”",
+    "previous": "Претходни",
+    "next": "Следећи",
+    "openLesson": "Отвори лекцију",
+    "undated": "Нису на временској линији, јер су без године или приказани као кораци: {{count}}"
+  },
   "courseUpdates": {
     "availableTitle": "Доступно ажурирање: {{version}}",
     "availableDescription": "Наставник је објавио нову верзију овог курса.",
@@ -1692,7 +1699,8 @@
     "tabs": {
       "course": "Курс",
       "board": "Табла",
-      "activity": "Активност"
+      "activity": "Активност",
+      "timeline": "Временска линија"
     },
     "empty": "Још нема порука. Напиши прву.",
     "teacherBadge": "Наставник",

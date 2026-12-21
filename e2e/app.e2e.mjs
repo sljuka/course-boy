@@ -4117,6 +4117,51 @@ describe('lesson timeline', () => {
     await expect.poll(() => current.innerText().catch(() => '')).toMatch(/490\D*Marathon/)
   })
 
+  // SLJ-253: the course's timeline, every lesson's dated events on one bar.
+  it('shows the course timeline from its lessons, and opens an event\'s lesson', async () => {
+    const { page } = harness
+    const block = (type, data) => `[matko-block]: <> (${type})\n${JSON.stringify(data)}`
+    const ids = await page.evaluate(async ([first, second]) => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Course Timeline' } },
+        supportedLocales: ['en'],
+      })
+      const lessons = []
+      for (const [title, body] of [['Early', first], ['Late', second]]) {
+        const { sectionId } = await window.courses.createSection({ courseId, title })
+        const { lessonId } = await window.courses.createLesson({ courseId, sectionId, title })
+        await window.courses.updateLessonContent({ courseId, lessonId, locales: { en: { body } }, sectionId })
+        lessons.push(lessonId)
+      }
+      return { courseId, lessons }
+    }, [
+      [block('timeline', { label: 'Founding', year: 330 }), block('timeline', { label: 'No year here' })].join('\n\n'),
+      [
+        block('timeline-bar', { periods: [{ label: 'Late empire', year: 1261, endYear: 1453, color: 'teal' }] }),
+        block('timeline', { label: 'Return', year: 1261 }),
+        block('timeline', { label: 'Fall', year: 1453 }),
+      ].join('\n\n'),
+    ])
+
+    await page.evaluate(({ courseId }) => {
+      location.hash = `#/courses/${courseId}`
+    }, ids)
+    await page.locator('[data-testid="course-tab-timeline"]').click()
+    const panel = page.locator('[data-testid="course-timeline"]')
+    await panel.waitFor({ timeout: 15_000 })
+    expect(await panel.locator('[data-testid="lesson-timeline-point"]').count()).toBe(3)
+    expect(await panel.locator('[data-testid="lesson-timeline-band"]').count()).toBe(1)
+    expect(await page.locator('[data-testid="course-timeline-undated"]').innerText()).toContain('1')
+    expect(await page.locator('[data-testid="course-timeline-event"]').innerText()).toContain('Founding')
+
+    // The next event is in the other lesson, which "Open the lesson" opens.
+    await page.locator('[data-testid="course-timeline-next"]').click()
+    expect(await page.locator('[data-testid="course-timeline-event"]').innerText()).toContain('Return')
+    await page.locator('[data-testid="course-timeline-open"]').click()
+    await expect.poll(() => page.evaluate(() => location.hash)).toContain(`/lessons/${ids.lessons[1]}`)
+  })
+
   // SLJ-260: the bar as steps in the lesson's order, without a time scale.
   it('shows events as steps without years, and warns by year when some have none', async () => {
     const { page } = harness
