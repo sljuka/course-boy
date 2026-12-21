@@ -101,6 +101,15 @@ describe("transliterateSerbianMarkdown", () => {
     );
   });
 
+  // SLJ-259: an event's type is converted, its icon's name isn't.
+  it("converts a timeline point's type and keeps its icon", () => {
+    const markdown = ["[matko-block]: <> (timeline)", '{"label":"Rasa","year":1166,"type":"Veliki župan","icon":"flask-conical"}'].join("\n");
+
+    expect(transliterateSerbianMarkdown(markdown, { source: "sr" })).toBe(
+      ["[matko-block]: <> (timeline)", '{"label":"Раса","year":1166,"type":"Велики жупан","icon":"flask-conical"}'].join("\n"),
+    );
+  });
+
   // SLJ-252: the timeline settings' period names are converted, colors and years aren't.
   it("converts a timeline bar's period names and keeps its colors and years", () => {
     const markdown = [

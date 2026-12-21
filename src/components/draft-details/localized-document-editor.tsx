@@ -236,7 +236,11 @@ export function LocalizedDocumentEditor({
         />
       )}
       {header}
-      <DocumentEditorContextProvider courseId={courseId} supportedLocales={supportedLocales}>
+      <DocumentEditorContextProvider
+        courseId={courseId}
+        locale={document.activeLocale}
+        supportedLocales={supportedLocales}
+      >
         <DocumentBlockNoteEditor
           activeLocale={document.activeLocale}
           autoFocusOnMount={document.isNewDocument}

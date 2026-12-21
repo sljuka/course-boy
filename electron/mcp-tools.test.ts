@@ -575,6 +575,15 @@ describe("the tools", () => {
     ]);
   });
 
+  // SLJ-259: an agent can give a timeline event a type and any icon of the set.
+  it("tell agents about timeline event types and every icon", async () => {
+    const writeLesson = (await client.listTools()).tools.find((tool) => tool.name === "write_lesson");
+
+    expect(writeLesson?.description).toContain("type (what kind of event it is");
+    expect(writeLesson?.description).toContain("battle, fortress");
+    expect(writeLesson?.description).toContain("flask-conical");
+  });
+
   it("welcome the teacher in their language, with the courses they already have", async () => {
     const { courseId } = await call<{ courseId: string }>("create_course", { title: "Arithmetic" });
     locale = "sr";

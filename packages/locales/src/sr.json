@@ -838,7 +838,10 @@
     "replaceImage": "Zameni sliku",
     "removeImage": "Ukloni",
     "imageAlt": "Šta slika prikazuje",
-    "icon": "Ikona (vrsta događaja: znak na slici)",
+    "type": "Vrsta događaja (nije obavezno)",
+    "typePlaceholder": "npr. Bitka, Otkriće, Izbori",
+    "typesInCourse": "Vrste u ovom kursu:",
+    "icon": "Ikona (nije obavezno)",
     "icons": {
       "none": "Bez ikone",
       "emperor": "Car",
@@ -857,6 +860,16 @@
       "death": "Smrt",
       "discovery": "Otkriće",
       "uprising": "Ustanak"
+    },
+    "iconGroups": {
+      "history": "Istorija",
+      "people": "Ljudi",
+      "society": "Društvo i država",
+      "science": "Nauka",
+      "maths": "Matematika",
+      "nature": "Priroda",
+      "culture": "Kultura i putovanja",
+      "signs": "Vreme i znaci"
     },
     "eventYear": "{{year}}.",
     "yearBce": "{{year}}. p. n. e.",

@@ -33,7 +33,7 @@ import {
   TimelineTickMark,
   TimelineTrack,
 } from "@/components/ui/timeline";
-import { TIMELINE_ICON_COMPONENTS } from "@/components/course-player/timeline-icons";
+import { timelineIconComponent } from "@/components/course-player/timeline-icons";
 import { matkoAssetUrl } from "@matko/course/course-assets";
 import {
   CLUSTER_WIDTH,
@@ -44,6 +44,7 @@ import {
   type TimelineBar,
   type TimelineMarker,
   timelineDateText,
+  timelineTypeName,
   timelineOffset,
   timelinePosition,
   timelineYearText,
@@ -200,7 +201,11 @@ export function LessonTimeline({
   const rowCount = ({ hidden, lines }: { hidden: number; lines: number[] }) => lines.length + (hidden > 0 ? 1 : 0);
   const rowY = (rows: number, row: number) => trackY - 4 - LINE_HEIGHT / 2 - (rows - 1 - row) * LINE_HEIGHT;
   const titleOf = (marker: TimelineMarker) =>
-    [timelineDateText(marker, bce, eventYear), marker.icon && t(`lessonTimeline.icons.${marker.icon}`), marker.label || t("lessonTimeline.untitled")]
+    [
+      timelineDateText(marker, bce, eventYear),
+      timelineTypeName(marker, (icon) => t(`lessonTimeline.icons.${icon}`)),
+      marker.label || t("lessonTimeline.untitled"),
+    ]
       .filter(Boolean)
       .join(" · ");
   const stateOf = (index: number) => (index === active ? "active" : index < active ? "reached" : "upcoming");
@@ -294,6 +299,7 @@ export function LessonTimeline({
               {lines.map((index, line) => {
                 const marker = points[index];
                 const label = marker.label || t("lessonTimeline.untitled");
+                const Icon = timelineIconComponent(marker.icon);
                 return (
                   <EventTooltip
                     key={index}
@@ -312,9 +318,9 @@ export function LessonTimeline({
                       />
                     }
                   >
-                    <TimelineClusterIcon kind={marker.icon ? "icon" : marker.image ? "picture" : "dot"}>
-                      {marker.icon ? (
-                        <TimelinePointIcon icon={marker.icon} />
+                    <TimelineClusterIcon kind={Icon ? "icon" : marker.image ? "picture" : "dot"}>
+                      {Icon ? (
+                        <Icon aria-hidden="true" />
                       ) : (
                         marker.image && <TimelinePointImage alt="" src={matkoAssetUrl(courseId, marker.image)} />
                       )}
@@ -360,6 +366,7 @@ export function LessonTimeline({
           const point = layout.points[index];
           if (point.cluster !== null) return null;
           const label = marker.label || t("lessonTimeline.untitled");
+          const Icon = timelineIconComponent(marker.icon);
           return (
             <EventTooltip
               key={index}
@@ -369,7 +376,7 @@ export function LessonTimeline({
                   aria-current={index === active ? "step" : undefined}
                   aria-label={t("lessonTimeline.goTo", { label })}
                   data-testid="lesson-timeline-point"
-                  kind={marker.image ? "picture" : marker.icon ? "icon" : "dot"}
+                  kind={marker.image ? "picture" : Icon ? "icon" : "dot"}
                   onClick={() => goTo(index)}
                   state={stateOf(index)}
                   x={point.x}
@@ -380,14 +387,14 @@ export function LessonTimeline({
               {marker.image ? (
                 <>
                   <TimelinePointImage alt={marker.imageAlt ?? ""} src={matkoAssetUrl(courseId, marker.image)} />
-                  {marker.icon && (
+                  {Icon && (
                     <TimelinePointBadge data-testid="lesson-timeline-point-badge">
-                      <TimelinePointIcon icon={marker.icon} />
+                      <Icon aria-hidden="true" />
                     </TimelinePointBadge>
                   )}
                 </>
               ) : (
-                marker.icon && <TimelinePointIcon icon={marker.icon} />
+                Icon && <Icon aria-hidden="true" />
               )}
             </EventTooltip>
           );
@@ -447,9 +454,4 @@ function EventTooltip({ children, title, trigger }: { children: ReactNode; title
       <TooltipContent side="bottom">{title}</TooltipContent>
     </Tooltip>
   );
-}
-
-function TimelinePointIcon({ icon }: { icon: NonNullable<TimelineMarker["icon"]> }) {
-  const Icon = TIMELINE_ICON_COMPONENTS[icon];
-  return <Icon aria-hidden="true" />;
 }

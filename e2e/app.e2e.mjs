@@ -4116,6 +4116,56 @@ describe('lesson timeline', () => {
     await marathon.click()
     await expect.poll(() => current.innerText().catch(() => '')).toMatch(/490\D*Marathon/)
   })
+
+  // SLJ-259: an event's type in the teacher's words, offered from the types
+  // the course already uses, and an icon from the whole set.
+  it("gives an event a type from the course's and an icon from the set", async () => {
+    const { page } = harness
+    const point = (marker) => `[matko-block]: <> (timeline)\n${JSON.stringify(marker)}`
+    const ids = await page.evaluate(async ({ first, second }) => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Event Types Course' } },
+        supportedLocales: ['en'],
+      })
+      const { sectionId } = await window.courses.createSection({ courseId, title: 'Elements' })
+      const { lessonId } = await window.courses.createLesson({ courseId, sectionId, title: 'Oxygen' })
+      await window.courses.updateLessonContent({ courseId, lessonId, locales: { en: { body: first } }, sectionId })
+      const { lessonId: next } = await window.courses.createLesson({ courseId, sectionId, title: 'Helium' })
+      await window.courses.updateLessonContent({ courseId, lessonId: next, locales: { en: { body: second } }, sectionId })
+      return { courseId, lessonId, next }
+    }, {
+      first: point({ icon: 'flask-conical', label: 'Oxygen', type: 'Element discovered', year: 1774 }),
+      second: point({ label: 'Helium', year: 1868 }),
+    })
+    const savedPoint = () =>
+      page.evaluate(async ({ courseId }) => {
+        const body = (await window.courses.get(courseId, 'en')).sections[0].lessons[1].body
+        return body.split('\n').find((line) => line.startsWith('{'))
+      }, ids)
+
+    await page.evaluate(({ courseId, next }) => {
+      location.hash = `#/drafts/${courseId}?node=${encodeURIComponent(`document:${next}`)}`
+    }, ids)
+    const block = page.locator('[data-testid="timeline-block"]')
+    await block.locator('[data-testid="timeline-type-suggestions"]').getByRole('button', { name: 'Element discovered' }).click({ timeout: 15_000 })
+    await expect.poll(savedPoint, { timeout: 15_000 }).toBe(
+      '{"label":"Helium","year":1868,"type":"Element discovered","icon":"flask-conical"}',
+    )
+
+    await block.locator('[data-testid="timeline-icon"]').click()
+    await page.locator('[data-testid="timeline-icon-picker"] [data-icon="atom"]').click()
+    await expect.poll(savedPoint, { timeout: 15_000 }).toBe('{"label":"Helium","year":1868,"type":"Element discovered","icon":"atom"}')
+
+    // Students see the type with the date and name.
+    await page.evaluate(({ courseId, next }) => {
+      location.hash = `#/courses/${courseId}/lessons/${next}`
+    }, ids)
+    await page.locator('[data-testid="lesson-timeline-point"]').first().hover({ timeout: 15_000 })
+    await expect
+      .poll(() => page.locator('[data-slot="tooltip-content"]').innerText().catch(() => ''), { timeout: 5_000 })
+      .toMatch(/ · Element discovered · Helium$/)
+  })
 })
 
 // SLJ-174: an exercise read aloud with the system's voices, the voice and

@@ -177,8 +177,8 @@ const CODE_FENCE_PATTERN = /^\s*(```|~~~)/;
  * A lesson body (`locales/<lang>/lesson-….md`). Like `transliterateSerbianText`
  * per line, but also keeps block markers and fenced code as they are, and
  * fills an embedded exercise block's JSON with its generated locale. A
- * timeline block's text (label, date, caption, alt text) is transliterated,
- * its picture's filename isn't; so are a timeline bar's period names. A picture's `{"side":…}` line (SLJ-257) is
+ * timeline block's text (label, date, caption, alt text, type) is transliterated,
+ * its picture's filename and icon name aren't; so are a timeline bar's period names. A picture's `{"side":…}` line (SLJ-257) is
  * kept as it is. A block
  * type this version doesn't know is copied unchanged: its body may not be
  * prose, so transliterating it could break it.
@@ -252,9 +252,10 @@ function transliterateExerciseJsonLine(line: string, setting: SerbianScriptSetti
 }
 
 // A timeline marker's text fields (src/lib/lesson-timeline.ts), also in a
-// timeline bar's periods (SLJ-252); `image` is a filename, `color` a name
-// from a fixed list and the years are numbers.
-const TIMELINE_TEXT_KEYS = new Set(["caption", "dateText", "imageAlt", "label"]);
+// timeline bar's periods (SLJ-252), and since SLJ-259 the event's `type`;
+// `image` is a filename, `icon` and `color` names from fixed lists and the
+// years are numbers.
+const TIMELINE_TEXT_KEYS = new Set(["caption", "dateText", "imageAlt", "label", "type"]);
 
 function transliterateTimelineValue(value: unknown, setting: SerbianScriptSetting): unknown {
   if (Array.isArray(value)) return value.map((item) => transliterateTimelineValue(item, setting));

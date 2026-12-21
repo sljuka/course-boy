@@ -109,14 +109,23 @@ version's content the first time an older app saves the lesson. Along the way:
 Only versions that already have this handling degrade gracefully, which is why it shipped
 before any new block type. The first new one is `timeline` (SLJ-35): a point on the lesson's
 timeline bar, one line of JSON (`src/lib/lesson-timeline.ts`: `label`, `year` negative before
-the common era, optional `endYear`, `dateText`, `caption`, `image`, `imageAlt`, and `icon`:
-`emperor`, `king`, `prince` (knez, župan, despot), `person`, `battle`, `fortress`,
+the common era, optional `endYear`, `dateText`, `caption`, `image`, `imageAlt`, `type` and
+`icon`). `icon` is a name from the icon set (`src/lib/timeline-icon-set.ts`): the named
+icons `emperor`, `king`, `prince` (a ruler below a king), `person`, `battle`, `fortress`,
 `church`, `document`, `state`, `migration`, and since SLJ-250 `coronation`, `treaty`,
-`founding`, `death`, `discovery` or `uprising`; an icon this version doesn't know is
-dropped. A point with both a picture and an icon shows the icon as a badge on the
-picture, the kind of event; versions before SLJ-250 show only the picture). Versions
-before it show the lesson without the bar and with the "needs a newer app" notice;
-`transliterateSerbianMarkdown` converts its text fields but not `image`. Earlier versions collapse the whole lesson into one markdown
+`founding`, `death`, `discovery` and `uprising`, and since SLJ-259 about 200 Lucide icons
+by their Lucide name (`flask-conical`, `sigma`, `leaf`, …) for any subject. Names are never
+removed or renamed. An icon name this version doesn't draw is kept in the block and shown
+as no icon; versions before SLJ-259 dropped every name but the named icons'. `type`
+(SLJ-259) is what kind of event it is in the teacher's words (`"Bitka"`, `"Element
+discovered"`), shown with the date and name when hovering an event; without it a named
+icon's name stands in. There is no list of types: the editor suggests the ones the
+course's lessons already use. Versions before SLJ-259 ignore `type`, and drop it if they
+save the lesson. A point with both a picture and an icon shows the icon as a badge on the
+picture, the kind of event; versions before SLJ-250 show only the picture. Versions
+before SLJ-35 show the lesson without the bar and with the "needs a newer app" notice;
+`transliterateSerbianMarkdown` converts its text fields (`type` too) but not `image` or
+`icon`. Earlier versions collapse the whole lesson into one markdown
 block when they meet an unknown marker.
 
 The second is `timeline-bar` (SLJ-252): the lesson's timeline settings, one line of

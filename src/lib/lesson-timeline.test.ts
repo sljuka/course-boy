@@ -10,6 +10,9 @@ import {
   parseTimelineMarker,
   readingLine,
   readingProgress,
+  timelineMarkersInMarkdown,
+  timelineTypeName,
+  timelineTypesInUse,
   serializeTimelineBar,
   serializeTimelineMarker,
   timelineDateText,
@@ -30,9 +33,11 @@ describe("timeline markers", () => {
     expect(parseTimelineMarker(line)).toEqual({ image: "lazar.png", label: "Kosovska bitka", year: 1389 });
   });
 
-  it("keeps an icon it knows, and drops one it doesn't", () => {
+  it("keeps any icon name, a newer version's too, and drops what isn't one (SLJ-259)", () => {
     expect(parseTimelineMarker('{"label":"Marica","year":1371,"icon":"battle"}')).toEqual({ icon: "battle", label: "Marica", year: 1371 });
-    expect(parseTimelineMarker('{"label":"A","icon":"dragon"}')).toEqual({ label: "A" });
+    expect(parseTimelineMarker('{"label":"A","icon":"dragon-2"}')).toEqual({ icon: "dragon-2", label: "A" });
+    expect(parseTimelineMarker('{"label":"A","icon":"../x.png"}')).toEqual({ label: "A" });
+    expect(parseTimelineMarker('{"label":"A","icon":7}')).toEqual({ label: "A" });
     expect(serializeTimelineMarker({ icon: "battle", label: "Marica", year: 1371 })).toBe('{"label":"Marica","year":1371,"icon":"battle"}');
   });
 
@@ -320,5 +325,60 @@ describe("visibleClusterLines", () => {
     expect(visibleClusterLines(cluster, -1)).toEqual({ hidden: 2, lines: [4, 5, 6] });
     expect(visibleClusterLines(cluster, 8)).toEqual({ hidden: 2, lines: [4, 5, 8] });
     expect(visibleClusterLines({ ...cluster, indices: [1, 2] }, 2)).toEqual({ hidden: 0, lines: [1, 2] });
+  });
+});
+
+// SLJ-259: what kind of event it is, in the teacher's words.
+describe("event types", () => {
+  const iconName = (icon: string) => `named:${icon}`;
+
+  it("keeps a type and writes it before the icon", () => {
+    const line = '{"label":"Rasa","year":1166,"type":"Veliki župan","icon":"prince"}';
+    expect(parseTimelineMarker(line)).toEqual({ icon: "prince", label: "Rasa", type: "Veliki župan", year: 1166 });
+    expect(serializeTimelineMarker({ icon: "prince", label: "Rasa", type: "Veliki župan", year: 1166 })).toBe(line);
+    expect(parseTimelineMarker('{"label":"A","type":""}')).toEqual({ label: "A" });
+  });
+
+  it("names the type as written, else by a named icon, else not at all", () => {
+    expect(timelineTypeName({ icon: "battle", label: "A", type: " Opsada " }, iconName)).toBe("Opsada");
+    expect(timelineTypeName({ icon: "battle", label: "A" }, iconName)).toBe("named:battle");
+    expect(timelineTypeName({ icon: "flask-conical", label: "A" }, iconName)).toBeUndefined();
+    expect(timelineTypeName({ label: "A" }, iconName)).toBeUndefined();
+  });
+
+  it("finds a lesson's points in its text", () => {
+    const markdown = [
+      "[matko-block]: <> (markdown)",
+      "Tekst.",
+      "[matko-block]: <> (timeline)",
+      '{"label":"A","year":1}',
+      "",
+      "[matko-block]: <> (timeline-bar)",
+      '{"periods":[]}',
+      "[matko-block]: <> (timeline)",
+      "",
+      '{"label":"B","type":"Otkriće"}',
+      "[matko-block]: <> (timeline)",
+      "not json",
+    ].join("\n");
+    expect(timelineMarkersInMarkdown(markdown)).toEqual([{ label: "A", year: 1 }, { label: "B", type: "Otkriće" }]);
+  });
+
+  it("lists the types in use once each, with the first icon given", () => {
+    expect(
+      timelineTypesInUse(
+        [
+          { label: "1", type: "Element" },
+          { icon: "atom", label: "2", type: "element" },
+          { icon: "battle", label: "3" },
+          { icon: "flask-conical", label: "4" },
+          { icon: "swords", label: "5", type: "Element" },
+        ],
+        iconName,
+      ),
+    ).toEqual([
+      { icon: "atom", name: "Element" },
+      { icon: "battle", name: "named:battle" },
+    ]);
   });
 });

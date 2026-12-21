@@ -4,9 +4,10 @@
 // reaches that moment: a label, a year (negative before the common era), an
 // optional end year (a war, a reign), how the date is written when a year
 // alone isn't it ("14th century", "around 1200"), a caption, a small picture
-// from the course's own files and an icon from a fixed set (a battle, a ruler,
-// a coronation, …). With both, the icon is a badge on the picture saying what
-// kind of event it is (SLJ-250): the new king's portrait with a crown.
+// from the course's own files, and what kind of event it is: a type the
+// teacher names ("Bitka", "Element discovered") and an icon from the app's set
+// (SLJ-259, src/lib/timeline-icon-set.ts). With a picture, the icon is a badge
+// on it (SLJ-250): the new king's portrait with a crown.
 //
 // Stored as one line of JSON after the block's marker (see "Lesson block
 // markers" in docs/contracts.md):
@@ -21,10 +22,11 @@
 //   [matko-block]: <> (timeline-bar)
 //   {"from":1100,"to":1500,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"}]}
 
-// The icons a point can have, drawn by the app: who (a ruler, a person) or
-// what happened (a battle, a coronation). Shown in the point's circle, or as
-// a badge on its picture. New ones go at the end: a version that doesn't
-// know an icon drops it.
+// The icons that have a name of their own (SLJ-35, SLJ-250): who (a ruler, a
+// person) or what happened (a battle, a coronation). Their name is the
+// event's type when the teacher hasn't written one. Every other icon of the
+// set (timeline-icon-set.ts, SLJ-259) is a Lucide name and has no name of its
+// own. Versions before SLJ-259 knew only these, and dropped any other icon.
 export const TIMELINE_ICONS = [
   "emperor",
   "king",
@@ -56,17 +58,29 @@ export type TimelineMarker = {
   // Shown instead of the year, e.g. "14. vek", "oko 1200".
   dateText?: string;
   endYear?: number;
-  // In the circle, or a badge on the picture (one this version doesn't know is dropped).
-  icon?: TimelineIcon;
+  // In the circle, or a badge on the picture: a name from the icon set
+  // (timeline-icon-set.ts). One this version doesn't know is kept, and drawn
+  // as no icon.
+  icon?: string;
   // A course asset's filename.
   image?: string;
   imageAlt?: string;
   label: string;
+  // What kind of event it is, in the teacher's words (SLJ-259): "Bitka",
+  // "Element discovered". Without one, a named icon's name stands in.
+  type?: string;
   // Placement on the bar; negative before the common era (490 BC = -490).
   year?: number;
 };
 
-const TEXT_FIELDS = ["caption", "dateText", "image", "imageAlt", "label"] as const;
+const TEXT_FIELDS = ["caption", "dateText", "image", "imageAlt", "label", "type"] as const;
+// What an icon name looks like (a Lucide name, or a named icon's id); a newer
+// version's names are kept so editing here doesn't drop them.
+const ICON_NAME = /^[a-z][a-z0-9-]{0,47}$/;
+
+export function isNamedTimelineIcon(icon: unknown): icon is TimelineIcon {
+  return (TIMELINE_ICONS as readonly unknown[]).includes(icon);
+}
 const YEAR_FIELDS = ["endYear", "year"] as const;
 
 const isYear = (value: unknown): value is number =>
@@ -159,7 +173,7 @@ export function parseTimelineMarker(source: string): TimelineMarker | null {
   for (const field of YEAR_FIELDS) {
     if (isYear(record[field])) marker[field] = record[field];
   }
-  if ((TIMELINE_ICONS as readonly unknown[]).includes(record.icon)) marker.icon = record.icon as TimelineIcon;
+  if (typeof record.icon === "string" && ICON_NAME.test(record.icon)) marker.icon = record.icon;
   return marker;
 }
 
@@ -169,10 +183,50 @@ export function serializeTimelineMarker(marker: TimelineMarker): string {
   const ordered: Record<string, string | number> = { label: marker.label };
   if (isYear(marker.year)) ordered.year = marker.year;
   if (isYear(marker.endYear)) ordered.endYear = marker.endYear;
-  for (const field of ["dateText", "caption", "image", "imageAlt", "icon"] as const) {
+  for (const field of ["dateText", "caption", "image", "imageAlt", "type", "icon"] as const) {
     if (marker[field]) ordered[field] = marker[field];
   }
   return JSON.stringify(ordered);
+}
+
+// The event's type as shown: the teacher's, else its named icon's name
+// (`iconName`, in the student's language), else none.
+export function timelineTypeName(marker: TimelineMarker, iconName: (icon: TimelineIcon) => string): string | undefined {
+  const own = marker.type?.trim();
+  if (own) return own;
+  return isNamedTimelineIcon(marker.icon) ? iconName(marker.icon) : undefined;
+}
+
+// Every timeline point in a lesson's text (its markdown as stored), in order.
+export function timelineMarkersInMarkdown(markdown: string): TimelineMarker[] {
+  const lines = markdown.split(/\r?\n/);
+  const markers: TimelineMarker[] = [];
+  lines.forEach((line, index) => {
+    if (line.trim() !== "[matko-block]: <> (timeline)") return;
+    const body = lines.slice(index + 1).find((next) => next.trim() !== "");
+    const marker = body === undefined ? null : parseTimelineMarker(body.trim());
+    if (marker) markers.push(marker);
+  });
+  return markers;
+}
+
+// The types a course's events already have (SLJ-259), for the editor to
+// suggest: each name once (the first spelling, case aside), with the icon
+// its first event with an icon has, in the order they first appear.
+export function timelineTypesInUse(
+  markers: TimelineMarker[],
+  iconName: (icon: TimelineIcon) => string,
+): { icon?: string; name: string }[] {
+  const types = new Map<string, { icon?: string; name: string }>();
+  for (const marker of markers) {
+    const name = timelineTypeName(marker, iconName);
+    if (!name) continue;
+    const key = name.toLocaleLowerCase();
+    const known = types.get(key);
+    if (!known) types.set(key, { ...(marker.icon ? { icon: marker.icon } : {}), name });
+    else if (!known.icon && marker.icon) known.icon = marker.icon;
+  }
+  return [...types.values()];
 }
 
 // The bar is laid out in pixels for the room it has (`viewport`). Events

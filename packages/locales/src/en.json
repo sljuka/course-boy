@@ -838,7 +838,10 @@
     "replaceImage": "Replace picture",
     "removeImage": "Remove",
     "imageAlt": "What the picture shows",
-    "icon": "Icon (the event type: a badge on the picture)",
+    "type": "Type of event (optional)",
+    "typePlaceholder": "e.g. Battle, Discovery, Election",
+    "typesInCourse": "Types in this course:",
+    "icon": "Icon (optional)",
     "icons": {
       "none": "No icon",
       "emperor": "Emperor",
@@ -857,6 +860,16 @@
       "death": "Death",
       "discovery": "Discovery",
       "uprising": "Uprising"
+    },
+    "iconGroups": {
+      "history": "History",
+      "people": "People",
+      "society": "Society and state",
+      "science": "Science",
+      "maths": "Mathematics",
+      "nature": "Nature",
+      "culture": "Culture and travel",
+      "signs": "Time and signs"
     },
     "eventYear": "{{year}}",
     "yearBce": "{{year}} BC",
