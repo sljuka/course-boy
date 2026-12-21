@@ -630,33 +630,33 @@ describe('page breadcrumbs', () => {
     expect(harness.page.url()).toContain('#/my-courses')
   })
 
-  it('keeps page actions and the explorer toggle in the action bar, not the breadcrumb row', async () => {
+  it('puts page actions and the explorer toggle in the breadcrumb row, with no second row', async () => {
     await harness.page.evaluate((id) => {
       location.hash = `#/drafts/${id}`
     }, probeCourseId)
     await waitFor(harness.page, () =>
-      Boolean(document.querySelector('[data-slot=page-action-bar] [aria-label="Show or hide explorer"]')),
+      Boolean(document.querySelector('[data-slot=page-toolbar] [aria-label="Show or hide explorer"]')),
     )
 
     const rows = await harness.page.evaluate(() => ({
-      actionBar: document.querySelector('[data-slot=page-action-bar]').textContent,
-      toolbar: document.querySelector('[data-slot=page-toolbar]').textContent,
       sidePanels: [...document.querySelectorAll('[data-slot=page-side-panel]')].map((panel) => ({
         side: panel.dataset.side,
         title: panel.querySelector('[data-slot=panel-card-header]')?.textContent,
       })),
     }))
-    // Open as student, Commit new version and Publish are round icon buttons in the action bar.
+    // Open as student, Commit new version and Publish are round icon buttons
+    // beside the breadcrumbs: every editor page has one row (the course layout's
+    // LayoutActionsInToolbarContext).
     expect(
       await harness.page.evaluate(() => ({
-        actionBar: [
+        actionBar: Boolean(document.querySelector('[data-slot=page-action-bar]')),
+        toolbar: [
           '[aria-label="Open as student"]',
           '[data-testid="commit-new-version"]',
           '[data-testid="publish-course"]',
-        ].map((selector) => Boolean(document.querySelector(`[data-slot=page-action-bar] ${selector}`))),
-        toolbar: Boolean(document.querySelector('[data-slot=page-toolbar] [aria-label="Open as student"]')),
+        ].map((selector) => Boolean(document.querySelector(`[data-slot=page-toolbar] ${selector}`))),
       })),
-    ).toEqual({ actionBar: [true, true, true], toolbar: false })
+    ).toEqual({ actionBar: false, toolbar: [true, true, true] })
     // Explorer on the left, Versions on the right, each a card with its title inside.
     expect(rows.sidePanels).toEqual([
       { side: 'left', title: 'Explorer' },
@@ -689,7 +689,7 @@ describe('narrow windows', () => {
     await page.evaluate((id) => {
       location.hash = `#/drafts/${id}`
     }, probeCourseId)
-    await page.locator('[data-slot=page-action-bar]').waitFor()
+    await page.locator('[data-slot=page-toolbar]').waitFor()
 
     try {
       await setWidth(1100)

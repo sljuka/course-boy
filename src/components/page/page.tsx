@@ -16,6 +16,7 @@ import {
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useIsCompactSidePanels } from "@/hooks/use-mobile";
 import { useLayoutActionBarStart } from "@/lib/use-layout-action-bar-start";
+import { useLayoutActionsInToolbar } from "@/lib/use-layout-actions-in-toolbar";
 import { useLayoutBreadcrumbs } from "@/lib/use-layout-breadcrumbs";
 import { useImmersiveMode } from "@/lib/use-immersive-mode";
 import { usePageSidePanels, type PageSidePanelValue } from "@/lib/use-page-side-panel";
@@ -31,8 +32,10 @@ type PageProps = {
   actions?: ReactNode;
   // Put row 2 into row 1 (panel toggle, breadcrumbs, start, actions) instead
   // of a row of its own: for a page whose action bar holds only a few icon
-  // buttons, such as the lesson player. In full screen, where row 1 hides,
-  // they go back to the action bar (if `keepsActionBarInFullScreen`).
+  // buttons, such as the lesson and test players. In full screen, where row 1
+  // hides, they go back to the action bar (if `keepsActionBarInFullScreen`).
+  // Defaults to the route layout's choice (LayoutActionsInToolbarContext):
+  // the course editor's pages.
   actionsInToolbar?: boolean;
   // Row 1: where this page sits (last = this page). Defaults to the route
   // layout's trail (`LayoutBreadcrumbsContext`), if any.
@@ -74,7 +77,7 @@ export function Page({
   actionBarCenter,
   actionBarStart: ownActionBarStart,
   actions,
-  actionsInToolbar = false,
+  actionsInToolbar: ownActionsInToolbar,
   breadcrumbs,
   children,
   className,
@@ -87,7 +90,9 @@ export function Page({
 }: PageProps) {
   const layoutBreadcrumbs = useLayoutBreadcrumbs();
   const layoutActionBarStart = useLayoutActionBarStart();
+  const layoutActionsInToolbar = useLayoutActionsInToolbar();
   const actionBarStart = ownActionBarStart ?? layoutActionBarStart;
+  const actionsInToolbar = ownActionsInToolbar ?? layoutActionsInToolbar;
   // Full screen: no toolbars (but the action bar, if the page keeps it) or
   // side panels (but one that `keepsInFullScreen`), the content at a reading
   // width (see lib/immersive-mode.tsx).

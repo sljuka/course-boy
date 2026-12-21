@@ -38,6 +38,7 @@ import { useAppState } from "@/lib/use-app-state";
 import { useSidePanelPreference } from "@/lib/explorer-panel-queries";
 import { LayoutBreadcrumbsContext } from "@/lib/use-layout-breadcrumbs";
 import { LayoutActionBarStartContext } from "@/lib/use-layout-action-bar-start";
+import { LayoutActionsInToolbarContext } from "@/lib/use-layout-actions-in-toolbar";
 import { CourseViewTabs } from "@/components/course-board/course-view-tabs";
 import { useCourseBoardQuery } from "@/lib/board-queries";
 import { useCourseActivityQuery } from "@/lib/activity-queries";
@@ -317,6 +318,8 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
         <LayoutActionBarStartContext.Provider
           value={<CourseViewTabs activity={hasActivity} board={boardOn} onViewChange={setView} view={courseView} />}
         >
+        {/* Every editor page's few buttons sit in the breadcrumb row. */}
+        <LayoutActionsInToolbarContext.Provider value>
         <CourseViewContext.Provider value={courseViewContext}>
         <PagePanel immersive={isImmersive}>
           {explorer.portal}
@@ -378,6 +381,7 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
           </AppStatusBarEnd>
         </PagePanel>
         </CourseViewContext.Provider>
+        </LayoutActionsInToolbarContext.Provider>
         </LayoutActionBarStartContext.Provider>
         </LayoutBreadcrumbsContext.Provider>
         </PageSidePanelsContext.Provider>
