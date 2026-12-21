@@ -4117,6 +4117,59 @@ describe('lesson timeline', () => {
     await expect.poll(() => current.innerText().catch(() => '')).toMatch(/490\D*Marathon/)
   })
 
+  // SLJ-260: the bar as steps in the lesson's order, without a time scale.
+  it('shows events as steps without years, and warns by year when some have none', async () => {
+    const { page } = harness
+    const block = (type, data) => `[matko-block]: <> (${type})\n${JSON.stringify(data)}`
+    const text = (body) => `[matko-block]: <> (markdown)\n${body}`
+    const ids = await page.evaluate(async (body) => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Steps Course' } },
+        supportedLocales: ['en'],
+      })
+      const { sectionId } = await window.courses.createSection({ courseId, title: 'Lab' })
+      const { lessonId } = await window.courses.createLesson({ courseId, sectionId, title: 'An experiment' })
+      await window.courses.updateLessonContent({ courseId, lessonId, locales: { en: { body } }, sectionId })
+      return { courseId, lessonId }
+    }, [
+      block('timeline-bar', { scale: 'steps', periods: [{ label: 'Hidden period', year: 1900, endYear: 1950, color: 'red' }] }),
+      block('timeline', { label: 'Mix', dateText: 'Step 1', year: 1901 }),
+      text('Mix the two.'),
+      block('timeline', { label: 'Heat' }),
+      text('Heat it.'),
+      block('timeline', { label: 'Watch' }),
+      text('Watch it change.'),
+    ].join('\n\n'))
+
+    // Students: three points, no scale or periods, the step's own wording and no year.
+    await page.evaluate(({ courseId, lessonId }) => {
+      location.hash = `#/courses/${courseId}/lessons/${lessonId}`
+    }, ids)
+    const bar = page.locator('[data-testid="lesson-timeline"]')
+    await bar.waitFor({ timeout: 15_000 })
+    expect(await page.locator('[data-testid="lesson-timeline-point"]').count()).toBe(3)
+    expect(await bar.locator('[data-slot="timeline-tick"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="lesson-timeline-band"]').count()).toBe(0)
+    expect(await bar.innerText()).toContain('Step 1')
+    expect(await bar.innerText()).not.toContain('1901')
+
+    // The editor: no year fields as steps; by year, they return with a warning
+    // that two of the three events have none.
+    await page.evaluate(({ courseId, lessonId }) => {
+      location.hash = `#/drafts/${courseId}?node=${encodeURIComponent(`document:${lessonId}`)}`
+    }, ids)
+    await page.locator('[data-testid="timeline-bar-block"]').waitFor({ timeout: 15_000 })
+    expect(await page.locator('[data-testid="timeline-year"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="timeline-bar-missing-years"]').count()).toBe(0)
+    await page.locator('[data-testid="timeline-bar-scale"]').click()
+    await page.getByRole('option').first().click()
+    await expect.poll(() => page.locator('[data-testid="timeline-year"]').count()).toBe(3)
+    await expect
+      .poll(() => page.locator('[data-testid="timeline-bar-missing-years"]').innerText().catch(() => ''))
+      .toMatch(/2\D+3/)
+  })
+
   // SLJ-259: an event's type in the teacher's words, offered from the types
   // the course already uses, and an icon from the whole set.
   it("gives an event a type from the course's and an icon from the set", async () => {

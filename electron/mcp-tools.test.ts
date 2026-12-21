@@ -582,6 +582,8 @@ describe("the tools", () => {
     expect(writeLesson?.description).toContain("type (what kind of event it is");
     expect(writeLesson?.description).toContain("battle, fortress");
     expect(writeLesson?.description).toContain("flask-conical");
+    // SLJ-260: a bar of steps.
+    expect(writeLesson?.description).toContain('scale ("steps"');
   });
 
   it("welcome the teacher in their language, with the courses they already have", async () => {

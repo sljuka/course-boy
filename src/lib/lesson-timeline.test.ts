@@ -10,6 +10,7 @@ import {
   parseTimelineMarker,
   readingLine,
   readingProgress,
+  timelineEventsAsShown,
   timelineMarkersInMarkdown,
   timelineTypeName,
   timelineTypesInUse,
@@ -380,5 +381,35 @@ describe("event types", () => {
       { icon: "atom", name: "Element" },
       { icon: "battle", name: "named:battle" },
     ]);
+  });
+});
+
+// SLJ-260: a bar of steps in order, without a time scale.
+describe("steps", () => {
+  it("reads and writes the bar's scale, and nothing but steps", () => {
+    const line = '{"scale":"steps","periods":[]}';
+    expect(parseTimelineBar(line)).toEqual({ periods: [], scale: "steps" });
+    expect(serializeTimelineBar({ periods: [], scale: "steps" })).toBe(line);
+    expect(parseTimelineBar('{"scale":"time","periods":[]}')).toEqual({ periods: [] });
+    expect(parseTimelineBar('{"scale":"weeks","periods":[]}')).toEqual({ periods: [] });
+  });
+
+  it("shows the events without their years, as steps, and leaves them as they are by year", () => {
+    const events = [
+      { dateText: "Day 1", label: "Mix", year: 2001 },
+      { endYear: 2003, label: "Wait", year: 2002 },
+    ];
+    expect(timelineEventsAsShown(events, { periods: [], scale: "steps" })).toEqual([
+      { dateText: "Day 1", label: "Mix" },
+      { label: "Wait" },
+    ]);
+    expect(timelineEventsAsShown(events, { periods: [] })).toBe(events);
+    expect(timelineEventsAsShown(events, null)).toBe(events);
+    // The lesson's own events keep their years.
+    expect(events[0].year).toBe(2001);
+    // Laid out as steps: evenly, with no scale.
+    const layout = layoutTimeline(timelineEventsAsShown(events, { periods: [], scale: "steps" }), 600);
+    expect(layout.dated).toBe(false);
+    expect(layout.scale).toBeNull();
   });
 });

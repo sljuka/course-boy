@@ -833,6 +833,8 @@
     "bce": "Pre nove ere (p. n. e.)",
     "dateText": "Datum kako se piše (nije obavezno)",
     "dateTextPlaceholder": "npr. 14. vek, oko 1200.",
+    "stepText": "Natpis iznad naziva (nije obavezno)",
+    "stepTextPlaceholder": "npr. 1. korak, 3. poglavlje",
     "caption": "Opis (nije obavezno)",
     "addImage": "Dodaj sliku",
     "replaceImage": "Zameni sliku",
@@ -889,6 +891,14 @@
     "barTitle": "Podešavanja vremenske linije",
     "barSubtext": "Godine koje vremenska linija prikazuje i njeni periodi",
     "barHint": "Podešava vremensku liniju na vrhu lekcije. Jedna po lekciji, bilo gde u njoj; učenici je ovde ne vide.",
+    "scale": "Prikaži događaje",
+    "scales": {
+      "time": "Po godinama, na vremenskoj skali",
+      "steps": "Kao korake po redu"
+    },
+    "timeHint": "Događaji stoje po svojim godinama, sa skalom godina ispod njih.",
+    "stepsHint": "Događaji su ravnomerno raspoređeni po redu u lekciji, bez godina: koraci ogleda, poglavlja priče. Godine i periodi se čuvaju, ali se ne prikazuju.",
+    "missingYears": "Događaji bez godine: {{count}} od {{total}}. Zato ih vremenska linija sve prikazuje kao korake po redu. Dodaj godine koje nedostaju ili izaberi „Kao korake po redu“.",
     "from": "Od godine (nije obavezno)",
     "to": "Do godine (nije obavezno)",
     "rangeHint": "Bez njih, vremenska linija ide od prve do poslednje tačke. Godine pre nove ere pišu se sa minusom: -490 je 490. p. n. e.",

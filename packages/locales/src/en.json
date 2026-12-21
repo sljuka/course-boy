@@ -833,6 +833,8 @@
     "bce": "Before the common era (BC)",
     "dateText": "Date as written (optional)",
     "dateTextPlaceholder": "e.g. 14th century, around 1200",
+    "stepText": "Shown above the name (optional)",
+    "stepTextPlaceholder": "e.g. Step 1, Chapter 3",
     "caption": "Caption (optional)",
     "addImage": "Add picture",
     "replaceImage": "Replace picture",
@@ -889,6 +891,14 @@
     "barTitle": "Timeline settings",
     "barSubtext": "The years the timeline shows, and its periods",
     "barHint": "Sets up the timeline at the top of the lesson. One per lesson, anywhere in it; students don't see it here.",
+    "scale": "Show the events",
+    "scales": {
+      "time": "By year, on a time scale",
+      "steps": "As steps in order"
+    },
+    "timeHint": "Events sit by their years, with a scale of years under them.",
+    "stepsHint": "Events are evenly spaced in the order of the lesson, with no years: the steps of an experiment, the chapters of a story. Years and periods are kept, but not shown.",
+    "missingYears": "Events without a year: {{count}} of {{total}}. So the timeline shows them all as steps in order. Add the missing years, or choose “As steps in order”.",
     "from": "From year (optional)",
     "to": "To year (optional)",
     "rangeHint": "Without them, the timeline goes from the first point to the last. Years before the common era with a minus: -490 is 490 BC.",

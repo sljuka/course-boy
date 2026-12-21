@@ -44,6 +44,7 @@ import {
   type TimelineBar,
   type TimelineMarker,
   timelineDateText,
+  timelineEventsAsShown,
   timelineTypeName,
   timelineOffset,
   timelinePosition,
@@ -84,7 +85,7 @@ export function LessonTimeline({
   bar,
   contentRef,
   courseId,
-  markers: points,
+  markers,
 }: {
   bar: TimelineBar | null;
   contentRef: RefObject<HTMLDivElement | null>;
@@ -99,7 +100,9 @@ export function LessonTimeline({
   const barRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(-1);
   const [viewport, setViewport] = useState(0);
-  const periods = useMemo(() => bar?.periods ?? [], [bar]);
+  // As steps (SLJ-260), the events have no years and the bar no periods.
+  const points = useMemo(() => timelineEventsAsShown(markers, bar), [markers, bar]);
+  const periods = useMemo(() => (bar?.scale === "steps" ? [] : (bar?.periods ?? [])), [bar]);
   const layout = useMemo(() => layoutTimeline(points, viewport, { from: bar?.from, to: bar?.to }), [points, viewport, bar]);
   const bands = useMemo(() => layoutTimelineBands(periods, layout), [periods, layout]);
   const [largeText] = useLargeLessonText();
@@ -120,7 +123,7 @@ export function LessonTimeline({
   // one ("oko 830–850.", "7. vek"), so an uncertain date doesn't look exact;
   // otherwise its year.
   const markerDateLabel = (marker: TimelineMarker) =>
-    marker.dateText || timelineYearText(marker.year!, bce, eventYear);
+    marker.dateText || (marker.year === undefined ? "" : timelineYearText(marker.year, bce, eventYear));
 
   useEffect(() => {
     let frame = 0;
@@ -325,7 +328,7 @@ export function LessonTimeline({
                         marker.image && <TimelinePointImage alt="" src={matkoAssetUrl(courseId, marker.image)} />
                       )}
                     </TimelineClusterIcon>
-                    {marker.year !== undefined && <TimelineClusterYear>{markerDateLabel(marker)}</TimelineClusterYear>}
+                    {markerDateLabel(marker) && <TimelineClusterYear>{markerDateLabel(marker)}</TimelineClusterYear>}
                     <TimelineClusterName>{label}</TimelineClusterName>
                   </EventTooltip>
                 );
@@ -417,7 +420,7 @@ export function LessonTimeline({
                 />
               }
             >
-              {marker.year !== undefined && <span className="max-w-full truncate">{markerDateLabel(marker)}</span>}
+              {markerDateLabel(marker) && <span className="max-w-full truncate">{markerDateLabel(marker)}</span>}
               <TimelinePointName>{marker.label || t("lessonTimeline.untitled")}</TimelinePointName>
             </EventTooltip>
           );

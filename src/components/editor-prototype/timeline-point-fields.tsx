@@ -10,6 +10,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { timelineIconComponent } from "@/components/course-player/timeline-icons";
 import { TimelineIconPicker } from "@/components/editor-prototype/timeline-icon-picker";
+import { useLessonTimelineState } from "@/components/editor-prototype/use-lesson-timeline-state";
 import { TimelinePoint, TimelinePointBadge, TimelinePointImage } from "@/components/ui/timeline";
 import { matkoAssetUrl } from "@matko/course/course-assets";
 import type { Locale } from "@/lib/i18n";
@@ -49,6 +50,8 @@ export function TimelinePointFields({
   const currentType = timelineTypeName(marker, (icon) => t(`lessonTimeline.icons.${icon}`));
   const suggestions = suggestedTypes(useCourseTimelineTypes(courseId, locale), currentType);
   const Icon = timelineIconComponent(marker.icon);
+  // As steps (SLJ-260), the bar ignores years: the fields hide, keeping them.
+  const { steps } = useLessonTimelineState();
   // Years before the common era are stored negative; the fields show them
   // as written ("490" with "BC" ticked).
   const bce = (marker.year ?? 0) < 0;
@@ -81,44 +84,48 @@ export function TimelinePointFields({
             value={marker.label}
           />
         </Field>
+        {!steps && (
+          <>
+            <Field>
+              <FieldLabel htmlFor={id("year")}>{t("lessonTimeline.year")}</FieldLabel>
+              <Input
+                data-testid="timeline-year"
+                id={id("year")}
+                inputMode="numeric"
+                onChange={(event) => update({ year: withEra(parseYear(event.target.value), bce) })}
+                value={marker.year === undefined ? "" : String(Math.abs(marker.year))}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={id("end-year")}>{t("lessonTimeline.endYear")}</FieldLabel>
+              <Input
+                id={id("end-year")}
+                inputMode="numeric"
+                onChange={(event) => update({ endYear: withEra(parseYear(event.target.value), bce) })}
+                value={marker.endYear === undefined ? "" : String(Math.abs(marker.endYear))}
+              />
+            </Field>
+            <Field className="sm:col-span-2" orientation="horizontal">
+              <Checkbox
+                checked={bce}
+                id={id("bce")}
+                onCheckedChange={(checked) =>
+                  update({
+                    endYear: withEra(marker.endYear === undefined ? undefined : Math.abs(marker.endYear), checked === true),
+                    year: withEra(marker.year === undefined ? undefined : Math.abs(marker.year), checked === true),
+                  })
+                }
+              />
+              <FieldLabel htmlFor={id("bce")}>{t("lessonTimeline.bce")}</FieldLabel>
+            </Field>
+          </>
+        )}
         <Field>
-          <FieldLabel htmlFor={id("year")}>{t("lessonTimeline.year")}</FieldLabel>
-          <Input
-            data-testid="timeline-year"
-            id={id("year")}
-            inputMode="numeric"
-            onChange={(event) => update({ year: withEra(parseYear(event.target.value), bce) })}
-            value={marker.year === undefined ? "" : String(Math.abs(marker.year))}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor={id("end-year")}>{t("lessonTimeline.endYear")}</FieldLabel>
-          <Input
-            id={id("end-year")}
-            inputMode="numeric"
-            onChange={(event) => update({ endYear: withEra(parseYear(event.target.value), bce) })}
-            value={marker.endYear === undefined ? "" : String(Math.abs(marker.endYear))}
-          />
-        </Field>
-        <Field className="sm:col-span-2" orientation="horizontal">
-          <Checkbox
-            checked={bce}
-            id={id("bce")}
-            onCheckedChange={(checked) =>
-              update({
-                endYear: withEra(marker.endYear === undefined ? undefined : Math.abs(marker.endYear), checked === true),
-                year: withEra(marker.year === undefined ? undefined : Math.abs(marker.year), checked === true),
-              })
-            }
-          />
-          <FieldLabel htmlFor={id("bce")}>{t("lessonTimeline.bce")}</FieldLabel>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor={id("date-text")}>{t("lessonTimeline.dateText")}</FieldLabel>
+          <FieldLabel htmlFor={id("date-text")}>{t(steps ? "lessonTimeline.stepText" : "lessonTimeline.dateText")}</FieldLabel>
           <Input
             id={id("date-text")}
             onChange={(event) => update({ dateText: event.target.value })}
-            placeholder={t("lessonTimeline.dateTextPlaceholder")}
+            placeholder={t(steps ? "lessonTimeline.stepTextPlaceholder" : "lessonTimeline.dateTextPlaceholder")}
             value={marker.dateText ?? ""}
           />
         </Field>

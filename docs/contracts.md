@@ -133,8 +133,11 @@ JSON (`src/lib/lesson-timeline.ts`: optional `from` and `to`, the years the bar 
 least, `font` (`"serif"`, or the app's sans when absent; another value reads as sans),
 and `periods`, each a `label`, `year`, `endYear` and a `color` from `red`, `amber`,
 `green`, `teal`, `blue`, `violet`; a color this version doesn't know is dropped and the
-first is shown). One per lesson, the first counts; students see the periods as bands
-above the events, not as steps in reading. Versions before it keep the block as written
+first is shown), and since SLJ-260 `scale`: `"steps"` shows the events as steps in the
+lesson's order (an experiment's, a story's), evenly spaced, without years or periods,
+which the block keeps (absent, or another value: by year). One per lesson, the first
+counts; students see the periods as bands above the events, not as steps in reading.
+Versions before SLJ-260 ignore `scale`: with years, they show the events on a time scale. Versions before SLJ-252 keep the block as written
 and show the "needs a newer app" notice, the bar without bands, and the automatic range.
 `transliterateSerbianMarkdown` converts its periods' names.
 

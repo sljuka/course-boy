@@ -18,7 +18,10 @@
 // lesson (the first counts), anywhere in it: the range of years it
 // shows (`from`, `to`; a missing end, or a point outside, stays automatic),
 // the lettering of period names (`font`: "serif", or sans when absent) and periods, spans of time drawn as colored bands above the events. Periods
-// aren't steps in reading: the bar doesn't stop at them.
+// aren't steps in reading: the bar doesn't stop at them. With `"scale":
+// "steps"` (SLJ-260) the bar has no time scale: its events are steps in the
+// lesson's order (an experiment's, a story's), evenly spaced, and years and
+// periods are ignored.
 //   [matko-block]: <> (timeline-bar)
 //   {"from":1100,"to":1500,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"}]}
 
@@ -99,6 +102,11 @@ export type TimelinePeriod = {
 export const TIMELINE_FONTS = ["sans", "serif"] as const;
 export type TimelineFont = (typeof TIMELINE_FONTS)[number];
 
+// How the bar places events: by their years on a time scale (absent), or as
+// steps in the lesson's order (SLJ-260).
+export const TIMELINE_SCALES = ["time", "steps"] as const;
+export type TimelineScale = (typeof TIMELINE_SCALES)[number];
+
 // The lesson's `timeline-bar` block.
 export type TimelineBar = {
   // Periods' names in this lettering (absent: sans).
@@ -106,6 +114,8 @@ export type TimelineBar = {
   // The range of years the bar shows at least.
   from?: number;
   periods: TimelinePeriod[];
+  // Steps in order, without a time scale (absent: by year).
+  scale?: "steps";
   to?: number;
 };
 
@@ -124,6 +134,7 @@ export function parseTimelineBar(source: string): TimelineBar | null {
   if (isYear(record.from)) bar.from = record.from;
   if (isYear(record.to)) bar.to = record.to;
   if (record.font === "serif") bar.font = "serif";
+  if (record.scale === "steps") bar.scale = "steps";
   for (const item of Array.isArray(record.periods) ? record.periods : []) {
     if (!item || typeof item !== "object") continue;
     const period = item as Record<string, unknown>;
@@ -144,6 +155,7 @@ export function serializeTimelineBar(bar: TimelineBar): string {
   if (isYear(bar.from)) ordered.from = bar.from;
   if (isYear(bar.to)) ordered.to = bar.to;
   if (bar.font === "serif") ordered.font = bar.font;
+  if (bar.scale === "steps") ordered.scale = bar.scale;
   ordered.periods = bar.periods.map((period) => ({
     label: period.label,
     year: period.year,
@@ -187,6 +199,19 @@ export function serializeTimelineMarker(marker: TimelineMarker): string {
     if (marker[field]) ordered[field] = marker[field];
   }
   return JSON.stringify(ordered);
+}
+
+// The events as the bar places them: as steps (SLJ-260), without their
+// years, so they're spaced evenly in the lesson's order and show only the
+// date as written, if any.
+export function timelineEventsAsShown(markers: TimelineMarker[], bar: TimelineBar | null): TimelineMarker[] {
+  if (bar?.scale !== "steps") return markers;
+  return markers.map((marker) => {
+    const shown = { ...marker };
+    delete shown.year;
+    delete shown.endYear;
+    return shown;
+  });
 }
 
 // The event's type as shown: the teacher's, else its named icon's name
