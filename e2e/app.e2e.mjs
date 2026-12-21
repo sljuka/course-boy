@@ -4085,11 +4085,12 @@ describe('lesson timeline', () => {
     await expect.poll(() => page.locator('[data-slot="tooltip-content"]').innerText().catch(() => '')).toMatch(/^.+ · .+ · Marathon$/)
 
     // The cluster: a line each for the first three, with their year and name
-    // (Gallipoli's icon, Verdun's tiny portrait), and "+1".
+    // (Gallipoli's icon, Verdun's tiny portrait), and "+1". In Serbian, which
+    // earlier tests may have chosen, a year is written "1914.".
     expect(await lines.allInnerTexts()).toEqual([
-      expect.stringMatching(/1914\s*The Great War/),
-      expect.stringMatching(/1915\s*Gallipoli/),
-      expect.stringMatching(/1916\s*Verdun/),
+      expect.stringMatching(/1914\.?\s*The Great War/),
+      expect.stringMatching(/1915\.?\s*Gallipoli/),
+      expect.stringMatching(/1916\.?\s*Verdun/),
     ])
     expect(await lines.nth(1).locator('svg').count()).toBe(1)
     expect(await lines.nth(2).locator('img').count()).toBe(1)
@@ -4099,16 +4100,16 @@ describe('lesson timeline', () => {
     const box = await page.locator('[data-testid="lesson-timeline"]').boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + 400)
     await page.mouse.wheel(0, 40_000)
-    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1917\s*Revolution/)
+    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1917\.?\s*Revolution/)
 
     // A line opens its place.
     await lines.filter({ hasText: 'Gallipoli' }).click()
-    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1915\s*Gallipoli/)
+    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1915\.?\s*Gallipoli/)
 
     // "+1" lists the rest (Revolution again, now Gallipoli is current) and opens it.
     await page.locator('[data-testid="lesson-timeline-cluster-more"]').click()
     await page.getByRole('menuitem', { name: /Revolution/ }).click()
-    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1917\s*Revolution/)
+    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1917\.?\s*Revolution/)
 
     // A point opens its place: back to Marathon (490 BC in the app's
     // language, which earlier tests may have changed).
