@@ -68,7 +68,11 @@ drift risk, not a pattern to copy.
   written "Lessons: {{count}}".
 
 Enforced by `npm run check:i18n` (`packages/locales/check-i18n.mjs`, which also catches
-extra keys) and the typecheck. Adding a locale is therefore a five-place change: the JSON
+extra keys) and the typecheck. The one allowed difference is plurals: a count's words are
+keys ending in a plural form, and each language has the forms of its own plural rules
+(`Intl.PluralRules`, as i18next asks for them): English `_one`/`_other`, Serbian also
+`_few` (2–4, 22–24, …), without which i18next shows English for those numbers. The check
+requires exactly those forms in each file. Adding a locale is therefore a five-place change: the JSON
 file and its line in `translations`, the `locales` list, the `detectLocale()` and
 `phoneLocale()` branches, and `src/lib/locale-flags.ts`.
 

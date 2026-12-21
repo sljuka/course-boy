@@ -1568,6 +1568,7 @@
     "valid": "Ispravno",
     "invalid": "Neispravno",
     "marksToPlace_one": "{{count}} mesto za znakove",
+    "marksToPlace_few": "{{count}} mesta za znakove",
     "marksToPlace_other": "{{count}} mesta za znakove",
     "needsMarks": "Napiši rečenicu sa njenim znacima interpunkcije",
     "previewLabel": "Šta učenik vidi"
@@ -1592,6 +1593,7 @@
     "valid": "Ispravno",
     "invalid": "Neispravno",
     "solutionCount_one": "{{count}} tačan odgovor",
+    "solutionCount_few": "{{count}} tačna odgovora",
     "solutionCount_other": "{{count}} tačnih odgovora",
     "needsSolution": "Napiši bar jedan tačan odgovor"
   },
@@ -1646,6 +1648,7 @@
     "description": "Šta je novo na tvojim kursevima: tvoji učenici i poruke na tablama koje nisi pročitao.",
     "empty": "Ništa novo na tablama tvojih kurseva.",
     "unreadMessages_one": "{{count}} nova poruka",
+    "unreadMessages_few": "{{count}} nove poruke",
     "unreadMessages_other": "Novih poruka: {{count}}",
     "studentsTitle": "Učenici tvojih kurseva",
     "messagesTitle": "Poruke na tablama"
