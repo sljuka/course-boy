@@ -1185,6 +1185,10 @@ besides IPC, and the same rules hold:
   does: the large first letter, and a font file it copies in (`uploadCourseAssetFromBytes`,
   kind `font`, at most 4 MB) with its name and uses; what's left out stays, and
   `get_course` reports the style.
+  A test's questions are written one language per call (`set_lesson_test`,
+  `set_section_test_questions`), and the other languages keep their wording for each
+  question of the same kind at the same place with lists of the same lengths
+  (`keepOtherLanguages`); otherwise that language's text for the question is dropped.
   `update_section_test` renames a section test through the editor's own
   `updateLocalCourseSectionTestMetadata`, which writes every language's title at once, so
   the tool passes the other languages' titles on unchanged.

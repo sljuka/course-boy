@@ -880,6 +880,35 @@ describe("the tools", () => {
     await expect(call("update_course", { addLanguages: ["de"], courseId })).rejects.toThrow('Unknown language "de"');
   });
 
+  it("keep a test's other languages when its questions are written in one", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vizantija" });
+    await call("update_course", { addLanguages: ["en"], courseId });
+    const { sectionId } = await call<{ sectionId: string }>("create_section", { courseId, title: "Carstvo" });
+    const sr = [
+      { correct: [1], options: ["313.", "330."], prompt: "Kada je osnovan Carigrad?", type: "multiple_choice" },
+      { answer: "1453", prompt: "Kada je pao Carigrad?", type: "number" },
+    ];
+    const { testId } = await call<{ testId: string }>("create_section_test", { courseId, questions: sr, sectionId, title: "Provera" });
+    const en = [
+      { correct: [1], options: ["313", "330"], prompt: "When was Constantinople founded?", type: "multiple_choice" },
+      { answer: "1453", prompt: "When did Constantinople fall?", type: "number" },
+    ];
+    await call("set_section_test_questions", { courseId, language: "en", questions: en, sectionId, testId });
+    const read = (language: string) => call<{ questions: { options?: string[]; prompt: string }[] }>("read_section_test", { courseId, language, sectionId, testId });
+    expect((await read("sr")).questions.map((question) => question.prompt)).toEqual(["Kada je osnovan Carigrad?", "Kada je pao Carigrad?"]);
+    expect((await read("en")).questions[0]).toMatchObject({ options: ["313", "330"], prompt: "When was Constantinople founded?" });
+
+    // A question with another number of options loses the other language's wording.
+    await call("set_section_test_questions", {
+      courseId,
+      language: "en",
+      questions: [{ ...en[0], options: ["313", "330", "395"] }, en[1]],
+      sectionId,
+      testId,
+    });
+    expect((await read("sr")).questions.map((question) => question.prompt)).toEqual(["", "Kada je pao Carigrad?"]);
+  });
+
   it("never make a script that was written by hand", async () => {
     const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vladari" });
     await call("update_course", { addLanguages: ["sr-Cyrl"], courseId });

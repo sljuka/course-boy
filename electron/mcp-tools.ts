@@ -1057,6 +1057,34 @@ type SettingsInput = NonNullable<z.infer<typeof settings>>;
 
 // A test's settings: those it had (`previous`), with what the call changes
 // (`graded`, `settings`). Randomization rules come by tag label.
+// A test's questions written in one language keep the others' text (a
+// course in several languages writes each in turn): a question keeps another
+// language's wording when it's the same kind of question, at the same place,
+// with lists (options, blanks' answers, pairs) of the same lengths. Otherwise
+// that language has no text for it until it's written again.
+export function keepOtherLanguages(
+  test: SharedTestDefinition,
+  previous: SharedTestDefinition | null,
+  locale: Locale,
+): SharedTestDefinition {
+  if (!previous) return test;
+  const exercises = test.exercises.map((exercise, index) => {
+    const before = previous.exercises[index];
+    if (!before || before.kind !== exercise.kind) return exercise;
+    const written = (exercise.locales as Record<string, Record<string, unknown>>)[locale] ?? {};
+    const kept: Record<string, unknown> = {};
+    for (const [other, text] of Object.entries((before.locales ?? {}) as Record<string, Record<string, unknown>>)) {
+      if (other === locale || !text) continue;
+      const sameShape = Object.entries(written).every(
+        ([key, value]) => !Array.isArray(value) || (Array.isArray(text[key]) && (text[key] as unknown[]).length === value.length),
+      );
+      if (sameShape) kept[other] = text;
+    }
+    return { ...exercise, locales: { ...kept, ...exercise.locales } } as typeof exercise;
+  });
+  return { ...test, exercises };
+}
+
 function resolveTestSettings(
   previous: SharedTestDefinition | null,
   graded: boolean | undefined,
@@ -1671,7 +1699,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     "set_lesson_test",
     {
       description:
-        "Sets the test students take after a lesson, replacing any it had. Questions are multiple choice or a number (optionally with variables, so every student gets their own numbers).",
+        "Sets the test students take after a lesson, replacing any it had. Questions are multiple choice or a number (optionally with variables, so every student gets their own numbers). In a course with several languages, write the questions in each language in turn, in the same order: a question keeps its wording in the other languages when it's the same kind at the same place, with as many options (or blanks, pairs).",
       inputSchema: { courseId, graded, language, lessonId, questions, sectionId, settings },
     },
     write(
@@ -1695,12 +1723,16 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
           courseId: args.courseId,
           lessonId: args.lessonId,
           sectionId: args.sectionId,
-          test: testFromQuestions(
-            args.questions,
+          test: keepOtherLanguages(
+            testFromQuestions(
+              args.questions,
+              locale,
+              resolveTestSettings(previous, args.graded, args.settings, courseTags),
+              courseTags,
+              await prepareMaps(args.courseId, args.questions),
+            ),
+            previous,
             locale,
-            resolveTestSettings(previous, args.graded, args.settings, courseTags),
-            courseTags,
-            await prepareMaps(args.courseId, args.questions),
           ),
         });
         return null;
@@ -1761,7 +1793,8 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
   server.registerTool(
     "set_section_test_questions",
     {
-      description: "Replaces a section test's questions.",
+      description:
+        "Replaces a section test's questions, in one of the course's languages. In a course with several languages, write the questions in each language in turn, in the same order: a question keeps its wording in the other languages when it's the same kind at the same place, with as many options (or blanks, pairs).",
       inputSchema: { courseId, graded, language, questions, sectionId, settings, testId: z.string() },
     },
     write(
@@ -1784,12 +1817,16 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         await updateLocalCourseSectionTest({
           courseId: args.courseId,
           sectionId: args.sectionId,
-          test: testFromQuestions(
-            args.questions,
+          test: keepOtherLanguages(
+            testFromQuestions(
+              args.questions,
+              locale,
+              resolveTestSettings(previous, args.graded, args.settings, courseTags),
+              courseTags,
+              await prepareMaps(args.courseId, args.questions),
+            ),
+            previous,
             locale,
-            resolveTestSettings(previous, args.graded, args.settings, courseTags),
-            courseTags,
-            await prepareMaps(args.courseId, args.questions),
           ),
           testId: args.testId,
         });
