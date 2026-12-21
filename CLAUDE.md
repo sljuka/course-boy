@@ -89,6 +89,12 @@ bundles (all renderer libraries, and main-process ones like `electron-store`) is
   `e2e/sharing-suite.mjs`), never the public network. Run just the file for the area you
   touched, e.g. `npx vitest run --config vitest.config.e2e.mjs e2e/sharing-programs.e2e.mjs`.
 
+`e2e/memory.e2e.mjs` goes round the course page, its timeline, lessons, the editor and
+Home many times and fails if the window keeps memory, page elements or listeners; it
+prints what it measured. For a closer look: `MATKO_MEMORY_ROUNDS=20` (more rounds) and
+`MATKO_MEMORY_SNAPSHOTS=<folder>` (heap snapshots from before and after, to compare in
+DevTools → Memory).
+
 Both share `e2e/launch.mjs`, so the REPL and the assertions behave identically. Prefer
 adding a case to the e2e suite over one-off manual checking.
 
