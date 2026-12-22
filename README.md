@@ -10,7 +10,7 @@ Matko gives teachers a practical way to create and share learning materials whil
 
 Course content is made from Markdown files for written material, JSON for structured course data, and assets like videos, images and files. These files define a course's sections, lessons, and tests. Keeping the content in readable, ordinary formats makes courses easier to inspect, preserve, and move between devices. Courses don't contain any code, to avoid XSS attacks.
 
-Matko is a desktop app today; a mobile app is planned. It is not intended to run in a browser: Matko's peer-to-peer networking uses the [Bare](https://github.com/holepunchto/bare) runtime, which needs UDP sockets that browsers don't expose.
+Matko is a desktop app for macOS, Windows and Linux, with an early Android app for students. It is not intended to run in a browser: Matko's peer-to-peer networking uses the [Bare](https://github.com/holepunchto/bare) runtime, which needs UDP sockets that browsers don't expose.
 
 ## Open course standard
 
@@ -24,7 +24,14 @@ Video, images and other static assets are packaged inside the course's own folde
 
 Lessons are written in a block-based document editor: headings, formatted text, images, video, and audio can all live in the same document. A lesson can also embed an exercise directly inline, so a teacher can ask a question in the middle of the material instead of only at the end in a separate test. The same document is shown to students in a read-only view, so a lesson looks and behaves the same whether you're writing it or taking it.
 
-Tests are made up of exercises. There are a few exercise types today: `numeric template` (a story with variables and a formula), `multiple choice`, `word types` (tagging highlighted words by grammatical type), `missing words` (fill in the blank), and three diagram-based types — `region picker`, `region marker`, and `region label` (good for geography — countries, continents, marking regions on a map; the diagrams behind these are SVG files).
+Tests are made up of exercises. The exercise types today:
+
+- **Numbers:** `numeric template` (a story with variables and a formula) and `column arithmetic` (written addition and subtraction, digit by digit, with carries).
+- **Words:** `multiple choice`, `missing words` (fill in the blank), `word types` (marking words by type, e.g. nouns and verbs), `punctuation` (putting the marks back into a sentence), `rewrite` (the student writes a sentence, checked against the answers the teacher gives), `put in order`, `match pairs` and `sort into groups`.
+- **Pictures and sound:** `find in picture`, and `listen and choose` (the student hears a word and picks the matching picture or text).
+- **Diagrams:** `region picker`, `region marker` and `region label`, good for geography: countries, continents, marking regions on a map. The diagrams behind these are SVG files; Matko ships maps of Europe and Africa drawn from [Natural Earth](https://www.naturalearthdata.com/), and a teacher can upload their own.
+
+Text in exercises can be read aloud with the computer's voices.
 
 Tests have randomization baked in. In template exercises, variables can take a different value every time a test is started — a teacher defines constraints per variable (min/max, odd/even), and a random value satisfying them is drawn each run. Exercises within a test can also be tagged (e.g. easy/medium/hard); a teacher defines that a test consists of, say, 3 easy, 2 medium and 2 hard exercises, and each attempt draws randomly from the pool for each tag.
 
@@ -34,15 +41,15 @@ Exercise types — and potentially other parts of the app — are planned to be 
 
 The same lesson and test that render on screen also have a print layout, so paper is a first-class way to take a course — not an afterthought. No device and no network are required to use a printed course; a teacher can author on Matko and hand out paper without either side needing the app again.
 
-## Ownership & control (Roadmap)
+## Ownership & control
 
-A course's publishing key doesn't have to belong to one person. The plan is m-of-n multisig control over a course's identity, so an individual teacher can own a course outright, or a school can require several staff members to agree before a new version goes out.
+A course's publishing key doesn't have to belong to one person. A course can have several maintainers, and a new version goes online only when more than half of them approve it (m-of-n multisig over the course's drive, with [hyper-multisig](https://github.com/holepunchto/hyper-multisig)). So an individual teacher can own a course outright, or a school can require several staff members to agree before a new version goes out. Students follow a course that moves to shared maintainers on their own.
 
-## AI agent for teachers (Roadmap)
+## AI agents for teachers
 
-The plan is an agent that reads a lesson's content and suggests exercises to pair with it, and recommends how to structure a new course — how many sections, what exercise types fit the subject — instead of a teacher starting from a blank editor every time.
+Course authoring is exposed as MCP tools, so a teacher can build a course from Claude, or any other MCP client on the same computer, not only Matko's own editor: courses, sections, lessons, tests and programs. It's off until the teacher turns it on in Settings → Agents, listens on the computer only, with a token, and covers authoring only: an agent can't publish, share, remove anything or touch the publishing identity.
 
-Course authoring is planned to be exposed as MCP tools, so a teacher can build a course from Claude, or any other MCP client, not only Matko's own editor. The course schema is already usable this way experimentally — this was tried locally with Claude, and an agent already creates new courses this way whenever the e2e suite runs.
+The plan (roadmap) is for an agent to read a lesson's content and suggest exercises to pair with it, and to recommend how to structure a new course — how many sections, what exercise types fit the subject — instead of a teacher starting from a blank editor every time.
 
 ## AI companion for students (Roadmap)
 
@@ -56,9 +63,19 @@ The animated mascot is planned as a 3D character built with react-three-fiber (s
 
 Peer-to-peer sharing is built around Bare workers and holepunching. A teacher can share a course as a QR code in a classroom or online; students scan it to download the course directly from peers and then take it within the app. Courses can also move on pen drives — passed around, or (only half in jest) strapped to a messenger pigeon or drone for remote or hostile terrain.
 
-When students import a course, their devices can keep sharing its files with other peers while the app is running, so the network is supported by the people using it rather than a central hosting provider. Optional, blinded seedbox-like services can help kick-start a new course by seeding it until enough peers are sharing it — they support the network, they're not a required central service.
+When students import a course, their devices can keep sharing its files with other peers while the app is running, so the network is supported by the people using it rather than a central hosting provider. Closing the window can keep sharing running in the background, from a menu bar icon.
 
-A course can also be gated to a set of vetted peers, so only people a teacher has explicitly invited can import it.
+A teacher's computer doesn't have to stay on: the headless seeder (`seeder/`) runs the same peer-to-peer worker without the app, on a home server, a Raspberry Pi or a small VPS, as a Docker image or an [Umbrel](https://umbrel.com/) app, and keeps courses online. Blinded seedboxes, which keep courses online without being able to read them, are on the roadmap.
+
+What else travels over the network:
+
+- **Programs:** an ordered set of courses, shared with its own code; students get its changes on their own.
+- **Channels:** a teacher's home, with a name, description, logo and banner, the courses they show on it and their programs. Students open it from a course and follow it.
+- **Boards:** short messages on a course's page between students and the teacher, off until the teacher turns them on, and moderated by the teacher.
+- **Course activity:** students' devices tell the teacher, without names, how many imported, started and finished a course.
+- **Updates:** students are offered newer versions of a course and apply them from its page; earlier versions are kept, and a student can go back.
+
+A course can also be gated to a set of vetted peers, so only people a teacher has explicitly invited can import it. And a teacher's publishing identity is one password-locked file: on a new computer, "Restore from a file" finds their courses and programs among their students.
 
 ## Version control
 
@@ -66,12 +83,12 @@ A course is edited as a draft, and a teacher explicitly cuts a version (using se
 
 1. **Draft** — edit sections, lessons, and tests freely.
 2. **Cut a version** — snapshot the draft as something shareable.
-3. **Publish** — choose which version students see.
+3. **Publish** — put a version online. It's unlisted: students reach it with the course's code, which stays the same across versions.
 4. **Revert** — bring an older version back into the draft.
 
 ## Mobile & desktop
 
-Matko runs today as a desktop app (Electron), with the full authoring and peer-to-peer experience available. A mobile app is planned. Browser isn't a good fit: the peer-to-peer layer uses UDP sockets, which browsers don't expose.
+Matko runs as a desktop app (Electron), with the full authoring and peer-to-peer experience. An early Android app (`mobile/`, React Native with Expo) lets students import a course by scanning the teacher's QR code and read it; it runs the same peer-to-peer worker through Bare Kit, and shares courses while it's open. Browser isn't a good fit: the peer-to-peer layer uses UDP sockets, which browsers don't expose.
 
 ## Easy onboarding for non-technical teachers
 
@@ -83,15 +100,16 @@ Matko is an evolving project, so none of this should be read as a claim that eve
 
 ## Current implementation
 
-Matko is built with Electron, Vite, React, and TypeScript. Course packages are stored as files on disk. The peer-to-peer layer uses Bare, Hyperswarm, Corestore, and Hyperdrive. The app currently supports course authoring, printing, publishing, and peer-to-peer course sharing and importing. See [CLAUDE.md](CLAUDE.md) and the [project docs](docs/) for architecture and implementation details.
+Matko is built with Electron, Vite, React, and TypeScript; the phone app with React Native. Course packages are stored as files on disk. The peer-to-peer layer uses Bare, Hyperswarm, Corestore, Hyperdrive, blind-pairing and hyper-multisig, in one worker (`packages/p2p`) shared by the desktop app, the phone and the seeder. The course format's types and logic are a package of their own too (`packages/course`), and so are the words in English and Serbian, Latin and Cyrillic (`packages/locales`).
+
+The app supports course authoring, printing, versions, publishing, peer-to-peer sharing and importing with updates, programs, channels, boards, several maintainers per course, the headless seeder, and authoring by agents over MCP. See [CLAUDE.md](CLAUDE.md) and the [project docs](docs/) for architecture and implementation details.
 
 ## Future plan
 
 - Integrate bitcoin donations to teachers. Detect if a teacher has left bitcoin info like bolt12 or a BTC address in their course and suggest a donation when the course is finished.
 - More exercise types (draw shapes/3D figures with react-three-fiber, calculate area or circumference, support math LaTeX notation).
 - Try to make a p2p course indexer (perhaps using Autobus), not using centralized services.
-- Try to make p2p teacher pages, where a student can open a teacher's page and see every course they've authored, also without centralized services.
-- React with emoji on a course, and perhaps feedback too (not sure feedback is feasible without a centralized service — it would probably open the teacher's email or an alternative contact if they provided one).
+- React with emoji on a course.
 - UX for forking existing courses.
 - Exploration: paid, bespoke courses over p2p — a student sends their public key, a teacher makes a tailored course and signs it with both keys, and it's only sent once payment (e.g. via bolt12) is made. Likely a variant of the existing gated-course mechanism (an invite for one peer) rather than a new primitive — no other student is downloading it, so it wouldn't get the usual seeding benefit.
 
@@ -112,4 +130,4 @@ npm run build        # production build
 
 ## License
 
-Matko is licensed under [AGPL-3.0-or-later](LICENSE).
+Matko is licensed under [AGPL-3.0-or-later](LICENSE). The maps, fonts and images it ships, and where they come from, are listed in [CREDITS.md](CREDITS.md).
