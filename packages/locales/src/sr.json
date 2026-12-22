@@ -17,6 +17,9 @@
   "back": "Nazad",
   "continue": "Nastavi",
   "explorer": {
+    "defaultDocumentTitle": "Dokument {{index}}",
+    "defaultSectionTitle": "Sekcija {{index}}",
+    "defaultTestTitle": "Test {{index}}",
     "cancelRemove": "Otkaži",
     "confirmRemove": "Ukloni",
     "removeDocument": "Ukloni dokument",

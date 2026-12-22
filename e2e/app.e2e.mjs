@@ -2986,6 +2986,34 @@ describe('release notes', () => {
   })
 })
 
+// A new item's suggested name is in the course's language, not the
+// interface's: a Serbian course's document is "Dokument 1" (its Cyrillic
+// version is made from that), never "Document 1" spelled in Cyrillic.
+describe('default names in the explorer', () => {
+  it("suggests a new document's name in the course's language", async () => {
+    const { page } = harness
+    const courseId = await page.evaluate(async () => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'sr',
+        locales: { sr: { description: '', title: 'E2E Podrazumevana imena' } },
+        supportedLocales: ['sr'],
+      })
+      await window.courses.createSection({ courseId, title: 'Uvod' })
+      return courseId
+    })
+    await page.evaluate((id) => {
+      location.hash = `#/drafts/${id}`
+    }, courseId)
+    const section = page.locator('[data-testid="explorer-item-title"]').filter({ hasText: /^Uvod$/ })
+    await section.first().waitFor()
+
+    await section.first().hover()
+    await page.getByRole('button', { name: 'Add document' }).first().click()
+    await expect.poll(() => page.evaluate(() => document.activeElement?.value)).toBe('Dokument 1')
+    await page.keyboard.press('Escape')
+  })
+})
+
 // SLJ-157: the explorer colors what changed since the newest version, and
 // Commit clears it.
 describe('changed items in the explorer', () => {

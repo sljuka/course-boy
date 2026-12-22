@@ -236,6 +236,7 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
     <ExplorerPanelContent
       courseId={courseId ?? ""}
       courseTitle={courseTitle}
+      defaultLocale={defaultLocale}
       onSelectionChange={handleExplorerSelection}
       sections={sections ?? []}
       selectedNodeId={selectedNode.id}
@@ -395,12 +396,14 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
 function ExplorerPanelContent({
   courseId,
   courseTitle,
+  defaultLocale,
   onSelectionChange,
   sections,
   selectedNodeId,
 }: {
   courseId: string;
   courseTitle: string;
+  defaultLocale: Locale;
   onSelectionChange: (selection: StructureSelection) => void;
   sections: CourseSectionPreview[];
   selectedNodeId: string;
@@ -414,6 +417,7 @@ function ExplorerPanelContent({
           compact
           courseId={courseId}
           courseTitle={courseTitle || "Course"}
+          defaultLocale={defaultLocale}
           framed={false}
           onSelectionChange={onSelectionChange}
           sections={sections}

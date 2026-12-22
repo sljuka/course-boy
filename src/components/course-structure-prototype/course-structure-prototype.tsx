@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import type { Locale } from "@/lib/i18n";
 
 import {
   ArrowDown,
@@ -105,6 +107,10 @@ type PendingCreate =
 
 const courseRootTitle = "Course";
 
+// Default names are saved into the course, so they're in the course's own
+// language (`defaultLocale`), not the interface's: a Serbian course gets
+// "Dokument 1", and its Cyrillic version is made from that.
+
 // Defaults a new standalone test's name to the section's last document's
 // title (see `startAddTest`) — but only when that name isn't already taken
 // by another test in the section (case-insensitive, matching the duplicate
@@ -115,6 +121,7 @@ const courseRootTitle = "Course";
 function pickDefaultTestTitle(
   section: CourseSectionPreview | undefined,
   lastDocumentTitle: string | undefined,
+  courseT: TFunction,
 ): string {
   const existingTitles = new Set(
     (section?.tests ?? []).map((test) => test.title.trim().toLowerCase()),
@@ -126,11 +133,13 @@ function pickDefaultTestTitle(
 
   let index = (section?.tests.length ?? 0) + 1;
 
-  while (existingTitles.has(`Test ${index}`.toLowerCase())) {
+  const numbered = (value: number) => courseT("explorer.defaultTestTitle", { index: value });
+
+  while (existingTitles.has(numbered(index).toLowerCase())) {
     index += 1;
   }
 
-  return `Test ${index}`;
+  return numbered(index);
 }
 
 export function CourseStructurePrototype({
@@ -138,6 +147,7 @@ export function CourseStructurePrototype({
   framed = true,
   courseId,
   courseTitle = courseRootTitle,
+  defaultLocale,
   onSelectionChange,
   sections,
   selectedNodeId = courseRootId,
@@ -149,11 +159,16 @@ export function CourseStructurePrototype({
   framed?: boolean;
   courseId: string;
   courseTitle?: string;
+  // The course's main language, for the default names of what's added
+  // (the interface's language when not given).
+  defaultLocale?: Locale;
   onSelectionChange?: (selection: StructureSelection) => void;
   sections: CourseSectionPreview[];
   selectedNodeId?: string;
   showFrameHeader?: boolean;
 }) {
+  const { i18n } = useTranslation();
+  const courseT = i18n.getFixedT(defaultLocale ?? i18n.language);
   const [isCourseRootExpanded, setIsCourseRootExpanded] = useState(true);
   const [collapsedSectionIds, setCollapsedSectionIds] = useState<string[]>([]);
   const [pendingCreate, setPendingCreate] = useState<PendingCreate | null>(null);
@@ -220,7 +235,7 @@ export function CourseStructurePrototype({
 
   function startAddSection() {
     setPendingCreate({ type: "section" });
-    setPendingTitle(`Section ${sections.length + 1}`);
+    setPendingTitle(courseT("explorer.defaultSectionTitle", { index: sections.length + 1 }));
     setPendingError(null);
     setIsCourseRootExpanded(true);
   }
@@ -229,7 +244,7 @@ export function CourseStructurePrototype({
     const section = sections.find((candidate) => candidate.id === sectionId);
 
     setPendingCreate({ sectionId, type: "document" });
-    setPendingTitle(`Document ${(section?.lessons.length ?? 0) + 1}`);
+    setPendingTitle(courseT("explorer.defaultDocumentTitle", { index: (section?.lessons.length ?? 0) + 1 }));
     setPendingError(null);
     setCollapsedSectionIds((currentIds) => currentIds.filter((id) => id !== sectionId));
   }
@@ -246,7 +261,7 @@ export function CourseStructurePrototype({
     const lastDocumentTitle = section?.lessons.at(-1)?.title;
 
     setPendingCreate({ sectionId, type: "test" });
-    setPendingTitle(pickDefaultTestTitle(section, lastDocumentTitle));
+    setPendingTitle(pickDefaultTestTitle(section, lastDocumentTitle, courseT));
     setPendingError(null);
     setCollapsedSectionIds((currentIds) => currentIds.filter((id) => id !== sectionId));
   }

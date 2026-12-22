@@ -17,6 +17,9 @@
   "back": "Назад",
   "continue": "Настави",
   "explorer": {
+    "defaultDocumentTitle": "Документ {{index}}",
+    "defaultSectionTitle": "Секција {{index}}",
+    "defaultTestTitle": "Тест {{index}}",
     "cancelRemove": "Откажи",
     "confirmRemove": "Уклони",
     "removeDocument": "Уклони документ",

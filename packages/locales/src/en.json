@@ -17,6 +17,9 @@
   "back": "Back",
   "continue": "Continue",
   "explorer": {
+    "defaultDocumentTitle": "Document {{index}}",
+    "defaultSectionTitle": "Section {{index}}",
+    "defaultTestTitle": "Test {{index}}",
     "cancelRemove": "Cancel",
     "confirmRemove": "Remove",
     "removeDocument": "Remove document",
