@@ -95,6 +95,10 @@ describe('programs online', () => {
     expect(programCode).toMatch(/^[a-z0-9]{52}$/)
     await page.getByRole('button', { name: 'Done' }).click()
 
+    // In the editor, a course's name opens its page.
+    await page.locator('[data-testid="program-courses"]').getByRole('link', { name: first.title }).click()
+    await expect.poll(() => page.url()).toContain(`#/courses/${first.courseId}`)
+
     // Its code never changes, and differs from its courses'.
     expect(await page.evaluate((id) => window.programs.publish(id), programId)).toEqual({ code: programCode })
     expect(programCode).not.toBe(first.code)
