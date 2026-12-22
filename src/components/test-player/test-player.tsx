@@ -26,6 +26,7 @@ import { GradedTestResult } from "@/components/test-player/graded-test-result";
 import { GradedTestSummary } from "@/components/test-player/graded-test-summary";
 import { PracticeTestResult, type PracticeTestResultValue } from "@/components/test-player/practice-test-result";
 import { TestCodeMenu } from "@/components/test-player/test-code-menu";
+import { toPrintFileTitle, useDocumentTitle } from "@/lib/use-document-title";
 import { TestStartScreen } from "@/components/test-player/test-start-screen";
 import { InteractiveTestPlayer } from "@/components/test-player/interactive-test-player";
 import { TestPlayerPrintHint } from "@/components/test-player/test-player-print-hint";
@@ -283,6 +284,10 @@ function TestPlayerContent({
     restart();
     showNewAttempt();
   }
+
+  // Printing a test names the file after it and this attempt's code
+  // ("Fractions-K7Q2"), so each printed variant can be told apart.
+  useDocumentTitle(toPrintFileTitle(activeItem.title, testCode));
 
   // The dice (SLJ-232): this attempt's code, Randomize and Enter code.
   const testCodeControl = testCode && (

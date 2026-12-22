@@ -2205,6 +2205,8 @@ describe('test code', () => {
     const firstNumber = await number()
     const firstCode = await readCode()
     expect(firstCode).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}$/)
+    // Printing names the file after the test and this attempt's code.
+    expect(await page.title()).toBe(`CodesTest-${firstCode}`)
 
     // Something typed: Randomize asks first.
     await page.getByPlaceholder('Type the result').fill('1')
@@ -2235,6 +2237,7 @@ describe('test code', () => {
     expect(await readCode()).toBe(firstCode)
 
     await page.getByRole('button', { exact: true, name: 'Close course' }).click()
+    await expect.poll(() => page.title()).toBe('Matko')
   })
 })
 

@@ -26,6 +26,7 @@ import { buildCourseExercisePool } from "@matko/course/course-exercise-pool";
 import { usePrintDensity } from "@/lib/use-print-density";
 import { lessonTimelineBar, lessonTimelineMarkers } from "@/lib/lesson-content-markdown";
 import { lessonAppLink } from "@matko/course/app-links";
+import { toPrintFileTitle, useDocumentTitle } from "@/lib/use-document-title";
 
 // `CoursePlayerReadyState.activeStep` is a `{item: CourseLesson, kind: "lesson"} |
 // {item: CourseSectionTest, kind: "test"}` union — narrowed to the lesson
@@ -92,6 +93,8 @@ export function LessonPlayerView({
   const contentRef = useRef<HTMLDivElement | null>(null);
   usePrintDensity(printOptions.density);
   const activeLesson = playerState.activeStep.item;
+  // Printing a lesson names the file after it.
+  useDocumentTitle(toPrintFileTitle(activeLesson.title));
   const timelineMarkers = useMemo(() => lessonTimelineMarkers(activeLesson.body), [activeLesson.body]);
   const timelineBar = useMemo(() => lessonTimelineBar(activeLesson.body), [activeLesson.body]);
   // The student can hide the timeline for the lesson in front of them; it's
