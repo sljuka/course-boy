@@ -58,7 +58,7 @@ export default function LessonScreen() {
           <Button disabled={!previous} onPress={() => previous && go(previous)} size="lg" style={{ flex: 1 }} variant="secondary">
             {t("mobile.lesson.previous")}
           </Button>
-          <Button onPress={() => (next ? go(next) : router.back())} size="lg" style={{ flex: 2 }}>
+          <Button onPress={() => (next ? go(next) : router.back())} size="lg" style={{ flex: 1 }}>
             {next ? t("mobile.lesson.next") : t("mobile.lesson.finish")}
           </Button>
         </>
