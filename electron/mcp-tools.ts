@@ -433,7 +433,7 @@ const questionSchema = z.discriminatedUnion("type", [
     correct: z
       .array(z.string().min(1))
       .min(1)
-      .describe('The shapes to pick: on the maps, country names as in the map ("Hungary", "GreatBritain", "CzechRepublic")'),
+      .describe('The shapes to pick: on the maps, country names as in the map ("Hungary", "United-Kingdom", "Czech-Republic")'),
     hint: z.string().optional(),
     points,
     readAloud,
