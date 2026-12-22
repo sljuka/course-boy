@@ -25,6 +25,7 @@ a fixed commit, so anyone can check or regenerate them.
 ## Images
 
 The course characters (`src/assets/course-boy*.png`, `course-girl*.png`,
-`course-bot*.png`, `course-monster*.png`) and the phone app's icons
-(`mobile/assets/`) were generated with ChatGPT (OpenAI). They're part of Matko
+`course-bot*.png`, `course-monster*.png`) and Matko's icon
+(`mobile/assets/`, and the desktop window's `public/icon.png` and
+`public/favicon.png`, made from it) were generated with ChatGPT (OpenAI). They're part of Matko
 and shared under the same licence as the rest of it.

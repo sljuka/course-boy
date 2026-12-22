@@ -2135,7 +2135,7 @@ function createWindow() {
     // tab never overlap (SLJ-12).
     minWidth: 480,
     minHeight: 400,
-    icon: path.join(process.env.VITE_PUBLIC, 'electron-vite.svg'),
+    icon: path.join(process.env.VITE_PUBLIC, 'icon.png'),
     // The renderer draws its own title bar (`WindowTitleBar` in
     // src/components/ui/window-title-bar.tsx) holding the sidebar toggle,
     // back/forward and recently viewed. The OS keeps drawing only the window
