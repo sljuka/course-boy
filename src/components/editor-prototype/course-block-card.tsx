@@ -20,7 +20,7 @@ export function CourseBlockCard({
 }) {
   return (
     <div
-      className="flex w-full flex-col gap-3 rounded-lg border border-dashed border-border p-4"
+      className="my-2 flex w-full flex-col gap-4 rounded-lg border border-dashed border-border p-6"
       contentEditable={false}
       data-testid={testId}
     >
