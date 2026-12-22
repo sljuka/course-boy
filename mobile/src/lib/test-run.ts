@@ -8,10 +8,10 @@ import { exercisePoints, gradeBandColor, resolveGradeBands, scorePercent, type G
 // question is right or wrong on both alike. What's only the phone's: which
 // kinds it can show yet (`PHONE_KINDS`); the others are left out of the run.
 
-// The kinds the phone shows so far, with text items only: heard items
-// (`listen`) need speech, and pictures as items a layout of their own, which
-// the phone doesn't have yet. A picture above the question is shown; a video
-// isn't yet, so a question with one is left out.
+// The kinds the phone shows so far. Items may be text or pictures; heard
+// items (`listen`) need speech, which the phone doesn't have yet. A picture
+// above the question is shown; a video isn't yet, so a question with one is
+// left out.
 const PHONE_KINDS = new Set<CourseExercise["kind"]>([
   "multiple-choice",
   "numeric",
@@ -23,14 +23,11 @@ const PHONE_KINDS = new Set<CourseExercise["kind"]>([
   "sort-groups",
 ]);
 
-const hasPictures = (urls: (string | null)[]) => urls.some((url) => url !== null);
-
 export function phoneCanShow(exercise: CourseExercise): boolean {
   if (!PHONE_KINDS.has(exercise.kind)) return false;
   if ("media" in exercise && exercise.media?.kind === "video") return false;
-  if (exercise.kind === "put-in-order") return !exercise.listen && !hasPictures(exercise.imageUrls);
-  if (exercise.kind === "sort-groups") return !exercise.listen && !hasPictures(exercise.cardImageUrls);
-  if (exercise.kind === "match-pairs") return !exercise.listenLeft && !hasPictures(exercise.leftImageUrls) && !hasPictures(exercise.rightImageUrls);
+  if (exercise.kind === "put-in-order" || exercise.kind === "sort-groups") return !exercise.listen;
+  if (exercise.kind === "match-pairs") return !exercise.listenLeft;
   return true;
 }
 

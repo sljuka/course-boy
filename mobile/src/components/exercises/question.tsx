@@ -30,7 +30,8 @@ type QuestionViewProps = {
 // One question: its picture, its prompt (a number question's with this
 // attempt's numbers) and its kind's input. Only the kinds `phoneCanShow`
 // lets through ever get here.
-export function QuestionView({ question, assetsPath, ...input }: QuestionViewProps) {
+export function QuestionView({ question, ...input }: QuestionViewProps) {
+  const { assetsPath } = input;
   const { exercise, instance } = question;
   const media = "media" in exercise ? exercise.media : undefined;
   const pictureUri = media?.kind === "image" ? assetUri(media.url, assetsPath) : null;

@@ -7,11 +7,12 @@ import { ChoiceCard } from "@/components/ui/choice-card";
 import { Text } from "@/components/ui/text";
 import { space } from "@/theme/theme";
 
-import type { ExerciseInputProps } from "./types";
+import { type ExerciseInputProps, itemPicture } from "./types";
 
 // Two columns. Tap an item on the left, then its partner on the right: both
-// get the pair's number. Tapping a paired item on either side undoes the pair.
-export function MatchPairsInput({ exercise, instance, answer, onAnswer, locked, showSolution }: ExerciseInputProps<"match-pairs">) {
+// get the pair's number and colour (the left item's place in its column).
+// Tapping a paired item on either side undoes the pair.
+export function MatchPairsInput({ exercise, instance, answer, onAnswer, locked, showSolution, assetsPath }: ExerciseInputProps<"match-pairs">) {
   const { t } = useTranslation();
   const count = exercise.left.length;
   const pairs = decodeMatchPairsAnswer(answer, count);
@@ -54,9 +55,11 @@ export function MatchPairsInput({ exercise, instance, answer, onAnswer, locked, 
               disabled={locked}
               key={left}
               label={exercise.left[left]}
+              pictureUri={itemPicture(exercise.leftImageUrls, left, assetsPath)}
               marker={pairNumber(left)}
               onPress={() => tapLeft(left)}
-              picked={chosenLeft === left || pairs[left] !== null}
+              pair={pairs[left] !== null ? leftOrder.indexOf(left) : null}
+              picked={chosenLeft === left}
               wrong={showSolution && pairs[left] !== null && pairs[left] !== left}
             />
           ))}
@@ -70,9 +73,11 @@ export function MatchPairsInput({ exercise, instance, answer, onAnswer, locked, 
                 disabled={locked}
                 key={right}
                 label={exercise.right[right]}
+                pictureUri={itemPicture(exercise.rightImageUrls, right, assetsPath)}
                 marker={pairedWith >= 0 ? pairNumber(pairedWith) : " "}
                 onPress={() => tapRight(right)}
-                picked={leftOf(right) >= 0}
+                pair={pairedWith >= 0 ? leftOrder.indexOf(pairedWith) : null}
+                picked={false}
                 wrong={showSolution && pairs[right] !== right}
               />
             );
