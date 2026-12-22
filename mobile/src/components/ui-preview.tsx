@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { ListGroup, ListRow } from "@/components/ui/list-group";
 import { Progress } from "@/components/ui/progress";
 import { Text } from "@/components/ui/text";
+import { MarkableWord, PassageText, PassageUnit, WordPassage, WordTypeChip } from "@/components/ui/word-marks";
 import { space } from "@/theme/theme";
 
 // Every primitive in src/components/ui with its variants, to check them on a
@@ -91,6 +92,29 @@ export function UiPreview() {
         <ChoiceCard marker="B" label="Two oxygen atoms" picked={picked === "b"} onPress={() => setPicked("b")} />
         <ChoiceCard marker="C" label="Checked: the right answer" correct />
         <ChoiceCard marker="D" label="Checked: a wrong pick" wrong />
+      </View>
+
+      <View style={{ gap: space[1], alignItems: "flex-start" }}>
+        <Text variant="eyebrow">WordTypeChip · WordPassage · MarkableWord</Text>
+        <View style={{ flexDirection: "row", gap: space[2] }}>
+          <WordTypeChip color="#fecaca" icon="—" label="Subject" />
+          <WordTypeChip color="sky" icon="=" label="Predicate" />
+        </View>
+        <WordPassage>
+          <MarkableWord accessibilityLabel="The sun: subject" color="#fecaca">
+            Sun
+          </MarkableWord>
+          <PassageUnit>
+            <MarkableWord accessibilityLabel="shines: predicate" color="sky">
+              shines
+            </MarkableWord>
+            <PassageText>.</PassageText>
+          </PassageUnit>
+          <MarkableWord accessibilityLabel="Birds: not marked">Birds</MarkableWord>
+          <MarkableWord accessibilityLabel="sing: wrong" color="sky" wrong>
+            sing
+          </MarkableWord>
+        </WordPassage>
       </View>
 
       <View style={{ gap: space[1], alignItems: "flex-start" }}>

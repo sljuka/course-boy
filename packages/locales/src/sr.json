@@ -2478,7 +2478,10 @@
       "digitLabel": "Rezultat, {{number}}. cifra zdesna",
       "carryLabel": "Preneto u {{number}}. cifru zdesna",
       "columnHelp": "Piši rezultat zdesna nalevo. Gornji kvadratići su za ono što prenosiš.",
-      "blankLabel": "Praznina {{number}}"
+      "blankLabel": "Praznina {{number}}",
+      "wordTypesHelpOne": "Dodirni reč da je obeležiš, i još jednom da skineš oznaku.",
+      "wordTypesHelpMany": "Dodirni reč da je obeležiš. Svaki sledeći dodir menja vrstu, pa skida oznaku.",
+      "wordUnmarked": "nije obeležena"
     }
   },
   "seeders": {

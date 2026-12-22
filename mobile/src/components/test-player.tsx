@@ -131,7 +131,11 @@ export function TestPlayer({ data, isLessonTest, next, onNext }: { data: Test; i
         showSolution={phase === "revealed"}
       />
       <FeedbackAlert feedback={feedback} />
-      {phase === "revealed" && <SolutionAlert text={solutionText(question, state.answers[index])} />}
+      {phase === "revealed" && (
+        // Most kinds mark the answer on the question itself; numbers and
+        // rewrite have nothing to mark, so their answer is written out.
+        <SolutionAlert text={question.exercise.kind === "numeric" || question.exercise.kind === "rewrite" ? solutionText(question, state.answers[index]) : null} />
+      )}
     </Screen>
   );
 }

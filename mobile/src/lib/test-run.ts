@@ -17,6 +17,7 @@ const PHONE_KINDS = new Set<CourseExercise["kind"]>([
   "numeric",
   "rewrite",
   "missing-word",
+  "word-types",
   "column-arithmetic",
   "put-in-order",
   "match-pairs",

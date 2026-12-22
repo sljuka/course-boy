@@ -16,6 +16,7 @@ import { NumericInput } from "./numeric";
 import { PutInOrderInput } from "./put-in-order";
 import { RewriteInput } from "./rewrite";
 import { SortGroupsInput } from "./sort-groups";
+import { WordTypesInput } from "./word-types";
 
 type QuestionViewProps = {
   question: Question;
@@ -44,6 +45,7 @@ export function QuestionView({ question, ...input }: QuestionViewProps) {
       {exercise.kind === "numeric" && <NumericInput exercise={exercise} instance={instance} {...input} />}
       {exercise.kind === "rewrite" && <RewriteInput exercise={exercise} instance={instance} {...input} />}
       {exercise.kind === "missing-word" && <MissingWordInput exercise={exercise} instance={instance} {...input} />}
+      {exercise.kind === "word-types" && <WordTypesInput exercise={exercise} instance={instance} {...input} />}
       {exercise.kind === "column-arithmetic" && <ColumnArithmeticInput exercise={exercise} instance={instance} {...input} />}
       {exercise.kind === "put-in-order" && <PutInOrderInput exercise={exercise} instance={instance} {...input} />}
       {exercise.kind === "match-pairs" && <MatchPairsInput exercise={exercise} instance={instance} {...input} />}

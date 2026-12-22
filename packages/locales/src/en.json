@@ -2475,7 +2475,10 @@
       "digitLabel": "Answer, digit {{number}} from the right",
       "carryLabel": "Carried into digit {{number}} from the right",
       "columnHelp": "Write the answer from right to left. The small boxes on top are for what you carry.",
-      "blankLabel": "Blank {{number}}"
+      "blankLabel": "Blank {{number}}",
+      "wordTypesHelpOne": "Tap a word to mark it, and again to unmark it.",
+      "wordTypesHelpMany": "Tap a word to mark it. Each tap after that changes its type, then unmarks it.",
+      "wordUnmarked": "not marked"
     }
   },
   "seeders": {
