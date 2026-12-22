@@ -25,11 +25,13 @@ import { isExerciseCount } from "@matko/course/course-exercise-pool";
 import type { CourseExerciseMedia } from "@matko/course/exercise-media";
 import { canSatisfy as canSatisfyColumnRules, MAX_COLUMN_OPERAND, MAX_COLUMN_OPERANDS, MIN_COLUMN_OPERANDS } from "@matko/course/exercise-kinds/column-arithmetic";
 import { SPEECH_LANGUAGES } from "@matko/course/exercise-speech";
+import { isValidWordTypeColor, MAX_WORD_TYPE_ICON_LENGTH } from "@matko/course/exercise-kinds/word-types";
 import { DEFAULT_EXERCISE_POINTS, MAX_EXERCISE_POINTS, MIN_EXERCISE_POINTS } from "@matko/course/grade-bands";
 import { isLocale, type Locale } from "../src/lib/i18n";
 import { TIMELINE_ICON_NAMES } from "../src/lib/timeline-icon-set";
 import { BLOCK_MARKER_PATTERN, blockMarker } from "@matko/course/lesson-block-markers";
 import { extractMissingWordVariableNames, missingWordTextFromSegments } from "@matko/course/missing-word-markup";
+import { extractWordTypeSymbols } from "@matko/course/word-type-markup";
 import type { ProgramCourse, ProgramTheme } from "@matko/course/program-package";
 import {
   createLocalCourseDraft,
@@ -153,6 +155,10 @@ const image = z
   })
   .optional()
   .describe("An image shown above the question, e.g. a diagram the question is about");
+
+// A word type's color when the agent gives none: the light colors the
+// editor's palette starts with (word-types-logic.ts), in turn.
+const DEFAULT_WORD_TYPE_COLORS = ["#bae6fd", "#fecaca", "#bbf7d0", "#fde68a", "#e9d5ff", "#fbcfe8", "#e7e5e4"];
 
 const questionSchema = z.discriminatedUnion("type", [
   // Listen and choose (SLJ-175): the student hears `spoken` (never shown) and
@@ -393,6 +399,49 @@ const questionSchema = z.discriminatedUnion("type", [
     matchCase: z.boolean().optional().describe("Capital letters must match too (default false)"),
     matchQuotes: z.boolean().optional().describe('The kind of quotes must match too, „ “ vs " (default false)'),
     acceptWithoutDiacritics: z.boolean().optional().describe("Letters without diacritics count, c for č (default false)"),
+    hint: z.string().optional(),
+    points,
+    readAloud,
+    tags,
+  }),
+  // The word-types kind: the student marks words in a text with a type, e.g.
+  // noun and verb, or subject and predicate.
+  z.object({
+    type: z.literal("word_types"),
+    image,
+    prompt: z.string().min(1).describe('The instruction, e.g. "Mark the nouns and the verbs"'),
+    wordTypes: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1).describe('What the student marks, e.g. "Noun"'),
+          symbol: z.string().length(1).describe('One character that stands for it in the text, e.g. "n"'),
+          color: z
+            .string()
+            .optional()
+            .describe('The marker\'s color, a hex like "#bae6fd" (default: one of the app\'s light colors)'),
+          icon: z
+            .string()
+            .max(MAX_WORD_TYPE_ICON_LENGTH)
+            .optional()
+            .describe('A short mark shown above a word marked with it, e.g. an emoji or "="'),
+        }),
+      )
+      .min(1)
+      .max(DEFAULT_WORD_TYPE_COLORS.length)
+      .describe("The types to choose from; a click on a word goes through them in this order"),
+    text: z
+      .string()
+      .min(1)
+      .describe(
+        'The text, each word to mark followed by its type\'s symbol: "Cats{{n}} run{{v}}." A run of words marked as one: "(the old dog){{n}}". ' +
+          "Only marked words can be clicked, and each must get its type, unless everyWord.",
+      ),
+    everyWord: z
+      .boolean()
+      .optional()
+      .describe(
+        "Every word can be clicked, and a word without a type is right left unmarked: the student finds the marked words instead of seeing which can be clicked (default false)",
+      ),
     hint: z.string().optional(),
     points,
     readAloud,
@@ -728,6 +777,33 @@ function exerciseFromQuestion(
     };
   }
 
+  if (question.type === "word_types") {
+    const symbols = question.wordTypes.map((wordType) => wordType.symbol);
+    if (new Set(symbols).size !== symbols.length) throw new Error(`"${question.prompt}": two word types have the same symbol`);
+    const wordTypes = question.wordTypes.map((wordType, index) => {
+      const color = wordType.color?.trim() || DEFAULT_WORD_TYPE_COLORS[index % DEFAULT_WORD_TYPE_COLORS.length];
+      if (!isValidWordTypeColor(color)) throw new Error(`"${question.prompt}": "${color}" isn't a hex color`);
+      return {
+        color,
+        icon: wordType.icon?.trim() ?? "",
+        id: `type_${index + 1}`,
+        names: { [locale]: wordType.name },
+        symbol: wordType.symbol,
+      };
+    });
+    const used = extractWordTypeSymbols(question.text);
+    if (used.length === 0) throw new Error(`"${question.prompt}": the text marks no word (word{{symbol}})`);
+    const unknown = used.filter((symbol) => !symbols.includes(symbol));
+    if (unknown.length > 0) throw new Error(`"${question.prompt}": no word type has the symbol ${unknown.join(", ")}`);
+    return {
+      ...(question.everyWord ? { everyWord: true } : {}),
+      kind: "word-types",
+      locales: { [locale]: { ...hint, prompt: question.prompt, text: question.text } },
+      tags: [],
+      wordTypes,
+    };
+  }
+
   if (question.type === "fill_in") {
     const named = extractMissingWordVariableNames(question.text);
     if (named.length === 0) throw new Error(`"${question.prompt}": the text has no {{blank}} to fill in`);
@@ -979,6 +1055,28 @@ function questionFromExercise(exercise: CourseExercise): Record<string, unknown>
       ...(exercise.hint ? { hint: exercise.hint } : {}),
     };
   }
+  if (exercise.kind === "word-types") {
+    const symbolOf = new Map(exercise.wordTypes.map((wordType) => [wordType.id, wordType.symbol]));
+    return {
+      prompt: exercise.prompt,
+      text: exercise.tokens
+        .map((token) => {
+          if (token.kind === "text" || !token.wordTypeId) return token.value;
+          const word = /\s/.test(token.value) ? `(${token.value})` : token.value;
+          return `${word}{{${symbolOf.get(token.wordTypeId) ?? ""}}}`;
+        })
+        .join(""),
+      type: "word_types",
+      ...(exercise.tokens.some((token) => token.kind === "word" && !token.wordTypeId) ? { everyWord: true } : {}),
+      wordTypes: exercise.wordTypes.map((wordType) => ({
+        color: wordType.color,
+        ...(wordType.icon ? { icon: wordType.icon } : {}),
+        name: wordType.name,
+        symbol: wordType.symbol,
+      })),
+      ...(exercise.hint ? { hint: exercise.hint } : {}),
+    };
+  }
   if (exercise.kind === "missing-word") {
     return {
       blanks: Object.fromEntries(
@@ -1079,6 +1177,16 @@ export function keepOtherLanguages(
         ([key, value]) => !Array.isArray(value) || (Array.isArray(text[key]) && (text[key] as unknown[]).length === value.length),
       );
       if (sameShape) kept[other] = text;
+    }
+    // A word type's name is beside its color, not in `locales`.
+    if (exercise.kind === "word-types" && before.kind === "word-types" && before.wordTypes.length === exercise.wordTypes.length) {
+      const wordTypes = exercise.wordTypes.map((wordType, typeIndex) => {
+        const names = Object.fromEntries(
+          Object.entries(before.wordTypes[typeIndex].names).filter(([other]) => other !== locale && other in kept),
+        );
+        return { ...wordType, names: { ...names, ...wordType.names } };
+      });
+      return { ...exercise, locales: { ...kept, ...exercise.locales }, wordTypes } as typeof exercise;
     }
     return { ...exercise, locales: { ...kept, ...exercise.locales } } as typeof exercise;
   });

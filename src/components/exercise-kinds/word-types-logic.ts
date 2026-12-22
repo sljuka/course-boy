@@ -250,6 +250,7 @@ export function toShared(
   exercise: WordTypeTestExercise,
 ): SharedWordTypeTestExerciseDefinition {
   return {
+    ...(exercise.everyWord ? { everyWord: true } : {}),
     kind: "word-types",
     locales: filterValidLocaleEntries(exercise.locales),
     tags: exercise.tagIds,
@@ -267,6 +268,7 @@ export function fromShared(
   definition: SharedWordTypeTestExerciseDefinition,
 ): WordTypeTestExercise {
   return {
+    ...(definition.everyWord ? { everyWord: true } : {}),
     kind: "word-types",
     id: createId("ex"),
     locales: Object.fromEntries(

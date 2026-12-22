@@ -1157,7 +1157,11 @@ besides IPC, and the same rules hold:
   is the `missing-word` kind: a text with `{{name}}` blanks and each blank's accepted
   answers; `punctuation` is the sentence with its marks, and optionally which marks are
   taken out; `rewrite` is a prompt, an optional sentence to rewrite and every written
-  answer that counts as right, SLJ-146). Tests made in the app
+  answer that counts as right, SLJ-146; `word_types` is the `word-types` kind: the types
+  to mark, each a name and a one-character symbol, and a text marking each word with its
+  type's symbol, `word{{s}}` or `(two words){{s}}`, and `everyWord` to let every word be
+  clicked, those without a type right left unmarked; a type's name in another language is
+  kept like the questions' text). Tests made in the app
   with other kinds read as `{ type, editable: false }`. A question can carry `points`, and
   a test `graded` (SLJ-135); replacing a test's questions keeps whether it's graded, its
   own grade bands, whether it includes the course's other tests (and how many) and its

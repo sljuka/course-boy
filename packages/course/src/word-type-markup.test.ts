@@ -128,3 +128,29 @@ describe("extractWordTypeSymbols", () => {
     expect(extractWordTypeSymbols("A (house-warming gift){{n}} arrived.")).toEqual(["n"]);
   });
 });
+
+describe("parseWordTypeMarkup with everyWord", () => {
+  it("makes the words without a type clickable, right left unmarked", () => {
+    const symbolToId = new Map([["s", "subject"]]);
+
+    expect(parseWordTypeMarkup("Mali{{s}} mačak{{s}} se igra, crveno-beli.", symbolToId, true)).toEqual([
+      { kind: "word", value: "Mali", wordTypeId: "subject" },
+      { kind: "text", value: " " },
+      { kind: "word", value: "mačak", wordTypeId: "subject" },
+      { kind: "text", value: " " },
+      { kind: "word", value: "se", wordTypeId: "" },
+      { kind: "text", value: " " },
+      { kind: "word", value: "igra", wordTypeId: "" },
+      { kind: "text", value: ", " },
+      { kind: "word", value: "crveno-beli", wordTypeId: "" },
+      { kind: "text", value: "." },
+    ]);
+  });
+
+  it("leaves the plain text as text without it", () => {
+    expect(parseWordTypeMarkup("Pas{{s}} laje.", new Map([["s", "subject"]]))).toEqual([
+      { kind: "word", value: "Pas", wordTypeId: "subject" },
+      { kind: "text", value: " laje." },
+    ]);
+  });
+});

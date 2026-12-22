@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ensureLocalCoursesRoot } from "./course-paths";
 import { getCourseDetails } from "./course-registry";
-import { lessonBodyFromMarkdown, lessonBodyToMarkdown, questionsFromTest, registerMcpTools, testFromQuestions } from "./mcp-tools";
+import { keepOtherLanguages, lessonBodyFromMarkdown, lessonBodyToMarkdown, questionsFromTest, registerMcpTools, testFromQuestions } from "./mcp-tools";
 import { readProgram } from "./program-paths";
 
 let userDataDir = "";
@@ -332,6 +332,109 @@ describe("questions", () => {
       ],
     } as never);
     expect(readBack).toEqual({ checkCarries: true, numbers, operation: "add", printSpace: "md", prompt: "Izračunaj!", type: "written_calculation" });
+  });
+
+  it("become word-types exercises, and back", () => {
+    const question = {
+      prompt: "Mark the subject and the predicate",
+      text: "(The old dog){{s}} barks{{p}} at{{o}} night{{o}}.",
+      type: "word_types" as const,
+      wordTypes: [
+        { icon: "—", name: "Subject", symbol: "s" },
+        { color: "#fecaca", icon: "=", name: "Predicate", symbol: "p" },
+        { name: "Other", symbol: "o" },
+      ],
+    };
+    const [exercise] = testFromQuestions([question], "en").exercises;
+    expect(exercise).toEqual({
+      kind: "word-types",
+      locales: { en: { prompt: question.prompt, text: question.text } },
+      tags: [],
+      wordTypes: [
+        { color: "#bae6fd", icon: "—", id: "type_1", names: { en: "Subject" }, symbol: "s" },
+        { color: "#fecaca", icon: "=", id: "type_2", names: { en: "Predicate" }, symbol: "p" },
+        { color: "#bbf7d0", icon: "", id: "type_3", names: { en: "Other" }, symbol: "o" },
+      ],
+    });
+    expect(() => testFromQuestions([{ ...question, text: "Dogs{{x}} bark{{p}}." }], "en")).toThrow("no word type has the symbol x");
+    expect(() => testFromQuestions([{ ...question, text: "Dogs bark." }], "en")).toThrow("marks no word");
+    expect(() =>
+      testFromQuestions([{ ...question, wordTypes: [question.wordTypes[0], { name: "Again", symbol: "s" }] }], "en"),
+    ).toThrow("same symbol");
+    expect(() =>
+      testFromQuestions([{ ...question, wordTypes: [{ color: "red", name: "Subject", symbol: "s" }] }], "en"),
+    ).toThrow("isn't a hex color");
+
+    const [readBack] = questionsFromTest({
+      exercises: [
+        {
+          id: "q1",
+          kind: "word-types",
+          prompt: question.prompt,
+          tags: [],
+          tokens: [
+            { kind: "word", value: "The old dog", wordTypeId: "type_1" },
+            { kind: "text", value: " " },
+            { kind: "word", value: "barks", wordTypeId: "type_2" },
+            { kind: "text", value: "." },
+          ],
+          wordTypes: [
+            { color: "#bae6fd", icon: "—", id: "type_1", name: "Subject", symbol: "s" },
+            { color: "#fecaca", icon: "", id: "type_2", name: "Predicate", symbol: "p" },
+          ],
+        },
+      ],
+    } as never);
+    expect(readBack).toEqual({
+      prompt: question.prompt,
+      text: "(The old dog){{s}} barks{{p}}.",
+      type: "word_types",
+      wordTypes: [
+        { color: "#bae6fd", icon: "—", name: "Subject", symbol: "s" },
+        { color: "#fecaca", name: "Predicate", symbol: "p" },
+      ],
+    });
+  });
+
+  it("let every word be clicked with everyWord, and read it back", () => {
+    const [exercise] = testFromQuestions(
+      [{ everyWord: true, prompt: "Označi subjekat", text: "Pas{{s}} laje.", type: "word_types", wordTypes: [{ name: "Subjekat", symbol: "s" }] }],
+      "sr",
+    ).exercises;
+    expect(exercise).toMatchObject({ everyWord: true, kind: "word-types" });
+
+    const [readBack] = questionsFromTest({
+      exercises: [
+        {
+          id: "q1",
+          kind: "word-types",
+          prompt: "Označi subjekat",
+          tags: [],
+          tokens: [
+            { kind: "word", value: "Pas", wordTypeId: "type_1" },
+            { kind: "text", value: " " },
+            { kind: "word", value: "laje", wordTypeId: "" },
+            { kind: "text", value: "." },
+          ],
+          wordTypes: [{ color: "#bae6fd", icon: "", id: "type_1", name: "Subjekat", symbol: "s" }],
+        },
+      ],
+    } as never);
+    expect(readBack).toMatchObject({ everyWord: true, text: "Pas{{s}} laje." });
+  });
+
+  it("keep a word type's name in the other languages", () => {
+    const question = { prompt: "Označi", text: "Pas{{s}} laje{{p}}.", type: "word_types" as const, wordTypes: [{ name: "Subjekat", symbol: "s" }, { name: "Predikat", symbol: "p" }] };
+    const before = testFromQuestions([question], "sr");
+    const after = keepOtherLanguages(
+      testFromQuestions([{ ...question, prompt: "Mark", wordTypes: [{ name: "Subject", symbol: "s" }, { name: "Predicate", symbol: "p" }] }], "en"),
+      before,
+      "en",
+    );
+    expect(after.exercises[0]).toMatchObject({
+      locales: { en: { prompt: "Mark" }, sr: { prompt: "Označi" } },
+      wordTypes: [{ names: { en: "Subject", sr: "Subjekat" } }, { names: { en: "Predicate", sr: "Predikat" } }],
+    });
   });
 
   // SLJ-176: pairs in order; heard items need a language.

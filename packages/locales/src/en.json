@@ -184,6 +184,7 @@
     "summaryYourAnswer": "Your answer:",
     "summaryCorrectAnswer": "Correct answer:",
     "summaryNoAnswer": "No answer",
+    "summaryNothing": "Nothing (left unmarked)",
     "summaryBack": "Back to the result",
     "summaryStatus": {
       "right": "Right",
@@ -2281,6 +2282,7 @@
     "verbSymbol": "v",
     "removeWordType": "Remove word type",
     "addType": "Add type",
+    "everyWord": "Every word can be marked (a word without a type is right left unmarked)",
     "textLabel": "Text",
     "textPlaceholder": "Mike{{noun}} is jumping{{verb}} over the fence{{noun}}.",
     "validation": {

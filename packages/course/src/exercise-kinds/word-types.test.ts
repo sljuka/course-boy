@@ -93,3 +93,51 @@ describe("word-types review", () => {
     ]);
   });
 });
+
+describe("word-types with every word clickable", () => {
+  const exercise = {
+    id: "w",
+    kind: "word-types",
+    prompt: "Mark the subject",
+    tags: [],
+    tokens: [
+      { kind: "word", value: "Pas", wordTypeId: "s" },
+      { kind: "text", value: " " },
+      { kind: "word", value: "laje", wordTypeId: "" },
+      { kind: "text", value: " " },
+      { kind: "word", value: "glasno", wordTypeId: "" },
+    ],
+    wordTypes: [{ color: "#fecaca", icon: "", id: "s", name: "Subjekat", symbol: "s" }],
+  } as WordTypeCourseExercise;
+  const grade = (selections: string[]) =>
+    wordTypesExerciseRuntime.grade(exercise, { kind: "word-types" } as never, encodeWordTypeSelections(selections));
+
+  it("is right with the typed words marked and the others left alone", () => {
+    expect(grade(["s", "", ""])).toEqual({ isCorrect: true });
+  });
+
+  it("counts a word marked that should stay unmarked against the student", () => {
+    expect(grade(["s", "s", ""])).toEqual({ isAnswered: true, isCorrect: false, share: 0 });
+    expect(grade(["", "", ""])).toMatchObject({ isAnswered: false });
+  });
+
+  it("reviews only the words that were marked or should have been", () => {
+    expect(
+      wordTypesExerciseRuntime.review!(exercise, { kind: "word-types" } as never, encodeWordTypeSelections(["s", "s", ""])),
+    ).toEqual([
+      { answer: "Subjekat", isCorrect: true, label: "Pas", solution: "Subjekat" },
+      { answer: "Subjekat", isCorrect: false, label: "laje", solution: "" },
+    ]);
+  });
+
+  it("accepts everyWord only as a boolean", () => {
+    const shared = {
+      kind: "word-types",
+      locales: { sr: { prompt: "Označi", text: "Pas{{s}} laje." } },
+      tags: [],
+      wordTypes: [{ color: "#fecaca", icon: "", id: "s", names: { sr: "Subjekat" }, symbol: "s" }],
+    };
+    expect(wordTypesExerciseRuntime.isValid({ ...shared, everyWord: true })).toBe(true);
+    expect(wordTypesExerciseRuntime.isValid({ ...shared, everyWord: "yes" })).toBe(false);
+  });
+});

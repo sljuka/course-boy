@@ -184,6 +184,7 @@
     "summaryYourAnswer": "Tvoj odgovor:",
     "summaryCorrectAnswer": "Tačan odgovor:",
     "summaryNoAnswer": "Bez odgovora",
+    "summaryNothing": "Ništa (ostaje neobeležena)",
     "summaryBack": "Nazad na rezultat",
     "summaryStatus": {
       "right": "Tačno",
@@ -2284,6 +2285,7 @@
     "verbSymbol": "g",
     "removeWordType": "Ukloni vrstu reči",
     "addType": "Dodaj vrstu",
+    "everyWord": "Svaka reč može da se označi (reč bez oznake treba da ostane neobeležena)",
     "textLabel": "Tekst",
     "textPlaceholder": "Mika{{noun}} skače{{verb}} preko ograde{{noun}}.",
     "validation": {

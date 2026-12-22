@@ -186,6 +186,8 @@ type WordTypeExerciseLocaleContent = {
 };
 
 type WordTypeTestExercise = {
+  // See SharedWordTypeTestExerciseDefinition's `everyWord`.
+  everyWord?: boolean;
   kind: "word-types";
   id: string;
   media?: ExerciseMediaDraft;

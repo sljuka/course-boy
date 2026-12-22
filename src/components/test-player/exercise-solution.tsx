@@ -41,7 +41,7 @@ export function ExerciseSolution({
         <div className="flex flex-wrap items-center gap-2" key={index}>
           {part.label && <CardDescription className="min-w-24">{part.label}</CardDescription>}
           <AnswerMark data-testid="exercise-solution-value" tone="solution">
-            {part.solution}
+            {part.solution || t("courseDetails.summaryNothing")}
           </AnswerMark>
         </div>
       ))}

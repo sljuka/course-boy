@@ -652,6 +652,9 @@ export type SharedMultipleChoiceTestExerciseDefinition = {
 };
 
 export type SharedWordTypeTestExerciseDefinition = {
+  // Every word can be clicked, and those without a type are right left
+  // unmarked (see `parseWordTypeMarkup`); otherwise only the marked ones.
+  everyWord?: boolean;
   kind: "word-types";
   locales: Partial<Record<Locale, { hint?: string; mediaAlt?: string; prompt: string; text: string }>>;
   media?: SharedExerciseMedia;

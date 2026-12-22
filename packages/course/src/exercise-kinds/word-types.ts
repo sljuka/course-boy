@@ -43,6 +43,10 @@ function isValid(
     return false;
   }
 
+  if (typeof exercise.everyWord !== "undefined" && typeof exercise.everyWord !== "boolean") {
+    return false;
+  }
+
   if (!Array.isArray(exercise.wordTypes) || exercise.wordTypes.length === 0) {
     return false;
   }
@@ -137,7 +141,7 @@ function resolveForPlayer(
     kind: "word-types",
     prompt: context.prompt,
     tags: shared.tags,
-    tokens: parseWordTypeMarkup(text, symbolToId),
+    tokens: parseWordTypeMarkup(text, symbolToId, shared.everyWord === true),
     wordTypes: shared.wordTypes.map((wordType) => ({
       color: wordType.color,
       icon: wordType.icon,
@@ -208,15 +212,21 @@ function grade(
     return { isAnswered: false, isCorrect: false, noAnswerMessageKey: "courseDetails.markAllWords" };
   }
 
+  // A word that's right left unmarked (`everyWord`) only counts against the
+  // student when marked; partial credit is out of the words with a type.
+  const typedCount = correctWordTypeIds.filter(Boolean).length;
   const wordsRight = correctWordTypeIds.filter(
-    (wordTypeId, tokenIndex) => selections[tokenIndex] === wordTypeId,
+    (wordTypeId, tokenIndex) => wordTypeId && selections[tokenIndex] === wordTypeId,
+  ).length;
+  const wronglyMarked = correctWordTypeIds.filter(
+    (wordTypeId, tokenIndex) => !wordTypeId && selections[tokenIndex],
   ).length;
 
-  if (wordsRight === correctWordTypeIds.length) {
+  if (wordsRight === typedCount && wronglyMarked === 0) {
     return { isCorrect: true };
   }
 
-  return { isAnswered: true, isCorrect: false, share: partShare(wordsRight, 0, correctWordTypeIds.length) };
+  return { isAnswered: true, isCorrect: false, share: partShare(wordsRight, wronglyMarked, typedCount) };
 }
 
 // Each marked word: the type the student gave it and the right one (SLJ-140).
@@ -225,12 +235,19 @@ function review(exercise: WordTypeCourseExercise, _instance: ExerciseInstance, r
   const selections = decodeWordTypeSelections(rawAnswer, words.length);
   const nameOf = (id: string | undefined) => exercise.wordTypes.find((type) => type.id === id)?.name ?? "";
 
-  return words.map((word, index) => ({
-    answer: nameOf(selections[index]),
-    isCorrect: selections[index] === word.wordTypeId,
-    label: word.value,
-    solution: nameOf(word.wordTypeId),
-  }));
+  // A word right left unmarked and left so isn't worth a line.
+  return words.flatMap((word, index) =>
+    !word.wordTypeId && !selections[index]
+      ? []
+      : [
+          {
+            answer: nameOf(selections[index]),
+            isCorrect: selections[index] === word.wordTypeId,
+            label: word.value,
+            solution: nameOf(word.wordTypeId),
+          },
+        ],
+  );
 }
 
 export const wordTypesExerciseRuntime: ExerciseKindRuntime<

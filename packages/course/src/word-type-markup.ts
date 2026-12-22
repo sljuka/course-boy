@@ -8,12 +8,34 @@ export type WordTypeToken =
 // phrase can't itself contain "(" or ")".
 const MARKUP_PATTERN = /(?:\(([^()]+)\)|(\S+))\{\{([^{}\s]+)\}\}/g;
 
+// A word in running text: letters and digits, with a hyphen or apostrophe
+// inside ("crveno-beli"); the punctuation and spaces around it stay text.
+const PLAIN_WORD_PATTERN = /[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu;
+
+// `everyWord`: the words without a type can be clicked too, and are right
+// when left unmarked (a `wordTypeId` of ""), so the student has to find the
+// marked ones instead of seeing which words can be clicked.
 export function parseWordTypeMarkup(
   text: string,
   symbolToId: Map<string, string>,
+  everyWord = false,
 ): WordTypeToken[] {
   const tokens: WordTypeToken[] = [];
   let lastIndex = 0;
+  const pushText = (value: string) => {
+    if (!everyWord) {
+      tokens.push({ kind: "text", value });
+      return;
+    }
+    let textIndex = 0;
+    for (const match of value.matchAll(PLAIN_WORD_PATTERN)) {
+      const wordIndex = match.index ?? 0;
+      if (wordIndex > textIndex) tokens.push({ kind: "text", value: value.slice(textIndex, wordIndex) });
+      tokens.push({ kind: "word", value: match[0], wordTypeId: "" });
+      textIndex = wordIndex + match[0].length;
+    }
+    if (textIndex < value.length) tokens.push({ kind: "text", value: value.slice(textIndex) });
+  };
 
   for (const match of text.matchAll(MARKUP_PATTERN)) {
     const [fullMatch, phrase, word, symbol] = match;
@@ -25,7 +47,7 @@ export function parseWordTypeMarkup(
     }
 
     if (matchIndex > lastIndex) {
-      tokens.push({ kind: "text", value: text.slice(lastIndex, matchIndex) });
+      pushText(text.slice(lastIndex, matchIndex));
     }
 
     tokens.push({ kind: "word", value: phrase ?? word, wordTypeId });
@@ -33,7 +55,7 @@ export function parseWordTypeMarkup(
   }
 
   if (lastIndex < text.length) {
-    tokens.push({ kind: "text", value: text.slice(lastIndex) });
+    pushText(text.slice(lastIndex));
   }
 
   return tokens;

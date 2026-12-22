@@ -184,6 +184,7 @@
     "summaryYourAnswer": "Твој одговор:",
     "summaryCorrectAnswer": "Тачан одговор:",
     "summaryNoAnswer": "Без одговора",
+    "summaryNothing": "Ништа (остаје необележена)",
     "summaryBack": "Назад на резултат",
     "summaryStatus": {
       "right": "Тачно",
@@ -2284,6 +2285,7 @@
     "verbSymbol": "г",
     "removeWordType": "Уклони врсту речи",
     "addType": "Додај врсту",
+    "everyWord": "Свака реч може да се означи (реч без ознаке треба да остане необележена)",
     "textLabel": "Текст",
     "textPlaceholder": "Мика{{noun}} скаче{{verb}} преко ограде{{noun}}.",
     "validation": {

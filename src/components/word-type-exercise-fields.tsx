@@ -6,6 +6,7 @@ import { Check, Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ColorPickerField } from "@/components/color-picker-field";
 import { ColorSwatch } from "@/components/ui/color-swatch";
 import {
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { WordTypeTokens } from "@/components/word-type-tokens";
 import type { WordTypeTestExercise } from "@/components/test-editor-prototype-types";
@@ -165,8 +167,8 @@ export function WordTypeExerciseFields({
         .map((wordType) => [wordType.symbol, wordType.id]),
     );
 
-    return parseWordTypeMarkup(text, symbolToId);
-  }, [exercise.wordTypes, text]);
+    return parseWordTypeMarkup(text, symbolToId, exercise.everyWord === true);
+  }, [exercise.everyWord, exercise.wordTypes, text]);
 
   // One entry per *marked word*, not per token — matches the compact,
   // text-token-free representation `WordTypeTokens` indexes into (the same
@@ -278,6 +280,13 @@ export function WordTypeExerciseFields({
           rows={3}
           value={text}
         />
+        <Label>
+          <Checkbox
+            checked={exercise.everyWord === true}
+            onCheckedChange={(checked) => onChange((current) => ({ ...current, everyWord: checked === true }))}
+          />
+          {t("wordTypeEditor.everyWord")}
+        </Label>
         {previewTokens.length > 0 && (
           // overflow-visible: the preview's floating word-type icons are
           // deliberately positioned outside normal flow and must not be

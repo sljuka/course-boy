@@ -87,7 +87,7 @@ export function GradedTestSummary({
                       <>
                         <CardDescription>{t("courseDetails.summaryCorrectAnswer")}</CardDescription>
                         <AnswerMark data-testid="summary-solution" tone="solution">
-                          {part.solution}
+                          {part.solution || t("courseDetails.summaryNothing")}
                         </AnswerMark>
                       </>
                     )}
