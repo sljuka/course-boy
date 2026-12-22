@@ -12,7 +12,8 @@ export type LessonBlock =
   | { kind: "item"; text: string };
 
 
-function plain(text: string): string {
+// Inline marks (bold, links, code) as plain text: also a question's prompt.
+export function plain(text: string): string {
   return text
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // images
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links: their text

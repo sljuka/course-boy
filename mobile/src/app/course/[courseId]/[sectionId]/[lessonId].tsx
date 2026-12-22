@@ -10,10 +10,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { StackHeader } from "@/components/ui/screen-header";
 import { readCourse, readLesson } from "@/lib/courses";
 import { currentLocale } from "@/lib/i18n";
+import { coursePath, neighbours, type PathStep, stepRoute } from "@/lib/course-path";
 import { useLoaded } from "@/lib/use-loaded";
 
 // A lesson, full screen on white, with Previous and Next through the whole
-// course in its order. Next on the last lesson returns to the course.
+// course in its order, tests included (course-path.ts): Next on a lesson
+// with a test opens the test. Next at the very end returns to the course.
 export default function LessonScreen() {
   const { t } = useTranslation();
   const { courseId, sectionId, lessonId } = useLocalSearchParams<{ courseId: string; sectionId: string; lessonId: string }>();
@@ -23,22 +25,16 @@ export default function LessonScreen() {
   const lesson = loadedLesson.status === "done" ? loadedLesson.value : null;
   const loading = loadedCourse.status === "loading" || loadedLesson.status === "loading";
 
-  // Every lesson of the course in order, to step through.
-  const path = useMemo(
-    () => course?.sections.flatMap((section) => section.lessons.map((item) => ({ sectionId: section.id, sectionTitle: section.title, lessonId: item.id }))) ?? [],
-    [course],
-  );
-  const index = path.findIndex((step) => step.sectionId === sectionId && step.lessonId === lessonId);
-  const previous = index > 0 ? path[index - 1] : undefined;
-  const next = index >= 0 && index < path.length - 1 ? path[index + 1] : undefined;
-  const go = (step: { sectionId: string; lessonId: string }) => router.replace(`/course/${courseId}/${step.sectionId}/${step.lessonId}`);
+  const path = useMemo(() => (course ? coursePath(course) : []), [course]);
+  const { index, step, previous, next } = neighbours(path, "lesson", sectionId, lessonId);
+  const go = (to: PathStep) => router.replace(stepRoute(courseId, to));
 
   const header = (
     <StackHeader
       leave="close"
       leaveLabel={t("mobile.lesson.close")}
       onLeave={() => router.back()}
-      subtitle={course ? `${course.title} · ${path[index]?.sectionTitle ?? ""}` : undefined}
+      subtitle={course ? `${course.title} · ${step?.sectionTitle ?? ""}` : undefined}
       title={lesson?.title}
     />
   );
@@ -59,7 +55,7 @@ export default function LessonScreen() {
             {t("mobile.lesson.previous")}
           </Button>
           <Button onPress={() => (next ? go(next) : router.back())} size="lg" style={{ flex: 1 }}>
-            {next ? t("mobile.lesson.next") : t("mobile.lesson.finish")}
+            {next ? (next.kind === "test" ? t("mobile.lesson.nextTest") : t("mobile.lesson.next")) : t("mobile.lesson.finish")}
           </Button>
         </>
       }

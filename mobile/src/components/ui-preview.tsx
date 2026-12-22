@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ChoiceCard } from "@/components/ui/choice-card";
+import { ColumnBox, ColumnCell, ColumnRule } from "@/components/ui/column-sum";
 import { Input } from "@/components/ui/input";
 import { ListGroup, ListRow } from "@/components/ui/list-group";
 import { Progress } from "@/components/ui/progress";
@@ -90,6 +91,33 @@ export function UiPreview() {
         <ChoiceCard marker="B" label="Two oxygen atoms" picked={picked === "b"} onPress={() => setPicked("b")} />
         <ChoiceCard marker="C" label="Checked: the right answer" correct />
         <ChoiceCard marker="D" label="Checked: a wrong pick" wrong />
+      </View>
+
+      <View style={{ gap: space[1], alignItems: "flex-start" }}>
+        <Text variant="eyebrow">ColumnCell · ColumnBox · ColumnRule</Text>
+        <View style={{ flexDirection: "row" }}>
+          <ColumnCell width={44} />
+          <ColumnBox size="carry" value="1" width={44} />
+          <ColumnCell width={44} />
+        </View>
+        <View style={{ flexDirection: "row" }}>
+          <ColumnCell width={44} />
+          <ColumnCell width={44}>4</ColumnCell>
+          <ColumnCell width={44}>7</ColumnCell>
+        </View>
+        <View style={{ flexDirection: "row" }}>
+          <ColumnCell width={44}>+</ColumnCell>
+          <ColumnCell width={44}>2</ColumnCell>
+          <ColumnCell width={44}>8</ColumnCell>
+        </View>
+        <View style={{ width: 132 }}>
+          <ColumnRule />
+        </View>
+        <View style={{ flexDirection: "row" }}>
+          <ColumnCell width={44} />
+          <ColumnBox correct value="7" width={44} />
+          <ColumnBox wrong value="3" width={44} />
+        </View>
       </View>
     </View>
   );

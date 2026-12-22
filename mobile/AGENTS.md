@@ -28,7 +28,8 @@ Run `npm run check` (typecheck and the tokens check) before declaring any task d
 Same rules as the desktop (docs/working-conventions.md), in React Native:
 
 - **Primitives first.** `src/components/ui/` holds the app's building blocks (Text, Button, Card,
-  ListGroup/ListRow, Badge, Progress, Alert, ChoiceCard, Input, EmptyState, Glyph, Viewfinder, Spinner, and the screen
+  ListGroup/ListRow, Badge, Progress, Alert, ChoiceCard, Input, EmptyState, Glyph, Viewfinder, Spinner,
+  Picture, the column-sum cells and boxes (ColumnCell, ColumnBox, ColumnRule), and the screen
   frame: Screen, TabHeader/StackHeader, the tab bar's options), named and varied like the
   desktop's `src/components/ui/`. The UI kit screen (`src/app/ui-kit.tsx`, from Learn's "UI kit"
   button in development builds) shows every one of them.
@@ -64,11 +65,16 @@ Same rules as the desktop (docs/working-conventions.md), in React Native:
 - This app's routes: `(tabs)/` holds Learn (`index`), Programs and Channels; `import` (opened by
   the Import button on every tab; scans a QR code with expo-camera, or takes a pasted code) and
   `import/[code]` (a tapped `matko://import/<code>` link, the code filled in, never imported by
-  itself), `course/[courseId]` and `course/[courseId]/[sectionId]/[lessonId]` sit on
+  itself), `course/[courseId]`, `course/[courseId]/[sectionId]/[lessonId]` and
+  `course/[courseId]/test/[sectionId]/[testId]` (a lesson's or a section's test) sit on
   the root stack. Every screen draws its own header, so the navigators' headers are off.
 - Data comes from `src/lib`: `worker.ts` (the desktop's P2P worker through Bare Kit, started once
   in the root layout) and `courses.ts` (imported courses read through @matko/course's
-  shared course reader, over `course-files.ts`, the phone's CourseFiles).
+  shared course reader, over `course-files.ts`, the phone's CourseFiles). Tests run through
+  `test-run.ts`: @matko/course picks the questions and checks the answers, as on the desktop;
+  `phoneCanShow` lists the question kinds the phone has an input for
+  (`src/components/exercises/`), and the rest are left out of a run and counted on its start
+  screen.
 
 ## Shared packages (SLJ-187)
 
