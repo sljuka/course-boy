@@ -1212,6 +1212,10 @@
     "openAsStudent": "Otvori kao učenik",
     "new": "Novi program",
     "myTitle": "Moji programi",
+    "status": {
+      "local": "Samo na ovom uređaju",
+      "published": "Objavljen"
+    },
     "myDescription": "Programi okupljaju kurseve u putanju koja se prelazi redom, na jednoj stranici sa sopstvenim banerom, logom i bojama.",
     "empty": "Još nema programa. Započni jedan dugmetom Novi program.",
     "untitled": "Program bez naslova",

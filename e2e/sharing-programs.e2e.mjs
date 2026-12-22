@@ -73,6 +73,19 @@ describe('programs online', () => {
       courses: [entry(first), entry(second)],
     })
 
+    // My programs marks it as only on this computer until it's published.
+    const statusOnMyPrograms = async () => {
+      await page.evaluate(() => {
+        location.hash = '#/my-programs'
+      })
+      // Made over IPC, so the list cached earlier doesn't know it yet.
+      await page.reload()
+      const icon = page.locator('[data-testid="my-program"] [data-testid="program-status-icon"]')
+      await icon.first().waitFor({ timeout: 15_000 })
+      return icon.first().getAttribute('data-status')
+    }
+    expect(await statusOnMyPrograms()).toBe('local')
+
     await page.evaluate((id) => {
       location.hash = `#/my-programs/${id}`
     }, programId)
@@ -85,6 +98,7 @@ describe('programs online', () => {
     // Its code never changes, and differs from its courses'.
     expect(await page.evaluate((id) => window.programs.publish(id), programId)).toEqual({ code: programCode })
     expect(programCode).not.toBe(first.code)
+    await expect.poll(statusOnMyPrograms, { timeout: 15_000 }).toBe('published')
   })
 
   it("a student imports the program with Home's Import box, then a course from its page", async () => {

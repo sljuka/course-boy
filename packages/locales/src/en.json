@@ -1212,6 +1212,10 @@
     "openAsStudent": "Open as student",
     "new": "New program",
     "myTitle": "My programs",
+    "status": {
+      "local": "Local only",
+      "published": "Published"
+    },
     "myDescription": "Programs gather courses into a path to take in order, under one page with its own banner, logo and colors.",
     "empty": "No programs yet. Start one with New program.",
     "untitled": "Untitled program",

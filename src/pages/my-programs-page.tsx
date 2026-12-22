@@ -8,7 +8,7 @@ import { ItemContextMenu } from "@/components/item-context-menu";
 import { Page } from "@/components/page/page";
 import { Button, ButtonLabel } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
-import { ProgramProgressIcon } from "@/components/programs/program-progress-icon";
+import { ProgramStatusIcon } from "@/components/programs/program-status-icon";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -88,7 +88,7 @@ function MyProgramRow({ program }: { program: ProgramSummary }) {
       href={href}
     >
       <ListRow data-testid="my-program">
-        <ProgramProgressIcon courseIds={program.courseIds} />
+        <ProgramStatusIcon programId={program.id} />
         <ListRowLink render={<Link to={href} {...newTabLink} />}>{program.title || t("programs.untitled")}</ListRowLink>
         <ListRowMeta align="end">{t("programs.courseCount", { count: program.courseCount })}</ListRowMeta>
       </ListRow>
