@@ -2,6 +2,8 @@
 
 **Znamo is a local-first course making, sharing and taking app, built in a way so that learning can never be offline**
 
+*Znamo* (said "ZNAH-mo") is Serbian for "we know": what one of us knows, we can all learn.
+
 Znamo is designed to work without a cloud account or a central course-hosting service: course files live on your device, and teachers can share them directly with students over a peer-to-peer network, pen drives or on paper.
 
 Znamo gives teachers a practical way to create and share learning materials while giving students a simple way to use them, online or offline. It aims to make knowledge easier to create, carry, print, and pass from person to person, with control kept in the hands of the people who teach and learn.
@@ -116,6 +118,8 @@ The app supports course authoring, printing, versions, publishing, peer-to-peer 
 ## Development
 
 ```sh
+git clone https://github.com/znamo-app/znamo.git
+cd znamo
 npm install
 npm run dev
 ```
@@ -127,6 +131,10 @@ npm run check        # typecheck, lint, tests, and locale parity
 npm run check:e2e    # build and exercise the Electron app with Playwright
 npm run build        # production build
 ```
+
+## Security and contact
+
+Found a security problem? Please report it privately, as described in [SECURITY.md](SECURITY.md). For anything else, open an [issue](https://github.com/znamo-app/znamo/issues) or write to hello@znamo.app.
 
 ## License
 
