@@ -5,14 +5,14 @@ vi.mock('electron', () => ({ shell: { openExternal: vi.fn() } }))
 import { shell } from 'electron'
 import { classifyUrl, lockDownWindow } from './window-security'
 
-const builtApp = ['file:///Applications/Matko.app/Contents/Resources/app/dist/index.html']
+const builtApp = ['file:///Applications/Znamo.app/Contents/Resources/app/dist/index.html']
 const devApp = ['http://localhost:5173/']
 
 describe('classifyUrl', () => {
   it("treats the built app's index.html, at any route, as the app", () => {
-    expect(classifyUrl('file:///Applications/Matko.app/Contents/Resources/app/dist/index.html', builtApp)).toBe('app')
+    expect(classifyUrl('file:///Applications/Znamo.app/Contents/Resources/app/dist/index.html', builtApp)).toBe('app')
     expect(
-      classifyUrl('file:///Applications/Matko.app/Contents/Resources/app/dist/index.html#/courses/abc', builtApp),
+      classifyUrl('file:///Applications/Znamo.app/Contents/Resources/app/dist/index.html#/courses/abc', builtApp),
     ).toBe('app')
   })
 
@@ -26,13 +26,13 @@ describe('classifyUrl', () => {
   })
 
   it('marks links to course content for the app to open (SLJ-60)', () => {
-    expect(classifyUrl('matko://course/thys2vej6my5mpxt', builtApp)).toBe('app-link')
-    expect(classifyUrl('matko://lesson/lesson-01', devApp)).toBe('app-link')
+    expect(classifyUrl('znamo://course/thys2vej6my5mpxt', builtApp)).toBe('app-link')
+    expect(classifyUrl('znamo://lesson/lesson-01', devApp)).toBe('app-link')
   })
 
   it('blocks other files on disk and every other scheme', () => {
     expect(classifyUrl('file:///etc/passwd', builtApp)).toBe('blocked')
-    expect(classifyUrl('file:///Applications/Matko.app/Contents/Resources/app/dist/other.html', builtApp)).toBe(
+    expect(classifyUrl('file:///Applications/Znamo.app/Contents/Resources/app/dist/other.html', builtApp)).toBe(
       'blocked',
     )
     expect(classifyUrl('javascript:alert(1)', builtApp)).toBe('blocked')
@@ -71,16 +71,16 @@ describe('lockDownWindow', () => {
     const onAppLink = vi.fn()
     lockDownWindow(window.win, builtApp, onAppLink)
 
-    expect(window.open('matko://lesson/lesson-01')).toEqual({ action: 'deny' })
-    expect(window.open('matko://lesson/lesson-02', 'background-tab')).toEqual({ action: 'deny' })
-    expect(window.navigate('matko://course/thys2vej6my5mpxt')).toBe(true)
+    expect(window.open('znamo://lesson/lesson-01')).toEqual({ action: 'deny' })
+    expect(window.open('znamo://lesson/lesson-02', 'background-tab')).toEqual({ action: 'deny' })
+    expect(window.navigate('znamo://course/thys2vej6my5mpxt')).toBe(true)
     expect(onAppLink.mock.calls).toEqual([
-      ['matko://lesson/lesson-01', { newTab: false }],
-      ['matko://lesson/lesson-02', { newTab: true }],
-      ['matko://course/thys2vej6my5mpxt', { newTab: false }],
+      ['znamo://lesson/lesson-01', { newTab: false }],
+      ['znamo://lesson/lesson-02', { newTab: true }],
+      ['znamo://course/thys2vej6my5mpxt', { newTab: false }],
     ])
-    // Never to the system (SLJ-151): Matko is the system's handler for
-    // `matko://`, so it would come back as a second launch, maybe in a loop.
+    // Never to the system (SLJ-151): Znamo is the system's handler for
+    // `znamo://`, so it would come back as a second launch, maybe in a loop.
     expect(shell.openExternal).not.toHaveBeenCalled()
   })
 })

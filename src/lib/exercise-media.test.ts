@@ -9,10 +9,10 @@ import type {
   NumericTestExercise,
   RegionPickerTestExercise,
 } from "@/components/test-editor-prototype-types"
-import type { SharedTestExerciseDefinition } from "@/lib/course-package"
-import { resolveSharedExerciseForPlayer } from "@/lib/exercise-kinds/registry"
-import { hasValidExerciseMedia } from "@/lib/exercise-media"
-import { syncSerbianLocales } from "@/lib/serbian-script"
+import type { SharedTestExerciseDefinition } from "@znamo/course/course-package"
+import { resolveSharedExerciseForPlayer } from "@znamo/course/exercise-kinds/registry"
+import { hasValidExerciseMedia } from "@znamo/course/exercise-media"
+import { syncSerbianLocales } from "@znamo/course/serbian-script"
 
 function numericExercise(media?: NumericTestExercise["media"]): NumericTestExercise {
   return {
@@ -121,7 +121,7 @@ describe("exercise media for the player", () => {
       alt: "Two apples",
       decorative: false,
       kind: "image",
-      url: "matko-asset://course1/apples-0123456789abcdef.png",
+      url: "znamo-asset://course1/apples-0123456789abcdef.png",
     })
   })
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCheck, History, Home, Play, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -6,6 +6,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { BoardShownMenuItem } from "@/components/course-board/board-shown-menu-item";
 import { CourseBoardPanel } from "@/components/course-board/course-board-panel";
 import { CourseViewTabs } from "@/components/course-board/course-view-tabs";
+import { CourseTimelinePanel } from "@/components/course-details/course-timeline-panel";
+import { gatherCourseTimeline } from "@/lib/course-timeline";
 import { CourseLoadingCard } from "@/components/course-loading-card";
 import {
   buildSectionPreviewItems,
@@ -27,8 +29,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useCourseBoardQuery } from "@/lib/board-queries";
 import { useCourseProgressQuery } from "@/lib/course-progress-queries";
 import { courseViewFromState, type CourseView } from "@/lib/course-view";
-import { courseEntryState, firstStepNotDone } from "@/lib/course-entry";
-import { boardIfOn } from "@/lib/course-board";
+import { courseEntryState, firstStepNotDone } from "@znamo/course/course-entry";
+import { boardIfOn } from "@znamo/course/course-board";
 import { useCourseDetailsQuery } from "@/lib/course-queries";
 import { useCourseSharingQuery } from "@/lib/sharing-queries";
 import { CourseInfoSidePanel } from "@/components/course-details/course-info-panel";
@@ -40,8 +42,8 @@ import {
   buildLessonPath,
   buildLessonTestPath,
   getEntryStep,
-} from "@/lib/course-utils";
-import { truncateSummary } from "@/lib/section-summary";
+} from "@znamo/course/course-utils";
+import { truncateSummary } from "@znamo/course/section-summary";
 import { useAppState } from "@/lib/use-app-state";
 
 export const CourseDetails = ({ courseId }: { courseId: string }) => {
@@ -66,7 +68,13 @@ export const CourseDetails = ({ courseId }: { courseId: string }) => {
     course?.distribution === "imported" && !isPreview ? courseId : undefined,
   );
   const boardOn = boardIfOn(board);
-  const shownView: CourseView = boardOn && view === "board" ? "board" : "course";
+  // The course's timeline (SLJ-253), from its lessons' timeline blocks.
+  const timeline = useMemo(
+    () => (course ? gatherCourseTimeline(course.sections.flatMap((section) => section.lessons)) : null),
+    [course],
+  );
+  const shownView: CourseView =
+    boardOn && view === "board" ? "board" : timeline && view === "timeline" ? "timeline" : "course";
 
   if (isLoading) {
     return (
@@ -300,14 +308,22 @@ export const CourseDetails = ({ courseId }: { courseId: string }) => {
   return (
     <CourseInfoSidePanel course={resolvedCourse}>
       <PageContent
-        actionBarStart={<CourseViewTabs board={boardOn} onViewChange={setView} view={shownView} />}
+        actionBarStart={
+          <CourseViewTabs board={boardOn} onViewChange={setView} timeline={Boolean(timeline)} view={shownView} />
+        }
         actions={actions}
         breadcrumbs={breadcrumbs}
         crumbActions={crumbActions}
         pageHero={pageHero}
       >
         {resolvedCourse.distribution === "imported" && <CourseUpdateNotice courseId={courseId} />}
-        {boardOn && shownView === "board" ? <CourseBoardPanel board={boardOn} courseId={courseId} /> : sectionsContent}
+        {boardOn && shownView === "board" ? (
+          <CourseBoardPanel board={boardOn} courseId={courseId} />
+        ) : timeline && shownView === "timeline" ? (
+          <CourseTimelinePanel courseId={courseId} timeline={timeline} />
+        ) : (
+          sectionsContent
+        )}
         <RetakeCourseDialog
           course={isRetakeOpen ? { id: courseId, title: resolvedCourse.title } : null}
           onOpen={startCourse}

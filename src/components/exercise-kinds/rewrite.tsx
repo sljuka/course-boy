@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import type { RewriteCourseExercise, SharedRewriteTestExerciseDefinition } from "@/lib/course-package";
-import { closestRewriteSolution, diffRewrite, matchesRewrite, type RewriteSegment, rewritePrintRows } from "@/lib/rewrite";
+import type { RewriteCourseExercise, SharedRewriteTestExerciseDefinition } from "@znamo/course/course-package";
+import { closestRewriteSolution, diffRewrite, matchesRewrite, type RewriteSegment, rewritePrintRows } from "@znamo/course/rewrite";
 
 import { PrintAnswerArea } from "@/components/course-player/print-answer-area";
 import { RewriteExerciseFields } from "@/components/rewrite-exercise-fields";
@@ -126,10 +126,10 @@ export const rewriteExerciseEditor: ExerciseKindEditor<
   ReviewComponent,
   reviewIsLabelled: true,
   createExercise,
-  description: "The student writes a sentence (or a few); it's right when it matches any of the answers you give.",
+  descriptionKey: "exerciseEditor.kinds.rewrite.description",
   fromShared,
   kind: "rewrite",
-  label: "Rewrite",
+  labelKey: "exerciseEditor.kinds.rewrite.label",
   toShared,
   validate,
 };

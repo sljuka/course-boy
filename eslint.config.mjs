@@ -8,10 +8,10 @@ import globals from "globals";
 // The old `.eslintrc.cjs` + CLI `--ext ts,tsx` combination only ever linted
 // .ts/.tsx files. Flat config has no equivalent of `--ext`: a config with no
 // `files` restriction applies to every file `eslint .` walks (e2e/*.mjs,
-// scripts/*.mjs, workers/*.cjs, dist-electron output, ...), which is how
+// scripts/*.mjs, packages/p2p/src/*.cjs, dist-electron output, ...), which is how
 // upstream presets below are published. Scope every unscoped preset to
 // **/*.{ts,tsx} so the file set linted stays exactly what it was, plus the
-// .mts/.cts type files next to plain-JS modules (workers/worker-client.d.mts).
+// .mts/.cts type files next to plain-JS modules (packages/p2p/src/worker-client.d.mts).
 const TS_FILES = ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"];
 
 function scopeToTypeScript(config) {
@@ -20,13 +20,48 @@ function scopeToTypeScript(config) {
   );
 }
 
+// Shared packages are read by Metro on the phone as well as by Vite and tsc, and Metro
+// only finds `./x` written without its file extension (SLJ-187). `--fix` drops it.
+// JSON keeps its extension: no tool resolves a JSON import without one.
+const CODE_EXTENSION = /^(\.{1,2}\/.*)\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
+const noImportExtensions = {
+  meta: {
+    type: "problem",
+    fixable: "code",
+    messages: {
+      extension:
+        "Import '{{ path }}' without its extension: the package is shared with the phone app, whose bundler (Metro) resolves extensionless paths.",
+    },
+  },
+  create(context) {
+    function check(source) {
+      if (source?.type !== "Literal" || typeof source.value !== "string") return;
+      const match = CODE_EXTENSION.exec(source.value);
+      if (!match) return;
+      context.report({
+        node: source,
+        messageId: "extension",
+        data: { path: source.value },
+        fix: (fixer) => fixer.replaceText(source, JSON.stringify(match[1])),
+      });
+    }
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source),
+    };
+  },
+};
+
 export default [
   {
     // "dist"/"dist-electron" are build output, never source — the old
     // `--ext ts,tsx` CLI filtering kept them out implicitly; flat config's
     // file discovery does not, so they must be ignored explicitly.
     // "mobile" is the phone app (SLJ-20), with its own tooling and checks.
-    ignores: ["dist", "dist-electron", "release", "mobile"],
+    // ".claude" holds agents' worktrees: other checkouts of this repo, not source.
+    ignores: ["dist", "dist-electron", "release", "mobile", ".claude"],
   },
   ...scopeToTypeScript(js.configs.recommended),
   ...scopeToTypeScript(tsPlugin.configs["flat/recommended"]),
@@ -239,6 +274,36 @@ export default [
             },
           ],
         },
+      ],
+    },
+  },
+  {
+    // @znamo/course and @znamo/locales are shared by the desktop app, the phone app and the
+    // seeder (SLJ-187), so it runs anywhere: no Node, Electron, React or DOM,
+    // and nothing from the desktop app (`@/…`). An app adapts the package to
+    // its platform, never the other way round.
+    files: ["packages/course/**/*.{ts,tsx}", "packages/locales/**/*.{ts,tsx}"],
+    plugins: { znamo: { rules: { "no-import-extensions": noImportExtensions } } },
+    rules: {
+      "znamo/no-import-extensions": "error",
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/*", "node:*", "electron", "electron/*", "react", "react-*", "react/*", "i18next", "react-i18next", "@tanstack/*"],
+              message:
+                "@znamo/course runs in every Znamo app (desktop, phone, seeder): it can't import the desktop app, Node, Electron, React or i18next. Keep platform code in the app and pass what the package needs in.",
+            },
+          ],
+        },
+      ],
+      "no-restricted-globals": [
+        "error",
+        ...["window", "document", "navigator", "localStorage", "sessionStorage", "process", "require", "Buffer"].map((name) => ({
+          name,
+          message: "@znamo/course runs in every Znamo app: no browser, Node or Electron globals. Pass what the package needs in.",
+        })),
       ],
     },
   },

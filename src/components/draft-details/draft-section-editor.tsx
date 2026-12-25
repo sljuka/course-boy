@@ -13,10 +13,10 @@ import {
   SectionIntroArea,
   type SectionIntroAutosave,
 } from "@/components/draft-details/section-intro-editor";
-import type { CourseSectionPreview, LocalizedSectionMetadata, UpdateCourseSectionInput } from "@/lib/course-package";
+import type { CourseSectionPreview, LocalizedSectionMetadata, UpdateCourseSectionInput } from "@znamo/course/course-package";
 import type { Locale } from "@/lib/i18n";
 import { useUpdateSectionMutation } from "@/lib/course-queries";
-import { countCharacters, SECTION_SUMMARY_MAX_LENGTH } from "@/lib/section-summary";
+import { countCharacters, SECTION_SUMMARY_MAX_LENGTH } from "@znamo/course/section-summary";
 import {
   mergeAutosaveStatuses,
   useEntityAutosave,

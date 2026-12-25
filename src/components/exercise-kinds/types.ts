@@ -1,8 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 
 import type { SolutionValidationResult, TestExercise } from "@/components/test-editor-prototype-types";
-import type { CourseExercise, ExerciseKind, SharedTestExerciseDefinition } from "@/lib/course-package";
-import type { ExerciseInstance } from "@/lib/course-player-utils";
+import type { CourseExercise, ExerciseKind, SharedTestExerciseDefinition } from "@znamo/course/course-package";
+import type { ExerciseInstance } from "@znamo/course/course-player-utils";
 import { isLocale, type Locale } from "@/lib/i18n";
 import type { CoursePrintAnswerStyle } from "@/lib/print-options";
 
@@ -70,7 +70,7 @@ export type PrintAnswerComponentProps<TCourse extends CourseExercise> = {
 
 /**
  * The renderer-only half of an exercise kind (React, authoring + player UI).
- * Pairs with `ExerciseKindRuntime` in `src/lib/exercise-kinds/` — split at the
+ * Pairs with `ExerciseKindRuntime` in `packages/course/src/exercise-kinds/` — split at the
  * process boundary CLAUDE.md already establishes (Electron main never sees
  * React). See "Adding an exercise kind" in docs/contracts.md.
  */
@@ -80,12 +80,18 @@ export type ExerciseKindEditor<
   TCourse extends CourseExercise,
 > = {
   kind: ExerciseKind;
-  label: string;
-  /** One sentence shown while choosing an exercise kind — see the "Add exercise" wizard in test-editor-prototype.tsx. */
-  description: string;
+  /** Translation key of the kind's name, e.g. "exerciseEditor.kinds.rewrite.label"; rendered with `t`. */
+  labelKey: string;
+  /**
+   * Translation key of one sentence shown while choosing an exercise kind —
+   * see the "Add exercise" wizard in test-editor-prototype.tsx.
+   */
+  descriptionKey: string;
+  /** Values interpolated into the description, if it needs any. */
+  descriptionValues?: Record<string, string>;
   /**
    * A static, non-interactive rendering of what this kind looks like to a
-   * student — shown under an "Example" label below `description` in the
+   * student — shown under an "Example" label below the description in the
    * "Add exercise" wizard's kind-choosing step. Optional: a kind with no
    * illustrative example yet simply shows no example section.
    */

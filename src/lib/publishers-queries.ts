@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
 import { shortPublisherId } from "@/lib/maintainers-queries";
-import type { PublisherEntry } from "@/lib/publishers";
+import type { PublisherEntry } from "@znamo/course/publishers";
 import { queryClient } from "@/lib/query-client";
 import { useAppState } from "@/lib/use-app-state";
 

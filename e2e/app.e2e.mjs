@@ -25,7 +25,7 @@ import {
 } from './launch.mjs'
 import { recordFailures } from './failures.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-vitest'
+const USER_DATA = '/tmp/znamo-e2e-vitest'
 // Where the app keeps its data: the e2e profile's folder (SLJ-57).
 const DATA_DIR = profileDataDir(USER_DATA)
 const NICKNAME = 'Quacky McDuck'
@@ -159,6 +159,7 @@ describe('launch', () => {
       'deleteSectionTest',
       'get',
       'getDiskUsage',
+      'getDraftChangedItems',
       'getLessonTestDraft',
       'getSectionTestDraft',
       'getUnusedDraftAssets',
@@ -284,7 +285,7 @@ describe('onboarding', () => {
 
     // Later tests in this file expect to land on Home.
     await clickText(harness.page, 'Home')
-    await waitForText(harness.page, 'Getting Started with Matko')
+    await waitForText(harness.page, 'Getting Started with Znamo')
   })
 
   it('persists the answers through electron-store', async () => {
@@ -377,7 +378,7 @@ describe('publishers', () => {
   })
 })
 
-// Course ids are opaque and random (src/lib/course-id.ts), so the suite
+// Course ids are opaque and random (packages/course/src/course-id.ts), so the suite
 // captures the ids `createDraft` returns instead of predicting them.
 const BUNDLED_COURSE_ID = 'thys2vej6my5mpxt'
 const COURSE_ID_PATTERN = /^[a-z2-7]{16}$/
@@ -402,9 +403,9 @@ describe('courses over IPC', () => {
   })
 
   it('renders that course in the UI, not just over IPC', async () => {
-    await waitForText(harness.page, 'Getting Started with Matko')
+    await waitForText(harness.page, 'Getting Started with Znamo')
     const text = await bodyText(harness.page)
-    expect(text).toContain('Getting Started with Matko')
+    expect(text).toContain('Getting Started with Znamo')
   })
 
   it('creates a draft and writes the package to disk', async () => {
@@ -465,7 +466,7 @@ describe('course assets', () => {
   const pngBase64 =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
 
-  it('serves an uploaded image through the matko-asset:// protocol', async () => {
+  it('serves an uploaded image through the znamo-asset:// protocol', async () => {
     const section = await harness.page.evaluate(
       (id) => window.courses.createSection({ courseId: id, title: 'E2E Section' }),
       probeCourseId,
@@ -482,7 +483,7 @@ describe('course assets', () => {
     fs.mkdirSync(assetsDir, { recursive: true })
     fs.writeFileSync(path.join(assetsDir, assetFilename), Buffer.from(pngBase64, 'base64'))
 
-    const body = `[matko-block]: <> (image)\n![Alt text](${assetFilename} "Caption")`
+    const body = `[znamo-block]: <> (image)\n![Alt text](${assetFilename} "Caption")`
 
     await harness.page.evaluate(
       ({ id, sectionId, lessonId, body }) =>
@@ -503,7 +504,7 @@ describe('course assets', () => {
           const img = new Image()
           img.onload = () => resolve({ ok: true, width: img.naturalWidth })
           img.onerror = () => resolve({ ok: false, width: 0 })
-          img.src = `matko-asset://${id}/${encodeURIComponent(filename)}`
+          img.src = `znamo-asset://${id}/${encodeURIComponent(filename)}`
         }),
       { id: probeCourseId, filename: assetFilename },
     )
@@ -524,7 +525,7 @@ describe('course assets', () => {
 
     const result = await harness.page.evaluate(
       (id) =>
-        fetch(`matko-asset://${id}/clip.mov`, { headers: { Range: 'bytes=2-5' } }).then(async (response) => ({
+        fetch(`znamo-asset://${id}/clip.mov`, { headers: { Range: 'bytes=2-5' } }).then(async (response) => ({
           body: await response.text(),
           contentRange: response.headers.get('Content-Range'),
           status: response.status,
@@ -539,7 +540,7 @@ describe('course assets', () => {
   it('returns a 404 response for a missing asset', async () => {
     const status = await harness.page.evaluate(
       (id) =>
-        fetch(`matko-asset://${id}/does-not-exist.png`).then((response) => response.status),
+        fetch(`znamo-asset://${id}/does-not-exist.png`).then((response) => response.status),
       probeCourseId,
     )
     expect(status).toBe(404)
@@ -629,33 +630,33 @@ describe('page breadcrumbs', () => {
     expect(harness.page.url()).toContain('#/my-courses')
   })
 
-  it('keeps page actions and the explorer toggle in the action bar, not the breadcrumb row', async () => {
+  it('puts page actions and the explorer toggle in the breadcrumb row, with no second row', async () => {
     await harness.page.evaluate((id) => {
       location.hash = `#/drafts/${id}`
     }, probeCourseId)
     await waitFor(harness.page, () =>
-      Boolean(document.querySelector('[data-slot=page-action-bar] [aria-label="Show or hide explorer"]')),
+      Boolean(document.querySelector('[data-slot=page-toolbar] [aria-label="Show or hide explorer"]')),
     )
 
     const rows = await harness.page.evaluate(() => ({
-      actionBar: document.querySelector('[data-slot=page-action-bar]').textContent,
-      toolbar: document.querySelector('[data-slot=page-toolbar]').textContent,
       sidePanels: [...document.querySelectorAll('[data-slot=page-side-panel]')].map((panel) => ({
         side: panel.dataset.side,
         title: panel.querySelector('[data-slot=panel-card-header]')?.textContent,
       })),
     }))
-    // Open as student, Commit new version and Publish are round icon buttons in the action bar.
+    // Open as student, Commit new version and Publish are round icon buttons
+    // beside the breadcrumbs: every editor page has one row (the course layout's
+    // LayoutActionsInToolbarContext).
     expect(
       await harness.page.evaluate(() => ({
-        actionBar: [
+        actionBar: Boolean(document.querySelector('[data-slot=page-action-bar]')),
+        toolbar: [
           '[aria-label="Open as student"]',
           '[data-testid="commit-new-version"]',
           '[data-testid="publish-course"]',
-        ].map((selector) => Boolean(document.querySelector(`[data-slot=page-action-bar] ${selector}`))),
-        toolbar: Boolean(document.querySelector('[data-slot=page-toolbar] [aria-label="Open as student"]')),
+        ].map((selector) => Boolean(document.querySelector(`[data-slot=page-toolbar] ${selector}`))),
       })),
-    ).toEqual({ actionBar: [true, true, true], toolbar: false })
+    ).toEqual({ actionBar: false, toolbar: [true, true, true] })
     // Explorer on the left, Versions on the right, each a card with its title inside.
     expect(rows.sidePanels).toEqual([
       { side: 'left', title: 'Explorer' },
@@ -688,7 +689,7 @@ describe('narrow windows', () => {
     await page.evaluate((id) => {
       location.hash = `#/drafts/${id}`
     }, probeCourseId)
-    await page.locator('[data-slot=page-action-bar]').waitFor()
+    await page.locator('[data-slot=page-toolbar]').waitFor()
 
     try {
       await setWidth(1100)
@@ -1635,7 +1636,7 @@ describe('sound effects', () => {
         testId,
       })
       window.__sounds = []
-      window.addEventListener('matko:sound-effect', (event) => window.__sounds.push(event.detail.effect))
+      window.addEventListener('znamo:sound-effect', (event) => window.__sounds.push(event.detail.effect))
       return { courseId, testId }
     })
     const sounds = () => page.evaluate(() => window.__sounds)
@@ -1790,7 +1791,7 @@ describe('Enter after a wrong answer', () => {
   })
 })
 
-// SLJ-60: `matko://` links in a lesson open course content in the app: a
+// SLJ-60: `znamo://` links in a lesson open course content in the app: a
 // lesson of the same course, one of another course, or a page saying a
 // course isn't on this device. ⌘-click opens a new tab; Copy link copies one.
 describe('links to course content', () => {
@@ -1819,15 +1820,15 @@ describe('links to course content', () => {
       const main = await course('E2E Links', ['Linking lesson', 'Linked lesson'])
       const { programId } = await window.programs.create({ locale: 'en', title: 'E2E Links Program' })
       const paragraphs = [
-        `[Next lesson](matko://lesson/${main.lessonIds[1]})`,
-        `[Other course](matko://course/${other.courseId}/lesson/${other.lessonIds[0]})`,
-        `[Missing course](matko://course/${missingCourseId})`,
-        `[A program](matko://program/${programId})`,
+        `[Next lesson](znamo://lesson/${main.lessonIds[1]})`,
+        `[Other course](znamo://course/${other.courseId}/lesson/${other.lessonIds[0]})`,
+        `[Missing course](znamo://course/${missingCourseId})`,
+        `[A program](znamo://program/${programId})`,
       ]
       await window.courses.updateLessonContent({
         courseId: main.courseId,
         lessonId: main.lessonIds[0],
-        locales: { en: { body: `[matko-block]: <> (markdown)\n${paragraphs.join('\n\n')}` } },
+        locales: { en: { body: `[znamo-block]: <> (markdown)\n${paragraphs.join('\n\n')}` } },
         sectionId: main.sectionId,
       })
       return { main, other, programId }
@@ -1847,7 +1848,7 @@ describe('links to course content', () => {
 
     // Copy link in the player: the lesson open now.
     await page.locator('[data-testid="player-copy-link"]').click()
-    await expect.poll(clipboard).toBe(`matko://course/${ids.main.courseId}/lesson/${ids.main.lessonIds[1]}`)
+    await expect.poll(clipboard).toBe(`znamo://course/${ids.main.courseId}/lesson/${ids.main.lessonIds[1]}`)
 
     // Another course's lesson.
     await openLinkingLesson()
@@ -1884,7 +1885,7 @@ describe('links to course content', () => {
     const listedCourseId = (await firstCourse.getAttribute('href')).split('/').at(-1)
     await firstCourse.click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Copy link' }).click()
-    await expect.poll(clipboard).toBe(`matko://course/${listedCourseId}`)
+    await expect.poll(clipboard).toBe(`znamo://course/${listedCourseId}`)
 
     // Copy link in the editor's explorer.
     await page.evaluate((id) => {
@@ -1892,7 +1893,7 @@ describe('links to course content', () => {
     }, ids.main.courseId)
     await page.getByText('Linked lesson', { exact: true }).first().click({ button: 'right', timeout: 15_000 })
     await page.getByRole('menuitem', { name: 'Copy link' }).click()
-    await expect.poll(clipboard).toBe(`matko://course/${ids.main.courseId}/lesson/${ids.main.lessonIds[1]}`)
+    await expect.poll(clipboard).toBe(`znamo://course/${ids.main.courseId}/lesson/${ids.main.lessonIds[1]}`)
   })
 
   // "Link to a lesson" in the editor: from the `/` menu it writes a lesson's
@@ -1922,7 +1923,7 @@ describe('links to course content', () => {
         courseId: main.courseId,
         lessonId: main.lessonId,
         // A link BlockNote's link field once broke (`https://` in front).
-        locales: { en: { body: `[matko-block]: <> (markdown)\n[Broken](https://matko://lesson/${targetId})\n\nStart here` } },
+        locales: { en: { body: `[znamo-block]: <> (markdown)\n[Broken](https://znamo://lesson/${targetId})\n\nStart here` } },
         sectionId: main.sectionId,
       })
       return { main, other, targetId }
@@ -1941,7 +1942,7 @@ describe('links to course content', () => {
     const editor = page.locator('.bn-editor')
     await editor.getByText('Start here').click({ timeout: 15_000 })
     // The broken link is mended when the lesson is read.
-    await editor.locator(`a[href="matko://lesson/${ids.targetId}"]`, { hasText: 'Broken' }).waitFor()
+    await editor.locator(`a[href="znamo://lesson/${ids.targetId}"]`, { hasText: 'Broken' }).waitFor()
     await page.keyboard.press('End')
 
     // `/` menu: the lesson's title as a link at the cursor.
@@ -1953,7 +1954,7 @@ describe('links to course content', () => {
     await page.locator('[data-testid="lesson-link-search"]').fill('Target')
     await page.locator('[data-testid="lesson-link-option"]', { hasText: 'Target lesson' }).click()
     await dialog.waitFor({ state: 'hidden' })
-    await editor.locator(`a[href="matko://lesson/${ids.targetId}"]`, { hasText: 'Target lesson' }).waitFor()
+    await editor.locator(`a[href="znamo://lesson/${ids.targetId}"]`, { hasText: 'Target lesson' }).waitFor()
 
     // Toolbar: the selected word becomes a link to another course's lesson.
     await page.keyboard.press('End')
@@ -1967,11 +1968,11 @@ describe('links to course content', () => {
     await page.locator('[data-testid="lesson-link-option"]', { hasText: 'Faraway lesson' }).click()
     await dialog.waitFor({ state: 'hidden' })
     await editor
-      .locator(`a[href="matko://course/${ids.other.courseId}/lesson/${ids.other.lessonId}"]`, { hasText: /^far$/ })
+      .locator(`a[href="znamo://course/${ids.other.courseId}/lesson/${ids.other.lessonId}"]`, { hasText: /^far$/ })
       .waitFor()
 
     // BlockNote's own link field (its link button; ⌘K opens the same) keeps a
-    // typed `matko://` link as it is. Typed once the cursor is back in the
+    // typed `znamo://` link as it is. Typed once the cursor is back in the
     // editor: it takes focus back when the picker has finished closing.
     await page.waitForFunction(() => document.activeElement?.classList.contains('bn-editor'))
     await page.keyboard.press('End')
@@ -1980,18 +1981,18 @@ describe('links to course content', () => {
     await page.locator('[data-test="createLink"]').click()
     const linkField = page.locator('.bn-form-popover input').first()
     await linkField.waitFor()
-    await linkField.fill(`matko://lesson/${ids.targetId}`)
+    await linkField.fill(`znamo://lesson/${ids.targetId}`)
     await page.keyboard.press('Enter')
-    await editor.locator(`a[href="matko://lesson/${ids.targetId}"]`, { hasText: /^typed$/ }).waitFor()
+    await editor.locator(`a[href="znamo://lesson/${ids.targetId}"]`, { hasText: /^typed$/ }).waitFor()
 
     // Both saved with the lesson.
     await expect
       .poll(savedBody, { timeout: 15_000 })
-      .toContain(`[Target lesson](matko://lesson/${ids.targetId})`)
-    expect(await savedBody()).toContain(`[far](matko://course/${ids.other.courseId}/lesson/${ids.other.lessonId})`)
-    await expect.poll(savedBody, { timeout: 15_000 }).toContain(`[typed](matko://lesson/${ids.targetId})`)
-    expect(await savedBody()).toContain(`[Broken](matko://lesson/${ids.targetId})`)
-    expect(await savedBody()).not.toContain('https://matko://')
+      .toContain(`[Target lesson](znamo://lesson/${ids.targetId})`)
+    expect(await savedBody()).toContain(`[far](znamo://course/${ids.other.courseId}/lesson/${ids.other.lessonId})`)
+    await expect.poll(savedBody, { timeout: 15_000 }).toContain(`[typed](znamo://lesson/${ids.targetId})`)
+    expect(await savedBody()).toContain(`[Broken](znamo://lesson/${ids.targetId})`)
+    expect(await savedBody()).not.toContain('https://znamo://')
   })
 })
 
@@ -2121,6 +2122,122 @@ describe('several solutions', () => {
     await check()
     await page.getByRole('button', { exact: true, name: 'Continue' }).waitFor()
     await page.getByRole('button', { exact: true, name: 'Close course' }).click()
+  })
+})
+
+// SLJ-233: a numeric prompt's `{{…}}` can hold a formula: the student sees its
+// value in bold, with the thousands set apart, and answers with the variable.
+describe('formula in a numeric prompt', () => {
+  it('shows the calculated value and accepts the answer that matches it', async () => {
+    const { page } = harness
+    const ids = await page.evaluate(async () => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Prompt Formula Course' } },
+        supportedLocales: ['en'],
+      })
+      const { sectionId } = await window.courses.createSection({ courseId, title: 'Length' })
+      const { testId } = await window.courses.createSectionTest({ courseId, sectionId, title: 'Metres to kilometres' })
+      const exercise = {
+        kind: 'numeric',
+        locales: { en: { prompt: '{{a * 1000}} m = ___ km' } },
+        solution: { formula: 'a', precision: 0 },
+        tags: [],
+        variables: { a: { max: 45, min: 45, type: 'integer' } },
+      }
+      await window.courses.saveSectionTest({ courseId, sectionId, test: { exercises: [exercise], template: '' }, testId })
+      return { courseId, testId }
+    })
+
+    await page.evaluate(({ courseId, testId }) => {
+      location.hash = `#/courses/${courseId}/lessons/${testId}/test`
+    }, ids)
+    await page.locator('[data-testid="test-start"]').click({ timeout: 15_000 })
+    const value = page.locator('strong', { hasText: '45' }).first()
+    await value.waitFor({ timeout: 15_000 })
+    expect(await value.textContent()).toBe('45\u00a0000')
+
+    await page.getByPlaceholder('Type the result').fill('45')
+    await page.getByRole('button', { exact: true, name: 'Check answer' }).click()
+    await page.getByRole('button', { exact: true, name: 'Continue' }).waitFor()
+    await page.getByRole('button', { exact: true, name: 'Close course' }).click()
+  })
+})
+
+// SLJ-232: a test code rebuilds an attempt. The dice shows this attempt's
+// code; Randomize asks first once something is answered and gives new
+// numbers; typing the old code back gives the old numbers.
+describe('test code', () => {
+  it('randomizes after asking, and rebuilds an attempt from its code', async () => {
+    const { page } = harness
+    const ids = await page.evaluate(async () => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Test Code Course' } },
+        supportedLocales: ['en'],
+      })
+      const { sectionId } = await window.courses.createSection({ courseId, title: 'Codes' })
+      const { testId } = await window.courses.createSectionTest({ courseId, sectionId, title: 'Codes test' })
+      const exercise = {
+        kind: 'numeric',
+        locales: { en: { prompt: 'What is {{a}} plus one?' } },
+        solution: { formula: 'a + 1', precision: 0 },
+        tags: [],
+        variables: { a: { max: 9999, min: 1000, type: 'integer' } },
+      }
+      await window.courses.saveSectionTest({ courseId, sectionId, test: { exercises: [exercise], template: '' }, testId })
+      return { courseId, testId }
+    })
+
+    await page.evaluate(({ courseId, testId }) => {
+      location.hash = `#/courses/${courseId}/lessons/${testId}/test`
+    }, ids)
+    await page.locator('[data-testid="test-start"]').click({ timeout: 15_000 })
+    const number = () => page.locator('strong').first().textContent()
+    const openMenu = () => page.locator('[data-testid="test-code-menu"]').click()
+    const readCode = async () => {
+      await openMenu()
+      const code = (await page.locator('[data-testid="test-code"]').innerText()).trim()
+      await page.keyboard.press('Escape')
+      return code
+    }
+    await page.locator('strong').first().waitFor({ timeout: 15_000 })
+    const firstNumber = await number()
+    const firstCode = await readCode()
+    expect(firstCode).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}$/)
+    // Printing names the file after the test and this attempt's code.
+    expect(await page.title()).toBe(`CodesTest-${firstCode}`)
+
+    // Something typed: Randomize asks first.
+    await page.getByPlaceholder('Type the result').fill('1')
+    await openMenu()
+    await page.locator('[data-testid="test-code-randomize"]').click()
+    await page.locator('[data-testid="test-code-randomize-dialog"]').waitFor()
+    await waitForText(page, 'Your answers so far will be discarded')
+    await page.locator('[data-testid="test-code-randomize-confirm"]').click()
+    await expect.poll(readCode).not.toBe(firstCode)
+    expect(await page.getByPlaceholder('Type the result').inputValue()).toBe('')
+
+    // Refused in the dialog: what isn't a code, and a code made for another
+    // version of the test (its fingerprint isn't this test's); the old code
+    // gives the old numbers.
+    await openMenu()
+    await page.locator('[data-testid="test-code-enter"]').click()
+    const input = page.locator('#test-code-input')
+    await input.fill('ABC')
+    await page.locator('[data-testid="test-code-apply"]').click()
+    await waitForText(page, "This isn't a test code.")
+    await input.fill(firstCode.slice(0, -1) + (firstCode.endsWith('0') ? '1' : '0'))
+    await page.locator('[data-testid="test-code-apply"]').click()
+    await waitForText(page, 'This code was made for a different version of this test')
+    await input.fill(firstCode.toLowerCase())
+    await page.locator('[data-testid="test-code-apply"]').click()
+    await page.locator('[data-testid="test-code-enter-dialog"]').waitFor({ state: 'detached' })
+    expect(await number()).toBe(firstNumber)
+    expect(await readCode()).toBe(firstCode)
+
+    await page.getByRole('button', { exact: true, name: 'Close course' }).click()
+    await expect.poll(() => page.title()).toBe('Znamo')
   })
 })
 
@@ -2284,7 +2401,7 @@ describe('section summary and intro', () => {
       await window.courses.updateLessonContent({
         courseId,
         lessonId,
-        locales: { en: { body: '[matko-block]: <> (markdown)\nLesson one text.' } },
+        locales: { en: { body: '[znamo-block]: <> (markdown)\nLesson one text.' } },
         sectionId,
       })
       return { courseId, lessonId, sectionId }
@@ -2351,7 +2468,7 @@ describe('section summary and intro', () => {
 describe('course mnemonics', () => {
   it('a teacher adds one in the course form, and a student sees it in the lesson and can hide it', async () => {
     const { page } = harness
-    const body = '[matko-block]: <> (markdown)\nJohn Newbery wrote books. Later John Newbery sold them. John Newbery again.'
+    const body = '[znamo-block]: <> (markdown)\nJohn Newbery wrote books. Later John Newbery sold them. John Newbery again.'
     const ids = await page.evaluate(async (body) => {
       const { courseId } = await window.courses.createDraft({
         defaultLocale: 'en',
@@ -2433,11 +2550,11 @@ describe('course mnemonics', () => {
 // version doesn't know. The rest of the lesson must still show, the student is
 // told something is missing, and saving in the editor keeps the block as is.
 describe('lessons from a newer app version', () => {
-  const unknownBlock = '[matko-block]: <> (timeline-milestone)\n{"label":"1066","caption":"Battle of Hastings"}'
+  const unknownBlock = '[znamo-block]: <> (timeline-milestone)\n{"label":"1066","caption":"Battle of Hastings"}'
   const body = [
-    '[matko-block]: <> (heading)\n## Newer lesson',
+    '[znamo-block]: <> (heading)\n## Newer lesson',
     unknownBlock,
-    '[matko-block]: <> (markdown)\nText after the unknown block.',
+    '[znamo-block]: <> (markdown)\nText after the unknown block.',
   ].join('\n\n')
   let ids
 
@@ -2476,7 +2593,7 @@ describe('lessons from a newer app version', () => {
       const editor = document.querySelector('.bn-editor')
       return editor?.getAttribute('contenteditable') === 'true' && editor.innerText.includes('Text after the unknown block.')
     })
-    expect(await bodyText(page)).toContain('Content from a newer version of Matko')
+    expect(await bodyText(page)).toContain('Content from a newer version of Znamo')
 
     // Type at the end of the lesson's last paragraph so autosave writes it
     // back to disk. Clicked in that paragraph, as a person would: the middle
@@ -2499,7 +2616,7 @@ describe('lessons from a newer app version', () => {
     await waitFor(page, () => document.querySelector('[data-testid="unsupported-content-notice"]') !== null)
 
     const text = await bodyText(page)
-    expect(text).toContain('Part of this lesson needs a newer version of Matko')
+    expect(text).toContain('Part of this lesson needs a newer version of Znamo')
     expect(text).toContain('Text after the unknown block. Edited.')
     expect(text).not.toContain('Battle of Hastings')
 
@@ -2701,7 +2818,7 @@ describe('tabs', () => {
     await bundledLink.click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Hide course' }).waitFor()
     await page.getByRole('menuitem', { name: 'Open in new tab' }).click()
-    await expect.poll(async () => (await titles()).at(-1)).toBe('Getting Started with Matko')
+    await expect.poll(async () => (await titles()).at(-1)).toBe('Getting Started with Znamo')
     await hashIs(`#/courses/${BUNDLED_COURSE_ID}`)
 
     // A breadcrumb that links somewhere: right-click → Open in new tab.
@@ -2783,10 +2900,10 @@ describe('show Getting Started course', () => {
       await page.evaluate((id) => {
         location.hash = `#/courses/${id}`
       }, BUNDLED_COURSE_ID)
-      await page.getByRole('button', { name: 'Course actions for Getting Started with Matko' }).click()
+      await page.getByRole('button', { name: 'Course actions for Getting Started with Znamo' }).click()
       await page.getByRole('menuitem', { name: 'Hide course' }).click()
       await waitForUrl(page, '#/')
-      expect(await homeShows('Getting Started with Matko')).toBe(false)
+      expect(await homeShows('Getting Started with Znamo')).toBe(false)
       expect((await page.evaluate(() => window.preferences.get())).showBundledCourses).toBe(false)
       // Not deleted: still in the course list.
       const ids = (await page.evaluate(() => window.courses.list('en'))).map((c) => c.id)
@@ -2798,7 +2915,7 @@ describe('show Getting Started course', () => {
       })
       await page.locator('label[for="settings-show-bundled-courses"]').click()
       await expect.poll(async () => (await page.evaluate(() => window.preferences.get())).showBundledCourses).toBe(true)
-      expect(await homeShows('Getting Started with Matko')).toBe(true)
+      expect(await homeShows('Getting Started with Znamo')).toBe(true)
     } finally {
       await page.evaluate(() => window.preferences.set({ showBundledCourses: true }))
     }
@@ -2869,6 +2986,84 @@ describe('release notes', () => {
     await notesDialog.getByText('Added subtraction.').waitFor()
     expect(await notesDialog.innerText()).toContain('Recommended update')
     expect(await notesDialog.innerText()).toContain('Added lesson "Subtraction" in "Numbers"')
+  })
+})
+
+// A new item's suggested name is in the course's language, not the
+// interface's: a Serbian course's document is "Dokument 1" (its Cyrillic
+// version is made from that), never "Document 1" spelled in Cyrillic.
+describe('default names in the explorer', () => {
+  it("suggests a new document's name in the course's language", async () => {
+    const { page } = harness
+    const courseId = await page.evaluate(async () => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'sr',
+        locales: { sr: { description: '', title: 'E2E Podrazumevana imena' } },
+        supportedLocales: ['sr'],
+      })
+      await window.courses.createSection({ courseId, title: 'Uvod' })
+      return courseId
+    })
+    await page.evaluate((id) => {
+      location.hash = `#/drafts/${id}`
+    }, courseId)
+    const section = page.locator('[data-testid="explorer-item-title"]').filter({ hasText: /^Uvod$/ })
+    await section.first().waitFor()
+
+    await section.first().hover()
+    await page.getByRole('button', { name: 'Add document' }).first().click()
+    await expect.poll(() => page.evaluate(() => document.activeElement?.value)).toBe('Dokument 1')
+    await page.keyboard.press('Escape')
+  })
+})
+
+// SLJ-157: the explorer colors what changed since the newest version, and
+// Commit clears it.
+describe('changed items in the explorer', () => {
+  it('marks an edited lesson, its section faintly, and clears the marks on Commit', async () => {
+    const { page } = harness
+    const ids = await page.evaluate(async () => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Changed Marks' } },
+        supportedLocales: ['en'],
+      })
+      const { sectionId } = await window.courses.createSection({ courseId, title: 'Numbers' })
+      await window.courses.createLesson({ courseId, sectionId, title: 'Addition' })
+      await window.courses.createLesson({ courseId, sectionId, title: 'Subtraction' })
+      const first = await window.courses.cutVersion({ courseId, releaseType: 'minor' })
+      return { courseId, first: first.version }
+    })
+    const row = (title) => page.locator('[data-testid="explorer-item-title"]').filter({ hasText: new RegExp(`^${title}`) })
+    const changeOf = (title) => row(title).first().getAttribute('data-change')
+
+    await page.evaluate((id) => {
+      location.hash = `#/drafts/${id}`
+    }, ids.courseId)
+    await row('Addition').first().waitFor()
+    // Right after a version: nothing marked.
+    await expect.poll(() => changeOf('Numbers')).toBe('none')
+    expect(await changeOf('Addition')).toBe('none')
+
+    // Renamed in its editor: saved by autosave, then marked.
+    await row('Addition').first().click()
+    await page.locator('[id^="draft-document-title-"]').fill('Addition and sums')
+    await expect.poll(() => changeOf('Addition and sums'), { timeout: 15_000 }).toBe('changed')
+    expect(await row('Addition and sums').first().getAttribute('title')).toBe(`Changed since version ${ids.first}`)
+    expect(await changeOf('Subtraction')).toBe('none')
+    expect(await changeOf('Numbers')).toBe('inside')
+    expect(await changeOf('E2E Changed Marks')).toBe('inside')
+
+    // Committed (from the course's root): the marks go.
+    await row('E2E Changed Marks').first().click()
+    await page.locator('[data-testid="commit-new-version"]').click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByText(`Changes since ${ids.first}`).waitFor()
+    await dialog.getByRole('button', { name: 'Cut new version' }).click()
+    await expect.poll(() => changeOf('Addition and sums'), { timeout: 15_000 }).toBe('none')
+    expect(await changeOf('Numbers')).toBe('none')
+    expect(await changeOf('E2E Changed Marks')).toBe('none')
+    await page.keyboard.press('Escape')
   })
 })
 
@@ -3047,7 +3242,7 @@ describe('window lockdown', () => {
     const { page } = harness
     await page.bringToFront()
 
-    expect(await page.evaluate(() => navigator.clipboard.writeText('matko').then(() => 'ok', (error) => String(error)))).toBe(
+    expect(await page.evaluate(() => navigator.clipboard.writeText('znamo').then(() => 'ok', (error) => String(error)))).toBe(
       'ok',
     )
     expect(await page.evaluate(() => Notification.requestPermission())).toBe('denied')
@@ -3119,7 +3314,7 @@ describe('videos in print', () => {
       await window.courses.updateLessonContent({
         courseId,
         lessonId,
-        locales: { en: { body: `[matko-block]: <> (video)\n[The clip](${asset.path})` } },
+        locales: { en: { body: `[znamo-block]: <> (video)\n[The clip](${asset.path})` } },
         sectionId,
       })
       return { courseId, lessonId }
@@ -3249,7 +3444,7 @@ describe('exercise media', () => {
     }, ids)
     const image = page.locator('[data-testid="exercise-media"] img[alt="Three red apples"]').first()
     await image.waitFor({ timeout: 15_000 })
-    expect(await image.getAttribute('src')).toBe(`matko-asset://${ids.courseId}/${imageFile}`)
+    expect(await image.getAttribute('src')).toBe(`znamo-asset://${ids.courseId}/${imageFile}`)
     expect(await page.evaluate(() => document.querySelector('[data-testid="exercise-media"] img').naturalWidth)).toBe(1)
 
     // The decorative video, on the next exercise: paper mode shows them all
@@ -3718,7 +3913,7 @@ describe('course index', () => {
         await window.courses.updateLessonContent({
           courseId,
           lessonId,
-          locales: { en: { body: `[matko-block]: <> (markdown)\n${title} text.` } },
+          locales: { en: { body: `[znamo-block]: <> (markdown)\n${title} text.` } },
           sectionId,
         })
         return lessonId
@@ -3867,8 +4062,8 @@ describe('lesson timeline', () => {
   it('follows the reading and jumps to a point', async () => {
     const { page } = harness
     const paragraphs = Array.from({ length: 12 }, (_, index) => `Paragraph ${index + 1} of the story.`).join('\n\n')
-    const point = (marker) => `[matko-block]: <> (timeline)\n${JSON.stringify(marker)}`
-    const text = (body) => `[matko-block]: <> (markdown)\n${body}`
+    const point = (marker) => `[znamo-block]: <> (timeline)\n${JSON.stringify(marker)}`
+    const text = (body) => `[znamo-block]: <> (markdown)\n${body}`
     const ids = await page.evaluate(async (body) => {
       const { courseId } = await window.courses.createDraft({
         defaultLocale: 'en',
@@ -3881,31 +4076,224 @@ describe('lesson timeline', () => {
       return { courseId, lessonId }
     }, [
       text(paragraphs),
-      point({ label: 'Marathon', year: -490 }),
+      // A picture with an icon: the icon is a badge on it (SLJ-250).
+      point({ icon: 'battle', image: 'e2e-timeline.png', label: 'Marathon', year: -490 }),
       text(paragraphs),
       point({ endYear: 1918, label: 'The Great War', year: 1914 }),
       text(paragraphs),
+      // Four events a year apart make a cluster (SLJ-256): three lines and "+1".
+      point({ icon: 'battle', label: 'Gallipoli', year: 1915 }),
+      text(paragraphs),
+      point({ image: 'e2e-timeline.png', label: 'Verdun', year: 1916 }),
+      text(paragraphs),
+      point({ label: 'Revolution', year: 1917 }),
+      text(paragraphs),
     ].join('\n\n'))
+    // Written straight into the course, as the picture test above does.
+    const assetsDir = path.join(DATA_DIR, 'courses', ids.courseId, 'draft', 'assets')
+    fs.mkdirSync(assetsDir, { recursive: true })
+    fs.writeFileSync(
+      path.join(assetsDir, 'e2e-timeline.png'),
+      Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'),
+    )
     await page.evaluate(({ courseId, lessonId }) => {
       location.hash = `#/courses/${courseId}/lessons/${lessonId}`
     }, ids)
 
     // The current point's year and name, under it; none before the first.
     const current = page.locator('[data-testid="lesson-timeline-current"]')
+    const lines = page.locator('[data-testid="lesson-timeline-cluster-line"]')
+    const currentLine = page.locator('[data-testid="lesson-timeline-cluster-line"][aria-current="step"]')
     await page.locator('[data-testid="lesson-timeline"]').waitFor({ timeout: 15_000 })
-    expect(await page.locator('[data-testid="lesson-timeline-point"]').count()).toBe(2)
+    expect(await page.locator('[data-testid="lesson-timeline-point"]').count()).toBe(1)
     expect(await current.count()).toBe(0)
+    // Marathon shows its picture with the battle badge, and names its kind on
+    // hover (in the app's language, which earlier tests may have changed).
+    const marathon = page.locator('[data-testid="lesson-timeline-point"]').first()
+    expect(await marathon.locator('img').count()).toBe(1)
+    expect(await marathon.locator('[data-testid="lesson-timeline-point-badge"] svg').count()).toBe(1)
+    await marathon.hover()
+    await expect.poll(() => page.locator('[data-slot="tooltip-content"]').innerText().catch(() => '')).toMatch(/^.+ · .+ · Marathon$/)
 
-    // Reading down to the end reaches both.
+    // The cluster: a line each for the first three, with their year and name
+    // (Gallipoli's icon, Verdun's tiny portrait), and "+1". In Serbian, which
+    // earlier tests may have chosen, a year is written "1914.".
+    expect(await lines.allInnerTexts()).toEqual([
+      expect.stringMatching(/1914\.?\s*The Great War/),
+      expect.stringMatching(/1915\.?\s*Gallipoli/),
+      expect.stringMatching(/1916\.?\s*Verdun/),
+    ])
+    expect(await lines.nth(1).locator('svg').count()).toBe(1)
+    expect(await lines.nth(2).locator('img').count()).toBe(1)
+    expect(await page.locator('[data-testid="lesson-timeline-cluster-more"]').count()).toBe(1)
+
+    // Reading down to the end reaches the last, which takes a line in view.
     const box = await page.locator('[data-testid="lesson-timeline"]').boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + 400)
-    await page.mouse.wheel(0, 20_000)
-    await expect.poll(() => current.innerText().catch(() => '')).toMatch(/1914\s*The Great War/)
+    await page.mouse.wheel(0, 40_000)
+    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1917\.?\s*Revolution/)
+
+    // A line opens its place.
+    await lines.filter({ hasText: 'Gallipoli' }).click()
+    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1915\.?\s*Gallipoli/)
+
+    // "+1" lists the rest (Revolution again, now Gallipoli is current) and opens it.
+    await page.locator('[data-testid="lesson-timeline-cluster-more"]').click()
+    await page.getByRole('menuitem', { name: /Revolution/ }).click()
+    await expect.poll(() => currentLine.innerText().catch(() => '')).toMatch(/1917\.?\s*Revolution/)
 
     // A point opens its place: back to Marathon (490 BC in the app's
     // language, which earlier tests may have changed).
-    await page.locator('[data-testid="lesson-timeline-point"]').first().click()
+    await marathon.click()
     await expect.poll(() => current.innerText().catch(() => '')).toMatch(/490\D*Marathon/)
+  })
+
+  // SLJ-253: the course's timeline, every lesson's dated events on one bar.
+  it('shows the course timeline from its lessons, and opens an event\'s lesson', async () => {
+    const { page } = harness
+    const block = (type, data) => `[znamo-block]: <> (${type})\n${JSON.stringify(data)}`
+    const ids = await page.evaluate(async ([first, second]) => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Course Timeline' } },
+        supportedLocales: ['en'],
+      })
+      const lessons = []
+      for (const [title, body] of [['Early', first], ['Late', second]]) {
+        const { sectionId } = await window.courses.createSection({ courseId, title })
+        const { lessonId } = await window.courses.createLesson({ courseId, sectionId, title })
+        await window.courses.updateLessonContent({ courseId, lessonId, locales: { en: { body } }, sectionId })
+        lessons.push(lessonId)
+      }
+      return { courseId, lessons }
+    }, [
+      [block('timeline', { label: 'Founding', year: 330 }), block('timeline', { label: 'No year here' })].join('\n\n'),
+      [
+        block('timeline-bar', { periods: [{ label: 'Late empire', year: 1261, endYear: 1453, color: 'teal' }] }),
+        block('timeline', { label: 'Return', year: 1261 }),
+        block('timeline', { label: 'Fall', year: 1453 }),
+      ].join('\n\n'),
+    ])
+
+    await page.evaluate(({ courseId }) => {
+      location.hash = `#/courses/${courseId}`
+    }, ids)
+    await page.locator('[data-testid="course-tab-timeline"]').click()
+    const panel = page.locator('[data-testid="course-timeline"]')
+    await panel.waitFor({ timeout: 15_000 })
+    expect(await panel.locator('[data-testid="lesson-timeline-point"]').count()).toBe(3)
+    expect(await panel.locator('[data-testid="lesson-timeline-band"]').count()).toBe(1)
+    expect(await page.locator('[data-testid="course-timeline-undated"]').innerText()).toContain('1')
+    expect(await page.locator('[data-testid="course-timeline-event"]').innerText()).toContain('Founding')
+
+    // The next event is in the other lesson, which "Open the lesson" opens.
+    await page.locator('[data-testid="course-timeline-next"]').click()
+    expect(await page.locator('[data-testid="course-timeline-event"]').innerText()).toContain('Return')
+    await page.locator('[data-testid="course-timeline-open"]').click()
+    await expect.poll(() => page.evaluate(() => location.hash)).toContain(`/lessons/${ids.lessons[1]}`)
+  })
+
+  // SLJ-260: the bar as steps in the lesson's order, without a time scale.
+  it('shows events as steps without years, and warns by year when some have none', async () => {
+    const { page } = harness
+    const block = (type, data) => `[znamo-block]: <> (${type})\n${JSON.stringify(data)}`
+    const text = (body) => `[znamo-block]: <> (markdown)\n${body}`
+    const ids = await page.evaluate(async (body) => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Steps Course' } },
+        supportedLocales: ['en'],
+      })
+      const { sectionId } = await window.courses.createSection({ courseId, title: 'Lab' })
+      const { lessonId } = await window.courses.createLesson({ courseId, sectionId, title: 'An experiment' })
+      await window.courses.updateLessonContent({ courseId, lessonId, locales: { en: { body } }, sectionId })
+      return { courseId, lessonId }
+    }, [
+      block('timeline-bar', { scale: 'steps', periods: [{ label: 'Hidden period', year: 1900, endYear: 1950, color: 'red' }] }),
+      block('timeline', { label: 'Mix', dateText: 'Step 1', year: 1901 }),
+      text('Mix the two.'),
+      block('timeline', { label: 'Heat' }),
+      text('Heat it.'),
+      block('timeline', { label: 'Watch' }),
+      text('Watch it change.'),
+    ].join('\n\n'))
+
+    // Students: three points, no scale or periods, the step's own wording and no year.
+    await page.evaluate(({ courseId, lessonId }) => {
+      location.hash = `#/courses/${courseId}/lessons/${lessonId}`
+    }, ids)
+    const bar = page.locator('[data-testid="lesson-timeline"]')
+    await bar.waitFor({ timeout: 15_000 })
+    expect(await page.locator('[data-testid="lesson-timeline-point"]').count()).toBe(3)
+    expect(await bar.locator('[data-slot="timeline-tick"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="lesson-timeline-band"]').count()).toBe(0)
+    expect(await bar.innerText()).toContain('Step 1')
+    expect(await bar.innerText()).not.toContain('1901')
+
+    // The editor: no year fields as steps; by year, they return with a warning
+    // that two of the three events have none.
+    await page.evaluate(({ courseId, lessonId }) => {
+      location.hash = `#/drafts/${courseId}?node=${encodeURIComponent(`document:${lessonId}`)}`
+    }, ids)
+    await page.locator('[data-testid="timeline-bar-block"]').waitFor({ timeout: 15_000 })
+    expect(await page.locator('[data-testid="timeline-year"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="timeline-bar-missing-years"]').count()).toBe(0)
+    await page.locator('[data-testid="timeline-bar-scale"]').click()
+    await page.getByRole('option').first().click()
+    await expect.poll(() => page.locator('[data-testid="timeline-year"]').count()).toBe(3)
+    await expect
+      .poll(() => page.locator('[data-testid="timeline-bar-missing-years"]').innerText().catch(() => ''))
+      .toMatch(/2\D+3/)
+  })
+
+  // SLJ-259: an event's type in the teacher's words, offered from the types
+  // the course already uses, and an icon from the whole set.
+  it("gives an event a type from the course's and an icon from the set", async () => {
+    const { page } = harness
+    const point = (marker) => `[znamo-block]: <> (timeline)\n${JSON.stringify(marker)}`
+    const ids = await page.evaluate(async ({ first, second }) => {
+      const { courseId } = await window.courses.createDraft({
+        defaultLocale: 'en',
+        locales: { en: { description: '', title: 'E2E Event Types Course' } },
+        supportedLocales: ['en'],
+      })
+      const { sectionId } = await window.courses.createSection({ courseId, title: 'Elements' })
+      const { lessonId } = await window.courses.createLesson({ courseId, sectionId, title: 'Oxygen' })
+      await window.courses.updateLessonContent({ courseId, lessonId, locales: { en: { body: first } }, sectionId })
+      const { lessonId: next } = await window.courses.createLesson({ courseId, sectionId, title: 'Helium' })
+      await window.courses.updateLessonContent({ courseId, lessonId: next, locales: { en: { body: second } }, sectionId })
+      return { courseId, lessonId, next }
+    }, {
+      first: point({ icon: 'flask-conical', label: 'Oxygen', type: 'Element discovered', year: 1774 }),
+      second: point({ label: 'Helium', year: 1868 }),
+    })
+    const savedPoint = () =>
+      page.evaluate(async ({ courseId }) => {
+        const body = (await window.courses.get(courseId, 'en')).sections[0].lessons[1].body
+        return body.split('\n').find((line) => line.startsWith('{'))
+      }, ids)
+
+    await page.evaluate(({ courseId, next }) => {
+      location.hash = `#/drafts/${courseId}?node=${encodeURIComponent(`document:${next}`)}`
+    }, ids)
+    const block = page.locator('[data-testid="timeline-block"]')
+    await block.locator('[data-testid="timeline-type-suggestions"]').getByRole('button', { name: 'Element discovered' }).click({ timeout: 15_000 })
+    await expect.poll(savedPoint, { timeout: 15_000 }).toBe(
+      '{"label":"Helium","year":1868,"type":"Element discovered","icon":"flask-conical"}',
+    )
+
+    await block.locator('[data-testid="timeline-icon"]').click()
+    await page.locator('[data-testid="timeline-icon-picker"] [data-icon="atom"]').click()
+    await expect.poll(savedPoint, { timeout: 15_000 }).toBe('{"label":"Helium","year":1868,"type":"Element discovered","icon":"atom"}')
+
+    // Students see the type with the date and name.
+    await page.evaluate(({ courseId, next }) => {
+      location.hash = `#/courses/${courseId}/lessons/${next}`
+    }, ids)
+    await page.locator('[data-testid="lesson-timeline-point"]').first().hover({ timeout: 15_000 })
+    await expect
+      .poll(() => page.locator('[data-slot="tooltip-content"]').innerText().catch(() => ''), { timeout: 5_000 })
+      .toMatch(/ · Element discovered · Helium$/)
   })
 })
 

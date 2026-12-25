@@ -13,13 +13,13 @@ import { FindInPictureExerciseFields } from "@/components/find-in-picture-exerci
 import type { FindInPictureTestExercise } from "@/components/test-editor-prototype-types";
 import { Button } from "@/components/ui/button";
 import { PictureArea, PictureMiss, PictureStage, PictureStageImage } from "@/components/ui/picture-areas";
-import type { FindInPictureCourseExercise, SharedFindInPictureTestExerciseDefinition } from "@/lib/course-package";
+import type { FindInPictureCourseExercise, SharedFindInPictureTestExerciseDefinition } from "@znamo/course/course-package";
 import {
   areaAt,
   decodeFindInPictureAnswer,
   encodeFindInPictureAnswer,
   type FindInPictureAnswer,
-} from "@/lib/exercise-kinds/find-in-picture";
+} from "@znamo/course/exercise-kinds/find-in-picture";
 
 // How far (on screen) a tap may land from an area and still count for it:
 // about a fingertip, so a small clock in a big picture can be hit.
@@ -135,11 +135,10 @@ export const findInPictureExerciseEditor: ExerciseKindEditor<
   PrintAnswerComponent,
   ReviewComponent,
   createExercise,
-  description:
-    "A picture or photo with areas you draw on it: the student taps what the question asks for (\"Find the clock\"). Right when exactly the right areas are tapped.",
+  descriptionKey: "exerciseEditor.kinds.findInPicture.description",
   fromShared,
   kind: "find-in-picture",
-  label: "Find in the picture",
+  labelKey: "exerciseEditor.kinds.findInPicture.label",
   toShared,
   validate,
 };

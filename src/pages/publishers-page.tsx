@@ -7,7 +7,7 @@ import { PublisherDialog } from "@/components/publishers/publisher-dialog";
 import { PublisherRow } from "@/components/publishers/publisher-row";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
-import type { PublisherEntry } from "@/lib/publishers";
+import type { PublisherEntry } from "@znamo/course/publishers";
 import { usePublishersQuery } from "@/lib/publishers-queries";
 
 // Publishers (SLJ-108): the teachers and groups this profile knows by their

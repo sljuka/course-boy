@@ -1,11 +1,11 @@
 import type { TFunction } from "i18next";
 
 // Why a download failed, in the student's language (SLJ-153). The worker
-// starts its refusals' messages with a code (workers/download-limits.cjs):
+// starts its refusals' messages with a code (packages/p2p/src/download-limits.cjs):
 // Electron's IPC passes on only an error's message, wrapped in
 // "Error invoking remote method '…': Error: …". A known code becomes its
 // sentence; anything else is shown as it is, without that wrapping.
-const TRANSFER_ERROR_CODES = ["COURSE_TOO_BIG", "TOO_MANY_FILES", "NOT_ENOUGH_SPACE", "NOT_MATKO"] as const;
+const TRANSFER_ERROR_CODES = ["COURSE_TOO_BIG", "TOO_MANY_FILES", "NOT_ENOUGH_SPACE", "NOT_ZNAMO"] as const;
 
 export type TransferErrorCode = (typeof TRANSFER_ERROR_CODES)[number];
 

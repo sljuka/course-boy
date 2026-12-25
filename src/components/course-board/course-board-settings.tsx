@@ -10,8 +10,8 @@ import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCourseBoardQuery, useModerateBoardMutation } from "@/lib/board-queries";
 import { useCourseViewContext } from "@/lib/course-view";
-import { DEFAULT_STUDENT_LIMIT_BYTES } from "@/lib/course-board";
-import { formatFileSize } from "@/lib/format-file-size";
+import { DEFAULT_STUDENT_LIMIT_BYTES } from "@znamo/course/course-board";
+import { formatFileSize } from "@znamo/course/format-file-size";
 import { useAppState } from "@/lib/use-app-state";
 
 const MB = 1024 * 1024;

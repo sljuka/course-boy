@@ -11,7 +11,7 @@ import type {
   ImportCourseInput,
   ImportCourseResult,
   RunningImport,
-} from "@/lib/sharing";
+} from "@znamo/course/sharing";
 import { queryClient } from "@/lib/query-client";
 
 // A course's code and whether it's online. Sharing runs in the background after

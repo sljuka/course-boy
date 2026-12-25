@@ -3,7 +3,7 @@ import { Plugin, PluginKey, type EditorState, type Transaction } from "prosemirr
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 import { mnemonicTermDecorationClassName } from "@/components/ui/mnemonic-term";
-import { createMnemonicMatcher, type CourseMnemonic } from "@/lib/mnemonics";
+import { createMnemonicMatcher, type CourseMnemonic } from "@znamo/course/mnemonics";
 
 // The teacher's view of course mnemonics while writing (SLJ-37): the same
 // terms students will see marked (the first N in the document, skipping code,
@@ -13,8 +13,8 @@ import { createMnemonicMatcher, type CourseMnemonic } from "@/lib/mnemonics";
 
 type ProseMirrorNode = EditorState["doc"];
 
-const pluginKey = new PluginKey<DecorationSet>("matko-mnemonics");
-const SKIPPED_BLOCKS = new Set(["codeBlock", "exercise", "timeline", "unsupported"]);
+const pluginKey = new PluginKey<DecorationSet>("znamo-mnemonics");
+const SKIPPED_BLOCKS = new Set(["codeBlock", "exercise", "timeline", "timelineBar", "unsupported"]);
 
 function buildDecorations(doc: ProseMirrorNode, mnemonics: CourseMnemonic[]): DecorationSet {
   if (mnemonics.length === 0) {

@@ -12,10 +12,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { CourseSummary } from "@/lib/course-package";
-import type { CourseProgressSummary } from "@/lib/course-progress";
+import type { CourseSummary } from "@znamo/course/course-package";
+import type { CourseProgressSummary } from "@znamo/course/course-progress";
 import { PublishedBy } from "@/components/publishers/publisher-name";
-import type { CourseUpdateInfo } from "@/lib/sharing";
+import type { CourseUpdateInfo } from "@znamo/course/sharing";
 import { formatShortDate } from "@/lib/format-date";
 import { useAppState } from "@/lib/use-app-state";
 import { getLocaleFlag } from "@/lib/locale-flags";

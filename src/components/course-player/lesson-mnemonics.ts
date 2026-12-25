@@ -1,5 +1,5 @@
-import type { CourseMnemonic, MnemonicSegment } from "@/lib/mnemonics";
-import { createMnemonicMatcher } from "@/lib/mnemonics";
+import type { CourseMnemonic, MnemonicSegment } from "@znamo/course/mnemonics";
+import { createMnemonicMatcher } from "@znamo/course/mnemonics";
 
 // Adds course mnemonics (SLJ-37) to a lesson's BlockNote blocks just before
 // they're shown: every matching term in the text becomes a `mnemonic` inline
@@ -59,7 +59,7 @@ export function decorateBlocksWithMnemonics<T>(blocks: T[], mnemonics: CourseMne
   });
 
   const decorateBlock = (block: Block): Block => {
-    if (block.type === "codeBlock" || block.type === "exercise" || block.type === "timeline" || block.type === "unsupported") {
+    if (block.type === "codeBlock" || block.type === "exercise" || block.type === "timeline" || block.type === "timelineBar" || block.type === "unsupported") {
       return block;
     }
 

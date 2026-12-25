@@ -13,9 +13,9 @@ import type { PutInOrderTestExercise } from "@/components/test-editor-prototype-
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard, ChoiceCardAnswerBox, ChoiceCardBadge, ChoiceCardGrid, ChoiceCardImage } from "@/components/ui/choice-card";
-import type { PutInOrderCourseExercise, SharedPutInOrderTestExerciseDefinition } from "@/lib/course-package";
-import { decodePutInOrderAnswer, encodePutInOrderAnswer, isArrangedPutInOrderAnswer } from "@/lib/exercise-kinds/put-in-order";
-import { exerciseSpeechLanguage } from "@/lib/exercise-speech";
+import type { PutInOrderCourseExercise, SharedPutInOrderTestExerciseDefinition } from "@znamo/course/course-package";
+import { decodePutInOrderAnswer, encodePutInOrderAnswer, isArrangedPutInOrderAnswer } from "@znamo/course/exercise-kinds/put-in-order";
+import { exerciseSpeechLanguage } from "@znamo/course/exercise-speech";
 import { useReadAloud } from "@/lib/speech-preference";
 
 const LETTERS = "ABCDEFGHIJ";
@@ -168,11 +168,10 @@ export const putInOrderExerciseEditor: ExerciseKindEditor<
   FieldsComponent: PutInOrderExerciseFields,
   PrintAnswerComponent,
   createExercise,
-  description:
-    "Cards (words, sentences, pictures or sounds heard) shown shuffled: the student taps them in the right order, numbering them 1, 2, 3… Each card in its place counts.",
+  descriptionKey: "exerciseEditor.kinds.putInOrder.description",
   fromShared,
   kind: "put-in-order",
-  label: "Put in order",
+  labelKey: "exerciseEditor.kinds.putInOrder.label",
   toShared,
   validate,
 };

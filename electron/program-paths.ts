@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { dialog } from "electron";
 
-import { assetExtensionsByKind, assetMimeTypesByExtension, resolveAssetFilename } from "../src/lib/course-asset-id";
-import { createCourseId } from "../src/lib/course-id";
+import { assetExtensionsByKind, assetMimeTypesByExtension, resolveAssetFilename } from "@znamo/course/course-asset-id";
+import { createCourseId } from "@znamo/course/course-id";
 import type { Locale } from "../src/lib/i18n";
 import {
   isNewerProgramFormat,
@@ -13,16 +13,16 @@ import {
   PROGRAM_FORMAT_VERSION,
   type ProgramManifest,
   type ProgramSummary,
-} from "../src/lib/program-package";
+} from "@znamo/course/program-package";
 import { resolveAssetInside } from "./asset-path";
 import { storeCourseAsset, writeFileAtomic } from "./course-paths";
 import { getProfileDataDir } from "./profile-context";
-import { normalizePublisherName } from "../src/lib/publishers";
+import { normalizePublisherName } from "@znamo/course/publishers";
 
 // Programs on disk (SLJ-32), per profile: `programs/<program-id>/` holds
 // `program.json` and `assets/` (the logo and banner, content-addressed like
 // course assets). Phase 1: your own programs, made and edited here. See
-// src/lib/program-package.ts for the format and docs/contracts.md §5.
+// packages/course/src/program-package.ts for the format and docs/contracts.md §5.
 
 const PROGRAM_FILENAME = "program.json";
 const ASSETS_DIRECTORY = "assets";
@@ -42,7 +42,7 @@ function programDirectory(programId: string): string {
 
 export class NewerProgramFormatError extends Error {
   constructor() {
-    super("This program was made with a newer version of Matko");
+    super("This program was made with a newer version of Znamo");
   }
 }
 
@@ -76,7 +76,7 @@ export async function readImportedProgramPublisherName(programId: string): Promi
 }
 
 // Every readable program, in the reader's language, newest change first. A
-// damaged folder (or one from a newer Matko) is left out rather than failing
+// damaged folder (or one from a newer Znamo) is left out rather than failing
 // the whole list.
 // `newCourseIds`: an imported program's courses the student hasn't seen yet
 // (program-sharing.ts).
@@ -206,7 +206,7 @@ export async function removeProgram(programId: string): Promise<void> {
   await fs.rm(programDirectory(programId), { force: true, recursive: true });
 }
 
-// A program asset for the `matko-asset://program-<id>/<filename>` protocol:
+// A program asset for the `znamo-asset://program-<id>/<filename>` protocol:
 // its path and type, or null when there's no such file.
 export async function resolveProgramAsset(
   programId: string,

@@ -5,10 +5,10 @@ import { blocksToMarkdown } from "@/lib/lesson-content-markdown";
 import { buildDocumentSeed } from "./draft-document-seed";
 
 const serbianBody = [
-  "[matko-block]: <> (heading)",
+  "[znamo-block]: <> (heading)",
   "## Naslov",
   "",
-  "[matko-block]: <> (markdown)",
+  "[znamo-block]: <> (markdown)",
   "Srpski red 1",
 ].join("\n");
 

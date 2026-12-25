@@ -6,18 +6,17 @@
 // - navigating away from the app is blocked (http(s) goes to the browser);
 // - <webview> is refused;
 // - permission requests are denied except the few the app uses;
-// - a link to course content (`matko://…`, SLJ-60) is handed to the app to
-//   open (src/lib/app-links.ts), never to the system.
+// - a link to course content (`znamo://…`, SLJ-60) is handed to the app to
+//   open (packages/course/src/app-links.ts), never to the system.
 // The URL rule is a pure function (`classifyUrl`), tested in
 // window-security.test.ts.
 
+import { APP_LINK_SCHEMES } from '@znamo/course/app-links'
 import { type BrowserWindow, type Session, shell } from 'electron'
 
 export type UrlKind = 'app' | 'app-link' | 'external' | 'blocked'
 
-// Matches APP_LINK_SCHEME in src/lib/app-links.ts (main imports no runtime
-// code from src/, so it's repeated here).
-const APP_LINK_SCHEME = 'matko:'
+const APP_LINK_PROTOCOLS: readonly string[] = APP_LINK_SCHEMES.map((scheme) => `${scheme}:`)
 
 // `appUrls`: the dev server's URL, or the built index.html's file:// URL.
 export function classifyUrl(url: string, appUrls: string[]): UrlKind {
@@ -39,7 +38,7 @@ export function classifyUrl(url: string, appUrls: string[]): UrlKind {
     }
   }
 
-  if (parsed.protocol === APP_LINK_SCHEME) return 'app-link'
+  if (APP_LINK_PROTOCOLS.includes(parsed.protocol)) return 'app-link'
   return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? 'external' : 'blocked'
 }
 
@@ -53,7 +52,7 @@ export function lockDownSession(session: Session): void {
   session.setPermissionCheckHandler((_webContents, permission) => ALLOWED_PERMISSIONS.has(permission))
 }
 
-// `onAppLink`: a `matko://` link to open in the app; `newTab` when it was
+// `onAppLink`: a `znamo://` link to open in the app; `newTab` when it was
 // asked for in a new tab (⌘-click or a middle-click on a link).
 export function lockDownWindow(
   win: BrowserWindow,

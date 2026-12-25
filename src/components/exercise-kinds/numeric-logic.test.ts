@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  checkPromptPlaceholders,
   fromCourseExerciseVariable,
   toCourseExerciseVariable,
   validate,
@@ -136,6 +137,38 @@ describe("validate", () => {
   })
 })
 
+// SLJ-233: a prompt's `{{…}}` can hold a formula over the variables.
+describe("checkPromptPlaceholders", () => {
+  const withPrompt = (prompt: string, variables: PromptVariable[] = [variable("a", [])]): NumericTestExercise => ({
+    kind: "numeric",
+    id: "ex_num",
+    locales: { en: { answerPlaceholder: "", hint: "", prompt } },
+    solution: "a",
+    moreSolutions: [],
+    solutionSpace: "sm",
+    tagIds: [],
+    variables,
+  })
+
+  it("accepts variables and formulas over them", () => {
+    expect(checkPromptPlaceholders(withPrompt("{{a * 100}} cm² = ___ dm², {{ a }}"), "en")).toBeNull()
+    expect(validate(withPrompt("{{a * 100}} cm² = ___ dm²"), "en").status).toBe("valid")
+  })
+
+  it("flags braces that aren't a formula, before the solution is checked", () => {
+    const problem = { key: "exerciseCheck.numeric.badPlaceholder", values: { example: "{{a * 100}}", placeholder: "{{a +}}" } }
+
+    expect(checkPromptPlaceholders(withPrompt("{{a}} and {{a +}}"), "en")).toEqual(problem)
+    expect(validate(withPrompt("{{a}} and {{a +}}"), "en")).toEqual({ message: problem, status: "error" })
+  })
+
+  it("flags a formula that can't be calculated with the sample values", () => {
+    const exercise = withPrompt("{{a / (b - b)}}", [variable("a", []), variable("b", [])])
+
+    expect(checkPromptPlaceholders(exercise, "en")).toEqual({ key: "exerciseCheck.formula.divisionByZero" })
+  })
+})
+
 // SLJ-139: a later solution can use an earlier one's result.
 describe("validateFormula with several solutions", () => {
   const exercise: NumericTestExercise = {
@@ -154,11 +187,29 @@ describe("validateFormula with several solutions", () => {
   }
 
   it("takes an earlier solution's result, with a sample computed from it", () => {
-    expect(validateFormula(exercise, "en", "solution1 - z", 1)).toMatchObject({ sampleResult: 10, status: "valid" })
+    expect(validateFormula(exercise, "en", "solution1 - z", 1)).toMatchObject({
+      message: { key: "exerciseCheck.numeric.result", values: { result: 10 } },
+      sampleResult: 10,
+      status: "valid",
+    })
+  })
+
+  it("names a formula's mistake with a translation key", () => {
+    expect(validateFormula(exercise, "en", "x +", 0)).toMatchObject({
+      message: { key: "exerciseCheck.formula.unexpectedEnd" },
+      status: "error",
+    })
+    expect(validateFormula(exercise, "en", "x / 0", 0)).toMatchObject({
+      message: { key: "exerciseCheck.formula.divisionByZero" },
+      status: "error",
+    })
   })
 
   it("doesn't know a solution that isn't above it", () => {
-    expect(validateFormula(exercise, "en", "solution1 + 1", 0)).toMatchObject({ status: "error" })
+    expect(validateFormula(exercise, "en", "solution1 + 1", 0)).toMatchObject({
+      message: { key: "exerciseCheck.formula.unknownVariable", values: { name: "solution1" } },
+      status: "error",
+    })
     expect(validateFormula(exercise, "en", "solution2 + 1", 1)).toMatchObject({ status: "error" })
   })
 })

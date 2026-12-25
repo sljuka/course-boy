@@ -6,8 +6,8 @@ import type {
   EditorPrototypeBlock,
   ImageBlock,
 } from "@/components/editor-prototype/editor-prototype-types";
-import { matkoAssetUrl } from "@/lib/course-assets";
-import { parseTimelineMarker, serializeTimelineMarker } from "@/lib/lesson-timeline";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
+import { parseTimelineBar, parseTimelineMarker, serializeTimelineBar, serializeTimelineMarker } from "@/lib/lesson-timeline";
 import { blockNoteLinkOptions, repairAppLinks } from "@/components/editor-prototype/blocknote-links";
 
 type DocumentEditorSchema = typeof documentEditorSchema;
@@ -39,7 +39,7 @@ type DocumentEditorPartialBlock = PartialBlock<
 // `@blocknote/server-util` package.
 const conversionEditor = BlockNoteEditor.create({ links: blockNoteLinkOptions, schema: documentEditorSchema });
 
-// The reverse of `matkoAssetUrl` — extracts the bare course-asset filename
+// The reverse of `znamoAssetUrl` — extracts the bare course-asset filename
 // back out of the URL BlockNote's own image/video/audio blocks display and
 // store. Falls back to the raw value for anything that isn't one of our own
 // asset URLs (e.g. a URL pasted directly into BlockNote's image block,
@@ -49,7 +49,7 @@ function assetPathFromUrl(url: string): string {
   try {
     const parsed = new URL(url);
 
-    if (parsed.protocol !== "matko-asset:") {
+    if (parsed.protocol !== "znamo-asset:") {
       return url;
     }
 
@@ -93,20 +93,21 @@ export function editorPrototypeBlocksToBlockNote(
           props: {
             caption: block.caption,
             name: block.alt,
-            url: matkoAssetUrl(courseId, block.path),
+            side: block.side ?? "full",
+            url: znamoAssetUrl(courseId, block.path),
           },
         });
         break;
       case "video":
         result.push({
           type: "video",
-          props: { caption: block.caption, url: matkoAssetUrl(courseId, block.path) },
+          props: { caption: block.caption, url: znamoAssetUrl(courseId, block.path) },
         });
         break;
       case "audio":
         result.push({
           type: "audio",
-          props: { caption: block.caption, url: matkoAssetUrl(courseId, block.path) },
+          props: { caption: block.caption, url: znamoAssetUrl(courseId, block.path) },
         });
         break;
       case "exercise":
@@ -114,6 +115,9 @@ export function editorPrototypeBlocksToBlockNote(
         break;
       case "timeline":
         result.push({ type: "timeline", props: { data: serializeTimelineMarker(block.marker) } });
+        break;
+      case "timeline-bar":
+        result.push({ type: "timelineBar", props: { data: serializeTimelineBar(block.bar) } });
         break;
       case "markdown":
         result.push(...markdownRunToBlockNoteBlocks(block.source));
@@ -152,7 +156,7 @@ function extractPlainText(block: DocumentEditorBlock): string {
  * BlockNote's current document back into our own `EditorPrototypeBlock[]`
  * for persistence — the inverse of `editorPrototypeBlocksToBlockNote`.
  * Anything that isn't one of our own structurally-recognized types (the
- * document's first heading, image/video/audio, exercise, timeline, unsupported) is coalesced into
+ * document's first heading, image/video/audio, exercise, timeline, timelineBar, unsupported) is coalesced into
  * contiguous runs and stored as a catch-all `MarkdownBlock`, matching that
  * type's existing role for arbitrary content.
  */
@@ -187,6 +191,7 @@ export function blockNoteBlocksToEditorPrototype(
         caption: (block.props.caption as string) ?? "",
         id: crypto.randomUUID(),
         path: assetPathFromUrl(block.props.url as string),
+        ...(block.props.side === "left" || block.props.side === "right" ? { side: block.props.side } : {}),
         type: "image",
       };
       result.push(image);
@@ -220,6 +225,16 @@ export function blockNoteBlocksToEditorPrototype(
 
       if (marker) {
         result.push({ id: crypto.randomUUID(), marker, type: "timeline" });
+      }
+      continue;
+    }
+
+    if (block.type === "timelineBar") {
+      flushMarkdownRun();
+      const bar = parseTimelineBar(block.props.data as string);
+
+      if (bar) {
+        result.push({ bar, id: crypto.randomUUID(), type: "timeline-bar" });
       }
       continue;
     }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CourseStyle } from "@znamo/course/course-style";
 import { useIsMutating } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -22,7 +23,7 @@ import { PagePanel } from "@/components/ui/page-panel";
 import { EditorStatusBar } from "@/components/ui/editor-status-bar";
 import { PanelCard, PanelCardGroup } from "@/components/ui/panel-card";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import type { CourseTagDefinition } from "@/lib/course-tags";
+import type { CourseTagDefinition } from "@znamo/course/course-tags";
 import { courseContentSaveMutationKey, useCourseDetailsQuery } from "@/lib/course-queries";
 import { editorNodeHref, findEditorNodeTitle, parseEditorNode } from "@/lib/editor-node";
 import type {
@@ -30,18 +31,19 @@ import type {
   CourseSectionPreview,
   CourseVersionBadge,
   LocalizedCourseMetadata,
-} from "@/lib/course-package";
-import type { GradeBand } from "@/lib/grade-bands";
+} from "@znamo/course/course-package";
+import type { GradeBand } from "@znamo/course/grade-bands";
 import type { EntityAutosaveStatus } from "@/lib/use-entity-autosave";
 import { useAppState } from "@/lib/use-app-state";
 import { useSidePanelPreference } from "@/lib/explorer-panel-queries";
 import { LayoutBreadcrumbsContext } from "@/lib/use-layout-breadcrumbs";
 import { LayoutActionBarStartContext } from "@/lib/use-layout-action-bar-start";
+import { LayoutActionsInToolbarContext } from "@/lib/use-layout-actions-in-toolbar";
 import { CourseViewTabs } from "@/components/course-board/course-view-tabs";
 import { useCourseBoardQuery } from "@/lib/board-queries";
 import { useCourseActivityQuery } from "@/lib/activity-queries";
 import { CourseViewContext, courseViewFromState, type CourseView } from "@/lib/course-view";
-import { boardIfOn } from "@/lib/course-board";
+import { boardIfOn } from "@znamo/course/course-board";
 import { PageSidePanelsContext, type PageSidePanels } from "@/lib/use-page-side-panel";
 import { SerbianScriptContext } from "@/lib/use-serbian-script";
 import type { Locale } from "@/lib/i18n";
@@ -59,6 +61,8 @@ type CourseLayoutOutletContext = {
   // Students can open the course index in the player (SLJ-158).
   courseIndex: boolean;
   courseSections: CourseSectionPreview[];
+  // How lessons look (SLJ-258); null: the app's look.
+  courseStyle: CourseStyle | null;
   courseTitle: string;
   defaultLocale: Locale;
   isCourseDetailsLoading: boolean;
@@ -232,6 +236,7 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
     <ExplorerPanelContent
       courseId={courseId ?? ""}
       courseTitle={courseTitle}
+      defaultLocale={defaultLocale}
       onSelectionChange={handleExplorerSelection}
       sections={sections ?? []}
       selectedNodeId={selectedNode.id}
@@ -314,6 +319,8 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
         <LayoutActionBarStartContext.Provider
           value={<CourseViewTabs activity={hasActivity} board={boardOn} onViewChange={setView} view={courseView} />}
         >
+        {/* Every editor page's few buttons sit in the breadcrumb row. */}
+        <LayoutActionsInToolbarContext.Provider value>
         <CourseViewContext.Provider value={courseViewContext}>
         <PagePanel immersive={isImmersive}>
           {explorer.portal}
@@ -328,6 +335,7 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
                   courseGradeBands: courseDetailsQuery.data?.gradeBands ?? null,
                   courseIndex: courseDetailsQuery.data?.courseIndex ?? true,
                   courseSections: courseDetailsQuery.data?.sections ?? [],
+                  courseStyle: courseDetailsQuery.data?.style ?? null,
                   courseTitle,
                   courseView,
                   defaultLocale,
@@ -374,6 +382,7 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
           </AppStatusBarEnd>
         </PagePanel>
         </CourseViewContext.Provider>
+        </LayoutActionsInToolbarContext.Provider>
         </LayoutActionBarStartContext.Provider>
         </LayoutBreadcrumbsContext.Provider>
         </PageSidePanelsContext.Provider>
@@ -387,12 +396,14 @@ const CourseLayoutForCourse = ({ courseId }: { courseId: string | undefined }) =
 function ExplorerPanelContent({
   courseId,
   courseTitle,
+  defaultLocale,
   onSelectionChange,
   sections,
   selectedNodeId,
 }: {
   courseId: string;
   courseTitle: string;
+  defaultLocale: Locale;
   onSelectionChange: (selection: StructureSelection) => void;
   sections: CourseSectionPreview[];
   selectedNodeId: string;
@@ -406,6 +417,7 @@ function ExplorerPanelContent({
           compact
           courseId={courseId}
           courseTitle={courseTitle || "Course"}
+          defaultLocale={defaultLocale}
           framed={false}
           onSelectionChange={onSelectionChange}
           sections={sections}

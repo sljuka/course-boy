@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { CheckCourseUpdateDialog } from "@/components/course-details/check-course-update-dialog";
 import { ClearProgressDialog } from "@/components/course-progress/clear-progress-dialog";
 import { RemoveCourseDialog } from "@/components/course-search/remove-course-dialog";
-import type { CourseDistribution } from "@/lib/course-package";
+import type { CourseDistribution } from "@znamo/course/course-package";
 import { useCourseProgressQuery } from "@/lib/course-progress-queries";
 import { useShowBundledCourses } from "@/lib/show-bundled-courses-queries";
 

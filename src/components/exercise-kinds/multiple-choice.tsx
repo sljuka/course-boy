@@ -1,14 +1,16 @@
+import { useMemo } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type {
   CourseTest,
   MultipleChoiceCourseExercise,
   SharedMultipleChoiceTestExerciseDefinition,
-} from "@/lib/course-package";
+} from "@znamo/course/course-package";
 import {
   decodeMultipleChoiceSelection,
   encodeMultipleChoiceSelection,
-} from "@/lib/exercise-kinds/multiple-choice";
+} from "@znamo/course/exercise-kinds/multiple-choice";
 
 import { MultipleChoiceExerciseFields } from "@/components/multiple-choice-exercise-fields";
 import { InlineMarkdown } from "@/components/course-player/inline-markdown";
@@ -18,7 +20,7 @@ import { CardDescription } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ReadAloudButton } from "@/components/read-aloud-button";
-import { exerciseSpeechLanguage } from "@/lib/exercise-speech";
+import { exerciseSpeechLanguage } from "@znamo/course/exercise-speech";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useTestPlayerState } from "@/components/test-player/use-test-player-state";
 import type { MultipleChoiceTestExercise } from "@/components/test-editor-prototype-types";
@@ -130,25 +132,25 @@ function AnswerComponent({
   );
 }
 
-const EXAMPLE_EXERCISE: MultipleChoiceCourseExercise = {
-  correctOptionIndexes: [1, 2],
-  id: "example",
-  kind: "multiple-choice",
-  options: ["Tokyo", "Paris", "Berlin", "Cairo"],
-  prompt: "Which of these are capitals of European countries?",
-  selectionMode: "multiple",
-  tags: [],
-};
+// The example in the "Add exercise" picker, in the app's language.
+function buildExampleTest(t: TFunction): CourseTest {
+  const exercise: MultipleChoiceCourseExercise = {
+    correctOptionIndexes: [1, 2],
+    id: "example",
+    kind: "multiple-choice",
+    options: [
+      t("exerciseExamples.cities.tokyo"),
+      t("exerciseExamples.cities.paris"),
+      t("exerciseExamples.cities.berlin"),
+      t("exerciseExamples.cities.cairo"),
+    ],
+    prompt: t("exerciseExamples.multipleChoice"),
+    selectionMode: "multiple",
+    tags: [],
+  };
 
-const EXAMPLE_TEST: CourseTest = {
-  exercises: [EXAMPLE_EXERCISE],
-  graded: false,
-  id: "example",
-  includeCourseExercises: false,
-  partialCredit: false,
-};
-
-const EXAMPLE_LESSON = { test: EXAMPLE_TEST };
+  return { exercises: [exercise], graded: false, id: "example", includeCourseExercises: false, partialCredit: false };
+}
 
 // A live, gradeable instance of the example — reuses the exact same state
 // machine (`useTestPlayerState`) and grading runtime the real player and
@@ -156,6 +158,8 @@ const EXAMPLE_LESSON = { test: EXAMPLE_TEST };
 // to checking a real exercise's.
 function ExampleComponent() {
   const { t } = useTranslation();
+  // Rebuilt only when the language changes: a new one starts the example over.
+  const exampleLesson = useMemo(() => ({ test: buildExampleTest(t) }), [t]);
   const {
     activeTestExercises,
     activeTestInstances,
@@ -165,7 +169,7 @@ function ExampleComponent() {
     submitExercise,
     testFeedback,
     updateExerciseAnswer,
-  } = useTestPlayerState(EXAMPLE_LESSON);
+  } = useTestPlayerState(exampleLesson);
 
   const exercise = activeTestExercises[0];
   const instance = activeTestInstances[0];
@@ -228,9 +232,8 @@ export const multipleChoiceExerciseEditor: ExerciseKindEditor<
   createExercise,
   fromShared,
   kind: "multiple-choice",
-  label: "Multiple choice",
-  description:
-    "A prompt with several options where the student can mark one, several, or none of them as correct. Turn on \"Single answer\" below for a classic one-correct-answer question (shown with radio buttons); leave it off to let students check every option they believe is correct.",
+  labelKey: "exerciseEditor.kinds.multipleChoice.label",
+  descriptionKey: "exerciseEditor.kinds.multipleChoice.description",
   toShared,
   validate,
 };

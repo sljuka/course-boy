@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import { ListRow, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
 import { CourseStatusIcon } from "@/components/my-courses/course-status-icon";
-import type { CourseSummary } from "@/lib/course-package";
+import type { CourseSummary } from "@znamo/course/course-package";
 import type { Locale } from "@/lib/i18n";
 import { formatShortDate } from "@/lib/format-date";
 import { getLocaleFlag } from "@/lib/locale-flags";

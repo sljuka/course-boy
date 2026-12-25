@@ -5,7 +5,7 @@ import { useVideoPrintFrames } from "@/components/course-player/use-video-print-
 import { CardDescription } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MediaFrame } from "@/components/ui/media-frame";
-import type { CourseExerciseMedia } from "@/lib/exercise-media";
+import type { CourseExerciseMedia } from "@znamo/course/exercise-media";
 import { cn } from "@/lib/utils";
 
 // An exercise's image or video, above its prompt (SLJ-56), wherever a student
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 // - An image enlarges on click. Without alt text it's announced as "Image",
 //   never by its file name.
 // - A video plays in the browser's player, without autoplay or a download
-//   button. In print it shows its first frame, and says to watch it in Matko.
+//   button. In print it shows its first frame, and says to watch it in Znamo.
 // - Decorative media is smaller and hidden from screen readers; printing
 //   leaves it out unless `printDecorative`.
 export function ExerciseMediaView({

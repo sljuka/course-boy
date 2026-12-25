@@ -21,17 +21,19 @@ import {
 import { DocumentEditorContextProvider } from "@/components/editor-prototype/document-editor-context";
 import type { EditorPrototypeBlock } from "@/components/editor-prototype/editor-prototype-types";
 import { createExerciseSlashMenuItem } from "@/components/editor-prototype/exercise-block";
+import { createTimelineBarSlashMenuItem } from "@/components/editor-prototype/timeline-bar-block";
 import { createTimelineSlashMenuItem } from "@/components/editor-prototype/timeline-block";
+import { ImagePlacementSelect } from "@/components/editor-prototype/image-placement-select";
 import { LessonLinkButton } from "@/components/editor-prototype/lesson-link-button";
 import { LessonLinkDialog, type PickedLessonLink } from "@/components/editor-prototype/lesson-link-dialog";
 import { createLessonLinkSlashMenuItem } from "@/components/editor-prototype/lesson-link-slash-item";
 import { mnemonicDecorationsExtension, refreshMnemonicDecorations } from "@/components/editor-prototype/mnemonic-decorations";
 import { LocalesTabs } from "@/components/locales-tabs";
-import type { CourseAssetKind } from "@/lib/course-asset-id";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import type { CourseAssetKind } from "@znamo/course/course-asset-id";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import { useCourseDetailsQuery, useUploadCourseAssetBytesMutation } from "@/lib/course-queries";
 import type { Locale } from "@/lib/i18n";
-import { parseMnemonics } from "@/lib/mnemonics";
+import { parseMnemonics } from "@znamo/course/mnemonics";
 import { useAppState } from "@/lib/use-app-state";
 import { blockNoteLinkOptions } from "@/components/editor-prototype/blocknote-links";
 
@@ -89,7 +91,7 @@ function DocumentBlockNoteEditor({
         kind: assetKindForFile(file),
       });
 
-      return matkoAssetUrl(courseId, result.path);
+      return znamoAssetUrl(courseId, result.path);
     },
     [courseId, uploadAssetBytes],
   );
@@ -153,6 +155,7 @@ function DocumentBlockNoteEditor({
         <FormattingToolbarController
           formattingToolbar={() => (
             <FormattingToolbar>
+              <ImagePlacementSelect key="imagePlacementSelect" />
               {getFormattingToolbarItems().flatMap((item) => {
                 if (item.key === "fileDownloadButton") return [];
                 if (item.key !== "createLinkButton") return [item];
@@ -173,6 +176,10 @@ function DocumentBlockNoteEditor({
                 createTimelineSlashMenuItem(editor, {
                   subtext: t("lessonTimeline.slashSubtext"),
                   title: t("lessonTimeline.slashTitle"),
+                }),
+                createTimelineBarSlashMenuItem(editor, {
+                  subtext: t("lessonTimeline.barSubtext"),
+                  title: t("lessonTimeline.barTitle"),
                 }),
                 createLessonLinkSlashMenuItem({
                   onClick: () => setLessonLinkMode("insert"),
@@ -229,7 +236,11 @@ export function LocalizedDocumentEditor({
         />
       )}
       {header}
-      <DocumentEditorContextProvider courseId={courseId} supportedLocales={supportedLocales}>
+      <DocumentEditorContextProvider
+        courseId={courseId}
+        locale={document.activeLocale}
+        supportedLocales={supportedLocales}
+      >
         <DocumentBlockNoteEditor
           activeLocale={document.activeLocale}
           autoFocusOnMount={document.isNewDocument}

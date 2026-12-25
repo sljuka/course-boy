@@ -3,7 +3,7 @@ import type { CourseListView } from '@/lib/course-list-view'
 import type { ExplorerPanelPreference } from '@/lib/explorer-panel'
 import type { RecentlyViewedEntry } from '@/lib/recently-viewed'
 import type { SoundVolume } from '@/lib/sound-effects'
-import type { SpeechLanguage } from '@/lib/exercise-speech'
+import type { SpeechLanguage } from '@znamo/course/exercise-speech'
 import type { TabsState } from '@/lib/tabs'
 
 export type Category =
@@ -48,6 +48,9 @@ export type UserPreferences = {
   showBundledCourses?: boolean
   // Course mnemonics in lessons (and tests that allow them); on when unset.
   showMnemonics?: boolean
+  // Lessons and their timeline enlarged (SLJ-251), from the timeline's "…"
+  // menu; off when unset.
+  largeLessonText?: boolean
   // SLJ-129: keep sharing when the window is closed (unset: not asked yet),
   // and start at login (in the menu bar, no window).
   keepSharingInBackground?: boolean

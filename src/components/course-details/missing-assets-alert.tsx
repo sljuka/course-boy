@@ -8,7 +8,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import type { DraftChangesPreview } from "@/lib/course-package";
+import type { DraftChangesPreview } from "@znamo/course/course-package";
 import { describeCourseLocation } from "@/lib/describe-course-change";
 
 type MissingAsset = DraftChangesPreview["missingAssets"][number];

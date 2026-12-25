@@ -35,7 +35,7 @@ export function useVideoPrintFrames(containerRef: RefObject<HTMLElement | null>,
     function watch(video: HTMLVideoElement) {
       if (video.dataset.printFrame) return;
       video.dataset.printFrame = "pending";
-      // A `matko-asset://` video is another origin to the window, so its frame
+      // A `znamo-asset://` video is another origin to the window, so its frame
       // can only be read into the canvas when it's loaded with CORS (the asset
       // handler in electron/main.ts allows it). Set before the listeners below,
       // then reloaded: the setting only applies to a new load.

@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { ColumnArithmeticOperation, ColumnArithmeticRegrouping } from "@/lib/course-package";
+import type { ColumnArithmeticOperation, ColumnArithmeticRegrouping } from "@znamo/course/course-package";
 
 const OPERATIONS: ColumnArithmeticOperation[] = ["add", "subtract"];
 const REGROUPINGS: ColumnArithmeticRegrouping[] = ["any", "required", "none"];
@@ -187,7 +187,7 @@ export function ColumnArithmeticExerciseFields({
           <Badge variant={validation.status === "valid" ? "success" : "warning"}>
             {validation.status === "valid" ? t("columnArithmetic.valid") : t("columnArithmetic.invalid")}
           </Badge>
-          <CardDescription>{validation.message}</CardDescription>
+          <CardDescription>{t(validation.message.key, validation.message.values)}</CardDescription>
         </div>
       )}
 

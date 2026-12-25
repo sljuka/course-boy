@@ -153,3 +153,87 @@
     max-width: 100%;
   }
 }
+
+/* A lesson, and its timeline, read larger (SLJ-251): zoom enlarges text,
+   pictures and the timeline's points together, and the timeline lays itself
+   out again for its new width. Printing keeps the chosen print density. */
+[data-lesson-text="large"] {
+  zoom: 1.2;
+}
+@media print {
+  [data-lesson-text="large"] {
+    zoom: 1;
+  }
+}
+
+/* A picture beside the text (SLJ-257): in a lesson (read-only) and in print it
+   floats to its side, about 40% of the column, and the blocks after it flow
+   around it; a heading, a full-width picture or a timeline point (its place
+   in the text, where the bar reaches it) starts below it. In the editor it stays full width, so
+   editing around it stays simple. On a narrow column it's full width too. */
+.bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="image"][data-side="left"]) {
+  float: left;
+  width: min(40%, 320px);
+  margin: 0.25rem 1.25rem 0.75rem 0;
+}
+.bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="image"][data-side="right"]) {
+  float: right;
+  width: min(40%, 320px);
+  margin: 0.25rem 0 0.75rem 1.25rem;
+}
+.bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"]),
+.bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="image"]:not([data-side])),
+/* (A React block, like the timeline point, has a wrapper of its own.) */
+.bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .node-timeline) {
+  clear: both;
+}
+/* The lesson text's own width decides, not the window's (side panels take room). */
+.typeset-course {
+  container-type: inline-size;
+}
+@container (max-width: 520px) {
+  /* As specific as the rules above, so it wins inside the query. */
+  .bn-editor[contenteditable="false"] .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="image"][data-side]) {
+    float: none;
+    width: auto;
+    margin: 0;
+  }
+}
+
+/* A course's own font (SLJ-258), where its teacher chose: lesson-blocks.tsx
+   sets `--course-font` and lists the uses in `data-course-font`. */
+.typeset-course[data-course-font~="text"] .bn-editor {
+  font-family: var(--course-font);
+}
+.typeset-course[data-course-font~="headings"] .bn-editor :is(h1, h2, h3, h4) {
+  font-family: var(--course-font);
+  letter-spacing: 0;
+}
+/* A large first letter, as chapters open in books: the first paragraph with
+   text in it, its letter three lines tall with the text around it. */
+.typeset-course[data-first-letter="large"]
+  .bn-editor
+  > .bn-block-group
+  > .bn-block-outer:nth-child(
+    1 of :has(> .bn-block > .bn-block-content[data-content-type="paragraph"] > .bn-inline-content:not(:empty))
+  )
+  > .bn-block
+  > .bn-block-content
+  > .bn-inline-content::first-letter {
+  initial-letter: 3;
+  color: var(--foreground);
+  font-weight: 600;
+  margin-inline-end: 0.12em;
+}
+.typeset-course[data-first-letter="large"][data-course-font~="firstLetter"]
+  .bn-editor
+  > .bn-block-group
+  > .bn-block-outer:nth-child(
+    1 of :has(> .bn-block > .bn-block-content[data-content-type="paragraph"] > .bn-inline-content:not(:empty))
+  )
+  > .bn-block
+  > .bn-block-content
+  > .bn-inline-content::first-letter {
+  font-family: var(--course-font);
+  font-weight: 500;
+}

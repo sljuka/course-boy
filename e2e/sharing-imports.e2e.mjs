@@ -79,7 +79,7 @@ describe('imports that wait', () => {
     await finishOnboarding(student, 'student')
     const openUrl = (url) => apps.linkStudent.app.evaluate(({ app }, url) => app.emit('open-url', { preventDefault() {} }, url), url)
 
-    await openUrl(`matko://import/${code}`)
+    await openUrl(`znamo://import/${code}`)
     await student.locator('[data-testid="import-from-link"]').waitFor({ timeout: 20_000 })
     // A link's code waits for Find: nothing found, nothing to import yet.
     await student.locator('[data-testid="import-find"]').waitFor()
@@ -95,12 +95,16 @@ describe('imports that wait', () => {
     expect(await card.locator('[data-testid="found-code-contents"]').innerText()).toBe('Sections: 1 · Lessons: 1 · Tests: 0')
     expect(await card.locator('[data-testid="found-code-size"]').innerText()).toMatch(/B · files: \d+$/)
     await card.locator('[data-testid="found-code-new-publisher"]').waitFor()
+    // Its outline, read from the teacher's drive (SLJ-187): the phone shows it.
+    expect((await student.evaluate((code) => window.sharing.findCode(code), code)).outline).toEqual([
+      { id: expect.stringMatching(/^section-/), lessons: [{ id: expect.stringMatching(/^lesson-/), titles: { en: 'Lesson' } }], titles: { en: 'Section' } },
+    ])
     expect(await student.locator('[data-testid="import-confirm"]').innerText()).toBe('Import course')
     expect(await student.evaluate(() => window.sharing.listImports())).toEqual([])
 
     // A code nobody shares: it says so, and can still be imported.
     const unknownCode = 'ybndrfg8ejkmcpqxot1uwisza345h769ybndrfg8ejkmcpqxot1u'
-    await openUrl(`matko://import/${unknownCode}`)
+    await openUrl(`znamo://import/${unknownCode}`)
     await expect.poll(() => student.locator('[data-testid="import-course-code"]').inputValue()).toBe(unknownCode)
     await student.locator('[data-testid="import-find"]').click()
     await student.locator('[data-testid="found-code-nobody-online"]').waitFor({ timeout: 40_000 })
@@ -110,14 +114,14 @@ describe('imports that wait', () => {
 
   // SLJ-153: a download over a limit is refused before anything of it is
   // written, and the student is told why in their own words. Here the limit
-  // is 2 files (test-only, MATKO_DOWNLOAD_LIMITS) and the course has more.
+  // is 2 files (test-only, ZNAMO_DOWNLOAD_LIMITS) and the course has more.
   it('refuses a course over the download limits, leaving nothing on disk', async () => {
-    const student = await launch('limitedStudent', { extraEnv: { MATKO_DOWNLOAD_LIMITS: JSON.stringify({ maxFiles: 2 }) } })
+    const student = await launch('limitedStudent', { extraEnv: { ZNAMO_DOWNLOAD_LIMITS: JSON.stringify({ maxFiles: 2 }) } })
     await finishOnboarding(student, 'student')
     await student.locator('[data-testid="home-import-course"], button:has-text("Import course")').first().click()
     // A pasted share link (its code is used) is found on its own: over the
     // limit, it says so, and there's nothing to import.
-    await student.locator('[data-testid="import-course-code"]').fill(`matko://import/${code}`)
+    await student.locator('[data-testid="import-course-code"]').fill(`znamo://import/${code}`)
     const overLimit = student.locator('[data-testid="found-code-over-limit"]')
     await overLimit.waitFor({ timeout: 60_000 })
     expect(await overLimit.innerText()).toContain('This course has too many files to download')

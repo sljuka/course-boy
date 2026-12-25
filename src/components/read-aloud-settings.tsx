@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SPEECH_LANGUAGES, type SpeechLanguage } from "@/lib/exercise-speech";
+import { SPEECH_LANGUAGES, type SpeechLanguage } from "@znamo/course/exercise-speech";
 import { pickVoice, speak, SPEECH_RATES, SPEECH_SAMPLES, type SpeechVoice, voicesFor } from "@/lib/speech";
 import { useSpeechPreference, useSystemVoices } from "@/lib/speech-preference";
 

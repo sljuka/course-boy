@@ -5,10 +5,11 @@ import { createReactBlockSpec, useBlockNoteEditor } from "@blocknote/react";
 import { FlaskConical } from "lucide-react";
 
 import { ExerciseMediaView } from "@/components/course-player/exercise-media-view";
-import { getExerciseMedia } from "@/lib/exercise-media";
+import { getExerciseMedia } from "@znamo/course/exercise-media";
 import { ExercisePromptHeader } from "@/components/course-player/exercise-prompt-header";
 import { ExerciseMediaField } from "@/components/exercise-media-field";
 import { ExerciseSpeechField } from "@/components/exercise-speech-field";
+import { CourseBlockCard } from "@/components/editor-prototype/course-block-card";
 import { useDocumentEditorContext } from "@/components/editor-prototype/document-editor-context";
 import {
   getExerciseKindEditor,
@@ -28,15 +29,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ExerciseKind } from "@/lib/course-package";
+import type { ExerciseKind } from "@znamo/course/course-package";
 import {
   buildExerciseInstance,
   getExercisePromptSource,
-} from "@/lib/course-player-utils";
-import { resolveSharedExerciseForPlayer } from "@/lib/exercise-kinds/registry";
-import type { Locale } from "@/lib/i18n";
-import { exerciseSpeechLanguage } from "@/lib/exercise-speech";
+} from "@znamo/course/course-player-utils";
+import { resolveSharedExerciseForPlayer } from "@znamo/course/exercise-kinds/registry";
+import { i18n, type Locale } from "@/lib/i18n";
+import { exerciseSpeechLanguage } from "@znamo/course/exercise-speech";
 import { useAppState } from "@/lib/use-app-state";
+import { courseSlashGroup } from "@/components/editor-prototype/course-slash-group";
 
 function parseExercise(data: string): TestExercise | null {
   if (!data) {
@@ -55,35 +57,36 @@ function ExerciseKindPicker({
 }: {
   onChoose: (kind: ExerciseKind) => void;
 }) {
+  const { t } = useTranslation();
   const [kind, setKind] = useState<ExerciseKind>("numeric");
 
   return (
-    <div className="flex w-full flex-col gap-2 rounded-lg border border-dashed border-border p-4">
-      <Label htmlFor="inline-exercise-kind">Exercise type</Label>
+    <CourseBlockCard icon={FlaskConical} title={t("exerciseEditor.exercise")}>
+      <Label htmlFor="inline-exercise-kind">{t("exerciseEditor.exerciseType")}</Label>
       <div className="flex flex-wrap items-center gap-2">
         <Select
           onValueChange={(value) => value && setKind(value as ExerciseKind)}
           value={kind}
         >
           <SelectTrigger className="w-full sm:w-56" id="inline-exercise-kind">
-            <SelectValue>{getExerciseKindEditor(kind).label}</SelectValue>
+            <SelectValue>{t(getExerciseKindEditor(kind).labelKey)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {listExerciseKindEditors().map((editor) => (
               <SelectItem key={editor.kind} value={editor.kind}>
-                {editor.label}
+                {t(editor.labelKey)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Button onClick={() => onChoose(kind)} size="sm">
-          Add exercise
+          {t("exerciseEditor.addExercise")}
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">
-        {getExerciseKindEditor(kind).description}
+        {t(getExerciseKindEditor(kind).descriptionKey, getExerciseKindEditor(kind).descriptionValues)}
       </p>
-    </div>
+    </CourseBlockCard>
   );
 }
 
@@ -98,19 +101,16 @@ function ExerciseAuthoringCard({
   onChange: (exercise: TestExercise) => void;
   supportedLocales: Locale[];
 }) {
+  const { t } = useTranslation();
   const [activeLocale, setActiveLocale] = useState<Locale>(supportedLocales[0]);
-  const FieldsComponent = getExerciseKindEditor(exercise.kind).FieldsComponent;
+  const { FieldsComponent, labelKey } = getExerciseKindEditor(exercise.kind);
 
   return (
-    // gap-4, not gap-3 — matches `ExercisePromptCard`'s own accordion content
-    // spacing (test-editor-prototype-exercise-card.tsx) so a `FieldsComponent`
-    // looks identical whether it's editing a test's exercise or this inline
-    // one. No "Exercise · <kind>" header here either, unlike that reasoning
-    // might suggest matching further — the surrounding block chrome (the
-    // slash-menu item, the drag handle, the dashed border below) already say
-    // "this is an exercise block"; the test card's own header exists because
-    // an exercise there is one row in an otherwise unlabeled list.
-    <div className="flex w-full flex-col gap-4 rounded-lg border border-dashed border-border p-4">
+    // Titled like the other blocks that aren't shown as written (SLJ-252):
+    // "Exercise · Numeric answer". The fields keep gap-4, matching
+    // `ExercisePromptCard`'s accordion (test-editor-prototype-exercise-card.tsx),
+    // so a `FieldsComponent` looks the same in a test and here.
+    <CourseBlockCard icon={FlaskConical} title={`${t("exerciseEditor.exercise")} · ${t(labelKey)}`}>
       <LocalesTabs
         activeLocale={activeLocale}
         locales={supportedLocales}
@@ -136,7 +136,7 @@ function ExerciseAuthoringCard({
           />
         )}
       />
-    </div>
+    </CourseBlockCard>
   );
 }
 
@@ -299,7 +299,7 @@ export function createExerciseSlashMenuItem(
     // Its own group, not "Advanced" — sharing a group name with a built-in
     // item (Table) produces a duplicate group header once the built-in item
     // gets filtered out of a narrowed query but the group name doesn't.
-    group: "Course",
+    group: courseSlashGroup(),
     // Same icon as a test's row in the explorer (course-structure-prototype.tsx)
     // — both represent the same underlying concept, a gradable exercise.
     icon: <FlaskConical size={18} />,
@@ -312,7 +312,8 @@ export function createExerciseSlashMenuItem(
         "after",
       );
     },
-    subtext: "A gradable exercise a student answers inline",
-    title: "Exercise",
+    // Built each time the slash menu opens, so the app's current language.
+    subtext: i18n.t("exerciseEditor.slashSubtext"),
+    title: i18n.t("exerciseEditor.exercise"),
   };
 }

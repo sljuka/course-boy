@@ -43,7 +43,7 @@ let userDataDir = "";
 
 vi.mock("electron", () => ({
   app: {
-    getName: () => "matko",
+    getName: () => "znamo",
     getPath: () => userDataDir,
   },
   dialog: {
@@ -76,7 +76,7 @@ async function seedDraftCourse(): Promise<string> {
 }
 
 beforeEach(async () => {
-  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-course-paths-"));
+  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-course-paths-"));
 });
 
 afterEach(async () => {
@@ -802,7 +802,7 @@ describe("legacy course id cleanup", () => {
     // first call just wrote, then add courses with old-style slug ids.
     await fs.rm(path.join(coursesRoot, ".legacy-course-ids-removed"));
     await makeLegacyCourse(coursesRoot, "polinomi");
-    await makeLegacyCourse(coursesRoot, "matko-getting-started");
+    await makeLegacyCourse(coursesRoot, "znamo-getting-started");
 
     forgetLocalCoursesRootSetupForTests(); // the next launch runs the cleanup
     await ensureLocalCoursesRoot();
@@ -889,7 +889,7 @@ describe("imported courses", () => {
     const drive: Record<string, string> = {};
 
     for (const version of [first.version, second.version]) {
-      const copy = await fs.mkdtemp(path.join(os.tmpdir(), "matko-drive-"));
+      const copy = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-drive-"));
       await fs.cp(path.join(root, courseId, "versions", version), copy, { recursive: true });
       // The changed lesson in the newer version, so there's something to download.
       if (version === second.version) {
@@ -1213,7 +1213,7 @@ describe("section intro", () => {
 
   it("is written, read back, recorded as committed once cut, and removed", async () => {
     const { courseId, root, section, sectionId } = await seedCourseWithSection();
-    const body = "[matko-block]: <> (heading)\n## Fractions\n\n[matko-block]: <> (markdown)\nWelcome.";
+    const body = "[znamo-block]: <> (heading)\n## Fractions\n\n[znamo-block]: <> (markdown)\nWelcome.";
 
     expect((await section()).intro).toBeNull();
 
@@ -1251,7 +1251,7 @@ describe("section intro", () => {
 
     await updateLocalCourseSectionIntro({
       courseId,
-      locales: { en: { body: `[matko-block]: <> (image)\n![Map](${asset.path})` } },
+      locales: { en: { body: `[znamo-block]: <> (image)\n![Map](${asset.path})` } },
       sectionId,
     });
 
@@ -1294,11 +1294,11 @@ describe("built-in course as a published course", () => {
 
   beforeEach(() => {
     shippedDir = path.join(userDataDir, "shipped");
-    process.env.MATKO_BUNDLED_COURSES_DIR = shippedDir;
+    process.env.ZNAMO_BUNDLED_COURSES_DIR = shippedDir;
   });
 
   afterEach(() => {
-    delete process.env.MATKO_BUNDLED_COURSES_DIR;
+    delete process.env.ZNAMO_BUNDLED_COURSES_DIR;
     forgetLocalCoursesRootSetupForTests();
   });
 
@@ -1312,11 +1312,11 @@ describe("built-in course as a published course", () => {
   });
 
   it("moves a copy installed before at the course's root into versions/", async () => {
-    delete process.env.MATKO_BUNDLED_COURSES_DIR;
+    delete process.env.ZNAMO_BUNDLED_COURSES_DIR;
     const coursesRoot = await start();
     expect(await builtIn()).toMatchObject({ distribution: "bundled", isBuiltIn: true });
 
-    process.env.MATKO_BUNDLED_COURSES_DIR = shippedDir;
+    process.env.ZNAMO_BUNDLED_COURSES_DIR = shippedDir;
     await ship("0.2");
     await start();
 

@@ -1,4 +1,4 @@
-import type { SpeechLanguage } from "@/lib/exercise-speech";
+import type { SpeechLanguage } from "@znamo/course/exercise-speech";
 
 // Read aloud (SLJ-174) with the system's voices: the Web Speech API in the
 // app's window, offline, whatever voices the operating system has (macOS many,

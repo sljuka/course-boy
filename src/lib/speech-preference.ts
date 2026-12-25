@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { SpeechLanguage } from "@/lib/exercise-speech";
+import type { SpeechLanguage } from "@znamo/course/exercise-speech";
 import { DEFAULT_SPEECH_RATE, loadVoices, pickVoice, speak, speechText, type SpeechVoice } from "@/lib/speech";
 
 const preferenceKey = ["preferences", "speech"] as const;

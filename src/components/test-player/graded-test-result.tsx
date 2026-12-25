@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/c
 import { useEnterKey } from "@/lib/use-enter-key";
 import { GradeScore } from "@/components/ui/grade-score";
 import { TracingBorder } from "@/components/ui/tracing-border";
-import { celebrationColor, type GradeBand, type GradeBandColor, gradeBandColor, scorePercent } from "@/lib/grade-bands";
+import { celebrationColor, type GradeBand, type GradeBandColor, gradeBandColor, scorePercent } from "@znamo/course/grade-bands";
 
 // The end of a graded test (SLJ-135): the percentage in its grade band's
 // colour, the points it comes from, and whether it's the student's best yet.

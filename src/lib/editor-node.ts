@@ -1,5 +1,5 @@
-import type { CourseSectionPreview } from "@/lib/course-package";
-import { resolveLessonIdForTest } from "@/lib/course-test-id";
+import type { CourseSectionPreview } from "@znamo/course/course-package";
+import { resolveLessonIdForTest } from "@znamo/course/course-test-id";
 
 // Which node the course editor shows (SLJ-12): in its address, so a tab
 // remembers it and "Open in new tab" on an explorer node opens that node.

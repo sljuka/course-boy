@@ -6,13 +6,13 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 
 import type { McpStatus } from "../src/lib/mcp";
-import { registerMcpTools, type McpToolDeps } from "./mcp-tools";
+import { MCP_INSTRUCTIONS, registerMcpTools, type McpToolDeps } from "./mcp-tools";
 
-// Matko's MCP server (SLJ-68): an agent on this computer (Claude Code, Claude
+// Znamo's MCP server (SLJ-68): an agent on this computer (Claude Code, Claude
 // Desktop, …) makes courses and programs on the open profile through the
 // tools in mcp-tools.ts.
 //
-// - Off until turned on in Settings, per profile; runs only while Matko does,
+// - Off until turned on in Settings, per profile; runs only while Znamo does,
 //   for the open profile (stopped on a profile switch).
 // - HTTP on 127.0.0.1 only, never another interface. Every request needs the
 //   profile's token (`Authorization: Bearer <token>`), shown in Settings; a
@@ -99,7 +99,7 @@ export function createMcpService({
       return sendError(response, 403, "Only agents on this computer can connect");
     }
     if (!token || !isTokenValid(request.headers.authorization, token)) {
-      return sendError(response, 401, "Missing or wrong token: copy it from Matko's Settings → Agents");
+      return sendError(response, 401, "Missing or wrong token: copy it from Znamo's Settings → Agents");
     }
     if (new URL(request.url ?? "/", "http://127.0.0.1").pathname !== "/mcp") {
       return sendError(response, 404, "Not found: the address is /mcp");
@@ -109,7 +109,7 @@ export function createMcpService({
       return sendError(response, 405, "Method not allowed");
     }
 
-    const mcp = new McpServer({ name: "matko", version: appVersion });
+    const mcp = new McpServer({ name: "znamo", version: appVersion }, { instructions: MCP_INSTRUCTIONS });
     registerMcpTools(mcp, tools);
     const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true, sessionIdGenerator: undefined });
     response.on("close", () => {

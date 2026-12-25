@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import type { BoardCursor, BoardMessage, BoardModerationChanges, BoardSettings, CourseBoard } from "@/lib/course-board";
+import type { BoardCursor, BoardMessage, BoardModerationChanges, BoardSettings, CourseBoard } from "@znamo/course/course-board";
 
 // Course boards (SLJ-149). A board changes when messages arrive from other
 // devices; the worker says so and its query is read again

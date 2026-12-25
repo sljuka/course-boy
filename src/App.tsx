@@ -47,6 +47,7 @@ import { useAppState } from "@/lib/use-app-state";
 import { useProfilesStateQuery } from "@/lib/profiles-queries";
 import { useRefreshOnAgentChanges } from "@/lib/mcp-queries";
 import { useRefreshOnBoardChanges } from "@/lib/board-queries";
+import { useRefreshOnSeedersChange } from "@/lib/seeders-queries";
 import { useRefreshOnActivityChanges } from "@/lib/activity-queries";
 
 const AppRoutes = () => {
@@ -167,7 +168,7 @@ const AppFrame = () => {
   );
 };
 
-// `matko://` links clicked in lessons (SLJ-60), with a profile open.
+// `znamo://` links clicked in lessons (SLJ-60), with a profile open.
 const AppLinkOpener = () => {
   useAppLinks();
   return null;
@@ -177,6 +178,7 @@ const AppLinkOpener = () => {
 const AgentChangesRefresher = () => {
   useRefreshOnAgentChanges();
   useRefreshOnBoardChanges();
+  useRefreshOnSeedersChange();
   useRefreshOnActivityChanges();
 
   return null;

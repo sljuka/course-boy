@@ -11,13 +11,13 @@ import {
   updateOperand,
   validate,
 } from "@/components/exercise-kinds/column-arithmetic-logic"
-import { getExerciseKindRuntime } from "@/lib/exercise-kinds/registry"
+import { getExerciseKindRuntime } from "@znamo/course/exercise-kinds/registry"
 
 // SLJ-231: the editor's side of written addition and subtraction.
 describe("column-arithmetic editor logic", () => {
   it("starts as a valid addition of two four-digit numbers", () => {
     const exercise = createExercise(["sr"])
-    expect(exercise).toMatchObject({ operation: "add", regrouping: "any", solutionSpace: "md" })
+    expect(exercise).toMatchObject({ operation: "add", regrouping: "any", solutionSpace: "sm" })
     expect(validate(exercise, "sr").status).toBe("valid")
     expect(getExerciseKindRuntime("column-arithmetic").isValid(toShared(exercise) as never)).toBe(true)
   })
@@ -33,10 +33,19 @@ describe("column-arithmetic editor logic", () => {
 
   it("explains ranges that can't work", () => {
     const exercise = createExercise(["sr"])
-    expect(validate(updateOperand(exercise, 0, { min: 9000, max: 100 }), "sr")).toMatchObject({ status: "error" })
-    expect(validate(updateOperand(exercise, 0, { min: Number.NaN }), "sr")).toMatchObject({ status: "error" })
+    expect(validate(updateOperand(exercise, 0, { min: 9000, max: 100 }), "sr")).toMatchObject({
+      message: { key: "exerciseCheck.columnArithmetic.minAboveMax", values: { number: 1 } },
+      status: "error",
+    })
+    expect(validate(updateOperand(exercise, 0, { min: Number.NaN }), "sr")).toMatchObject({
+      message: { key: "exerciseCheck.columnArithmetic.wholeNumbers" },
+      status: "error",
+    })
     const small = updateOperand(updateOperand(exercise, 0, { max: 4, min: 0 }), 1, { max: 4, min: 0 })
-    expect(validate({ ...small, regrouping: "required" }, "sr")).toMatchObject({ status: "error" })
+    expect(validate({ ...small, regrouping: "required" }, "sr")).toMatchObject({
+      message: { key: "exerciseCheck.columnArithmetic.neverRegroups" },
+      status: "error",
+    })
   })
 
   it("saves only what isn't the default, and reads it back", () => {

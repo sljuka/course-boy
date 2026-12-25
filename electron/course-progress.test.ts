@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CourseProgressState } from '../src/lib/course-progress'
+import type { CourseProgressState } from '@znamo/course/course-progress'
 import { createCourseProgress } from './course-progress'
 
 function setup() {

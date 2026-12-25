@@ -1,4 +1,4 @@
-// SLJ-8: `matko://import/<code>` links from outside the app open Import with
+// SLJ-8: `znamo://import/<code>` links from outside the app open Import with
 // the code filled in, never importing by themselves: the link that launched
 // the app (waiting through onboarding), one from a second launch while it
 // runs (Windows, Linux), and one from macOS's `open-url`.
@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { APP_DIR, E2E_PROFILE_ID, electronBinary, launchApp } from './launch.mjs'
 import { recordFailures } from './failures.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-app-links'
+const USER_DATA = '/tmp/znamo-e2e-app-links'
 const code = (seed) => seed.repeat(52).slice(0, 52)
 const LAUNCH_CODE = code('ybndrfg8ejkmcpqxot1uwisza345h769')
 const SECOND_CODE = code('pqxot1uwisza345h769ybndrfg8ejkmc')
@@ -24,7 +24,7 @@ afterAll(async () => {
 
 describe('import links from outside the app', () => {
   it('fills in Import from the link that launched the app, once onboarding is done', async () => {
-    harness = await launchApp({ args: [`matko://import/${LAUNCH_CODE}`], userData: USER_DATA })
+    harness = await launchApp({ args: [`znamo://import/${LAUNCH_CODE}`], userData: USER_DATA })
     const { page } = harness
 
     // Onboarding first: the link waits for it.
@@ -47,7 +47,7 @@ describe('import links from outside the app', () => {
     const second = spawn(
       electronBinary(),
       // The link after the app's folder, as launchApp passes it.
-      [`--user-data-dir=${USER_DATA}`, `--profile=${E2E_PROFILE_ID}`, APP_DIR, `matko://import/${SECOND_CODE}`],
+      [`--user-data-dir=${USER_DATA}`, `--profile=${E2E_PROFILE_ID}`, APP_DIR, `znamo://import/${SECOND_CODE}`],
       { cwd: APP_DIR, stdio: 'ignore' },
     )
     const exitCode = await new Promise((resolve) => second.on('exit', resolve))
@@ -63,8 +63,8 @@ describe('import links from outside the app', () => {
     const { app, page } = harness
     const openUrl = (url) => app.evaluate(({ app }, url) => app.emit('open-url', { preventDefault() {} }, url), url)
 
-    await openUrl('matko://import/not-a-code')
-    await openUrl(`matko://import/${OPEN_URL_CODE}`)
+    await openUrl('znamo://import/not-a-code')
+    await openUrl(`znamo://import/${OPEN_URL_CODE}`)
     const input = page.locator('[data-testid="import-course-code"]')
     await expect.poll(() => input.inputValue().catch(() => ''), { timeout: 20_000 }).toBe(OPEN_URL_CODE)
     await page.keyboard.press('Escape')
@@ -81,7 +81,7 @@ describe('import links from outside the app', () => {
     await page.waitForFunction(() => location.hash === '#/settings')
     await app.evaluate(({ app }, urls) => {
       for (const url of urls) app.emit('open-url', { preventDefault() {} }, url)
-    }, [`matko://import/${LAUNCH_CODE}`, `matko://import/${SECOND_CODE}`, `matko://import/${OPEN_URL_CODE}`])
+    }, [`znamo://import/${LAUNCH_CODE}`, `znamo://import/${SECOND_CODE}`, `znamo://import/${OPEN_URL_CODE}`])
     const input = page.locator('[data-testid="import-course-code"]')
     await expect.poll(() => input.inputValue().catch(() => ''), { timeout: 20_000 }).toBe(OPEN_URL_CODE)
     await page.keyboard.press('Escape')
@@ -101,7 +101,7 @@ describe('import links from outside the app', () => {
     const profileBefore = await page.evaluate(() => window.profiles.getState().then((state) => state.active?.id))
     const second = spawn(
       electronBinary(),
-      [`--user-data-dir=${USER_DATA}`, `--profile=${E2E_PROFILE_ID}`, APP_DIR, '--profile=someone-else', `matko://import/${SECOND_CODE}`],
+      [`--user-data-dir=${USER_DATA}`, `--profile=${E2E_PROFILE_ID}`, APP_DIR, '--profile=someone-else', `znamo://import/${SECOND_CODE}`],
       { cwd: APP_DIR, stdio: 'ignore' },
     )
     expect(await new Promise((resolve) => second.on('exit', resolve))).toBe(0)
@@ -118,7 +118,7 @@ describe('import links from outside the app', () => {
     const { page } = harness
     const second = spawn(
       electronBinary(),
-      [`--user-data-dir=${USER_DATA}`, `--profile=${E2E_PROFILE_ID}`, APP_DIR, `matko://import/${SECOND_CODE}" --inspect=9229`],
+      [`--user-data-dir=${USER_DATA}`, `--profile=${E2E_PROFILE_ID}`, APP_DIR, `znamo://import/${SECOND_CODE}" --inspect=9229`],
       { cwd: APP_DIR, stdio: 'ignore' },
     )
     expect(await new Promise((resolve) => second.on('exit', resolve))).toBe(0)

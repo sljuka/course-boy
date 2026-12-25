@@ -1,12 +1,13 @@
 import { ipcRenderer, contextBridge } from 'electron'
-import type { ChannelForCourse } from '../src/lib/channels'
-import type { BoardCursor, BoardMessage, BoardModerationChanges, BoardSettings, CourseBoard } from '../src/lib/course-board'
-import type { ActivitySettings, ActivitySummary, CourseActivity } from '../src/lib/course-activity'
-import type { CourseProgressState, CourseSpree, RecordTestResultInput } from '../src/lib/course-progress'
-import type { ApprovalsList, MaintainersInfo, ProposalReview } from '../src/lib/maintainers'
+import type { ChannelForCourse } from '@znamo/course/channels'
+import type { BoardCursor, BoardMessage, BoardModerationChanges, BoardSettings, CourseBoard } from '@znamo/course/course-board'
+import type { ActivitySettings, ActivitySummary, CourseActivity } from '@znamo/course/course-activity'
+import type { CourseProgressState, CourseSpree, RecordTestResultInput } from '@znamo/course/course-progress'
+import type { ApprovalsList, MaintainersInfo, ProposalReview } from '@znamo/course/maintainers'
 import type { McpStatus } from '../src/lib/mcp'
-import type { PublisherEntry } from '../src/lib/publishers'
-import type { PeekCourseResult, ProgramManifest, ProgramSharingInfo, ProgramSummary } from '../src/lib/program-package'
+import type { KeptOnlineBy, SeederInfo } from '../src/lib/seeders'
+import type { PublisherEntry } from '@znamo/course/publishers'
+import type { PeekCourseResult, ProgramManifest, ProgramSharingInfo, ProgramSummary } from '@znamo/course/program-package'
 import type { ProfileRemovalSummary, ProfilesState, RemoveProfileResult } from '../src/lib/profiles'
 import type {
   ChooseIdentityFileResult,
@@ -15,7 +16,7 @@ import type {
   RestoreIdentityResult,
   SetUpIdentityResult,
   UnlockIdentityResult,
-} from '../src/lib/publisher-identity'
+} from '@znamo/course/publisher-identity'
 import type {
   ApplyCourseSvgPresetInput,
   ApplyCourseSvgPresetResult,
@@ -31,6 +32,7 @@ import type {
   CourseDiskUsage,
   CourseSummary,
   CourseVersionHistory,
+  DraftChangedItems,
   DraftChangesPreview,
   CutCourseVersionInput,
   CutCourseVersionResult,
@@ -56,7 +58,7 @@ import type {
   UploadCourseAssetBytesResult,
   UploadCourseAssetInput,
   UploadCourseAssetResult,
-} from '../src/lib/course-package'
+} from '@znamo/course/course-package'
 import type { Locale } from '../src/lib/i18n'
 import type { UserPreferences } from '../src/lib/preferences'
 import type {
@@ -69,7 +71,7 @@ import type {
   ImportCourseResult,
   RunningImport,
   TransferInfo,
-} from '../src/lib/sharing'
+} from '@znamo/course/sharing'
 
 contextBridge.exposeInMainWorld('preferences', {
   get() {
@@ -169,6 +171,10 @@ contextBridge.exposeInMainWorld('courses', {
   previewDraftChanges(courseId: string) {
     return ipcRenderer.invoke('courses:preview-draft-changes', courseId) as Promise<DraftChangesPreview>
   },
+  // Which items the draft changed since its newest version, by id (SLJ-157).
+  getDraftChangedItems(courseId: string) {
+    return ipcRenderer.invoke('courses:draft-changed-items', courseId) as Promise<DraftChangedItems>
+  },
   cutVersion(input: CutCourseVersionInput) {
     return ipcRenderer.invoke('courses:cut-version', input) as Promise<CutCourseVersionResult>
   },
@@ -233,7 +239,7 @@ contextBridge.exposeInMainWorld('channels', {
 })
 
 // Keep sharing in the background (SLJ-129): whether this system can (a menu
-// bar icon), and main asking "Keep sharing while Matko is closed?" when the
+// bar icon), and main asking "Keep sharing while Znamo is closed?" when the
 // window is closed. The answer goes through preferences.set. Returns a
 // function that stops listening.
 contextBridge.exposeInMainWorld('background', {
@@ -261,7 +267,7 @@ contextBridge.exposeInMainWorld('appWindow', {
       ipcRenderer.removeListener('window:close-tab', listener)
     }
   },
-  // `matko://` links for the app to open (SLJ-8, SLJ-60): clicked in the
+  // `znamo://` links for the app to open (SLJ-8, SLJ-60): clicked in the
   // window, in another app, or the one that launched it. Main keeps them
   // until taken, and says when one is waiting.
   takeAppLinks() {
@@ -295,6 +301,33 @@ contextBridge.exposeInMainWorld('mcp', {
   },
   setEnabled(enabled: boolean) {
     return ipcRenderer.invoke('mcp:set-enabled', enabled) as Promise<McpStatus>
+  },
+})
+
+// "My seeders" (SLJ-188): the teacher's own seeders, which keep what they
+// publish online while this computer is off.
+contextBridge.exposeInMainWorld('seeders', {
+  add(pairingCode: string, name: string) {
+    return ipcRenderer.invoke('seeders:add', pairingCode, name) as Promise<{ key: string }>
+  },
+  keptOnlineBy(target: { courseId: string } | { programId: string }) {
+    return ipcRenderer.invoke('seeders:kept-online-by', target) as Promise<KeptOnlineBy[]>
+  },
+  list() {
+    return ipcRenderer.invoke('seeders:list') as Promise<SeederInfo[]>
+  },
+  onChanged(callback: () => void) {
+    const listener = () => callback()
+    ipcRenderer.on('seeders:changed', listener)
+    return () => {
+      ipcRenderer.removeListener('seeders:changed', listener)
+    }
+  },
+  remove(key: string) {
+    return ipcRenderer.invoke('seeders:remove', key) as Promise<void>
+  },
+  rename(key: string, name: string) {
+    return ipcRenderer.invoke('seeders:rename', key, name) as Promise<void>
   },
 })
 
@@ -524,7 +557,7 @@ contextBridge.exposeInMainWorld('sharing', {
     return ipcRenderer.invoke('sharing:finish-on-version', courseId) as Promise<void>
   },
   // What a code is, before importing it (SLJ-153): found, nobody online, or
-  // not Matko's.
+  // not Znamo's.
   findCode(code: string) {
     return ipcRenderer.invoke('sharing:find-code', code) as Promise<FoundCode>
   },

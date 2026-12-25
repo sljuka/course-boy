@@ -7,7 +7,7 @@ import path from 'node:path'
 import Store from 'electron-store'
 import { createMcpService, type McpSettings } from './mcp-server'
 import type { McpStatus } from '../src/lib/mcp'
-import { isSpeechLanguage, type SpeechLanguage } from '../src/lib/exercise-speech'
+import { isSpeechLanguage, type SpeechLanguage } from '@znamo/course/exercise-speech'
 import {
   cancelTransfer,
   checkUpdate,
@@ -23,6 +23,8 @@ import {
   onBoardChanged,
   onDriveChanged,
   onMaintainerJoined,
+  onSeederFrame,
+  onSeederOnline,
   openIdentity,
   peekCourse,
   publishCourse,
@@ -31,17 +33,23 @@ import {
   sealIdentity,
   seedCourse,
   seedProgram,
+  seederConnect,
+  seederDisconnect,
+  seederSend,
+  seederSign,
   setIdentity,
   sharedCourseOp,
   spawnBareWorker,
   stopBareWorker,
   stopSharing,
 } from './bare-worker'
-import type { BoardCursor } from '../src/lib/course-board'
+import { codeToHex } from '@znamo/p2p/seeder-replies.cjs'
+import { createSeeders, type SeedersState, type SignedRequest } from './seeders'
+import type { BoardCursor } from '@znamo/course/course-board'
 import { createCourseBoards, DEFAULT_BOARD_SETTINGS, type CourseBoards, type CourseBoardsState } from './course-boards'
 import { createCourseProgress } from './course-progress'
 import { createCourseActivity, DEFAULT_ACTIVITY_SETTINGS, type ActivityState, type CourseActivityService } from './course-activity'
-import { summarizeCourseProgress } from '../src/lib/course-progress'
+import { summarizeCourseProgress } from '@znamo/course/course-progress'
 import {
   applyProgramUpdate,
   createProgram,
@@ -57,14 +65,14 @@ import {
   uploadProgramImage,
 } from './program-paths'
 import { createProgramSharing, type ProgramSharingState } from './program-sharing'
-import { isProgramManifest, localizeProgram, programCourseFromManifest, type PeekCourseResult, type ProgramManifest } from '../src/lib/program-package'
+import { isProgramManifest, localizeProgram, programCourseFromManifest, type PeekCourseResult, type ProgramManifest } from '@znamo/course/program-package'
 import { createCourseSharing, type CourseSharing, type CourseSharingState } from './course-sharing'
 import { createChannels, describeForStudent, type ChannelsService } from './channels'
 import { createBackground, isBackgroundSupported, isStartingHidden, setOpenAtLogin } from './background'
 import { backgroundText } from './main-texts'
-import type { ChannelForCourse } from '../src/lib/channels'
-import { normalizePublisherName } from '../src/lib/publishers'
-import type { CourseProgressState, RecordTestResultInput } from '../src/lib/course-progress'
+import type { ChannelForCourse } from '@znamo/course/channels'
+import { normalizePublisherName } from '@znamo/course/publishers'
+import type { CourseProgressState, RecordTestResultInput } from '@znamo/course/course-progress'
 import { createIdentityRestoreService, type IdentityRestoreState } from './identity-restore'
 import { createMaintainers, type MaintainersState } from './maintainers'
 import { createPublisherIdentity, IDENTITY_FILE_NAME } from './publisher-identity'
@@ -105,6 +113,7 @@ import {
   removeLocalCourse,
   revertLocalCourseDraftToVersion,
   previewLocalCourseDraftChanges,
+  getLocalCourseDraftChangedItems,
   updateLocalCourseDraftMetadata,
   updateLocalCourseLessonContent,
   updateLocalCourseSectionIntro,
@@ -117,8 +126,8 @@ import {
   uploadCourseAssetFromBytes,
   uploadLocalCourseAsset,
 } from './course-paths'
-import { assetMimeTypesByExtension, resolveAssetFilename } from '../src/lib/course-asset-id'
-import { createCourseId, isValidCourseId } from '../src/lib/course-id'
+import { assetMimeTypesByExtension, resolveAssetFilename } from '@znamo/course/course-asset-id'
+import { createCourseId, isValidCourseId } from '@znamo/course/course-id'
 import { DEFAULT_HOME_VIEW, parseCourseListView, type CourseListView } from '../src/lib/course-list-view'
 import { parseExplorerPanelPreference, type ExplorerPanelPreference } from '../src/lib/explorer-panel'
 import { parseRecentlyViewedEntries, type RecentlyViewedEntry } from '../src/lib/recently-viewed'
@@ -149,7 +158,7 @@ import type {
   RemoveSectionIntroInput,
   UploadCourseAssetBytesInput,
   UploadCourseAssetInput,
-} from '../src/lib/course-package'
+} from '@znamo/course/course-package'
 import type {
   ChooseIdentityFileResult,
   IdentityRestoreStatus,
@@ -157,13 +166,13 @@ import type {
   RestoreIdentityResult,
   SetUpIdentityResult,
   UnlockIdentityResult,
-} from '../src/lib/publisher-identity'
+} from '@znamo/course/publisher-identity'
 import type { ProfileRemovalSummary, ProfilesState, RemoveProfileResult } from '../src/lib/profiles'
 import { isLocale, type Locale } from '../src/lib/i18n'
 import { createPublishers, isPublisherId, type KnownPublisher, type PublishersState } from './publishers'
 import { resolveAssetInside } from './asset-path'
 import {
-  APP_LINK_SCHEME,
+  APP_LINK_SCHEMES,
   createAppLinkQueue,
   findAppLinkInArgv,
   registerAppImageScheme,
@@ -177,8 +186,8 @@ import type {
   ImportCourseInput,
   ImportCourseResult,
   RunningImport,
-} from '../src/lib/sharing'
-import { foundCodeFromPeek } from '../src/lib/found-code'
+} from '@znamo/course/sharing'
+import { foundCodeFromPeek } from '@znamo/course/found-code'
 
 // First: choose the profile and move Chromium's own data into the data
 // folder's browser/ (SLJ-57, profile-context.ts), before anything reads paths.
@@ -197,7 +206,7 @@ initProfiles(process.argv)
 // side by side) still each get their own.
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
 
-// `matko://` links (SLJ-8, SLJ-60), waiting for the window to take them
+// `znamo://` links (SLJ-8, SLJ-60), waiting for the window to take them
 // (electron/app-link-intake.ts). One that launched the app is the first.
 const appLinks = createAppLinkQueue(() => {
   for (const window of BrowserWindow.getAllWindows()) window.webContents.send('window:app-links-waiting')
@@ -231,7 +240,7 @@ protocol.registerSchemesAsPrivileged([
       standard: true,
       supportFetchAPI: true,
     },
-    scheme: 'matko-asset',
+    scheme: 'znamo-asset',
   },
 ])
 
@@ -252,6 +261,8 @@ type UserPreferences = {
   useProgramThemes?: boolean
   startTestsInteractive?: boolean
   showMnemonics?: boolean
+  // SLJ-251: lessons and their timeline enlarged.
+  largeLessonText?: boolean
   // SLJ-147: sound effects in tests, and their volume.
   soundEffects?: boolean
   soundVolume?: 'quiet' | 'medium' | 'loud'
@@ -316,6 +327,8 @@ function openProfileServices(dataDir: string) {
       setIdentity: whileOpen(async (key: Buffer | null) => {
         const publisherId = await setIdentity(key)
         void courseBoards?.sync()
+        // Requests to the teacher's seeders made while it was locked (SLJ-188).
+        if (key) void seeders?.signWaiting()
         return publisherId
       }),
     },
@@ -346,6 +359,8 @@ function openProfileServices(dataDir: string) {
   // The channel (SLJ-31), created after the services it builds on; read
   // lazily by the ones that need its name or code.
   let channels: ChannelsService | null = null
+  // The teacher's own seeders (SLJ-188), made once the sharing services exist.
+  let seeders: ReturnType<typeof createSeeders> | null = null
   let courseBoards: CourseBoards | null = null
   let courseActivity: CourseActivityService | null = null
   // The name this teacher's courses carry: their channel's, else (no channel
@@ -481,7 +496,11 @@ function openProfileServices(dataDir: string) {
     hasConsent: () => publisherIdentity.exists(),
     listInstalledVersions: listImportedCourseVersions,
     listPublishedCourseIds: listPublishedLocalCourseIds,
-    onShared: () => void channels?.sync(),
+    onShared: (courseId) => {
+      void channels?.sync()
+      const code = courseSharingStore.get('published')[courseId]?.code
+      if (code) void seeders?.keepEverywhere(code, 'course')
+    },
     readInstalledVersion: readImportedCourseVersion,
     switchInstalledVersion: switchImportedCourseVersion,
     store: {
@@ -540,7 +559,7 @@ function openProfileServices(dataDir: string) {
     chooseFile: async () => {
       const window = BrowserWindow.getFocusedWindow()
       const options = {
-        filters: [{ extensions: ['matko-identity'], name: 'Matko identity file' }],
+        filters: [{ extensions: ['znamo-identity'], name: 'Znamo identity file' }],
         properties: ['openFile' as const],
       }
       // Read at call time (not destructured), so e2e tests can stub it.
@@ -574,9 +593,9 @@ function openProfileServices(dataDir: string) {
       return landed
     },
     // Test-only: a shorter wait per course number (e2e/sharing-restore.e2e.mjs). Unset in the app.
-    lookupTimeoutMs: Number(process.env.MATKO_RESTORE_LOOKUP_MS) || undefined,
+    lookupTimeoutMs: Number(process.env.ZNAMO_RESTORE_LOOKUP_MS) || undefined,
     // Test-only too: fewer misses before the search ends. Unset in the app.
-    gapLimit: Number(process.env.MATKO_RESTORE_GAP_LIMIT) || undefined,
+    gapLimit: Number(process.env.ZNAMO_RESTORE_GAP_LIMIT) || undefined,
     onCourseFound: ({ courseId, driveKey, publicId, publicIndex }) => {
       courseSharingStore.set('published', {
         ...courseSharingStore.get('published'),
@@ -697,7 +716,11 @@ function openProfileServices(dataDir: string) {
         ? normalizePublisherName(given)
         : normalizePublisherName(preferencesStore.get('nickname')) || normalizePublisherName(getActiveProfile()?.name)
     },
-    publish: (programId) => programSharing.publish(programId),
+    publish: async (programId) => {
+      const result = await programSharing.publish(programId)
+      void seeders?.keepEverywhere(result.code, 'channel')
+      return result
+    },
     publishedCourses: () => courseSharing.publishedCourses(),
     readChannel: (programId) => readProgram(programId).catch(() => null),
     readOwnChannelId: () => programSharingStore.get('ownChannelId') ?? null,
@@ -729,7 +752,7 @@ function openProfileServices(dataDir: string) {
     store: { read: () => courseBoardsStore.store, write: (state) => (courseBoardsStore.store = state) },
   })
   const boardsOpened = courseBoards
-  const activityDelay = Number(process.env.MATKO_ACTIVITY_DELAY_MS)
+  const activityDelay = Number(process.env.ZNAMO_ACTIVITY_DELAY_MS)
   courseActivity = createCourseActivity({
     board: (courseId) => boardsOpened.boardFor(courseId),
     course: async (courseId) => {
@@ -770,6 +793,10 @@ function openProfileServices(dataDir: string) {
     store: { read: () => mcpStore.store, write: (settings) => (mcpStore.store = settings) },
     tools: {
       changed: () => win?.webContents.send('mcp:changed'),
+      locale: () => {
+        const preferred = preferencesStore.get('locale')
+        return isLocale(preferred) ? preferred : 'en'
+      },
       ownCourseEntry: async (courseId) => {
         const entry = await ownCourseEntry(courseId, courseSharing.getInfo(courseId).code ?? null)
         if (!entry) throw new Error(`No course "${courseId}"`)
@@ -778,12 +805,61 @@ function openProfileServices(dataDir: string) {
     },
   })
 
+  // "My seeders" (SLJ-188): what's published goes to the teacher's own
+  // seeders too, kept in the profile's seeders.json.
+  const seedersStore = new Store<SeedersState>({ cwd: dataDir, defaults: { leaving: [], seeders: [] }, name: 'seeders' })
+  let seedersChangedTimer: ReturnType<typeof setTimeout> | undefined
+  seeders = createSeeders({
+    published: () => {
+      const ownChannelId = programSharingStore.get('ownChannelId')
+      return [
+        ...Object.values(courseSharingStore.get('published')).flatMap((entry) =>
+          entry.code ? [{ code: entry.code, kind: 'course' as const }] : [],
+        ),
+        ...Object.entries(programSharingStore.get('published')).flatMap(([programId, entry]) =>
+          entry.code ? [{ code: entry.code, kind: programId === ownChannelId ? ('channel' as const) : ('program' as const) }] : [],
+        ),
+      ]
+    },
+    // My seeders names what a seeder won't keep by the course or program.
+    targetOf: (code) => {
+      const courseId = Object.entries(courseSharingStore.get('published')).find(
+        ([, entry]) => entry.code && codeToHex(entry.code) === code,
+      )?.[0]
+      if (courseId) return { courseId }
+      const programId = Object.entries(programSharingStore.get('published')).find(
+        ([, entry]) => entry.code && codeToHex(entry.code) === code,
+      )?.[0]
+      return programId ? { programId } : null
+    },
+    // The window reads My seeders and "Kept online by" again; a burst of
+    // changes (a status, several results) is one notice.
+    onChange: () => {
+      if (closed) return
+      clearTimeout(seedersChangedTimer)
+      seedersChangedTimer = setTimeout(() => win?.webContents.send('seeders:changed'), 200)
+    },
+    // Test-only: ask seeders for their status more often than every minute
+    // (e2e/sharing-my-seeders.e2e.mjs). Unset in the app.
+    statusEveryMs: Number(process.env.ZNAMO_SEEDER_STATUS_MS) || undefined,
+    store: { read: () => seedersStore.store, write: (state) => (seedersStore.store = state) },
+    worker: {
+      connect: whileOpen(seederConnect),
+      disconnect: whileOpen(seederDisconnect),
+      send: whileOpen(seederSend),
+      sign: whileOpen((input) => seederSign<SignedRequest>(input)),
+    },
+  })
+  const openedSeeders = seeders
+
   return {
     channels,
     courseActivity: activity,
     courseBoards: boardsOpened,
+    seeders: openedSeeders,
     close() {
       closed = true
+      openedSeeders.stop()
       void mcp.stop()
       for (const stop of stopWatchingSharing) stop()
       boardsOpened.stop()
@@ -848,6 +924,13 @@ onActivityChanged((driveKey) => {
 
 onMaintainerJoined((joined) => {
   void profile.maintainers.onJoined(joined).catch((error) => console.error('[maintainers] join failed:', error))
+})
+
+// The teacher's seeders (SLJ-188): a frame from one (a result or its status),
+// and one coming online or going offline.
+onSeederFrame((seederKey, frame) => profile.seeders.onFrame(seederKey, frame))
+onSeederOnline((seederKey, online) => {
+  void profile.seeders.onOnline(seederKey, online).catch((error) => console.error('[seeders] sending failed:', error))
 })
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -925,7 +1008,7 @@ ipcMain.handle(
       }
     }
 
-    // SLJ-129: the answer to "Keep sharing while Matko is closed?" (or the
+    // SLJ-129: the answer to "Keep sharing while Znamo is closed?" (or the
     // Settings switch), and opening at login.
     if (typeof preferences.openAtLogin === 'boolean') {
       profile.preferencesStore.set('openAtLogin', preferences.openAtLogin)
@@ -944,6 +1027,10 @@ ipcMain.handle(
 
     if (typeof preferences.showMnemonics === 'boolean') {
       profile.preferencesStore.set('showMnemonics', preferences.showMnemonics)
+    }
+
+    if (typeof preferences.largeLessonText === 'boolean') {
+      profile.preferencesStore.set('largeLessonText', preferences.largeLessonText)
     }
 
     if (typeof preferences.useProgramThemes === 'boolean') {
@@ -1083,6 +1170,10 @@ ipcMain.handle('preferences:reset-onboarding', () => {
 
 ipcMain.handle('courses:preview-draft-changes', (_event, courseId: string) =>
   previewLocalCourseDraftChanges(courseId),
+)
+
+ipcMain.handle('courses:draft-changed-items', (_event, courseId: string) =>
+  getLocalCourseDraftChangedItems(courseId),
 )
 
 ipcMain.handle('courses:list', (_event, locale?: Locale) => {
@@ -1295,6 +1386,34 @@ ipcMain.handle('programs:remove', async (_event, programId: unknown) => {
   return removeProgram(programId)
 })
 
+// "My seeders" (SLJ-188, electron/seeders.ts): the teacher's own seeders.
+// Adding one signs its pairing, so the identity must be unlocked (main says
+// LOCKED: otherwise, src/lib/seeders.ts).
+ipcMain.handle('seeders:list', () => profile.seeders.list())
+ipcMain.handle('seeders:add', async (_event, pairingCode: unknown, name: unknown) => {
+  if (typeof pairingCode !== 'string' || typeof name !== 'string') throw new Error('Invalid seeder')
+  return profile.seeders.add(pairingCode, name)
+})
+ipcMain.handle('seeders:remove', async (_event, key: unknown) => {
+  if (typeof key !== 'string') throw new Error('Invalid seeder')
+  await profile.seeders.remove(key)
+})
+ipcMain.handle('seeders:rename', (_event, key: unknown, name: unknown) => {
+  if (typeof key !== 'string' || typeof name !== 'string') throw new Error('Invalid seeder')
+  profile.seeders.rename(key, name)
+})
+// How the teacher's seeders have one of their courses or programs.
+ipcMain.handle('seeders:kept-online-by', (_event, target: unknown) => {
+  const { courseId, programId } = (target ?? {}) as { courseId?: unknown; programId?: unknown }
+  const code =
+    typeof courseId === 'string'
+      ? profile.courseSharingStore.get('published')[courseId]?.code
+      : typeof programId === 'string'
+        ? profile.programSharingStore.get('published')[programId]?.code
+        : null
+  return code ? profile.seeders.keptOnlineBy(code) : []
+})
+
 // Phase 2: Publish puts the program online (signed, so the identity must be
 // unlocked: the renderer asks for it first), and returns its code.
 ipcMain.handle('programs:publish', async (_event, programId: unknown) => {
@@ -1304,9 +1423,12 @@ ipcMain.handle('programs:publish', async (_event, programId: unknown) => {
   }
   await readProgram(programId)
   const result = await profile.programSharing.publish(programId)
+  const isChannel = programId === profile.programSharingStore.get('ownChannelId')
+  // The teacher's seeders keep it too (SLJ-188).
+  void profile.seeders.keepEverywhere(result.code, isChannel ? 'channel' : 'program')
   // Your channel (SLJ-31): your courses carry its name, so they go online
   // again with the new one.
-  if (programId === profile.programSharingStore.get('ownChannelId')) profile.courseSharing.onConsentGiven()
+  if (isChannel) profile.courseSharing.onConsentGiven()
   return result
 })
 
@@ -1821,15 +1943,15 @@ ipcMain.handle('sharing:import-course', async (_event, input: ImportCourseInput)
 // What a code is, before importing it (SLJ-153): found among the people
 // sharing it, from its manifest and listing, so the student sees what they're
 // about to download. Never imports, never throws for a code that isn't
-// Matko's or nobody shares right now: those are answers too.
+// Znamo's or nobody shares right now: those are answers too.
 ipcMain.handle('sharing:find-code', async (_event, code: unknown): Promise<FoundCode> => {
-  if (typeof code !== 'string' || !/^[a-z0-9]{52,64}$/i.test(code.trim())) return { status: 'not-matko' }
+  if (typeof code !== 'string' || !/^[a-z0-9]{52,64}$/i.test(code.trim())) return { status: 'not-znamo' }
   try {
     return foundCodeFromPeek(await peekCourse(code.trim(), { withContents: true }))
   } catch (error) {
     const errorCode = (error as { code?: string }).code
     if (errorCode === 'NOT_FOUND') return { status: 'nobody-online' }
-    if (errorCode === 'NOT_MATKO' || (error as { fromWorker?: boolean }).fromWorker) return { status: 'not-matko' }
+    if (errorCode === 'NOT_ZNAMO' || (error as { fromWorker?: boolean }).fromWorker) return { status: 'not-znamo' }
     throw error
   }
 })
@@ -1838,7 +1960,7 @@ ipcMain.handle('sharing:find-code', async (_event, code: unknown): Promise<Found
 // ones a restart picked up again aren't in the window's own list.
 ipcMain.handle('sharing:list-imports', (): RunningImport[] => profile.courseSharingStore.get('imports') ?? [])
 
-// A program's logo or banner (SLJ-32): `matko-asset://program-<id>/<file>`.
+// A program's logo or banner (SLJ-32): `znamo-asset://program-<id>/<file>`.
 // "program-" can't begin a course id (16 base32 characters), so the two never
 // clash.
 const PROGRAM_ASSET_HOST_PREFIX = 'program-'
@@ -1846,8 +1968,8 @@ const PROGRAM_ASSET_HOST_PREFIX = 'program-'
 // Every asset answer allows any origin: the window (a `file://` page) reads a
 // video's first frame into a canvas to print it (use-video-print-frames.ts),
 // and with the newer Chromium (seen moving Electron 30 → 44) a
-// `matko-asset://` video counts as another origin, so without this the canvas
-// is "tainted" and can't be read. Only Matko's own window can reach this
+// `znamo-asset://` video counts as another origin, so without this the canvas
+// is "tainted" and can't be read. Only Znamo's own window can reach this
 // scheme, and it shows every asset anyway.
 const ASSET_CORS_HEADERS = { 'Access-Control-Allow-Origin': '*' } as const
 
@@ -2013,7 +2135,7 @@ function createWindow() {
     // tab never overlap (SLJ-12).
     minWidth: 480,
     minHeight: 400,
-    icon: path.join(process.env.VITE_PUBLIC, 'electron-vite.svg'),
+    icon: path.join(process.env.VITE_PUBLIC, 'icon.png'),
     // The renderer draws its own title bar (`WindowTitleBar` in
     // src/components/ui/window-title-bar.tsx) holding the sidebar toggle,
     // back/forward and recently viewed. The OS keeps drawing only the window
@@ -2100,7 +2222,7 @@ function forwardCloseTabShortcut(window: BrowserWindow): void {
   })
 }
 
-// The `matko://` links waiting for the window (SLJ-8, SLJ-60), handed over once.
+// The `znamo://` links waiting for the window (SLJ-8, SLJ-60), handed over once.
 ipcMain.handle('window:take-app-links', () => appLinks.take())
 
 ipcMain.handle('window:close', (event) => {
@@ -2148,14 +2270,14 @@ app.whenReady().then(() => {
     return
   }
 
-  protocol.handle('matko-asset', handleCourseAssetRequest)
+  protocol.handle('znamo-asset', handleCourseAssetRequest)
   lockDownSession(session.defaultSession)
   registerAppLinkScheme()
   createWindow()
   startProfile()
 })
 
-// Makes `matko://` links open this app (SLJ-8), in packaged builds only: in
+// Makes `znamo://` links open this app (SLJ-8), in packaged builds only: in
 // development it would point the system at the development copy of
 // Electron. The installers register it too (electron-builder `protocols`);
 // this covers a moved app, and the Linux AppImage, which is never installed.
@@ -2165,7 +2287,7 @@ function registerAppLinkScheme(): void {
     if (process.env.APPIMAGE) void registerAppImageScheme(process.env.APPIMAGE)
     return
   }
-  app.setAsDefaultProtocolClient(APP_LINK_SCHEME)
+  for (const scheme of APP_LINK_SCHEMES) app.setAsDefaultProtocolClient(scheme)
 }
 
 // The open profile's background work: its P2P worker (on its own p2p/ store)
@@ -2192,6 +2314,7 @@ function startProfile(): void {
         ? Promise.all([
             opened.courseSharing.start(),
             opened.programSharing.start(),
+            opened.seeders.start(),
             opened.maintainers.start(),
             opened.courseBoards.start().then(() => opened.courseActivity.sync()),
           ])

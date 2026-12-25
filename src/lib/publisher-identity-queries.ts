@@ -7,7 +7,7 @@ import type {
   RestoreIdentityResult,
   SetUpIdentityResult,
   UnlockIdentityResult,
-} from "@/lib/publisher-identity";
+} from "@znamo/course/publisher-identity";
 import { queryClient } from "@/lib/query-client";
 
 export const identityStatusKey = ["sharing", "identity-status"] as const;

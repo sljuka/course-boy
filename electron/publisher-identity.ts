@@ -1,13 +1,13 @@
 // The publisher identity (SLJ-55, part 3 of SLJ-42): one password, one file.
 //
 // The identity is 32 random bytes. Every course's public id and code, and the
-// publisher id, are derived from it (workers/identity-keys.cjs). The setup
+// publisher id, are derived from it (packages/p2p/src/identity-keys.cjs). The setup
 // wizard creates it (at the first Publish, or from Settings → Sharing),
 // never before, so a teacher who only makes or prints courses never has one.
 //
-// It's kept in the profile's identity file, `publisher-identity.matko-identity`:
+// It's kept in the profile's identity file, `publisher-identity.znamo-identity`:
 // the identity encrypted with the teacher's password, in the backup file's
-// format (workers/identity-backup.cjs; the worker seals and opens it). The file
+// format (packages/p2p/src/identity-backup.cjs; the worker seals and opens it). The file
 // never changes after setup, so it is the backup: "Open identity file" shows it
 // for copying, and restoring takes a copy and its password (identity-restore.ts).
 //
@@ -19,10 +19,10 @@
 // The file is passed in, so this has no Electron dependency and is unit-tested
 // in publisher-identity.test.ts.
 
-import type { IdentityStatus, SetUpIdentityResult, UnlockIdentityResult } from '../src/lib/publisher-identity'
-import { MIN_IDENTITY_PASSWORD_LENGTH } from '../src/lib/publisher-identity'
+import type { IdentityStatus, SetUpIdentityResult, UnlockIdentityResult } from '@znamo/course/publisher-identity'
+import { MIN_IDENTITY_PASSWORD_LENGTH } from '@znamo/course/publisher-identity'
 
-export const IDENTITY_FILE_NAME = 'publisher-identity.matko-identity'
+export const IDENTITY_FILE_NAME = 'publisher-identity.znamo-identity'
 
 export type PublisherIdentityDeps = {
   file: { read(): string | null; write(text: string): void }

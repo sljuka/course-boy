@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { normalizePublisherName, publishersFromSource } from '../src/lib/publishers'
+import { normalizePublisherName, publishersFromSource } from '@znamo/course/publishers'
 import { createPublishers, type KnownPublisher, type PublishersState } from './publishers'
 
 const ANA = 'a'.repeat(52)

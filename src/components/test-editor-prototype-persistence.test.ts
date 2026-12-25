@@ -12,7 +12,7 @@ import type {
   RegionPickerTestExercise,
   WordTypeTestExercise,
 } from "@/components/test-editor-prototype-types"
-import type { SharedTestExerciseDefinition } from "@/lib/course-package"
+import type { SharedTestExerciseDefinition } from "@znamo/course/course-package"
 
 describe("graded tests (SLJ-135)", () => {
   const exercise: NumericTestExercise = {

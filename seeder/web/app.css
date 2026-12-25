@@ -1,0 +1,366 @@
+:root {
+  color-scheme: light dark;
+  --bg: #faf9f7;
+  --fg: #1f1d1a;
+  --muted: #6b665f;
+  --line: #e4e0da;
+  --card: #ffffff;
+  --accent: #2f6f5e;
+  --ok: #2f7d4f;
+  --busy: #9a6b12;
+  --bad: #b3261e;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171614;
+    --fg: #ece8e2;
+    --muted: #a39d94;
+    --line: #34312c;
+    --card: #1f1e1b;
+    --accent: #7cc4ad;
+    --ok: #79c795;
+    --busy: #e0b45a;
+    --bad: #f08a80;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* `hidden` wins over a class's display (the account bar is a flex row). */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 2rem 0 0.5rem;
+}
+
+/* A part of a section (the Teachers section's Removed list, SLJ-188). */
+h3 {
+  font-size: 0.95rem;
+  margin: 1.5rem 0 0.4rem;
+}
+
+/* The Teachers section's pairing button and the code it shows. */
+#pair {
+  margin-top: 0.75rem;
+}
+
+.pair-code {
+  margin-top: 0.75rem;
+}
+
+select,
+input,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+select,
+input {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.6rem;
+}
+
+button {
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  background: var(--accent);
+  color: var(--bg);
+  cursor: pointer;
+}
+
+button.quiet {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0.2rem 0.6rem;
+}
+
+.summary {
+  color: var(--muted);
+  margin: 0.5rem 0 1.5rem;
+}
+
+.summary .dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  background: var(--bad);
+}
+
+.summary .dot.on {
+  background: var(--ok);
+}
+
+form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.add-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.add-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* What a code is, before it's kept. */
+.preview {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.preview p {
+  margin: 0 0 0.35rem;
+}
+
+.preview-title {
+  font-weight: 600;
+}
+
+.preview .buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.hint,
+.empty,
+.warning {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.message {
+  min-height: 1.2em;
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0;
+}
+
+.message.bad {
+  color: var(--bad);
+}
+
+/* The space warning, between the summary and the form. */
+#space {
+  margin-bottom: 1rem;
+}
+
+ul.kept,
+ol.recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kept li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.kept li.listed {
+  margin-left: 1.5rem;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.version {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.state-kept {
+  color: var(--ok);
+}
+
+.state-fetching {
+  color: var(--busy);
+}
+
+.state-error {
+  color: var(--bad);
+}
+
+.recent li {
+  font-size: 0.875rem;
+  padding: 0.15rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.recent time {
+  color: var(--muted);
+  margin-right: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.warning {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Accounts (SLJ-194): the account bar, the setup, sign-in and password forms,
+   and the admin's Accounts section. */
+.header-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.account-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.25rem 1rem 1rem;
+  margin: 1.5rem 0;
+  max-width: 24rem;
+}
+
+.panel h2 {
+  margin-top: 0.75rem;
+}
+
+.panel label {
+  display: block;
+  margin: 0.75rem 0;
+}
+
+.panel label > span,
+.inline-form label > span {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.panel input {
+  width: 100%;
+}
+
+.panel .buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+p.panel {
+  max-width: none;
+  padding: 1rem;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.inline-form label {
+  margin: 0;
+  flex: 1 1 10rem;
+}
+
+.inline-form input {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}

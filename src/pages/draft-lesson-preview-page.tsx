@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom"
 import { CoursePlayerPageLayout } from "@/components/course-player-page-layout";
 import type { StructureSelection } from "@/components/course-structure-prototype/course-structure-prototype-types";
 import { LessonPlayerView, type LessonPlayerReadyState } from "@/components/lesson-player";
-import type { CourseTest } from "@/lib/course-package";
+import type { CourseTest } from "@znamo/course/course-package";
 import { useCourseDetailsQuery } from "@/lib/course-queries";
 import type { Locale } from "@/lib/i18n";
 
@@ -61,7 +61,7 @@ export function DraftLessonPreviewPage() {
       },
       // Unlike `DraftTestPreviewPage`, this needs the *real* course id —
       // `LessonBlocks` resolves uploaded image/video URLs via
-      // `matko-asset://<courseId>/...` (see `src/lib/course-assets.ts`),
+      // `znamo-asset://<courseId>/...` (see `packages/course/src/course-assets.ts`),
       // while an exercise's assets are already fully resolved earlier, in
       // `resolveSharedTestForPlayer`.
       courseId,

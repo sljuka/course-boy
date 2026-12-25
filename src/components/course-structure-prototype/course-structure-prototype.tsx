@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import type { Locale } from "@/lib/i18n";
 
 import {
   ArrowDown,
@@ -42,9 +44,9 @@ import {
   ExplorerDeleteDialog,
   type PendingExplorerDelete,
 } from "@/components/course-structure-prototype/explorer-delete-dialog";
-import type { CourseSectionPreview } from "@/lib/course-package";
-import { resolveTestIdForLesson } from "@/lib/course-test-id";
-import { courseAppLink, lessonAppLink } from "@/lib/app-links";
+import type { CourseSectionPreview } from "@znamo/course/course-package";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
+import { courseAppLink, lessonAppLink } from "@znamo/course/app-links";
 import { editorNodeHref } from "@/lib/editor-node";
 import { useOptionalAppTabs } from "@/lib/use-app-tabs";
 import { useNewTabLink } from "@/lib/use-new-tab-link";
@@ -55,7 +57,9 @@ import {
 } from "@/lib/course-queries";
 import { describeCourseGap } from "@/components/draft-details/describe-course-gap";
 import { IndicatorDot } from "@/components/ui/indicator-dot";
-import type { CourseItemGap } from "@/lib/course-gaps";
+import { ExplorerItemTitle } from "@/components/ui/explorer-item-title";
+import { useDraftChangedItemsQuery } from "@/lib/course-queries";
+import type { CourseItemGap } from "@znamo/course/course-gaps";
 
 type DocumentNode = {
   gaps: CourseItemGap[];
@@ -84,12 +88,28 @@ type SectionNode = {
   type: "section";
 };
 
+// What changed since the newest version, for a row's color (SLJ-157):
+// the item itself, or only something inside it.
+type RowChange = "changed" | "inside" | undefined;
+
+type ChangedItems = {
+  // Null before the first version (and for an imported course): no marks.
+  baseVersion: string | null;
+  isChanged: (id: string) => boolean;
+  // Lessons or tests removed or reordered in it.
+  isChangedInside: (sectionId: string) => boolean;
+};
+
 type PendingCreate =
   | { type: "section" }
   | { sectionId: string; type: "document" }
   | { sectionId: string; type: "test" };
 
 const courseRootTitle = "Course";
+
+// Default names are saved into the course, so they're in the course's own
+// language (`defaultLocale`), not the interface's: a Serbian course gets
+// "Dokument 1", and its Cyrillic version is made from that.
 
 // Defaults a new standalone test's name to the section's last document's
 // title (see `startAddTest`) — but only when that name isn't already taken
@@ -101,6 +121,7 @@ const courseRootTitle = "Course";
 function pickDefaultTestTitle(
   section: CourseSectionPreview | undefined,
   lastDocumentTitle: string | undefined,
+  courseT: TFunction,
 ): string {
   const existingTitles = new Set(
     (section?.tests ?? []).map((test) => test.title.trim().toLowerCase()),
@@ -112,11 +133,13 @@ function pickDefaultTestTitle(
 
   let index = (section?.tests.length ?? 0) + 1;
 
-  while (existingTitles.has(`Test ${index}`.toLowerCase())) {
+  const numbered = (value: number) => courseT("explorer.defaultTestTitle", { index: value });
+
+  while (existingTitles.has(numbered(index).toLowerCase())) {
     index += 1;
   }
 
-  return `Test ${index}`;
+  return numbered(index);
 }
 
 export function CourseStructurePrototype({
@@ -124,6 +147,7 @@ export function CourseStructurePrototype({
   framed = true,
   courseId,
   courseTitle = courseRootTitle,
+  defaultLocale,
   onSelectionChange,
   sections,
   selectedNodeId = courseRootId,
@@ -135,17 +159,40 @@ export function CourseStructurePrototype({
   framed?: boolean;
   courseId: string;
   courseTitle?: string;
+  // The course's main language, for the default names of what's added
+  // (the interface's language when not given).
+  defaultLocale?: Locale;
   onSelectionChange?: (selection: StructureSelection) => void;
   sections: CourseSectionPreview[];
   selectedNodeId?: string;
   showFrameHeader?: boolean;
 }) {
+  const { i18n } = useTranslation();
+  const courseT = i18n.getFixedT(defaultLocale ?? i18n.language);
   const [isCourseRootExpanded, setIsCourseRootExpanded] = useState(true);
   const [collapsedSectionIds, setCollapsedSectionIds] = useState<string[]>([]);
   const [pendingCreate, setPendingCreate] = useState<PendingCreate | null>(null);
   const [pendingTitle, setPendingTitle] = useState("");
   const [pendingError, setPendingError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<PendingExplorerDelete | null>(null);
+
+  const changedItemsQuery = useDraftChangedItemsQuery(courseId);
+  const changedItemIds = new Set([
+    ...(changedItemsQuery.data?.sectionIds ?? []),
+    ...(changedItemsQuery.data?.lessonIds ?? []),
+    ...(changedItemsQuery.data?.testIds ?? []),
+  ]);
+  const sectionIdsChangedInside = changedItemsQuery.data?.sectionIdsChangedInside ?? [];
+  const changedItems: ChangedItems = {
+    baseVersion: changedItemsQuery.data?.baseVersion ?? null,
+    isChanged: (id) => changedItemIds.has(id),
+    isChangedInside: (sectionId) => sectionIdsChangedInside.includes(sectionId),
+  };
+  const rootChange: RowChange = changedItemsQuery.data?.course
+    ? "changed"
+    : changedItemIds.size > 0 || sectionIdsChangedInside.length > 0 || changedItemsQuery.data?.courseChangedInside
+      ? "inside"
+      : undefined;
 
   const createSectionMutation = useCreateCourseSectionMutation();
   const createLessonMutation = useCreateCourseLessonMutation();
@@ -188,7 +235,7 @@ export function CourseStructurePrototype({
 
   function startAddSection() {
     setPendingCreate({ type: "section" });
-    setPendingTitle(`Section ${sections.length + 1}`);
+    setPendingTitle(courseT("explorer.defaultSectionTitle", { index: sections.length + 1 }));
     setPendingError(null);
     setIsCourseRootExpanded(true);
   }
@@ -197,7 +244,7 @@ export function CourseStructurePrototype({
     const section = sections.find((candidate) => candidate.id === sectionId);
 
     setPendingCreate({ sectionId, type: "document" });
-    setPendingTitle(`Document ${(section?.lessons.length ?? 0) + 1}`);
+    setPendingTitle(courseT("explorer.defaultDocumentTitle", { index: (section?.lessons.length ?? 0) + 1 }));
     setPendingError(null);
     setCollapsedSectionIds((currentIds) => currentIds.filter((id) => id !== sectionId));
   }
@@ -214,7 +261,7 @@ export function CourseStructurePrototype({
     const lastDocumentTitle = section?.lessons.at(-1)?.title;
 
     setPendingCreate({ sectionId, type: "test" });
-    setPendingTitle(pickDefaultTestTitle(section, lastDocumentTitle));
+    setPendingTitle(pickDefaultTestTitle(section, lastDocumentTitle, courseT));
     setPendingError(null);
     setCollapsedSectionIds((currentIds) => currentIds.filter((id) => id !== sectionId));
   }
@@ -340,6 +387,8 @@ export function CourseStructurePrototype({
             <ExplorerRow
               canMoveDown={false}
               canMoveUp={false}
+              change={rootChange}
+              changedSinceVersion={changedItems.baseVersion}
               icon={BookOpen}
               isExpanded={isCourseRootExpanded}
               isFixed
@@ -373,7 +422,8 @@ export function CourseStructurePrototype({
                 ) : (
                   sectionNodes.map((node) => (
                     <SectionRow
-                  courseId={courseId}
+                      changedItems={changedItems}
+                      courseId={courseId}
                       key={node.id}
                       node={node}
                       onAddDocument={() => startAddDocument(node.id)}
@@ -435,6 +485,7 @@ export function CourseStructurePrototype({
 }
 
 function SectionRow({
+  changedItems,
   courseId,
   node,
   onAddDocument,
@@ -451,6 +502,7 @@ function SectionRow({
   sectionIsExpanded,
   selectedNodeId,
 }: {
+  changedItems: ChangedItems;
   courseId: string;
   node: SectionNode;
   onAddDocument: () => void;
@@ -467,11 +519,26 @@ function SectionRow({
   sectionIsExpanded: boolean;
   selectedNodeId: string;
 }) {
+  const version = changedItems.baseVersion;
+  const childChange = (id: string): RowChange => (changedItems.isChanged(id) ? "changed" : undefined);
+  const sectionChange: RowChange = changedItems.isChanged(node.id)
+    ? "changed"
+    : changedItems.isChangedInside(node.id) ||
+        node.children.some(
+          (child) =>
+            changedItems.isChanged(child.id) ||
+            (child.type === "document" && changedItems.isChanged(resolveTestIdForLesson(child.id))),
+        )
+      ? "inside"
+      : undefined;
+
   return (
     <div>
       <ExplorerRow
         canMoveDown={false}
         canMoveUp={false}
+        change={sectionChange}
+        changedSinceVersion={version}
         gaps={node.gaps}
         hasIncompleteChildren={node.children.some(
           (child) => child.gaps.length > 0 || (child.type === "document" && child.testGaps.length > 0),
@@ -507,6 +574,8 @@ function SectionRow({
                 <ExplorerRow
                   canMoveDown={false}
                   canMoveUp={false}
+                  change={childChange(child.id)}
+                  changedSinceVersion={version}
                   gaps={child.gaps}
                   icon={FileText}
                   isFixed
@@ -547,6 +616,8 @@ function SectionRow({
                     <ExplorerRow
                       canMoveDown={false}
                       canMoveUp={false}
+                      change={childChange(resolveTestIdForLesson(child.id))}
+                      changedSinceVersion={version}
                       gaps={child.testGaps}
                       icon={FlaskConical}
                       isFixed
@@ -573,6 +644,8 @@ function SectionRow({
               <ExplorerRow
                 canMoveDown={false}
                 canMoveUp={false}
+                change={childChange(child.id)}
+                changedSinceVersion={version}
                 gaps={child.gaps}
                 icon={FlaskConical}
                 isFixed
@@ -684,6 +757,8 @@ function ExplorerRow({
   autoFocus = false,
   canMoveDown,
   canMoveUp,
+  change,
+  changedSinceVersion,
   gaps,
   hasIncompleteChildren = false,
   icon: Icon,
@@ -714,6 +789,11 @@ function ExplorerRow({
   autoFocus?: boolean;
   canMoveDown: boolean;
   canMoveUp: boolean;
+  // Changed since the newest version (`changedSinceVersion`), the item itself
+  // or only something inside it: its title turns yellow (SLJ-157). No marks
+  // without a version.
+  change?: RowChange;
+  changedSinceVersion?: string | null;
   // What's missing in one of the course's languages: a red dot after the
   // title, with the list in its tooltip. `hasIncompleteChildren`: something
   // inside (a section's documents and tests) is, so a closed section shows it.
@@ -724,7 +804,7 @@ function ExplorerRow({
   isEditing?: boolean;
   isExpanded?: boolean;
   isSelected?: boolean;
-  // A `matko://` link to it (SLJ-60), for right-click → Copy link: the
+  // A `znamo://` link to it (SLJ-60), for right-click → Copy link: the
   // course and its lessons.
   copyLink?: string;
   // The course's "Copy code" (the root only), after Copy link.
@@ -823,7 +903,19 @@ function ExplorerRow({
               />
             ) : (
               <div className="flex w-full min-w-0 items-center gap-1.5 rounded-sm px-1 py-1 text-left text-sm text-foreground">
-                <span className="truncate">{title || `Untitled ${label.toLowerCase()}`}</span>
+                <ExplorerItemTitle
+                  change={changedSinceVersion ? (change ?? "none") : "none"}
+                  data-testid="explorer-item-title"
+                  hint={
+                    changedSinceVersion && change
+                      ? t(change === "changed" ? "explorer.changedSince" : "explorer.changedInside", {
+                          version: changedSinceVersion,
+                        })
+                      : undefined
+                  }
+                >
+                  {title || `Untitled ${label.toLowerCase()}`}
+                </ExplorerItemTitle>
                 {((gaps?.length ?? 0) > 0 || hasIncompleteChildren) && (
                   <Tooltip>
                     <TooltipTrigger

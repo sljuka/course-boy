@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useCourseDetailsQuery } from "@/lib/course-queries";
-import { parseMnemonics, type CourseMnemonic } from "@/lib/mnemonics";
+import { parseMnemonics, type CourseMnemonic } from "@znamo/course/mnemonics";
 import { useAppState } from "@/lib/use-app-state";
 
 const queryKey = ["preferences", "showMnemonics"] as const;

@@ -9,7 +9,7 @@ import { Card, CardDescription } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { DEFAULT_PUNCTUATION_MARKS, joinPunctuationSentence, parsePunctuationText } from "@/lib/punctuation";
+import { DEFAULT_PUNCTUATION_MARKS, joinPunctuationSentence, parsePunctuationText } from "@znamo/course/punctuation";
 
 // A punctuation exercise's fields (SLJ-145): the prompt, the sentence written
 // with its marks, and which marks the student places. Below, the sentence as

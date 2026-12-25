@@ -20,9 +20,9 @@ import {
   ChoiceCardImage,
   ChoiceCardMarker,
 } from "@/components/ui/choice-card";
-import type { MatchPairsCourseExercise, SharedMatchPairsTestExerciseDefinition } from "@/lib/course-package";
-import { decodeMatchPairsAnswer, encodeMatchPairsAnswer } from "@/lib/exercise-kinds/match-pairs";
-import { exerciseSpeechLanguage } from "@/lib/exercise-speech";
+import type { MatchPairsCourseExercise, SharedMatchPairsTestExerciseDefinition } from "@znamo/course/course-package";
+import { decodeMatchPairsAnswer, encodeMatchPairsAnswer } from "@znamo/course/exercise-kinds/match-pairs";
+import { exerciseSpeechLanguage } from "@znamo/course/exercise-speech";
 import { useReadAloud } from "@/lib/speech-preference";
 
 type Side = "left" | "right";
@@ -182,11 +182,10 @@ export const matchPairsExerciseEditor: ExerciseKindEditor<
   FieldsComponent: MatchPairsExerciseFields,
   PrintAnswerComponent,
   createExercise,
-  description:
-    "Two columns of words or pictures (or sounds heard): the student taps an item, then its partner, until every one is paired. Each right pair counts.",
+  descriptionKey: "exerciseEditor.kinds.matchPairs.description",
   fromShared,
   kind: "match-pairs",
-  label: "Match the pairs",
+  labelKey: "exerciseEditor.kinds.matchPairs.label",
   toShared,
   validate,
 };

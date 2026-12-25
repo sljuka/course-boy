@@ -40,5 +40,5 @@ yarn-error.*
 /ios
 /android
 
-# The worker bundle is built from ../workers (npm run bundle:worker)
+# The worker bundle is built from ../packages/p2p/src (npm run bundle:worker)
 worker/worker.bundle.mjs

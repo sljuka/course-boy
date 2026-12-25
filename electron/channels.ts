@@ -17,8 +17,8 @@
 //
 // No Electron dependency: unit-tested in channels.test.ts.
 
-import type { ChannelForCourse } from '../src/lib/channels'
-import type { ProgramCourse, ProgramManifest } from '../src/lib/program-package'
+import type { ChannelForCourse } from '@znamo/course/channels'
+import type { ProgramCourse, ProgramManifest } from '@znamo/course/program-package'
 
 export type ChannelsDeps = {
   // The profile's own channel's program id, kept with the program sharing state.

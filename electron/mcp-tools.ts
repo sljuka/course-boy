@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { COURSE_FONT_USES, fontNameFromFilename, type CourseFontUse, type CourseStyle } from "@znamo/course/course-style";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -9,26 +10,29 @@ import type {
   CourseTest,
   SharedTestDefinition,
   SharedTestExerciseDefinition,
-} from "../src/lib/course-package";
-import { resolveAssetFilename } from "../src/lib/course-asset-id";
-import { isValidCourseId } from "../src/lib/course-id";
+} from "@znamo/course/course-package";
+import { resolveAssetFilename } from "@znamo/course/course-asset-id";
+import { isValidCourseId } from "@znamo/course/course-id";
 import {
   DEFAULT_PUNCTUATION_MARKS,
   joinPunctuationSentence,
   normalizeMarks,
   parsePunctuationText,
-} from "../src/lib/punctuation";
+} from "@znamo/course/punctuation";
 import { regionPickerSvgPresets } from "../src/lib/region-picker-svg-presets";
-import { type CourseTagDefinition, createCourseTagDefinition, courseTagColorOptions } from "../src/lib/course-tags";
-import { isExerciseCount } from "../src/lib/course-exercise-pool";
-import type { CourseExerciseMedia } from "../src/lib/exercise-media";
-import { canSatisfy as canSatisfyColumnRules, MAX_COLUMN_OPERAND, MAX_COLUMN_OPERANDS, MIN_COLUMN_OPERANDS } from "../src/lib/exercise-kinds/column-arithmetic";
-import { SPEECH_LANGUAGES } from "../src/lib/exercise-speech";
-import { DEFAULT_EXERCISE_POINTS, MAX_EXERCISE_POINTS, MIN_EXERCISE_POINTS } from "../src/lib/grade-bands";
+import { type CourseTagDefinition, createCourseTagDefinition, courseTagColorOptions } from "@znamo/course/course-tags";
+import { isExerciseCount } from "@znamo/course/course-exercise-pool";
+import type { CourseExerciseMedia } from "@znamo/course/exercise-media";
+import { canSatisfy as canSatisfyColumnRules, MAX_COLUMN_OPERAND, MAX_COLUMN_OPERANDS, MIN_COLUMN_OPERANDS } from "@znamo/course/exercise-kinds/column-arithmetic";
+import { SPEECH_LANGUAGES } from "@znamo/course/exercise-speech";
+import { isValidWordTypeColor, MAX_WORD_TYPE_ICON_LENGTH } from "@znamo/course/exercise-kinds/word-types";
+import { DEFAULT_EXERCISE_POINTS, MAX_EXERCISE_POINTS, MIN_EXERCISE_POINTS } from "@znamo/course/grade-bands";
 import { isLocale, type Locale } from "../src/lib/i18n";
-import { BLOCK_MARKER_PATTERN, blockMarker } from "../src/lib/lesson-block-markers";
-import { extractMissingWordVariableNames, missingWordTextFromSegments } from "../src/lib/missing-word-markup";
-import type { ProgramCourse, ProgramTheme } from "../src/lib/program-package";
+import { TIMELINE_ICON_NAMES } from "../src/lib/timeline-icon-set";
+import { BLOCK_MARKER_PATTERN, blockMarker } from "@znamo/course/lesson-block-markers";
+import { extractMissingWordVariableNames, missingWordTextFromSegments } from "@znamo/course/missing-word-markup";
+import { extractWordTypeSymbols } from "@znamo/course/word-type-markup";
+import type { ProgramCourse, ProgramTheme } from "@znamo/course/program-package";
 import {
   createLocalCourseDraft,
   createLocalCourseLesson,
@@ -51,9 +55,10 @@ import {
   uploadCourseAssetFromBytes,
 } from "./course-paths";
 import { getCourseDetails, listCourses } from "./course-registry";
+import { agentWelcomeText } from "./main-texts";
 import { createProgram, listPrograms, readProgram, updateProgram } from "./program-paths";
 
-// The tools Matko offers an agent over MCP (SLJ-68): making courses and
+// The tools Znamo offers an agent over MCP (SLJ-68): making courses and
 // programs on the open profile, through the same functions as the app's own
 // IPC handlers, so their checks and safe writes apply unchanged.
 //
@@ -65,11 +70,23 @@ import { createProgram, listPrograms, readProgram, updateProgram } from "./progr
 // questions; the conversions to the stored formats are below.
 
 export type McpToolDeps = {
+  // The language the teacher uses Znamo in: get_started's welcome is in it.
+  locale(): Locale;
   // A course's entry for a program (its code once published, and its titles).
   ownCourseEntry(courseId: string): Promise<ProgramCourse>;
   // Something changed on disk: the open window refreshes what it shows.
   changed(): void;
 };
+
+// Sent to the agent when it connects (MCP's server instructions), so its
+// first reply can show the teacher what they can do together.
+export const MCP_INSTRUCTIONS = [
+  "Znamo is the app this teacher makes courses in; these tools create and edit their courses, lessons, tests and programs.",
+  "When the teacher first talks to you in a conversation, or asks what you can do with Znamo, call get_started, pass its welcome on in your own words and in its language, and ask how they'd like you to help.",
+  "The teacher is in charge of their courses: prefer organising, suggesting and bringing in their own material in their own words, and write lessons or questions only when they ask you to.",
+  "Before you create or change anything in a course, say what you're about to do and wait for the teacher's go-ahead.",
+  "Publishing, sharing and removing anything are done by the teacher in the app, never by you.",
+].join(" ");
 
 // ─── Lessons: Markdown in, the stored block format out ──────────────────────
 
@@ -77,7 +94,7 @@ const MARKDOWN_MARKER = blockMarker("markdown");
 const HEADING_MARKER = blockMarker("heading");
 
 // Plain Markdown becomes one Markdown block; a body that already has
-// `[matko-block]` markers (read from a lesson with images or exercises) is
+// `[znamo-block]` markers (read from a lesson with images or exercises) is
 // kept as it is.
 export function lessonBodyFromMarkdown(markdown: string): string {
   const trimmed = markdown.trim();
@@ -138,6 +155,10 @@ const image = z
   })
   .optional()
   .describe("An image shown above the question, e.g. a diagram the question is about");
+
+// A word type's color when the agent gives none: the light colors the
+// editor's palette starts with (word-types-logic.ts), in turn.
+const DEFAULT_WORD_TYPE_COLORS = ["#bae6fd", "#fecaca", "#bbf7d0", "#fde68a", "#e9d5ff", "#fbcfe8", "#e7e5e4"];
 
 const questionSchema = z.discriminatedUnion("type", [
   // Listen and choose (SLJ-175): the student hears `spoken` (never shown) and
@@ -292,7 +313,9 @@ const questionSchema = z.discriminatedUnion("type", [
     prompt: z
       .string()
       .min(1)
-      .describe("May use variables as {{a}}; each is rolled anew for every student"),
+      .describe(
+        "May use variables as {{a}}; each is rolled anew for every student. The braces can also hold a formula over the variables, e.g. {{a * 100}}, to show a calculated number",
+      ),
     answer: z
       .string()
       .min(1)
@@ -381,6 +404,49 @@ const questionSchema = z.discriminatedUnion("type", [
     readAloud,
     tags,
   }),
+  // The word-types kind: the student marks words in a text with a type, e.g.
+  // noun and verb, or subject and predicate.
+  z.object({
+    type: z.literal("word_types"),
+    image,
+    prompt: z.string().min(1).describe('The instruction, e.g. "Mark the nouns and the verbs"'),
+    wordTypes: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1).describe('What the student marks, e.g. "Noun"'),
+          symbol: z.string().length(1).describe('One character that stands for it in the text, e.g. "n"'),
+          color: z
+            .string()
+            .optional()
+            .describe('The marker\'s color, a hex like "#bae6fd" (default: one of the app\'s light colors)'),
+          icon: z
+            .string()
+            .max(MAX_WORD_TYPE_ICON_LENGTH)
+            .optional()
+            .describe('A short mark shown above a word marked with it, e.g. an emoji or "="'),
+        }),
+      )
+      .min(1)
+      .max(DEFAULT_WORD_TYPE_COLORS.length)
+      .describe("The types to choose from; a click on a word goes through them in this order"),
+    text: z
+      .string()
+      .min(1)
+      .describe(
+        'The text, each word to mark followed by its type\'s symbol: "Cats{{n}} run{{v}}." A run of words marked as one: "(the old dog){{n}}". ' +
+          "Only marked words can be clicked, and each must get its type, unless everyWord.",
+      ),
+    everyWord: z
+      .boolean()
+      .optional()
+      .describe(
+        "Every word can be clicked, and a word without a type is right left unmarked: the student finds the marked words instead of seeing which can be clicked (default false)",
+      ),
+    hint: z.string().optional(),
+    points,
+    readAloud,
+    tags,
+  }),
   // Written addition and subtraction (SLJ-231): numbers stacked by place
   // value; the student writes the answer digit by digit, noting carries.
   z.object({
@@ -403,7 +469,7 @@ const questionSchema = z.discriminatedUnion("type", [
       .optional()
       .describe('"required": at least one carry or borrow; "none": not a single one (default "any")'),
     checkCarries: z.boolean().optional().describe("Also check the small boxes for carried digits (default false: scratch only)"),
-    printSpace: z.enum(["sm", "md", "lg", "xl"]).optional().describe('Blank room under the problem on a printed sheet (default "md")'),
+    printSpace: z.enum(["sm", "md", "lg", "xl"]).optional().describe('Blank room under the problem on a printed sheet: "sm" none (the answer row is always there), "md" 3 lines, "lg" 5, "xl" 8 (default "sm")'),
     hint: z.string().optional(),
     points,
     readAloud,
@@ -416,7 +482,7 @@ const questionSchema = z.discriminatedUnion("type", [
     correct: z
       .array(z.string().min(1))
       .min(1)
-      .describe('The shapes to pick: on the maps, country names as in the map ("Hungary", "GreatBritain", "CzechRepublic")'),
+      .describe('The shapes to pick: on the maps, country names as in the map ("Hungary", "United-Kingdom", "Czech-Republic")'),
     hint: z.string().optional(),
     points,
     readAloud,
@@ -694,7 +760,7 @@ function exerciseFromQuestion(
       operands,
       operation: question.operation,
       ...(regrouping !== "any" ? { regrouping } : {}),
-      space: question.printSpace ?? "md",
+      space: question.printSpace ?? "sm",
       tags: [],
     };
   }
@@ -708,6 +774,33 @@ function exerciseFromQuestion(
       ...(question.matchCase ? { matchCase: true } : {}),
       ...(question.matchQuotes ? { matchQuotes: true } : {}),
       tags: [],
+    };
+  }
+
+  if (question.type === "word_types") {
+    const symbols = question.wordTypes.map((wordType) => wordType.symbol);
+    if (new Set(symbols).size !== symbols.length) throw new Error(`"${question.prompt}": two word types have the same symbol`);
+    const wordTypes = question.wordTypes.map((wordType, index) => {
+      const color = wordType.color?.trim() || DEFAULT_WORD_TYPE_COLORS[index % DEFAULT_WORD_TYPE_COLORS.length];
+      if (!isValidWordTypeColor(color)) throw new Error(`"${question.prompt}": "${color}" isn't a hex color`);
+      return {
+        color,
+        icon: wordType.icon?.trim() ?? "",
+        id: `type_${index + 1}`,
+        names: { [locale]: wordType.name },
+        symbol: wordType.symbol,
+      };
+    });
+    const used = extractWordTypeSymbols(question.text);
+    if (used.length === 0) throw new Error(`"${question.prompt}": the text marks no word (word{{symbol}})`);
+    const unknown = used.filter((symbol) => !symbols.includes(symbol));
+    if (unknown.length > 0) throw new Error(`"${question.prompt}": no word type has the symbol ${unknown.join(", ")}`);
+    return {
+      ...(question.everyWord ? { everyWord: true } : {}),
+      kind: "word-types",
+      locales: { [locale]: { ...hint, prompt: question.prompt, text: question.text } },
+      tags: [],
+      wordTypes,
     };
   }
 
@@ -962,6 +1055,28 @@ function questionFromExercise(exercise: CourseExercise): Record<string, unknown>
       ...(exercise.hint ? { hint: exercise.hint } : {}),
     };
   }
+  if (exercise.kind === "word-types") {
+    const symbolOf = new Map(exercise.wordTypes.map((wordType) => [wordType.id, wordType.symbol]));
+    return {
+      prompt: exercise.prompt,
+      text: exercise.tokens
+        .map((token) => {
+          if (token.kind === "text" || !token.wordTypeId) return token.value;
+          const word = /\s/.test(token.value) ? `(${token.value})` : token.value;
+          return `${word}{{${symbolOf.get(token.wordTypeId) ?? ""}}}`;
+        })
+        .join(""),
+      type: "word_types",
+      ...(exercise.tokens.some((token) => token.kind === "word" && !token.wordTypeId) ? { everyWord: true } : {}),
+      wordTypes: exercise.wordTypes.map((wordType) => ({
+        color: wordType.color,
+        ...(wordType.icon ? { icon: wordType.icon } : {}),
+        name: wordType.name,
+        symbol: wordType.symbol,
+      })),
+      ...(exercise.hint ? { hint: exercise.hint } : {}),
+    };
+  }
   if (exercise.kind === "missing-word") {
     return {
       blanks: Object.fromEntries(
@@ -984,7 +1099,11 @@ const lessonId = z.string().describe("The lesson's id, from get_course");
 const language = z
   .string()
   .optional()
-  .describe('A language code the course supports ("en", "sr", "sr-Cyrl"); default: the course\'s main language');
+  .describe(
+    'A language code the course supports ("en", "sr", "sr-Cyrl"); default: the course\'s main language. ' +
+      "A Serbian course may make one script from the other (get_course's serbianScript): " +
+      "changes are written in the script it names as written, and writing the other is refused.",
+  );
 const questions = z.array(questionSchema).min(1);
 const graded = z
   .boolean()
@@ -1036,6 +1155,44 @@ type SettingsInput = NonNullable<z.infer<typeof settings>>;
 
 // A test's settings: those it had (`previous`), with what the call changes
 // (`graded`, `settings`). Randomization rules come by tag label.
+// A test's questions written in one language keep the others' text (a
+// course in several languages writes each in turn): a question keeps another
+// language's wording when it's the same kind of question, at the same place,
+// with lists (options, blanks' answers, pairs) of the same lengths. Otherwise
+// that language has no text for it until it's written again.
+export function keepOtherLanguages(
+  test: SharedTestDefinition,
+  previous: SharedTestDefinition | null,
+  locale: Locale,
+): SharedTestDefinition {
+  if (!previous) return test;
+  const exercises = test.exercises.map((exercise, index) => {
+    const before = previous.exercises[index];
+    if (!before || before.kind !== exercise.kind) return exercise;
+    const written = (exercise.locales as Record<string, Record<string, unknown>>)[locale] ?? {};
+    const kept: Record<string, unknown> = {};
+    for (const [other, text] of Object.entries((before.locales ?? {}) as Record<string, Record<string, unknown>>)) {
+      if (other === locale || !text) continue;
+      const sameShape = Object.entries(written).every(
+        ([key, value]) => !Array.isArray(value) || (Array.isArray(text[key]) && (text[key] as unknown[]).length === value.length),
+      );
+      if (sameShape) kept[other] = text;
+    }
+    // A word type's name is beside its color, not in `locales`.
+    if (exercise.kind === "word-types" && before.kind === "word-types" && before.wordTypes.length === exercise.wordTypes.length) {
+      const wordTypes = exercise.wordTypes.map((wordType, typeIndex) => {
+        const names = Object.fromEntries(
+          Object.entries(before.wordTypes[typeIndex].names).filter(([other]) => other !== locale && other in kept),
+        );
+        return { ...wordType, names: { ...names, ...wordType.names } };
+      });
+      return { ...exercise, locales: { ...kept, ...exercise.locales }, wordTypes } as typeof exercise;
+    }
+    return { ...exercise, locales: { ...kept, ...exercise.locales } } as typeof exercise;
+  });
+  return { ...test, exercises };
+}
+
 function resolveTestSettings(
   previous: SharedTestDefinition | null,
   graded: boolean | undefined,
@@ -1125,6 +1282,71 @@ async function courseLanguage(id: string, requested: string | undefined): Promis
   return requested;
 }
 
+// A language a write may change (SLJ-255). A Serbian course can make one
+// script from the other (`serbianScript`): whatever is written in the made
+// one is replaced from the other on the next save, so writing it is refused
+// with what to do instead, rather than answered "ok".
+async function writableLanguage(id: string, requested: string | undefined): Promise<Locale> {
+  const locale = await courseLanguage(id, requested);
+  const { serbianScript } = await ownCourse(id);
+  if (serbianScript && (locale === "sr" || locale === "sr-Cyrl") && locale !== serbianScript.source) {
+    throw new Error(generatedScriptMessage(locale, serbianScript.source));
+  }
+  return locale;
+}
+
+// Adds languages to a course, and for Serbian may have the app make one
+// script from the other (`serbianScript`, SLJ-17), as the course's settings
+// do. Never removes a language, and never replaces text written by hand: a
+// course that already makes one script, or has the would-be-made one
+// written, is refused.
+async function addCourseLanguages(id: string, requested: string[], script: "sr" | "sr-Cyrl" | undefined): Promise<void> {
+  for (const candidate of requested) {
+    if (!isLocale(candidate)) throw new Error(`Unknown language "${candidate}" (use "en", "sr" or "sr-Cyrl")`);
+  }
+  const details = await ownCourse(id);
+  const added = (requested as Locale[]).filter((candidate) => !details.supportedLocales.includes(candidate));
+  if (script !== undefined) {
+    const made = script === "sr" ? "sr-Cyrl" : "sr";
+    if (details.serbianScript) {
+      if (details.serbianScript.source === script) {
+        script = undefined;
+      } else {
+        throw new Error(
+          `This course already makes its ${SCRIPT_NAMES[details.serbianScript.source === "sr" ? "sr-Cyrl" : "sr"]} from its ${SCRIPT_NAMES[details.serbianScript.source]}; ` +
+            "the teacher changes which script is written in the course's settings.",
+        );
+      }
+    } else if (details.supportedLocales.includes(made)) {
+      throw new Error(
+        `This course already has its ${SCRIPT_NAMES[made]} ("${made}") written by hand; making it from the ${SCRIPT_NAMES[script]} ` +
+          "would replace that text. The teacher can choose this in the course's settings.",
+      );
+    }
+  }
+  if (added.length === 0 && script === undefined) return;
+  await updateLocalCourseDraftMetadata({
+    contentRating: details.contentRating,
+    courseId: details.id,
+    defaultLocale: details.defaultLocale,
+    descriptiveTags: details.descriptiveTags,
+    locales: details.locales,
+    ...(script ? { serbianScript: { source: script } } : {}),
+    supportedLocales: [...details.supportedLocales, ...added],
+  });
+}
+
+const SCRIPT_NAMES = { sr: "Latin", "sr-Cyrl": "Cyrillic" } as const;
+
+function generatedScriptMessage(locale: "sr" | "sr-Cyrl", source: "sr" | "sr-Cyrl"): string {
+  return (
+    `This course makes its ${SCRIPT_NAMES[locale]} ("${locale}") from its ${SCRIPT_NAMES[source]} ("${source}"), ` +
+    `so a change written in "${locale}" would be replaced. Write it in "${source}" instead: ` +
+    `the ${SCRIPT_NAMES[locale]} is made from it. A word that must stay as written (a name, a code) ` +
+    `goes in the course's "Words to keep as written" list, which the teacher edits in the course's settings.`
+  );
+}
+
 async function ownProgram(id: string) {
   if (!isValidCourseId(id)) throw new Error(`Invalid program id "${id}"`);
   const program = await readProgram(id);
@@ -1145,6 +1367,28 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     <Args,>(run: (args: Args) => Promise<unknown>) =>
     async (args: Args) =>
       result(await run(args));
+
+  // Getting started ──────────────────────────────────────────────────────────
+
+  server.registerTool(
+    "get_started",
+    {
+      annotations: { readOnlyHint: true },
+      description:
+        "Call first: a welcome to pass on to the teacher (the ways you can help with their courses, with them deciding how much you do, as Markdown in their language) and the courses they already have.",
+    },
+    read(async () => {
+      const locale = deps.locale();
+      const courses = await listCourses(await ensureLocalCoursesRoot(), locale);
+      return {
+        language: locale,
+        welcome: agentWelcomeText(locale),
+        yourCourses: courses
+          .filter((course) => course.distribution === "local")
+          .map((course) => ({ id: course.id, title: course.title })),
+      };
+    }),
+  );
 
   // Courses ──────────────────────────────────────────────────────────────────
 
@@ -1185,6 +1429,19 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         description: details.description,
         id: details.id,
         languages: details.supportedLocales,
+        // SLJ-255: which Serbian script the teacher writes; the other is made
+        // from it, and writing that one is refused.
+        ...(details.serbianScript
+          ? {
+              serbianScript: {
+                generated: details.serbianScript.source === "sr" ? "sr-Cyrl" : "sr",
+                keepAsWritten: details.serbianScript.keepAsIs ?? [],
+                written: details.serbianScript.source,
+              },
+            }
+          : {}),
+        // SLJ-258: how lessons look (set_lesson_style); absent: the app's look.
+        ...(details.style ? { style: details.style } : {}),
         tags: details.descriptiveTags.map((tag) => ({ color: tag.color, label: tag.label })),
         sections: details.sections.map((section) => ({
           hasIntro: section.intro !== null,
@@ -1204,7 +1461,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     {
       annotations: { readOnlyHint: true },
       description:
-        "A lesson's title and text (Markdown), and its test's questions if it has one. A lesson with images or exercises comes with its [matko-block] markers: keep them when writing it back.",
+        "A lesson's title and text (Markdown), and its test's questions if it has one. A lesson with images or exercises comes with its [znamo-block] markers: keep them when writing it back.",
       inputSchema: { courseId, language, lessonId, sectionId },
     },
     read(async (args: { courseId: string; language?: string; lessonId: string; sectionId: string }) => {
@@ -1271,11 +1528,27 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     "update_course",
     {
       description:
-        "Changes a course's title or description, in one of its languages, or its tags (which questions carry, for tests' randomization rules).",
+        "Changes a course's title or description, in one of its languages, or its tags (which questions carry, for tests' randomization rules). " +
+        "It also adds languages to the course (never removes one): a new language's title and description start as the main language's, " +
+        "and its lessons are empty until written with write_lesson in that language. Languages are added before the title and " +
+        "description are changed, so one call can add a language and name the course in it.",
       inputSchema: {
+        addLanguages: z
+          .array(z.string())
+          .optional()
+          .describe('Languages to add to the course: "en", "sr" or "sr-Cyrl". One it already has is left as it is'),
         courseId,
         description: z.string().optional(),
         language,
+        serbianScript: z
+          .enum(["sr", "sr-Cyrl"])
+          .optional()
+          .describe(
+            'For Serbian: the script the teacher writes in, "sr" (Latin) or "sr-Cyrl" (Cyrillic); the app then makes the other ' +
+              "script from it and keeps it in step, and both are on the course. Refused when the course already makes one script " +
+              "from the other, or has the other script written by hand (making it would replace that text): the teacher changes " +
+              "that in the course's settings.",
+          ),
         tags: z
           .array(z.object({ color: z.enum(courseTagColorOptions as [string, ...string[]]).optional(), label: z.string().min(1) }))
           .optional()
@@ -1284,13 +1557,17 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       },
     },
     write(async (args: {
+      addLanguages?: string[];
       courseId: string;
       description?: string;
       language?: string;
+      serbianScript?: "sr" | "sr-Cyrl";
       tags?: { color?: string; label: string }[];
       title?: string;
     }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      await addCourseLanguages(args.courseId, args.addLanguages ?? [], args.serbianScript);
+      if (args.description === undefined && args.tags === undefined && args.title === undefined) return null;
+      const locale = await writableLanguage(args.courseId, args.language);
       const details = await ownCourse(args.courseId);
       const current = details.locales[locale] ?? { description: "", title: "" };
       await updateLocalCourseDraftMetadata({
@@ -1330,7 +1607,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       inputSchema: { courseId, language, sectionId, summary: z.string().max(128).optional(), title: z.string().min(1).optional() },
     },
     write(async (args: { courseId: string; language?: string; sectionId: string; summary?: string; title?: string }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      const locale = await writableLanguage(args.courseId, args.language);
       const details = await ownCourse(args.courseId, locale);
       const section = details.sections.find((candidate) => candidate.id === args.sectionId);
       if (!section) throw new Error(`No section "${args.sectionId}"`);
@@ -1353,7 +1630,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       inputSchema: { content: z.string().min(1), courseId, language, sectionId },
     },
     write(async (args: { content: string; courseId: string; language?: string; sectionId: string }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      const locale = await writableLanguage(args.courseId, args.language);
       await updateLocalCourseSectionIntro({
         courseId: args.courseId,
         locales: { [locale]: { body: lessonBodyFromMarkdown(args.content) } },
@@ -1367,7 +1644,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     "add_image",
     {
       description:
-        "Copies an image file from this computer into a course, for its lessons and section intros. Returns the Markdown block to put in a lesson: lesson text with an image is a list of blocks, each after its [matko-block] marker (\"[matko-block]: <> (markdown)\" before text).",
+        "Copies an image file from this computer into a course, for its lessons and section intros. Returns the Markdown block to put in a lesson: lesson text with an image is a list of blocks, each after its [znamo-block] marker (\"[znamo-block]: <> (markdown)\" before text).",
       inputSchema: {
         alt: z.string().min(1).describe("What the image shows, for students who can't see it"),
         caption: z.string().optional().describe("Shown under the image, e.g. its author and licence"),
@@ -1394,6 +1671,83 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       const caption = args.caption?.trim().replace(/"/g, "'");
       const image = `![${alt}](${uploaded.path}${caption ? ` "${caption}"` : ""})`;
       return { block: `${blockMarker("image")}\n${image}`, filename: uploaded.path };
+    }),
+  );
+
+  // How a course's lessons look (SLJ-258, course.json `style`): the same
+  // setting as Course settings → Lesson style. What's left out stays.
+  server.registerTool(
+    "set_lesson_style",
+    {
+      description:
+        "Sets how a course's lessons look to students, as Course settings → Lesson style does: a large first letter (each lesson's first paragraph opens with a letter three lines tall, as in books), and the course's own font, a font file copied from this computer into the course so it travels with it. Only add a font the teacher may share with students, such as one under the SIL Open Font License, and for Serbian one with Cyrillic letters. Anything left out stays as it is. Returns the course's style.",
+      inputSchema: {
+        courseId,
+        firstLetter: z.boolean().optional().describe("Turn the large first letter on or off"),
+        fontFilePath: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Absolute path of a .woff2, .woff, .otf or .ttf file (at most 4 MB) to use as the course's font, replacing any it has. A variable font (\"…VariableFont…\") keeps bold text bold"),
+        fontName: z.string().min(1).max(80).optional().describe("The font's name as the teacher sees it, e.g. \"EB Garamond\" (default: read from the file name)"),
+        fontUse: z
+          .array(z.enum(COURSE_FONT_USES))
+          .optional()
+          .describe("Where lessons use the font: headings, text (all of the lesson text), periods (timeline period names) and firstLetter. Default for a new font: headings, periods and firstLetter"),
+        removeFont: z.boolean().optional().describe("Remove the course's font (its lessons go back to the app's lettering)"),
+      },
+    },
+    write(async (args: {
+      courseId: string;
+      firstLetter?: boolean;
+      fontFilePath?: string;
+      fontName?: string;
+      fontUse?: CourseFontUse[];
+      removeFont?: boolean;
+    }) => {
+      const details = await ownCourse(args.courseId);
+      if (args.removeFont && (args.fontFilePath || args.fontName || args.fontUse)) {
+        throw new Error("Either remove the font or change it, not both");
+      }
+      const style: CourseStyle = { ...details.style };
+      if (args.firstLetter === true) style.firstLetter = "large";
+      if (args.firstLetter === false) delete style.firstLetter;
+      if (args.removeFont) delete style.font;
+      if (args.fontFilePath) {
+        if (!path.isAbsolute(args.fontFilePath)) throw new Error("The file path must be absolute");
+        const stat = await fs.stat(args.fontFilePath);
+        if (!stat.isFile()) throw new Error(`"${args.fontFilePath}" is not a file`);
+        const data = await fs.readFile(args.fontFilePath);
+        const uploaded = await uploadCourseAssetFromBytes({
+          courseId: args.courseId,
+          data: data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+          filename: path.basename(args.fontFilePath),
+          kind: "font",
+        });
+        style.font = {
+          file: uploaded.path,
+          name: fontNameFromFilename(path.basename(args.fontFilePath)),
+          use: style.font?.use ?? ["headings", "periods", "firstLetter"],
+        };
+      }
+      if (args.fontName || args.fontUse) {
+        if (!style.font) throw new Error("The course has no font yet: give fontFilePath");
+        style.font = {
+          ...style.font,
+          ...(args.fontName ? { name: args.fontName.trim() } : {}),
+          ...(args.fontUse ? { use: COURSE_FONT_USES.filter((use) => args.fontUse!.includes(use)) } : {}),
+        };
+      }
+      await updateLocalCourseDraftMetadata({
+        contentRating: details.contentRating,
+        courseId: details.id,
+        defaultLocale: details.defaultLocale,
+        descriptiveTags: details.descriptiveTags,
+        locales: details.locales,
+        style: style.firstLetter || style.font ? style : null,
+        supportedLocales: details.supportedLocales,
+      });
+      return { style: (await ownCourse(args.courseId)).style };
     }),
   );
 
@@ -1426,11 +1780,11 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     "write_lesson",
     {
       description:
-        "Replaces a lesson's text (Markdown) in one of the course's languages, and optionally renames it. A history lesson can have a timeline: a bar at the top that moves through time as the student reads. Each point goes where the text reaches that moment, as a block of its own between Markdown blocks: \"[matko-block]: <> (timeline)\" and on the next line JSON with label, year (negative before the common era), and optionally endYear, dateText (e.g. \"14. vek\"), caption, image (a filename from add_image) and imageAlt, or instead of an image an icon: emperor, king, prince (knez, župan, despot), person, battle, fortress, church, document, state or migration. With any block marker, every text part needs its own \"[matko-block]: <> (markdown)\" before it.",
+        `Replaces a lesson's text (Markdown) in one of the course's languages, and optionally renames it. A lesson can have a timeline: a bar at the top that moves through time as the student reads. Each point goes where the text reaches that moment, as a block of its own between Markdown blocks: "[znamo-block]: <> (timeline)" and on the next line JSON with label, year (negative before the common era), and optionally endYear, dateText (e.g. "14. vek"), caption, image (a filename from add_image) and imageAlt, type (what kind of event it is, in the lesson's language, e.g. "Bitka", "Element discovered"; use the same wording for the same kind throughout the course) and icon, one of: ${TIMELINE_ICON_NAMES.join(", ")}. The first ones (emperor … uprising) have a name of their own that shows when type is left out; prince is a ruler below a king (knez, župan, despot). With an image too, the icon is a badge on it saying what kind of event it is (a coronation: the new king's portrait with the coronation icon). The bar itself can be set up by one "[znamo-block]: <> (timeline-bar)" block, best at the top, with JSON on the next line: optionally from and to (the years it shows at least; without them it runs from the first point to the last), font ("serif" for a book lettering of the period names; sans when left out), scale ("steps" when the events are steps in the lesson's order rather than dates, such as an experiment's or a story's: evenly spaced, with no years or periods shown; leave it out for a time scale) and periods, a list of spans drawn as colored bands above the events, each with label, year, endYear and a color: red, amber, green, teal, blue or violet (e.g. {"from":1100,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"}]}). A picture block (from add_image) is full width; to put it beside the text, add a line {"side":"left"} or {"side":"right"} under its picture line and place the block just before the paragraph that flows around it (after its heading). With any block marker, every text part needs its own "[znamo-block]: <> (markdown)" before it.`,
       inputSchema: { content: z.string(), courseId, language, lessonId, sectionId, title: z.string().min(1).optional() },
     },
     write(async (args: { content: string; courseId: string; language?: string; lessonId: string; sectionId: string; title?: string }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      const locale = await writableLanguage(args.courseId, args.language);
       await updateLocalCourseLessonContent({
         courseId: args.courseId,
         lessonId: args.lessonId,
@@ -1453,7 +1807,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     "set_lesson_test",
     {
       description:
-        "Sets the test students take after a lesson, replacing any it had. Questions are multiple choice or a number (optionally with variables, so every student gets their own numbers).",
+        "Sets the test students take after a lesson, replacing any it had. Questions are multiple choice or a number (optionally with variables, so every student gets their own numbers). In a course with several languages, write the questions in each language in turn, in the same order: a question keeps its wording in the other languages when it's the same kind at the same place, with as many options (or blanks, pairs).",
       inputSchema: { courseId, graded, language, lessonId, questions, sectionId, settings },
     },
     write(
@@ -1466,7 +1820,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         sectionId: string;
         settings?: SettingsInput;
       }) => {
-        const locale = await courseLanguage(args.courseId, args.language);
+        const locale = await writableLanguage(args.courseId, args.language);
         const courseTags = (await ownCourse(args.courseId)).descriptiveTags;
         const previous = await getLocalCourseLessonTestDraft({
           courseId: args.courseId,
@@ -1477,12 +1831,16 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
           courseId: args.courseId,
           lessonId: args.lessonId,
           sectionId: args.sectionId,
-          test: testFromQuestions(
-            args.questions,
+          test: keepOtherLanguages(
+            testFromQuestions(
+              args.questions,
+              locale,
+              resolveTestSettings(previous, args.graded, args.settings, courseTags),
+              courseTags,
+              await prepareMaps(args.courseId, args.questions),
+            ),
+            previous,
             locale,
-            resolveTestSettings(previous, args.graded, args.settings, courseTags),
-            courseTags,
-            await prepareMaps(args.courseId, args.questions),
           ),
         });
         return null;
@@ -1516,7 +1874,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         settings?: SettingsInput;
         title: string;
       }) => {
-        const locale = await courseLanguage(args.courseId, args.language);
+        const locale = await writableLanguage(args.courseId, args.language);
         const courseTags = (await ownCourse(args.courseId)).descriptiveTags;
         const test = testFromQuestions(
           args.questions,
@@ -1543,7 +1901,8 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
   server.registerTool(
     "set_section_test_questions",
     {
-      description: "Replaces a section test's questions.",
+      description:
+        "Replaces a section test's questions, in one of the course's languages. In a course with several languages, write the questions in each language in turn, in the same order: a question keeps its wording in the other languages when it's the same kind at the same place, with as many options (or blanks, pairs).",
       inputSchema: { courseId, graded, language, questions, sectionId, settings, testId: z.string() },
     },
     write(
@@ -1556,7 +1915,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         settings?: SettingsInput;
         testId: string;
       }) => {
-        const locale = await courseLanguage(args.courseId, args.language);
+        const locale = await writableLanguage(args.courseId, args.language);
         const courseTags = (await ownCourse(args.courseId)).descriptiveTags;
         const previous = await getLocalCourseSectionTestDraft({
           courseId: args.courseId,
@@ -1566,12 +1925,16 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
         await updateLocalCourseSectionTest({
           courseId: args.courseId,
           sectionId: args.sectionId,
-          test: testFromQuestions(
-            args.questions,
+          test: keepOtherLanguages(
+            testFromQuestions(
+              args.questions,
+              locale,
+              resolveTestSettings(previous, args.graded, args.settings, courseTags),
+              courseTags,
+              await prepareMaps(args.courseId, args.questions),
+            ),
+            previous,
             locale,
-            resolveTestSettings(previous, args.graded, args.settings, courseTags),
-            courseTags,
-            await prepareMaps(args.courseId, args.questions),
           ),
           testId: args.testId,
         });
@@ -1602,7 +1965,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
       testId: string;
       title?: string;
     }) => {
-      const locale = await courseLanguage(args.courseId, args.language);
+      const locale = await writableLanguage(args.courseId, args.language);
       const details = await ownCourse(args.courseId, locale);
       const test = details.sections
         .find((section) => section.id === args.sectionId)

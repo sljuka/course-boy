@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { NumericTestExercise } from "@/components/test-editor-prototype-types";
 import { formatSampleVariables, validateFormula } from "@/components/exercise-kinds/numeric-logic";
-import { earlierSolutionName } from "@/lib/exercise-kinds/numeric";
+import { earlierSolutionName } from "@znamo/course/exercise-kinds/numeric";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardDescription } from "@/components/ui/card";
@@ -17,17 +17,6 @@ type UpdateExercise = (updater: (exercise: NumericTestExercise) => NumericTestEx
 
 function createSolutionId() {
   return `solution_${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function getValidationLabel(status: "error" | "valid" | "warning") {
-  switch (status) {
-    case "error":
-      return "Invalid";
-    case "warning":
-      return "Warning";
-    case "valid":
-      return "Valid";
-  }
 }
 
 // Every solution's formula, the first being the exercise's own `solution`.
@@ -195,12 +184,12 @@ function SolutionFormula({
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{showLabel ? "Solution *" : t("testEditor.solutionFormula")}</FieldLabel>
+      <FieldLabel htmlFor={id}>{showLabel ? t("numeric.solutionLabel") : t("testEditor.solutionFormula")}</FieldLabel>
       <Textarea
         className="min-h-0 resize-none overflow-hidden"
         id={id}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="apple_number + 42"
+        placeholder={`${t("numeric.sampleVariable")} + 42`}
         rows={2}
         value={formula}
       />
@@ -210,12 +199,15 @@ function SolutionFormula({
       {validation.status !== "idle" && (
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={validation.status === "valid" ? "success" : "warning"}>
-            {getValidationLabel(validation.status)}
+            {t(`numeric.validation.${validation.status}`)}
           </Badge>
           <CardDescription>
             {validation.sampleVariables
-              ? `Sample variables: ${formatSampleVariables(validation.sampleVariables)}. ${validation.message}`
-              : validation.message}
+              ? t("numeric.sampleVariables", {
+                  message: t(validation.message.key, validation.message.values),
+                  variables: formatSampleVariables(validation.sampleVariables),
+                })
+              : t(validation.message.key, validation.message.values)}
           </CardDescription>
         </div>
       )}

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import type { SerbianLocale } from "@/lib/serbian-script";
+import type { SerbianLocale } from "@znamo/course/serbian-script";
 
 // Shown in place of a generated Serbian locale's fields: the text there is
 // made from the other script on every save, so it isn't edited by hand.

@@ -5,8 +5,8 @@ import {
   type StructureSelection,
 } from "@/components/course-structure-prototype/course-structure-prototype-types";
 import type { PageBreadcrumb } from "@/components/page/page-breadcrumbs";
-import type { CourseSectionPreview } from "@/lib/course-package";
-import { resolveTestIdForLesson } from "@/lib/course-test-id";
+import type { CourseSectionPreview } from "@znamo/course/course-package";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
 
 // The course editor's trail, following the explorer selection:
 // My courses › Course › Section › Lesson › Test. Every crumb but the last

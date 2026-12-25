@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ListRow, ListRowActions, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
 import { shortPublisherId } from "@/lib/maintainers-queries";
-import type { PublisherEntry, PublisherSource } from "@/lib/publishers";
+import type { PublisherEntry, PublisherSource } from "@znamo/course/publishers";
 
 // How many of a publisher's courses show in the row before "and N more".
 const SHOWN_SOURCES = 2;

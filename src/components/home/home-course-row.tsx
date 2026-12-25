@@ -6,11 +6,11 @@ import { useCourseProgressLabel } from "@/components/course-progress/course-prog
 import { Badge } from "@/components/ui/badge";
 import { ListRow, ListRowActions, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
 import { StatusIcon } from "@/components/ui/status-icon";
-import type { CourseSummary } from "@/lib/course-package";
-import type { CourseProgressSummary } from "@/lib/course-progress";
+import type { CourseSummary } from "@znamo/course/course-package";
+import type { CourseProgressSummary } from "@znamo/course/course-progress";
 import { getLocaleFlag } from "@/lib/locale-flags";
 import { PublishedBy } from "@/components/publishers/publisher-name";
-import type { CourseUpdateInfo } from "@/lib/sharing";
+import type { CourseUpdateInfo } from "@znamo/course/sharing";
 import { useNewTabLink } from "@/lib/use-new-tab-link";
 
 // One course in Home's table view: where the student is in it, its star, the

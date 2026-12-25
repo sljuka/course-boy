@@ -1,10 +1,10 @@
-// `matko://` links reaching the app (SLJ-8, SLJ-60): clicked in its window,
+// `znamo://` links reaching the app (SLJ-8, SLJ-60): clicked in its window,
 // in another app while it runs, or launching it. They're queued here until
 // the window takes them (`window:take-app-links`), so one that arrives before
 // the window is ready, or while the launcher or onboarding shows, waits for a
 // profile instead of being lost. Main tells the window when one arrives
 // (`window:app-links-waiting`); the window decides where it goes
-// (src/lib/app-links.ts).
+// (packages/course/src/app-links.ts).
 //
 // How links reach main:
 // - macOS: the `open-url` event, also for the link that launched the app.
@@ -23,8 +23,11 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-// Matches APP_LINK_SCHEME in src/lib/app-links.ts.
-export const APP_LINK_SCHEME = 'matko'
+import { APP_LINK_SCHEMES } from '@znamo/course/app-links'
+
+// Every scheme the app opens, the current name's first (SLJ-265; see
+// packages/course/src/app-links.ts): each is registered with the system.
+export { APP_LINK_SCHEMES }
 
 export type AppLinkRequest = { newTab: boolean; url: string }
 
@@ -33,14 +36,14 @@ export type AppLinkRequest = { newTab: boolean; url: string }
 // ids and codes use. No spaces, quotes, `?`, `#` or `%`, so a crafted link
 // can't carry anything else along (on Windows a link arrives as a command-line
 // argument, the way CVE-2018-1000006 smuggled in Chromium switches). The
-// window still checks each link exactly (`parseAppLink` in src/lib/app-links.ts).
-const ACCEPTABLE_APP_LINK = new RegExp(`^${APP_LINK_SCHEME}://[a-z0-9._/-]{1,500}$`, 'i')
+// window still checks each link exactly (`parseAppLink` in packages/course/src/app-links.ts).
+const ACCEPTABLE_APP_LINK = new RegExp(`^(?:${APP_LINK_SCHEMES.join('|')})://[a-z0-9._/-]{1,500}$`, 'i')
 
 export function isAcceptableAppLink(url: unknown): url is string {
   return typeof url === 'string' && ACCEPTABLE_APP_LINK.test(url)
 }
 
-// The `matko://` link among a launch's arguments, if any. Only that one
+// The `znamo://` link among a launch's arguments, if any. Only that one
 // argument is ever used: a second launch's other arguments (`--profile=…`,
 // `--user-data-dir=…`) never reach the running app.
 export function findAppLinkInArgv(argv: readonly string[]): string | null {
@@ -65,26 +68,26 @@ export function createAppLinkQueue(notify: () => void) {
   }
 }
 
-const DESKTOP_FILE = 'matko-appimage.desktop'
+const DESKTOP_FILE = 'znamo-appimage.desktop'
 
-// The AppImage's desktop entry: opens `matko://` links with this AppImage,
+// The AppImage's desktop entry: opens `znamo://` links with this AppImage,
 // wherever it was put. Quoted, as the desktop entry spec asks.
 export function appImageDesktopEntry(appImagePath: string): string {
   const exec = `"${appImagePath.replace(/(["`$\\])/g, '\\$1')}"`
   return [
     '[Desktop Entry]',
     'Type=Application',
-    'Name=Matko',
+    'Name=Znamo',
     `Exec=${exec} %u`,
     'Terminal=false',
     'NoDisplay=true',
-    `MimeType=x-scheme-handler/${APP_LINK_SCHEME};`,
+    `MimeType=${APP_LINK_SCHEMES.map((scheme) => `x-scheme-handler/${scheme};`).join('')}`,
     '',
   ].join('\n')
 }
 
 // Linux AppImage only: writes the desktop entry (when it changed, e.g. the
-// AppImage moved) and makes it the handler for `matko://`. Failures are
+// AppImage moved) and makes it the handler for `znamo://`. Failures are
 // logged, never thrown: links just won't open the app.
 export async function registerAppImageScheme(appImagePath: string): Promise<void> {
   const directory = path.join(os.homedir(), '.local', 'share', 'applications')
@@ -102,6 +105,8 @@ export async function registerAppImageScheme(appImagePath: string): Promise<void
         resolve()
       })
     })
-  await run('xdg-mime', ['default', DESKTOP_FILE, `x-scheme-handler/${APP_LINK_SCHEME}`])
+  for (const scheme of APP_LINK_SCHEMES) {
+    await run('xdg-mime', ['default', DESKTOP_FILE, `x-scheme-handler/${scheme}`])
+  }
   await run('update-desktop-database', [directory])
 }

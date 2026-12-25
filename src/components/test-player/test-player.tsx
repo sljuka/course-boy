@@ -12,6 +12,7 @@ import { CoursePlayerShell } from "@/components/course-player/course-player-shel
 import { CourseSpree } from "@/components/course-player/course-spree";
 import { CourseTestContent } from "@/components/course-player/course-test-content";
 import { PrintDocumentHeader } from "@/components/course-player/print-document-header";
+import { PrintTestCode } from "@/components/course-player/print-test-code";
 import { useCoursePlayer, type CoursePlayerReadyState } from "@/components/course-player/use-course-player";
 import { CourseIndexSidePanel } from "@/components/course-player/course-index-panel";
 import { Page } from "@/components/page/page";
@@ -24,24 +25,27 @@ import { FinishGradedTestDialog } from "@/components/test-player/finish-graded-t
 import { GradedTestResult } from "@/components/test-player/graded-test-result";
 import { GradedTestSummary } from "@/components/test-player/graded-test-summary";
 import { PracticeTestResult, type PracticeTestResultValue } from "@/components/test-player/practice-test-result";
+import { TestCodeMenu } from "@/components/test-player/test-code-menu";
+import { toPrintFileTitle, useDocumentTitle } from "@/lib/use-document-title";
 import { TestStartScreen } from "@/components/test-player/test-start-screen";
 import { InteractiveTestPlayer } from "@/components/test-player/interactive-test-player";
 import { TestPlayerPrintHint } from "@/components/test-player/test-player-print-hint";
 import { type ExerciseResult, useTestPlayerState } from "@/components/test-player/use-test-player-state";
-import type { CourseMnemonic } from "@/lib/mnemonics";
+import type { CourseMnemonic } from "@znamo/course/mnemonics";
 import { defaultTestPrintOptions } from "@/lib/print-options";
 import { PromptMnemonicsContext } from "@/lib/prompt-mnemonics-context";
 import { useCourseMnemonics } from "@/lib/use-course-mnemonics";
+import { useLargeLessonText } from "@/lib/use-large-lesson-text";
 import { usePrintDensity } from "@/lib/use-print-density";
-import { buildLessonPath } from "@/lib/course-utils";
+import { buildLessonPath } from "@znamo/course/course-utils";
 import { recordTestResult, useCourseProgressQuery, useCourseSpree } from "@/lib/course-progress-queries";
-import { isBetterAttempt, scoreGradedAttempt, scoreTestAttempt } from "@/lib/course-progress";
-import { celebrationColor, exercisePoints, resolveGradeBands, scorePercent } from "@/lib/grade-bands";
+import { isBetterAttempt, scoreGradedAttempt, scoreTestAttempt } from "@znamo/course/course-progress";
+import { celebrationColor, exercisePoints, resolveGradeBands, scorePercent } from "@znamo/course/grade-bands";
 import { useSoundEffects } from "@/lib/sound-effects-preference";
 import { pickCheerKey } from "@/lib/practice-cheers";
-import { buildCourseExercisePool } from "@/lib/course-exercise-pool";
+import { buildCourseExercisePool } from "@znamo/course/course-exercise-pool";
 import { useStartTestsInteractivePreference } from "@/lib/start-tests-interactive-preference";
-import { resolveTestIdForLesson } from "@/lib/course-test-id";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
 
 const NO_MNEMONICS: CourseMnemonic[] = [];
 
@@ -101,6 +105,8 @@ function TestPlayerContent({
   const { t } = useTranslation();
   const [printOptions, setPrintOptions] = useState(defaultTestPrintOptions);
   usePrintDensity(printOptions.density);
+  // The student's Aa choice (SLJ-251), shared with lessons.
+  const [largeText] = useLargeLessonText();
   // Lifted up from `InteractiveTestPlayer` so the stepper can be rendered in
   // this component's own header row (same height as the close button)
   // instead of inside the player's centered content.
@@ -156,14 +162,15 @@ function TestPlayerContent({
   const {
     activeTestExercises,
     activeTestInstances,
+    applyTestCode,
     exerciseAnswers,
     exerciseResults,
     firstTryCorrect,
     gradeAll,
+    hasProgress,
     isInteractiveMode,
     isPrintHintVisible,
     isTestPassed,
-    refreshExercises,
     restart,
     revealAnswer,
     revealedAnswers,
@@ -171,6 +178,7 @@ function TestPlayerContent({
     setIsPrintHintVisible,
     submitExercise,
     submitSingleExercise,
+    testCode,
     testFeedback,
     updateExerciseAnswer,
   } = useTestPlayerState(activeItem, {
@@ -215,12 +223,21 @@ function TestPlayerContent({
     });
   }
 
-  function tryPracticeTestAgain() {
-    restart();
+  // A new attempt (Try again, Randomize, a code typed in) starts at its first
+  // question, with no result or summary showing.
+  function showNewAttempt() {
     setCurrentExerciseIndex(0);
     setReachedExerciseIndex(0);
     setPracticeResult(null);
+    setGradedResult(null);
+    setIsShowingSummary(false);
+    setPendingFinish(null);
     setSpreeBestAtStart(spree.best);
+  }
+
+  function tryPracticeTestAgain() {
+    restart();
+    showNewAttempt();
   }
 
   // Asks first when answers are empty, or when asked to (Enter): then Finish
@@ -264,12 +281,30 @@ function TestPlayerContent({
   }
 
   function tryGradedTestAgain() {
-    setIsShowingSummary(false);
     restart();
-    setCurrentExerciseIndex(0);
-    setReachedExerciseIndex(0);
-    setGradedResult(null);
+    showNewAttempt();
   }
+
+  // Printing a test names the file after it and this attempt's code
+  // ("Fractions-K7Q2"), so each printed variant can be told apart.
+  useDocumentTitle(toPrintFileTitle(activeItem.title, testCode));
+
+  // The dice (SLJ-232): this attempt's code, Randomize and Enter code.
+  const testCodeControl = testCode && (
+    <TestCodeMenu
+      code={testCode}
+      hasProgress={hasProgress}
+      onApplyCode={(text) => {
+        const result = applyTestCode(text);
+        if (result === "applied") showNewAttempt();
+        return result;
+      }}
+      onRandomize={() => {
+        restart();
+        showNewAttempt();
+      }}
+    />
+  );
 
   function startInteractiveMode() {
     setCurrentExerciseIndex(0);
@@ -311,18 +346,12 @@ function TestPlayerContent({
   // X leaves the test in both modes; interactive mode reaches paper mode
   // through its own two buttons. A graded test's results card has only X.
   const toolbarActions = isShowingResult ? (
-    <CoursePlayerActions
-      isRefreshingAvailable={false}
-      onClose={playerState.exitPlayer}
-      onRefreshExercise={refreshExercises}
-      printControl={null}
-    />
+    <CoursePlayerActions onClose={playerState.exitPlayer} printControl={null} testCodeControl={testCodeControl} />
   ) : isInteractiveMode ? (
     <CoursePlayerActions
-      isRefreshingAvailable={false}
       mnemonicsToggle={mnemonicsToggle}
       onClose={playerState.exitPlayer}
-      onRefreshExercise={refreshExercises}
+      testCodeControl={testCodeControl}
       printControl={
         <div className="flex items-center gap-2">
           <PlayerIconButton
@@ -344,10 +373,9 @@ function TestPlayerContent({
     />
   ) : (
     <CoursePlayerActions
-      isRefreshingAvailable={activeTestExercises.length > 0}
       mnemonicsToggle={mnemonicsToggle}
       onClose={playerState.exitPlayer}
-      onRefreshExercise={refreshExercises}
+      testCodeControl={testCodeControl}
       printControl={
         <div className="flex items-center gap-2">
           <PrintOptionsMenu
@@ -420,6 +448,7 @@ function TestPlayerContent({
         }
         actions={toolbarActions}
         keepsActionBarInFullScreen
+        largeText={largeText}
         // Interactive mode centres its one exercise in the page body's height.
         className={isInteractiveMode ? "min-h-full" : undefined}
         // Interactive mode: the course's spree in the corner (SLJ-134).
@@ -453,6 +482,7 @@ function TestPlayerContent({
           sectionTitle={playerState.sectionTitle}
           title={activeItem.title}
         />
+        <PrintTestCode code={testCode} show={printOptions.showTestCode} />
         <PrintFillInFields showDate={printOptions.showDateField} showName={printOptions.showNameField} />
         <PromptMnemonicsContext.Provider value={allowsMnemonics ? shownMnemonics : NO_MNEMONICS}>
           {gradedResult && isShowingSummary ? (

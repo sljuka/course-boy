@@ -26,7 +26,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import { useUploadCourseAssetMutation } from "@/lib/course-queries";
 
 // The teacher's side of Put in order (SLJ-177): the instruction, then the
@@ -83,7 +83,7 @@ export function PutInOrderExerciseFields({
                   <ReadAloudButton language={exercise.speech?.lang} text={text} />
                 ) : image ? (
                   <div className="size-12 shrink-0">
-                    <ChoiceCardImage alt={text} src={matkoAssetUrl(courseId, image)} />
+                    <ChoiceCardImage alt={text} src={znamoAssetUrl(courseId, image)} />
                   </div>
                 ) : (
                   <Button
@@ -183,7 +183,7 @@ export function PutInOrderExerciseFields({
             <Badge variant={validation.status === "valid" ? "success" : "warning"}>
               {t(validation.status === "valid" ? "listenChoose.valid" : "listenChoose.invalid")}
             </Badge>
-            <CardDescription>{validation.message}</CardDescription>
+            <CardDescription>{t(validation.message.key, validation.message.values)}</CardDescription>
           </div>
         )}
       </Field>

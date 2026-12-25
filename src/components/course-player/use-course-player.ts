@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import type { CourseLesson, CourseSectionTest, CourseTest } from "@/lib/course-package";
+import type { CourseLesson, CourseSectionTest, CourseTest } from "@znamo/course/course-package";
 import { useCourseDetailsQuery } from "@/lib/course-queries";
-import { buildLessonPath, buildLessonTestPath, introStepId } from "@/lib/course-utils";
+import { buildLessonPath, buildLessonTestPath, introStepId } from "@znamo/course/course-utils";
 import { recordCourseOpened } from "@/lib/course-progress-queries";
 import { useAppState } from "@/lib/use-app-state";
-import type { GradeBand } from "@/lib/grade-bands";
-import { listCourseTests } from "@/lib/course-exercise-pool";
+import type { GradeBand } from "@znamo/course/grade-bands";
+import { listCourseTests } from "@znamo/course/course-exercise-pool";
 
 // A step in the player's overall sequence is either a document (a lesson,
 // which may itself carry an attached test reached via its own "Continue"

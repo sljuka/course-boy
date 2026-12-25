@@ -8,10 +8,10 @@ import electron from 'vite-plugin-electron/simple'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// MATKO_DEV_ELECTRON_ARGS: extra arguments for the dev app, space-separated,
-// e.g. "--user-data-dir=/tmp/matko-teacher" to keep a teacher and a student
+// ZNAMO_DEV_ELECTRON_ARGS: extra arguments for the dev app, space-separated,
+// e.g. "--user-data-dir=/tmp/znamo-teacher" to keep a teacher and a student
 // apart while developing.
-const devElectronArgs = ['.', '--no-sandbox', ...(process.env.MATKO_DEV_ELECTRON_ARGS?.split(' ').filter(Boolean) ?? [])]
+const devElectronArgs = ['.', '--no-sandbox', ...(process.env.ZNAMO_DEV_ELECTRON_ARGS?.split(' ').filter(Boolean) ?? [])]
 
 // After a change to the main process the plugin restarts Electron: it kills the
 // old one and starts the new one at once. The new one then finds the old one
@@ -45,14 +45,14 @@ async function restartDevElectron(): Promise<void> {
 //   by its hash (the theme before the first paint), so no other inline script
 //   or `eval` runs.
 // - Styles may be inline (React's `style=`, BlockNote): a much smaller risk.
-// - Course images, video and audio come over `matko-asset:`; data: and blob:
+// - Course images, video and audio come over `znamo-asset:`; data: and blob:
 //   for pictures made in the page (video print frames, uploads).
 // Build only: in development Vite's own inline script and HMR websocket need
 // a looser page, and the built app is what ships.
 function contentSecurityPolicy(): Plugin {
   return {
     apply: 'build',
-    name: 'matko-content-security-policy',
+    name: 'znamo-content-security-policy',
     transformIndexHtml: {
       order: 'post',
       handler(html) {
@@ -63,10 +63,11 @@ function contentSecurityPolicy(): Plugin {
           "default-src 'self'",
           ["script-src 'self'", ...inlineScripts].join(' '),
           "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' matko-asset: data: blob:",
-          "media-src 'self' matko-asset: data: blob:",
-          "font-src 'self' data:",
-          "connect-src 'self' matko-asset:",
+          "img-src 'self' znamo-asset: data: blob:",
+          "media-src 'self' znamo-asset: data: blob:",
+          // A course's own font (SLJ-258) is one of its assets.
+          "font-src 'self' data: znamo-asset:",
+          "connect-src 'self' znamo-asset:",
           "object-src 'none'",
           "frame-src 'none'",
           "base-uri 'none'",
@@ -123,7 +124,8 @@ export default defineConfig({
     },
   },
   test: {
-    // `release/` holds packaged copies of the app (`npm run check:packaged`).
-    exclude: [...configDefaults.exclude, 'release/**'],
+    // `release/` holds packaged copies of the app (`npm run check:packaged`), and
+    // `.claude/` agents' worktrees (other checkouts of this repo).
+    exclude: [...configDefaults.exclude, 'release/**', '.claude/**'],
   },
 })

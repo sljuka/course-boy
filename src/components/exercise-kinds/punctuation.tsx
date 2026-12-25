@@ -2,8 +2,8 @@ import { Eraser } from "lucide-react";
 import { Fragment, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { PunctuationCourseExercise, SharedPunctuationTestExerciseDefinition } from "@/lib/course-package";
-import { decodePunctuationAnswer, encodePunctuationAnswer } from "@/lib/punctuation";
+import type { PunctuationCourseExercise, SharedPunctuationTestExerciseDefinition } from "@znamo/course/course-package";
+import { decodePunctuationAnswer, encodePunctuationAnswer } from "@znamo/course/punctuation";
 
 import { PunctuationExerciseFields } from "@/components/punctuation-exercise-fields";
 import type { PunctuationTestExercise } from "@/components/test-editor-prototype-types";
@@ -126,10 +126,10 @@ export const punctuationExerciseEditor: ExerciseKindEditor<
   FieldsComponent: PunctuationExerciseFields,
   PrintAnswerComponent,
   createExercise,
-  description: "A sentence without its punctuation: the student places each mark where it belongs.",
+  descriptionKey: "exerciseEditor.kinds.punctuation.description",
   fromShared,
   kind: "punctuation",
-  label: "Punctuation",
+  labelKey: "exerciseEditor.kinds.punctuation.label",
   toShared,
   validate,
 };

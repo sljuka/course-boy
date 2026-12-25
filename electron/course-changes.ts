@@ -6,8 +6,9 @@ import type {
   CourseChange,
   CourseChangeLocation,
   CourseChangelogEntry,
-} from "../src/lib/course-package";
-import { resolveLessonIdForTest } from "../src/lib/course-test-id";
+  DraftChangedItems,
+} from "@znamo/course/course-package";
+import { resolveLessonIdForTest } from "@znamo/course/course-test-id";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
 
 // What changed between a course's draft and a cut version, for release notes
@@ -330,6 +331,10 @@ function diffCourseManifest(
     changes.push({ field: "tags", kind: "edited", target: "course" });
   }
 
+  if (JSON.stringify(before.style ?? null) !== JSON.stringify(after.style ?? null)) {
+    changes.push({ field: "style", kind: "edited", target: "course" });
+  }
+
   if (JSON.stringify(before.serbianScript ?? null) !== JSON.stringify(after.serbianScript ?? null)) {
     changes.push({ field: "serbianScript", kind: "edited", target: "course" });
   }
@@ -363,6 +368,138 @@ export async function computeCourseChanges(
       locale,
     )),
   ];
+}
+
+// The ids of the draft's items that differ from `versionDirectoryPath`, for
+// the editor's explorer (SLJ-157). Same hashes as `computeCourseChanges`, and
+// file names carry the ids, so a renamed item or two with the same title are
+// still told apart. A removed item has no row of its own, so its section (or,
+// for a section, the course) is marked as changed inside, as is a reorder.
+export async function computeChangedItemIds(
+  draftDirectoryPath: string,
+  versionDirectoryPath: string | null,
+): Promise<Omit<DraftChangedItems, "baseVersion">> {
+  const none = {
+    course: false,
+    courseChangedInside: false,
+    lessonIds: [],
+    sectionIds: [],
+    sectionIdsChangedInside: [],
+    testIds: [],
+  };
+
+  if (!versionDirectoryPath) {
+    return none;
+  }
+
+  // Only the course's text, as items (files inside a section folder); the
+  // manifest is compared on its own below.
+  const isItemFile = (file: string) => {
+    const parts = file.split(path.sep);
+    return parts.length > 1 && parts[0] !== ASSETS_DIRECTORY;
+  };
+  const before: Side = {
+    directoryPath: versionDirectoryPath,
+    hashes: Object.fromEntries(
+      Object.entries(await readVersionFileHashes(versionDirectoryPath)).filter(([file]) => isItemFile(file)),
+    ),
+  };
+  // Runs after every autosave, so only the course's text is hashed: never
+  // assets/, which can hold large media and get no mark anyway (their names
+  // change with their content, see `createAssetFilename`). Nor an autosave's
+  // file in flight (`writeFileAtomic`'s `<file>.tmp-…`), which may be renamed
+  // away while it's read.
+  const textFiles = (await listFiles(draftDirectoryPath)).filter(
+    (file) => isItemFile(file) && !path.basename(file).includes(".tmp-"),
+  );
+  const textHashes = await Promise.all(
+    textFiles.map((file) =>
+      hashFile(path.join(draftDirectoryPath, file)).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return null;
+        throw error;
+      }),
+    ),
+  );
+  const after: Side = {
+    directoryPath: draftDirectoryPath,
+    hashes: Object.fromEntries(
+      textFiles.flatMap((file, index) => (textHashes[index] ? [[file, textHashes[index]]] : [])),
+    ),
+  };
+  const sectionIds = new Set<string>();
+  const sectionIdsChangedInside = new Set<string>();
+  const lessonIds = new Set<string>();
+  const testIds = new Set<string>();
+  const isItem = (name: string) =>
+    name.startsWith("lesson-") || name.startsWith("test-") || name.startsWith("section-test-");
+  let courseChangedInside = false;
+
+  for (const file of new Set([...Object.keys(before.hashes), ...Object.keys(after.hashes)])) {
+    if (before.hashes[file] === after.hashes[file]) {
+      continue;
+    }
+
+    const section = file.split(path.sep)[0];
+    const sectionFile = path.join(section, "section.json");
+    const name = path.basename(file, path.extname(file));
+
+    if (!(sectionFile in after.hashes)) {
+      // A section removed: the course changed inside.
+      courseChangedInside = true;
+    } else if (!(sectionFile in before.hashes)) {
+      // A new section: it and everything in it.
+      sectionIds.add(section);
+    }
+
+    if (!(sectionFile in after.hashes)) {
+      continue;
+    }
+
+    if (!(file in after.hashes)) {
+      // Removed: a lesson or test leaves its mark on its section; anything
+      // else in it (the intro) is the section's own change.
+      (isItem(name) ? sectionIdsChangedInside : sectionIds).add(section);
+    } else if (name.startsWith("lesson-")) {
+      lessonIds.add(name);
+    } else if (name.startsWith("test-") || name.startsWith("section-test-")) {
+      testIds.add(name);
+    } else if (file !== sectionFile) {
+      // The intro (in any language), or a file this doesn't know yet.
+      sectionIds.add(section);
+    } else if (file in before.hashes) {
+      // section.json: its own fields, or only the order of what's in it.
+      if (await isSectionEdited(before, after, sectionFile)) sectionIds.add(section);
+      if (await isOrderChanged(before, after, sectionFile, "lessonIds", "testIds")) {
+        sectionIdsChangedInside.add(section);
+      }
+    }
+  }
+
+  const draftManifest = await readJson(path.join(draftDirectoryPath, "course.json"));
+  const versionManifest = await readJson(path.join(versionDirectoryPath, "course.json"));
+
+  return {
+    course: diffCourseManifest(versionManifest, draftManifest).length > 0,
+    // Sections removed (above) or reordered.
+    courseChangedInside:
+      courseChangedInside ||
+      JSON.stringify(draftManifest?.sectionIds ?? []) !== JSON.stringify(versionManifest?.sectionIds ?? []),
+    lessonIds: [...lessonIds].sort(),
+    sectionIds: [...sectionIds].sort(),
+    sectionIdsChangedInside: [...sectionIdsChangedInside].sort(),
+    testIds: [...testIds].sort(),
+  };
+}
+
+// Whether the lists under `fields` in `file` differ between the sides: items
+// added, removed or reordered.
+async function isOrderChanged(before: Side, after: Side, file: string, ...fields: string[]): Promise<boolean> {
+  const lists = async (side: Side) => {
+    const json = await readJson(path.join(side.directoryPath, file));
+    return JSON.stringify(fields.map((field) => json?.[field] ?? []));
+  };
+
+  return (await lists(before)) !== (await lists(after));
 }
 
 async function locationOf(

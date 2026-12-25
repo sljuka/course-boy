@@ -41,8 +41,8 @@ function findPackagedApp() {
         }
       }
     } else if (platformDir.name.endsWith('-unpacked')) {
-      // The app's own executable is named after the product/package (`Matko.exe`,
-      // `matko`); match it by name, because Chromium ships other executables
+      // The app's own executable is named after the product/package (`Znamo.exe`,
+      // `znamo`); match it by name, because Chromium ships other executables
       // next to it (`chrome-sandbox`, `chrome_crashpad_handler`).
       const executable = fs
         .readdirSync(dir)
@@ -68,7 +68,7 @@ const appDir = path.join(packaged.resources, 'app')
 if (fs.existsSync(path.join(packaged.resources, 'app.asar'))) {
   fail('app.asar exists: asar must be off, the Bare worker cannot load from inside it (CLAUDE.md).')
 }
-for (const required of ['workers/main.cjs', `courses/${BUNDLED_COURSE_ID}/course.json`, 'courses/bundled.json', 'presets']) {
+for (const required of ['packages/p2p/src/main.cjs', `courses/${BUNDLED_COURSE_ID}/course.json`, 'courses/bundled.json', 'presets']) {
   if (fs.existsSync(path.join(appDir, required))) {
     console.log(`✔ ships ${required}`)
   } else {
@@ -77,19 +77,19 @@ for (const required of ['workers/main.cjs', `courses/${BUNDLED_COURSE_ID}/course
 }
 
 const shippedTests = fs
-  .readdirSync(path.join(appDir, 'workers'), { recursive: true })
+  .readdirSync(path.join(appDir, 'packages/p2p/src'), { recursive: true })
   .filter((file) => /\.test\./.test(String(file)))
 if (shippedTests.length > 0) {
-  fail(`test files shipped in workers/: ${shippedTests.join(', ')}`)
+  fail(`test files shipped in packages/p2p/src/: ${shippedTests.join(', ')}`)
 }
 
-// 2. The running app: bundled course seeded, Bare worker up, and `matko://`
+// 2. The running app: bundled course seeded, Bare worker up, and `znamo://`
 // links reaching it (SLJ-8) as a launch argument and from a second launch,
 // the way Windows and Linux hand them over. The fresh profile is still at
 // onboarding, so the links wait in main to be taken.
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-packaged-'))
-const launchLink = `matko://import/${'y'.repeat(52)}`
-const secondLink = `matko://import/${'b'.repeat(52)}`
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-packaged-'))
+const launchLink = `znamo://import/${'y'.repeat(52)}`
+const secondLink = `znamo://import/${'b'.repeat(52)}`
 const harness = await launchApp({ args: [launchLink], packagedExecutable: packaged.executable, userData })
 
 try {
@@ -150,10 +150,10 @@ try {
 // The fuses (electron-builder.json5, SLJ-152): the packaged program ignores
 // ELECTRON_RUN_AS_NODE, NODE_OPTIONS and --inspect. If either variable worked,
 // the probe would run and leave its mark; --inspect would print "Debugger
-// listening". With them off Matko just starts (in a throwaway folder) and is
+// listening". With them off Znamo just starts (in a throwaway folder) and is
 // closed after a few seconds.
 {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-fuses-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-fuses-'))
   const mark = path.join(folder, 'probe-ran')
   const probe = path.join(folder, 'probe.cjs')
   fs.writeFileSync(probe, `require('node:fs').writeFileSync(${JSON.stringify(mark)}, 'ran'); process.exit(0)\n`)

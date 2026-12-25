@@ -8,9 +8,9 @@ import { toSharedTestDefinition } from "@/components/test-editor-prototype-persi
 import type { TestEditorState } from "@/components/test-editor-prototype-types";
 import { TestPlayerView } from "@/components/test-player/test-player";
 import { useCourseDetailsQuery } from "@/lib/course-queries";
-import { resolveSharedTestForPlayer } from "@/lib/exercise-kinds/registry";
+import { resolveSharedTestForPlayer } from "@znamo/course/exercise-kinds/registry";
 import type { Locale } from "@/lib/i18n";
-import { listCourseTests } from "@/lib/course-exercise-pool";
+import { listCourseTests } from "@znamo/course/course-exercise-pool";
 
 type DraftTestPreviewLocationState = {
   // The tree node the teacher had selected in the draft editor when they hit

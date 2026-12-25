@@ -13,15 +13,15 @@
 //     Then commit, and the next app release ships it.
 //
 // A profile folder is <data folder>/profiles/<name>-<16 chars>/ (on macOS the
-// data folder is ~/Library/Application Support/matko).
+// data folder is ~/Library/Application Support/znamo).
 //
 // Never touches the identity file beyond reading its Publisher ID.
-// MATKO_BUNDLED_COURSES_DIR (tests only) stands in for the repo's courses/.
+// ZNAMO_BUNDLED_COURSES_DIR (tests only) stands in for the repo's courses/.
 
 import fs from 'node:fs'
 import path from 'node:path'
 
-const REPO_COURSES = process.env.MATKO_BUNDLED_COURSES_DIR ?? path.resolve(import.meta.dirname, '..', 'courses')
+const REPO_COURSES = process.env.ZNAMO_BUNDLED_COURSES_DIR ?? path.resolve(import.meta.dirname, '..', 'courses')
 const CONFIG_PATH = path.join(REPO_COURSES, 'bundled.json')
 // What a cut version holds on top of the draft (electron/course-paths.ts).
 const VERSION_ONLY_FILES = new Set(['changelog.json', 'source.json', 'version-meta.json'])
@@ -49,7 +49,7 @@ const courseId = entry.courseId
 const courseRoot = path.join(profileDir, 'courses', courseId)
 
 // The profile's publishing identity must be the project's.
-const identityPath = path.join(profileDir, 'publisher-identity.matko-identity')
+const identityPath = path.join(profileDir, 'publisher-identity.znamo-identity')
 if (!fs.existsSync(identityPath)) fail('this profile has no publishing identity yet: set it up (or restore the project one) first')
 const { publisherId } = readJson(identityPath)
 if (publisherId !== entry.publisherId) {
@@ -81,7 +81,7 @@ if (command === 'adopt') {
   fs.cpSync(path.join(courseRoot, 'versions', publishedVersion), snapshotPath, { recursive: true })
   const manifest = readJson(path.join(snapshotPath, 'course.json'))
   writeJson(path.join(snapshotPath, 'course.json'), { ...manifest, status: 'published' })
-  // As the drive holds it (writeSourceFile in workers/main.cjs), with the
+  // As the drive holds it (writeSourceFile in packages/p2p/src/main.cjs), with the
   // profile's Publisher name if it has one.
   const preferencesPath = path.join(profileDir, 'config.json')
   const publisherName = fs.existsSync(preferencesPath) ? String(readJson(preferencesPath).publisherName ?? '').trim() : ''

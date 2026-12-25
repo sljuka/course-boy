@@ -5,7 +5,7 @@
 // moment within MAX_DELAY_MS, so one student's events can't be linked by
 // their timing. The queue is kept, so an event waits through a restart.
 // Sent through the course's board in the worker, which seals it for the
-// teacher and passes it on (workers/board-sync.cjs). Nothing is sent while
+// teacher and passes it on (packages/p2p/src/board-sync.cjs). Nothing is sent while
 // the student has activity off in Settings, or while the teacher has the
 // course not collecting it.
 //
@@ -23,8 +23,8 @@ import {
   activityEventsFromProgress,
   type CourseActivity,
   summarizeActivity,
-} from '../src/lib/course-activity'
-import type { CourseProgressState } from '../src/lib/course-progress'
+} from '@znamo/course/course-activity'
+import type { CourseProgressState } from '@znamo/course/course-progress'
 import type { boardOp } from './bare-worker'
 
 type QueuedEvent = ActivityEvent & { dueAt: number }
@@ -44,7 +44,7 @@ export type ActivityState = {
 export const DEFAULT_ACTIVITY_SETTINGS: ActivitySettings = { enabled: true }
 
 // Events go out at a random moment within this long; tests shorten it
-// (MATKO_ACTIVITY_DELAY_MS).
+// (ZNAMO_ACTIVITY_DELAY_MS).
 const MAX_DELAY_MS = 2 * 60 * 60_000
 // An event that couldn't go out (the course's board not open yet) is tried
 // again after this long.

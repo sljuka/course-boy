@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import { getExerciseKindEditor } from "@/components/exercise-kinds/registry";
 import { AnswerMark } from "@/components/ui/answer-mark";
 import { CardDescription } from "@/components/ui/card";
-import type { CourseExercise } from "@/lib/course-package";
-import type { ExerciseInstance } from "@/lib/course-player-utils";
-import { getExerciseKindRuntime } from "@/lib/exercise-kinds/registry";
+import type { CourseExercise } from "@znamo/course/course-package";
+import type { ExerciseInstance } from "@znamo/course/course-player-utils";
+import { getExerciseKindRuntime } from "@znamo/course/exercise-kinds/registry";
 
 // An exercise's correct answer, shown when a student asks for it after a
 // wrong one in a practice test (SLJ-141). The same as the graded summary
@@ -41,7 +41,7 @@ export function ExerciseSolution({
         <div className="flex flex-wrap items-center gap-2" key={index}>
           {part.label && <CardDescription className="min-w-24">{part.label}</CardDescription>}
           <AnswerMark data-testid="exercise-solution-value" tone="solution">
-            {part.solution}
+            {part.solution || t("courseDetails.summaryNothing")}
           </AnswerMark>
         </div>
       ))}

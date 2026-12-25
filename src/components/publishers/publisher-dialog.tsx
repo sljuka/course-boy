@@ -16,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import type { PublisherEntry } from "@/lib/publishers";
+import type { PublisherEntry } from "@znamo/course/publishers";
 import { useRemovePublisherMutation, useSavePublisherMutation } from "@/lib/publishers-queries";
 
 const MAX_LABEL_LENGTH = 80;

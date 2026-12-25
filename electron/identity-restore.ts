@@ -1,6 +1,6 @@
 // Restoring the publisher identity on a new computer (SLJ-54, SLJ-55).
 //
-// 1. The teacher picks a copy of their identity file (`.matko-identity`): the
+// 1. The teacher picks a copy of their identity file (`.znamo-identity`): the
 //    worker checks it and says whose identity it holds and when it was made.
 // 2. With the password, the worker opens it and it becomes this profile's
 //    identity file (publisher-identity.ts). Refused when this profile already
@@ -8,7 +8,7 @@
 //    again. Restoring into a new profile is the way. The same identity again
 //    is fine, and its courses already here count as found.
 // 3. The courses are found from the identity alone: course number n = 0, 1,
-//    2… has a public id and code derived from it (workers/identity-keys.cjs),
+//    2… has a public id and code derived from it (packages/p2p/src/identity-keys.cjs),
 //    so each number is looked up among students, many at once. A course found
 //    lands as the teacher's own (versions/<v>/ + draft/ + release.json) and
 //    only then is shared again, so Publish never runs on a history this
@@ -29,7 +29,7 @@ import type {
   ChooseIdentityFileResult,
   IdentityRestoreStatus,
   RestoreIdentityResult,
-} from '../src/lib/publisher-identity'
+} from '@znamo/course/publisher-identity'
 
 type FoundEntry = { id: string; publicIndex: number; title: string }
 

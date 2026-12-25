@@ -12,9 +12,9 @@ import type {
   ColumnArithmeticOperation,
   CourseExerciseSolutionSpace,
   SharedColumnArithmeticTestExerciseDefinition,
-} from "@/lib/course-package";
-import type { ExerciseInstance } from "@/lib/course-player-utils";
-import { columnCount, decodeColumnAnswer, digitsOf, encodeColumnAnswer } from "@/lib/exercise-kinds/column-arithmetic";
+} from "@znamo/course/course-package";
+import type { ExerciseInstance } from "@znamo/course/course-player-utils";
+import { columnCount, decodeColumnAnswer, digitsOf, encodeColumnAnswer } from "@znamo/course/exercise-kinds/column-arithmetic";
 
 const SIGNS: Record<ColumnArithmeticOperation, string> = { add: "+", subtract: "−" };
 
@@ -176,11 +176,10 @@ export const columnArithmeticExerciseEditor: ExerciseKindEditor<
   FieldsComponent: ColumnArithmeticExerciseFields,
   PrintAnswerComponent,
   createExercise,
-  description:
-    "Adding or subtracting big numbers in columns, as on squared paper: the student writes the answer digit by digit from the right, noting what's carried or borrowed. Each attempt gets new numbers from the ranges you set; each digit counts.",
+  descriptionKey: "exerciseEditor.kinds.columnArithmetic.description",
   fromShared,
   kind: "column-arithmetic",
-  label: "Written calculation",
+  labelKey: "exerciseEditor.kinds.columnArithmetic.label",
   toShared,
   validate,
 };

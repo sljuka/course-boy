@@ -17,7 +17,7 @@
 // always open: that's where their courses' activity is counted.
 //
 // Opening a board doesn't turn it on: the teacher does, in the moderation
-// list, and until then only that list travels (workers/board-sync.cjs).
+// list, and until then only that list travels (packages/p2p/src/board-sync.cjs).
 
 import type {
   BoardCursor,
@@ -26,14 +26,14 @@ import type {
   BoardSettings,
   BoardWorkerMessage,
   CourseBoard,
-} from '../src/lib/course-board'
+} from '@znamo/course/course-board'
 import {
   DEFAULT_STUDENT_LIMIT_BYTES,
   DEFAULT_TEACHER_LIMIT_BYTES,
   MAX_BOARD_NAME_LENGTH,
   MAX_STUDENT_LIMIT_BYTES,
   MIN_STUDENT_LIMIT_BYTES,
-} from '../src/lib/course-board'
+} from '@znamo/course/course-board'
 import type { boardOp } from './bare-worker'
 import type { CourseSharingState } from './course-sharing'
 

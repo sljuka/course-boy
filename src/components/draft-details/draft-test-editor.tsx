@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { getLocaleLabel } from "@/components/draft-details/draft-locale-utils";
@@ -12,8 +13,8 @@ import {
   toSharedTestDefinition,
 } from "@/components/test-editor-prototype-persistence";
 import type { TestEditorState } from "@/components/test-editor-prototype-types";
-import type { GradeBand } from "@/lib/grade-bands";
-import { listCourseTests } from "@/lib/course-exercise-pool";
+import type { GradeBand } from "@znamo/course/grade-bands";
+import { listCourseTests } from "@znamo/course/course-exercise-pool";
 import {
   Field,
   FieldDescription,
@@ -32,11 +33,11 @@ import type {
   SaveSectionTestInput,
   SharedTestDefinition,
   UpdateCourseSectionTestMetadataInput,
-} from "@/lib/course-package";
+} from "@znamo/course/course-package";
 import {
   normalizeCourseTagLabel,
   type CourseTagDefinition,
-} from "@/lib/course-tags";
+} from "@znamo/course/course-tags";
 import type { Locale } from "@/lib/i18n";
 import {
   useLessonTestDraftQuery,
@@ -45,7 +46,7 @@ import {
   useSectionTestDraftQuery,
   useUpdateSectionTestMetadataMutation,
 } from "@/lib/course-queries";
-import { resolveLessonIdForTest } from "@/lib/course-test-id";
+import { resolveLessonIdForTest } from "@znamo/course/course-test-id";
 import {
   type EntityAutosaveStatus,
   useEntityAutosave,
@@ -60,9 +61,10 @@ function isTestTitleValid(title: string | undefined): boolean {
 function getTestTitleValidationMessage(
   locale: Locale,
   title: string | undefined,
+  t: TFunction,
 ) {
   if (!isTestTitleValid(title)) {
-    return `Test title for ${locale} is required.`;
+    return t("exerciseEditor.testTitleRequired", { language: getLocaleLabel(locale, t) });
   }
 
   return null;
@@ -373,7 +375,7 @@ function DraftStandaloneTestEditor({
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor={`draft-test-title-${locale}`}>
-            Test title
+            {t("exerciseEditor.testTitle")}
             <span aria-hidden="true" className="text-destructive">
               *
             </span>
@@ -382,12 +384,12 @@ function DraftStandaloneTestEditor({
             aria-invalid={!isTestTitleValid(titleLocales[locale])}
             id={`draft-test-title-${locale}`}
             onChange={(event) => updateTitleLocale(locale, event.target.value)}
-            placeholder="Test title"
+            placeholder={t("exerciseEditor.testTitle")}
             value={titleLocales[locale] ?? ""}
           />
-          {getTestTitleValidationMessage(locale, titleLocales[locale]) && (
+          {getTestTitleValidationMessage(locale, titleLocales[locale], t) && (
             <FieldDescription variant="destructive">
-              {getTestTitleValidationMessage(locale, titleLocales[locale])}
+              {getTestTitleValidationMessage(locale, titleLocales[locale], t)}
             </FieldDescription>
           )}
         </Field>

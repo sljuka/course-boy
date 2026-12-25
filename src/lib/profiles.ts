@@ -5,7 +5,7 @@
 // managed by electron/profiles.ts.
 
 import type { Persona } from "./preferences";
-import { countCharacters } from "./section-summary";
+import { countCharacters } from "@znamo/course/section-summary";
 
 export const MAX_PROFILE_NAME_LENGTH = 40;
 // Lowercase letters and digits only, so case-insensitive filesystems can never

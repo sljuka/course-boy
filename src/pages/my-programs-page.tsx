@@ -8,16 +8,16 @@ import { ItemContextMenu } from "@/components/item-context-menu";
 import { Page } from "@/components/page/page";
 import { Button, ButtonLabel } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
-import { ProgramProgressIcon } from "@/components/programs/program-progress-icon";
+import { ProgramStatusIcon } from "@/components/programs/program-status-icon";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ListRow, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
-import type { ProgramSummary } from "@/lib/program-package";
+import type { ProgramSummary } from "@znamo/course/program-package";
 import { useCreateProgramMutation, useProgramsQuery } from "@/lib/program-queries";
 import { useAppState } from "@/lib/use-app-state";
 import { useNewTabLink } from "@/lib/use-new-tab-link";
-import { programAppLink } from "@/lib/app-links";
+import { programAppLink } from "@znamo/course/app-links";
 
 // My programs (SLJ-32): the teacher's programs, each an ordered set of
 // courses with its own page. New program asks for a title, then opens the
@@ -88,7 +88,7 @@ function MyProgramRow({ program }: { program: ProgramSummary }) {
       href={href}
     >
       <ListRow data-testid="my-program">
-        <ProgramProgressIcon courseIds={program.courseIds} />
+        <ProgramStatusIcon programId={program.id} />
         <ListRowLink render={<Link to={href} {...newTabLink} />}>{program.title || t("programs.untitled")}</ListRowLink>
         <ListRowMeta align="end">{t("programs.courseCount", { count: program.courseCount })}</ListRowMeta>
       </ListRow>

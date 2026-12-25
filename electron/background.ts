@@ -3,10 +3,10 @@
 // menu bar (tray) icon to open it again or quit.
 //
 // - The first time the window is closed while there's something to share,
-//   the window is asked (`ask`): "Keep sharing while Matko is closed?". The
+//   the window is asked (`ask`): "Keep sharing while Znamo is closed?". The
 //   answer is saved as a preference; later closes follow it.
 // - Keeping: the window hides (macOS: and the Dock icon), the tray shows what's
-//   shared, with Open Matko and Quit Matko.
+//   shared, with Open Znamo and Quit Znamo.
 // - Quitting (the answer, the tray's Quit, Cmd+Q): everything stops.
 // - Opened at login: starts hidden, with just the tray.
 //
@@ -28,7 +28,7 @@ export type BackgroundDeps = {
 
 export const isBackgroundSupported = process.platform === 'darwin' || process.platform === 'win32'
 
-// Started by the login item: no window until the tray's Open Matko.
+// Started by the login item: no window until the tray's Open Znamo.
 export function isStartingHidden(): boolean {
   return process.argv.includes('--hidden') || (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAtLogin)
 }

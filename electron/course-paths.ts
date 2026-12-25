@@ -3,17 +3,17 @@ import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { dialog, shell } from "electron";
+import { createStructureId, slugForTitle } from "./course-order";
 import {
-  createStructureId,
   lessonFilePattern,
   orderIds,
   sectionDirectoryPattern,
   sectionTestFilePattern,
-  slugForTitle,
-} from "./course-order";
+} from "@znamo/course/course-order";
 import type {
   ApplyCourseSvgPresetInput,
   CourseChangelogEntry,
+  DraftChangedItems,
   DraftChangesPreview,
   ApplyCourseSvgPresetResult,
   ContentRating,
@@ -49,22 +49,19 @@ import type {
   UploadCourseAssetInput,
   UploadCourseAssetResult,
   UnusedDraftAsset,
-} from "../src/lib/course-package";
+} from "@znamo/course/course-package";
+import { parseCourseStyle } from "@znamo/course/course-style";
 import {
   assetExtensionsByKind,
   assetMimeTypesByExtension,
   createAssetFilename,
   extractAssetExtension,
   findAssetFilenameByContentHash,
-} from "../src/lib/course-asset-id";
+} from "@znamo/course/course-asset-id";
 import { regionPickerSvgPresets } from "../src/lib/region-picker-svg-presets";
-import {
-  assertCoursePackageIsPublishable,
-  isDraftSharedTestDefinition,
-  isLocalizedSectionMetadata,
-  resolvePackageDirectoryCandidates,
-} from "./course-registry";
-import { resolveTestIdForLesson } from "../src/lib/course-test-id";
+import { assertCoursePackageIsPublishable, resolvePackageDirectoryCandidates } from "./course-registry";
+import { isDraftSharedTestDefinition, isLocalizedSectionMetadata } from "@znamo/course/course-package-guards";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
 import { isLocale, locales, type Locale } from "../src/lib/i18n";
 import {
   compareCourseVersions,
@@ -73,26 +70,26 @@ import {
   nextCourseVersion,
   parseCourseVersion,
   type CourseVersionReleaseType,
-} from "../src/lib/course-versioning";
-import { createCourseId, isValidCourseId } from "../src/lib/course-id";
-import { slugifyCourseName } from "../src/lib/course-slug";
-import { computeCourseChanges, findMissingAssets, readChangelog } from "./course-changes";
+} from "@znamo/course/course-versioning";
+import { createCourseId, isValidCourseId } from "@znamo/course/course-id";
+import { slugifyCourseName } from "@znamo/course/course-slug";
+import { computeChangedItemIds, computeCourseChanges, findMissingAssets, readChangelog } from "./course-changes";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
-import { transliterateSerbianLatinToCyrillic } from "../src/lib/serbian-transliteration";
+import { transliterateSerbianLatinToCyrillic } from "@znamo/course/serbian-transliteration";
 import {
   isSerbianScriptSetting,
   otherSerbianLocale,
   syncSerbianLocales,
   transliterateSerbianMarkdown,
   type SerbianScriptSetting,
-} from "../src/lib/serbian-script";
+} from "@znamo/course/serbian-script";
 import { getProfileDataDir } from "./profile-context";
-import { publishersFromSource, type CoursePublisher } from "../src/lib/publishers";
-import { parseMnemonics } from "../src/lib/mnemonics";
-import { isGradeBands, sortGradeBands } from "../src/lib/grade-bands";
+import { publishersFromSource, type CoursePublisher } from "@znamo/course/publishers";
+import { parseMnemonics } from "@znamo/course/mnemonics";
+import { isGradeBands, sortGradeBands } from "@znamo/course/grade-bands";
 
-// The bundled "Getting Started with Matko" course. Its id follows the same
-// random format as every other course (see src/lib/course-id.ts); it was
+// The bundled "Getting Started with Znamo" course. Its id follows the same
+// random format as every other course (see packages/course/src/course-id.ts); it was
 // "matko-getting-started" before ids became opaque.
 const bundledSeedCourseIds = ["thys2vej6my5mpxt"] as const;
 const bundledSeedCourseIdSet = new Set<string>(bundledSeedCourseIds);
@@ -117,10 +114,10 @@ function normalizeContentRating(value: unknown): ContentRating {
   return "all-ages";
 }
 
-// MATKO_BUNDLED_COURSES_DIR: tests only, to ship a different snapshot (a
+// ZNAMO_BUNDLED_COURSES_DIR: tests only, to ship a different snapshot (a
 // course a test teacher published, SLJ-115).
 function getBundledCoursesRoot(): string {
-  return process.env.MATKO_BUNDLED_COURSES_DIR ?? path.join(process.env.APP_ROOT, "courses");
+  return process.env.ZNAMO_BUNDLED_COURSES_DIR ?? path.join(process.env.APP_ROOT, "courses");
 }
 
 // ─── The built-in course as a published course (SLJ-115) ───────────────────
@@ -435,7 +432,7 @@ async function createUniqueCourseId(localCoursesRoot: string): Promise<string> {
 }
 
 // Course ids changed from title slugs ("polinomi") to opaque random ids
-// (src/lib/course-id.ts). Old user courses are deliberately not migrated —
+// (packages/course/src/course-id.ts). Old user courses are deliberately not migrated —
 // the maintainer chose to drop them — so on the first launch after the change,
 // every course folder whose name isn't a valid id is removed. The bundled
 // course is re-seeded under its new id right after. Runs once, recorded by a
@@ -2243,8 +2240,12 @@ export async function updateLocalCourseDraftMetadata(
     courseIndex: previousCourseIndex,
     gradeBands: previousGradeBands,
     serbianScript: previousSerbianScript,
+    style: previousStyle,
     ...manifestWithoutSerbianScript
   } = manifest;
+  // How lessons look (SLJ-258): omitted keeps the course's, null drops it.
+  // Only what parseCourseStyle understands is written.
+  const style = input.style === undefined ? parseCourseStyle(previousStyle) : parseCourseStyle(input.style);
   // The course index (SLJ-158): omitted keeps the course's; only "off" is
   // written, so a course that never switched it off has no field.
   if (input.courseIndex !== undefined && typeof input.courseIndex !== "boolean") {
@@ -2272,6 +2273,7 @@ export async function updateLocalCourseDraftMetadata(
     descriptiveTags: input.descriptiveTags,
     locales: syncSerbianLocales(nextLocales, serbianScript),
     ...(serbianScript ? { serbianScript } : {}),
+    ...(style ? { style } : {}),
     supportedLocales,
     updatedAt: new Date().toISOString(),
   });
@@ -2330,6 +2332,10 @@ export async function storeCourseAsset(
   }
 }
 
+// A course's font (SLJ-258) travels to every student: a Latin and Cyrillic
+// font is well under this, a whole family of variable fonts isn't.
+const COURSE_FONT_MAX_BYTES = 4 * 1024 * 1024;
+
 export async function uploadLocalCourseAsset(
   input: UploadCourseAssetInput,
 ): Promise<UploadCourseAssetResult> {
@@ -2369,6 +2375,10 @@ export async function uploadLocalCourseAsset(
 
   if (!mimeType) {
     throw new Error(`Unsupported file type "${extension}"`);
+  }
+
+  if (input.kind === "font" && (await fs.stat(sourcePath)).size > COURSE_FONT_MAX_BYTES) {
+    throw new Error("Font file is too large");
   }
 
   const filename = await storeCourseAsset(
@@ -2411,6 +2421,10 @@ export async function uploadCourseAssetFromBytes(
 
   if (!mimeType) {
     throw new Error(`Unsupported file type "${extension}"`);
+  }
+
+  if (input.kind === "font" && input.data.byteLength > COURSE_FONT_MAX_BYTES) {
+    throw new Error("Font file is too large");
   }
 
   const filename = await storeCourseAsset(
@@ -2493,6 +2507,24 @@ export async function previewLocalCourseDraftChanges(courseId: string): Promise<
     baseVersion: newest ? path.basename(newest.directoryPath) : null,
     changes: await computeCourseChanges(draftDirectoryPath, newest?.directoryPath ?? null),
     missingAssets: await findMissingAssets(draftDirectoryPath),
+  };
+}
+
+// Which of the draft's items differ from its newest version, by id, for the
+// editor's explorer (SLJ-157). Nothing for a course without a draft (an
+// imported one) or before its first version.
+export async function getLocalCourseDraftChangedItems(courseId: string): Promise<DraftChangedItems> {
+  const localCoursesRoot = await ensureLocalCoursesRoot();
+  const courseRootPath = resolveCourseRootPath(localCoursesRoot, courseId);
+  const draftDirectoryPath = getDraftDirectoryPath(courseRootPath);
+  const hasDraft = await fs
+    .access(path.join(draftDirectoryPath, "course.json"))
+    .then(() => true, () => false);
+  const newest = hasDraft ? await findMostRecentSnapshot(path.join(courseRootPath, "versions")) : null;
+
+  return {
+    baseVersion: newest ? path.basename(newest.directoryPath) : null,
+    ...(await computeChangedItemIds(draftDirectoryPath, newest?.directoryPath ?? null)),
   };
 }
 

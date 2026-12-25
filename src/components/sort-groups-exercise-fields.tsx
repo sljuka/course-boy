@@ -33,7 +33,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import { useUploadCourseAssetMutation } from "@/lib/course-queries";
 
 // The teacher's side of Sort into groups (SLJ-178): the instruction, the
@@ -128,7 +128,7 @@ export function SortGroupsExerciseFields({
                   <ReadAloudButton language={exercise.speech?.lang} text={text} />
                 ) : image ? (
                   <div className="size-12 shrink-0">
-                    <ChoiceCardImage alt={text} src={matkoAssetUrl(courseId, image)} />
+                    <ChoiceCardImage alt={text} src={znamoAssetUrl(courseId, image)} />
                   </div>
                 ) : (
                   <Button
@@ -231,7 +231,7 @@ export function SortGroupsExerciseFields({
             <Badge variant={validation.status === "valid" ? "success" : "warning"}>
               {t(validation.status === "valid" ? "listenChoose.valid" : "listenChoose.invalid")}
             </Badge>
-            <CardDescription>{validation.message}</CardDescription>
+            <CardDescription>{t(validation.message.key, validation.message.values)}</CardDescription>
           </div>
         )}
       </Field>

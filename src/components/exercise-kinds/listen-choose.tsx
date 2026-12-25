@@ -13,9 +13,9 @@ import { createExercise, fromShared, toShared, validate } from "@/components/exe
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard, ChoiceCardGrid, ChoiceCardImage } from "@/components/ui/choice-card";
-import type { ListenChooseCourseExercise, SharedListenChooseTestExerciseDefinition } from "@/lib/course-package";
-import { decodeMultipleChoiceSelection, encodeMultipleChoiceSelection } from "@/lib/exercise-kinds/multiple-choice";
-import { spokenLanguage } from "@/lib/exercise-speech";
+import type { ListenChooseCourseExercise, SharedListenChooseTestExerciseDefinition } from "@znamo/course/course-package";
+import { decodeMultipleChoiceSelection, encodeMultipleChoiceSelection } from "@znamo/course/exercise-kinds/multiple-choice";
+import { spokenLanguage } from "@znamo/course/exercise-speech";
 import { useReadAloud } from "@/lib/speech-preference";
 
 // Listen and choose (SLJ-175): a big button plays the hidden word or sentence
@@ -124,11 +124,10 @@ export const listenChooseExerciseEditor: ExerciseKindEditor<
   FieldsComponent: ListenChooseExerciseFields,
   PrintAnswerComponent,
   createExercise,
-  description:
-    "The student hears a word or sentence (read aloud in the system's voice, never shown) and picks the matching picture or text. For young students and languages: \"Listen and choose\".",
+  descriptionKey: "exerciseEditor.kinds.listenChoose.description",
   fromShared,
   kind: "listen-choose",
-  label: "Listen and choose",
+  labelKey: "exerciseEditor.kinds.listenChoose.label",
   toShared,
   validate,
 };

@@ -9,6 +9,9 @@ import type { Locale } from "@/lib/i18n";
 // already gets as plain props.
 type DocumentEditorContextValue = {
   courseId: string;
+  // The language being edited (absent when only showing a lesson): the
+  // timeline point's type field suggests the course's types in it (SLJ-259).
+  locale?: Locale;
   supportedLocales: Locale[];
 };
 

@@ -62,7 +62,7 @@ describe("getCourseAssetUsage", () => {
   }
 
   beforeEach(async () => {
-    packageDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-asset-usage-"));
+    packageDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-asset-usage-"));
   });
 
   afterEach(async () => {

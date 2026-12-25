@@ -10,7 +10,7 @@ import {
   isExercisePoints,
   MAX_EXERCISE_POINTS,
   MIN_EXERCISE_POINTS,
-} from "@/lib/grade-bands";
+} from "@znamo/course/grade-bands";
 
 // An exercise's points in a graded test (SLJ-135), under its "Show more
 // options". Kept as typed while it isn't a whole number from 1 to 100 (the

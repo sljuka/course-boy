@@ -1,0 +1,10 @@
+{
+  "id": "lesson-01-what-is-znamo",
+  "slug": "what-is-znamo",
+  "locales": {
+    "en": {
+      "title": "What Znamo Is",
+      "description": "A quick overview of the app and the kinds of courses it is built to handle."
+    }
+  }
+}

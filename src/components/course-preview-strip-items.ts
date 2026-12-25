@@ -1,6 +1,6 @@
-import type { CoursePreviewItem, CourseSectionPreview, CourseTest } from "@/lib/course-package";
-import { introStepId } from "@/lib/course-utils";
-import { type GradeBand, resolveGradeBands } from "@/lib/grade-bands";
+import type { CoursePreviewItem, CourseSectionPreview, CourseTest } from "@znamo/course/course-package";
+import { introStepId } from "@znamo/course/course-utils";
+import { type GradeBand, resolveGradeBands } from "@znamo/course/grade-bands";
 
 export type CoursePreviewStripItem = CoursePreviewItem & {
   // A graded test's grade bands (SLJ-135), to colour its best score.

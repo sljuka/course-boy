@@ -19,7 +19,7 @@ import { matchPath } from "react-router-dom";
 import { useCourseDetailsQuery, useCoursesQuery } from "@/lib/course-queries";
 import { type EditorNodeRef, findEditorNodeTitle, parseEditorNode } from "@/lib/editor-node";
 import type { Locale } from "@/lib/i18n";
-import { localizeProgram } from "@/lib/program-package";
+import { localizeProgram } from "@znamo/course/program-package";
 import { useProgramQuery } from "@/lib/program-queries";
 import { useAppState } from "@/lib/use-app-state";
 

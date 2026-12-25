@@ -1,11 +1,11 @@
 import type {
   SharedWordTypeTestExerciseDefinition,
   WordTypeCourseExercise,
-} from "@/lib/course-package";
+} from "@znamo/course/course-package";
 import {
   cycleWordTypeSelection,
   decodeWordTypeSelections,
-} from "@/lib/exercise-kinds/word-types";
+} from "@znamo/course/exercise-kinds/word-types";
 
 import { WordTypeExerciseFields } from "@/components/word-type-exercise-fields";
 import { WordTypeLegend, WordTypeTokens } from "@/components/word-type-tokens";
@@ -60,8 +60,8 @@ export const wordTypesExerciseEditor: ExerciseKindEditor<
   createExercise,
   fromShared,
   kind: "word-types",
-  label: "Word types",
-  description: "A passage where the student tags highlighted words with their grammatical type.",
+  labelKey: "exerciseEditor.kinds.wordTypes.label",
+  descriptionKey: "exerciseEditor.kinds.wordTypes.description",
   toShared,
   validate,
 };

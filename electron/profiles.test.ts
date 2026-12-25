@@ -7,7 +7,7 @@ import { chooseStartupProfile, createProfile, listProfiles, removeProfile, setLa
 
 let baseDir = ''
 beforeEach(() => {
-  baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-profiles-'))
+  baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-profiles-'))
 })
 afterEach(() => fs.rmSync(baseDir, { force: true, recursive: true }))
 

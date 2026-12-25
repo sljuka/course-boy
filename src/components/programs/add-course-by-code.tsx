@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import type { ProgramCourse } from "@/lib/program-package";
+import type { ProgramCourse } from "@znamo/course/program-package";
 import { usePeekCourseMutation } from "@/lib/program-queries";
 import { transferErrorText } from "@/lib/transfer-errors";
 

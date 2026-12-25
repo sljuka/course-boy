@@ -1,21 +1,21 @@
 import { VALID_LINK_PROTOCOLS } from "@blocknote/core/extensions";
 
-import { isAppLink } from "@/lib/app-links";
+import { APP_LINK_SCHEMES, isAppLink } from "@znamo/course/app-links";
 
 // BlockNote's link field (the link button, ⌘K, and editing a link from its
 // toolbar) puts `https://` in front of any link whose protocol isn't in this
-// list, which turned `matko://lesson/…` into `https://matko://lesson/…`, a
+// list, which turned `znamo://lesson/…` into `https://znamo://lesson/…`, a
 // web link that opened the browser. The list is BlockNote's own, shared by
-// its React components, so `matko` is added to it once, here.
-if (!VALID_LINK_PROTOCOLS.includes("matko")) {
-  VALID_LINK_PROTOCOLS.push("matko");
+// its React components, so the app's schemes are added to it once, here.
+for (const scheme of APP_LINK_SCHEMES) {
+  if (!VALID_LINK_PROTOCOLS.includes(scheme)) VALID_LINK_PROTOCOLS.push(scheme);
 }
 
-// Links the link field broke before that (`https://matko://…`), mended when a
+// Links the link field broke before that (`https://znamo://…`), mended when a
 // lesson is read, so they open in the app again and are saved right with the
 // next edit.
 export function repairAppLinks(markdown: string): string {
-  return markdown.replace(/\bhttps?:\/\/(?=matko:\/\/)/gi, "");
+  return markdown.replace(new RegExp(`\\bhttps?:\\/\\/(?=(?:${APP_LINK_SCHEMES.join("|")}):\\/\\/)`, "gi"), "");
 }
 
 // BlockNote's own rule for which links a document keeps (`isAllowedUri` in
@@ -33,7 +33,7 @@ function withoutSpaces(href: string): string {
 }
 
 // Every editor that shows a lesson passes this, so links to course content
-// (`matko://…`, SLJ-60) are kept like web links: the player, the lesson
+// (`znamo://…`, SLJ-60) are kept like web links: the player, the lesson
 // editor, and the Markdown conversion.
 export const blockNoteLinkOptions = {
   isValidLink: (href: string) => ALLOWED_URI.test(withoutSpaces(href)) || isAppLink(href),

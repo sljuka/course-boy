@@ -2,7 +2,7 @@
 // Measures what "Peers online" shows a teacher when many students have a
 // course (SLJ-51, SLJ-149 groundwork). Nothing touches the public network: it
 // runs a local DHT testnet (`hyperdht/testnet`), one teacher and N students,
-// each with its own Hyperswarm and Corestore set up the way workers/main.cjs
+// each with its own Hyperswarm and Corestore set up the way packages/p2p/src/main.cjs
 // sets them up:
 //
 // - the teacher seeds the course: `swarm.join(key, { server: true, client: false })`
@@ -17,9 +17,9 @@
 //
 // Students join in waves of one process each and stay `--hold` seconds after
 // the last wave. Each process holds `--per-process` students. Every swarm has
-// the worker's connection limit (workers/connection-limit.cjs), `--max` to try
+// the worker's connection limit (packages/p2p/src/connection-limit.cjs), `--max` to try
 // another. Prints a table
-// and writes the samples to /tmp/matko-measure-peers-<students>.json.
+// and writes the samples to /tmp/znamo-measure-peers-<students>.json.
 
 import { fork } from 'node:child_process'
 import fs from 'node:fs'
@@ -29,9 +29,9 @@ import Corestore from 'corestore'
 import Hyperdrive from 'hyperdrive'
 import createTestnet from 'hyperdht/testnet.js'
 import Hyperswarm from 'hyperswarm'
-import connectionLimit from '../workers/connection-limit.cjs'
+import connectionLimit from '@znamo/p2p/connection-limit.cjs'
 
-const ROOT = '/tmp/matko-measure-peers'
+const ROOT = '/tmp/znamo-measure-peers'
 const SAMPLE_MS = 3_000
 const WAVE_MS = 15_000
 
@@ -174,7 +174,7 @@ async function runTeacher({ hold, max, perProcess, students }) {
   sample()
 
   // Outside ROOT, which is removed below.
-  const file = `/tmp/matko-measure-peers-${students}.json`
+  const file = `/tmp/znamo-measure-peers-${students}.json`
   fs.writeFileSync(file, JSON.stringify(samples, null, 2))
   console.log(`Samples: ${file}`)
 

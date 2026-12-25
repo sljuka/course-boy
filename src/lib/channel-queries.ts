@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import type { ChannelForCourse } from "@/lib/channels";
+import type { ChannelForCourse } from "@znamo/course/channels";
 import { queryClient } from "@/lib/query-client";
 
 // Channels (SLJ-31). The profile's own channel is created the first time it's

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { useRuleText } from "@/components/maintainers/use-rule-text";
 import { CardDescription, CardTitle } from "@/components/ui/card";
-import type { ApprovalItem } from "@/lib/maintainers";
+import type { ApprovalItem } from "@znamo/course/maintainers";
 import { usePublisherName } from "@/lib/publishers-queries";
 
 // What a change of maintainers does (SLJ-70), on its page: who it adds and

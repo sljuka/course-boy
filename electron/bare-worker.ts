@@ -18,16 +18,16 @@
 // framing and must sit directly on the raw duplex, not stacked under another framing
 // layer.
 import path from 'node:path'
-import protocol from '../workers/protocol.json'
-import { startWorker, type WorkerClient } from '../workers/worker-client.mjs'
+import protocol from '@znamo/p2p/protocol.json'
+import { startWorker, type WorkerClient } from '@znamo/p2p/worker-client.mjs'
 import { app } from 'electron'
 import { getProfileDataDir } from './profile-context'
 import { getPublishedCoursePackagePath } from './course-paths'
-import { isValidCourseId } from '../src/lib/course-id'
+import { isValidCourseId } from '@znamo/course/course-id'
 import type { RemoteCourseVersion } from './course-sharing'
-import type { TransferInfo } from '../src/lib/sharing'
-import type { ActivityPayload, ActivityWorkerTotals } from '../src/lib/course-activity'
-import type { BoardCursor, BoardModeration, BoardModerationChanges, BoardWorkerMessage, BoardWorkerPage } from '../src/lib/course-board'
+import type { TransferInfo } from '@znamo/course/sharing'
+import type { ActivityPayload, ActivityWorkerTotals } from '@znamo/course/course-activity'
+import type { BoardCursor, BoardModeration, BoardModerationChanges, BoardWorkerMessage, BoardWorkerPage } from '@znamo/course/course-board'
 
 // The worker's RPC numbers, shared with it and with the headless seeder.
 const CMD = protocol.commands
@@ -36,8 +36,8 @@ const EVENT = protocol.events
 declare global {
   // 'spawning' until the worker answers, then 'ready', or 'error: …'
   // (scripts/check-packaged.mjs reads it).
-  var __matkoWorkerStatus: string
-  var __matkoBareWorker: {
+  var __znamoWorkerStatus: string
+  var __znamoBareWorker: {
     createInvite: typeof createInvite
     cancelTransfer: typeof cancelTransfer
     checkUpdate: typeof checkUpdate
@@ -58,7 +58,7 @@ declare global {
   }
 }
 
-// The running worker (workers/worker-client.mjs), so a profile switch can stop
+// The running worker (packages/p2p/src/worker-client.mjs), so a profile switch can stop
 // it (stopBareWorker).
 let worker: WorkerClient | null = null
 
@@ -101,7 +101,7 @@ async function resolveSharedCoursePackagePath(
 // `code` (e.g. LOCKED, WRONG_PASSWORD, CANCELLED) is kept on it.
 // `code` carries e.g. CANCELLED (a transfer the user stopped) to the caller;
 // `fromWorker`: the worker answered with it, unlike a worker that stopped (the
-// app quitting) and never answered (see workers/worker-client.mjs).
+// app quitting) and never answered (see packages/p2p/src/worker-client.mjs).
 async function sendCommand<T>(command: number, payload: unknown): Promise<T> {
   return requireWorker().request<T>(command, payload)
 }
@@ -195,7 +195,7 @@ export async function seedProgram(programId: string, driveKey: string): Promise<
 // or a program's (channel's) manifest and who published it. `withContents`:
 // also what importing it would bring (size, files, a course's sections,
 // lessons and tests, or the download limit it crosses; SLJ-153), from its
-// listing. Throws code NOT_FOUND (nobody sharing it is online) or NOT_MATKO.
+// listing. Throws code NOT_FOUND (nobody sharing it is online) or NOT_ZNAMO.
 export type PeekedDriveContents = {
   bytes: number | null
   files: number | null
@@ -212,6 +212,9 @@ export async function peekCourse(
   contents: PeekedDriveContents | null
   kind?: 'course' | 'program'
   manifest: unknown
+  // A course's sections and lessons (packages/p2p/src/course-outline.cjs),
+  // checked by `foundCodeFromPeek`.
+  outline?: unknown
   peers?: number
   publisherId: string | null
   publisherName?: string | null
@@ -240,7 +243,7 @@ export type DownloadedUpdate = {
 }
 
 // Mirrors the drive onto `targetPath` (a hardlinked copy of the current course;
-// see `downloadUpdate` in workers/main.cjs for why that's safe).
+// see `downloadUpdate` in packages/p2p/src/main.cjs for why that's safe).
 export async function downloadUpdate(
   driveKey: string,
   targetPath: string,
@@ -345,8 +348,8 @@ export async function findProgram(input: {
 }
 
 // ─── Courses shared by several maintainers (SLJ-11) ────────────────────────
-// The worker carries the operations out (workers/shared-course.cjs and
-// workers/maintainers.cjs); electron/maintainers.ts decides when.
+// The worker carries the operations out (packages/p2p/src/shared-course.cjs and
+// packages/p2p/src/maintainers.cjs); electron/maintainers.ts decides when.
 
 // A shared course: its original public id, its maintainers' keys and how many
 // must approve a version, and its generation (SLJ-70: one more each time the
@@ -417,7 +420,7 @@ export async function sharedCourseOp<K extends keyof SharedCourseOps>(
   return sendCommand<SharedCourseOps[K][1]>(CMD.SHARED_COURSE, { ...args, op })
 }
 
-// A course board's operations (workers/main.cjs, boardOp). Boards are named
+// A course board's operations (packages/p2p/src/main.cjs, boardOp). Boards are named
 // by their course's code.
 type BoardOps = {
   // A student's activity event (SLJ-168).
@@ -453,6 +456,43 @@ export function onActivityChanged(listener: (driveKey: string) => void): void {
 // Called when a course board's messages or moderation list changed.
 export function onBoardChanged(listener: (driveKey: string) => void): void {
   boardChangedListeners.add(listener)
+}
+
+// "My seeders" (SLJ-188, seeders.ts): the worker finds a seeder by its key
+// and keeps a channel with it, carries frames both ways, and signs requests
+// with the publishing identity (refused while it's locked).
+export async function seederConnect(seederKey: string): Promise<void> {
+  await sendCommand(CMD.SEEDER_CONNECT, { seederKey })
+}
+
+export async function seederDisconnect(seederKey: string): Promise<void> {
+  await sendCommand(CMD.SEEDER_DISCONNECT, { seederKey })
+}
+
+// False when there's no open channel with that seeder.
+export async function seederSend(seederKey: string, frame: unknown): Promise<boolean> {
+  return (await sendCommand<{ sent: boolean }>(CMD.SEEDER_SEND, { frame, peer: seederKey })).sent
+}
+
+export async function seederSign<T>(input: {
+  body: Record<string, unknown>
+  date: number
+  seederKey: string
+  seq: number
+  type: string
+}): Promise<T> {
+  return (await sendCommand<{ request: T }>(CMD.SEEDER_SIGN, input)).request
+}
+
+const seederFrameListeners = new Set<(seederKey: string, frame: unknown) => void>()
+const seederOnlineListeners = new Set<(seederKey: string, online: boolean) => void>()
+
+export function onSeederFrame(listener: (seederKey: string, frame: unknown) => void): void {
+  seederFrameListeners.add(listener)
+}
+
+export function onSeederOnline(listener: (seederKey: string, online: boolean) => void): void {
+  seederOnlineListeners.add(listener)
 }
 
 const maintainerJoinedListeners = new Set<(joined: MaintainerJoined) => void>()
@@ -522,7 +562,7 @@ export async function redeemInvite(invite: string): Promise<{ courseId: string }
 // No renderer/IPC surface yet (Phase 6's "Share"/"Import" triggers) — this is the
 // verification hook the `run-desktop` driver's `main <expr>` command calls directly,
 // same idea as Phase 0/1's `globalThis.__*Phase*Status` values.
-globalThis.__matkoBareWorker = {
+globalThis.__znamoBareWorker = {
   cancelTransfer,
   checkUpdate,
   createInvite,
@@ -550,23 +590,23 @@ let quitHookInstalled = false
 export async function stopBareWorker(): Promise<void> {
   const running = worker
   worker = null
-  globalThis.__matkoWorkerStatus = 'stopped'
+  globalThis.__znamoWorkerStatus = 'stopped'
   await running?.stop()
 }
 
 export function spawnBareWorker(): void {
-  globalThis.__matkoWorkerStatus = 'spawning'
+  globalThis.__znamoWorkerStatus = 'spawning'
 
   try {
-    const workerPath = path.join(process.env.APP_ROOT, 'workers/main.cjs')
+    const workerPath = path.join(process.env.APP_ROOT, 'packages/p2p/src/main.cjs')
     const storagePath = getWorkerStoragePath()
 
     // Test-only: point the worker's swarm at a local DHT testnet instead of the
     // public one (see e2e/sharing-suite.mjs). Unset in the app.
-    const bootstrap = process.env.MATKO_DHT_BOOTSTRAP ?? ''
-    // Test-only: smaller download limits (workers/download-limits.cjs), as
+    const bootstrap = process.env.ZNAMO_DHT_BOOTSTRAP ?? ''
+    // Test-only: smaller download limits (packages/p2p/src/download-limits.cjs), as
     // JSON, so an e2e test can cross them with a tiny course. Unset in the app.
-    const downloadLimits = process.env.MATKO_DOWNLOAD_LIMITS ?? ''
+    const downloadLimits = process.env.ZNAMO_DOWNLOAD_LIMITS ?? ''
 
     // Each event is JSON naming the drive or maintainer it's about.
     const parse = <T>(data: string): T | null => {
@@ -581,13 +621,23 @@ export function spawnBareWorker(): void {
     worker = startWorker({
       args: downloadLimits ? [storagePath, bootstrap, downloadLimits] : bootstrap ? [storagePath, bootstrap] : [storagePath],
       onError: (error) => {
-        globalThis.__matkoWorkerStatus = `error: ${error.message}`
+        globalThis.__znamoWorkerStatus = `error: ${error.message}`
         console.error('[bare-worker] failed to spawn:', error)
       },
       onEvent: (command, data) => {
         if (command === EVENT.MAINTAINER_JOINED) {
           const joined = parse<MaintainerJoined>(data)
           if (joined) for (const listener of maintainerJoinedListeners) listener(joined)
+          return
+        }
+        if (command === EVENT.SEEDER_FRAME) {
+          const event = parse<{ frame?: unknown; peer?: string }>(data)
+          if (event?.peer) for (const listener of seederFrameListeners) listener(event.peer, event.frame)
+          return
+        }
+        if (command === EVENT.SEEDER_ONLINE) {
+          const event = parse<{ online?: boolean; seeder?: string }>(data)
+          if (event?.seeder) for (const listener of seederOnlineListeners) listener(event.seeder, Boolean(event.online))
           return
         }
         const driveKey = parse<{ driveKey?: string }>(data)?.driveKey
@@ -610,10 +660,10 @@ export function spawnBareWorker(): void {
 
     getCreatorKey()
       .then(() => {
-        globalThis.__matkoWorkerStatus = 'ready'
+        globalThis.__znamoWorkerStatus = 'ready'
       })
       .catch((error: Error) => {
-        globalThis.__matkoWorkerStatus = `error: ${error.message}`
+        globalThis.__znamoWorkerStatus = `error: ${error.message}`
         console.error('[bare-worker] the worker did not answer:', error)
       })
 
@@ -624,7 +674,7 @@ export function spawnBareWorker(): void {
       })
     }
   } catch (error) {
-    globalThis.__matkoWorkerStatus = `sync error: ${(error as Error).message}`
+    globalThis.__znamoWorkerStatus = `sync error: ${(error as Error).message}`
     console.error('[bare-worker] synchronous failure:', error)
   }
 }

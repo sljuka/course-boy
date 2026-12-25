@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { StatusIcon } from "@/components/ui/status-icon";
-import type { ApprovalItem } from "@/lib/maintainers";
+import type { ApprovalItem } from "@znamo/course/maintainers";
 import { usePublisherName } from "@/lib/publishers-queries";
 
 // Where a proposed version stands (SLJ-109), on top of its page: its group,

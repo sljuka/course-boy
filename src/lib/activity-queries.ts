@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import type { ActivitySettings, ActivitySummary, CourseActivity } from "@/lib/course-activity";
+import type { ActivitySettings, ActivitySummary, CourseActivity } from "@znamo/course/course-activity";
 
 // Course activity (SLJ-168). The teacher's counts change when events arrive
 // from students' devices; the worker says so and they're read again

@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FieldLabel } from "@/components/ui/field";
-import type { CourseSectionPreview, UpdateSectionIntroInput } from "@/lib/course-package";
+import type { CourseSectionPreview, UpdateSectionIntroInput } from "@znamo/course/course-package";
 import {
   useCourseDetailsForLocalesQueries,
   useRemoveSectionIntroMutation,

@@ -11,14 +11,14 @@ import { ViewOptionsMenu } from "@/components/my-courses/view-options-menu";
 import { Page } from "@/components/page/page";
 import { Button, ButtonLabel } from "@/components/ui/button";
 import { CardDescription, CardTitle } from "@/components/ui/card";
-import { isShareCode } from "@/lib/app-links";
+import { isShareCode } from "@znamo/course/app-links";
 import { useHomeView } from "@/lib/course-list-view-queries";
 
 export const HomePage = () => {
   const { t } = useTranslation();
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [view, setView] = useHomeView();
-  // `/?import=<code>`: a `matko://import/…` link (SLJ-8) opens Import with
+  // `/?import=<code>`: a `znamo://import/…` link (SLJ-8) opens Import with
   // the code filled in. Taken out of the address, so Back doesn't reopen it.
   const [searchParams, setSearchParams] = useSearchParams();
   const [linkedCode, setLinkedCode] = useState<string | null>(null);

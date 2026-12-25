@@ -1,0 +1,2 @@
+id: "znamo" # The store's id: every app in it starts with "znamo-".
+name: "Znamo" # Shown in umbrelOS as "Znamo App Store".

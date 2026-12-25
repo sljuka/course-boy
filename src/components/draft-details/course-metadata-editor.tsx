@@ -76,16 +76,16 @@ import type {
   CourseSectionPreview,
   LocalizedCourseMetadata,
   UpdateCourseDraftMetadataInput,
-} from "@/lib/course-package";
+} from "@znamo/course/course-package";
 import {
   createCourseTagDefinition,
   normalizeCourseTagLabel,
   type CourseTagDefinition,
-} from "@/lib/course-tags";
-import { getContentRatingLabelKey } from "@/lib/course-utils";
+} from "@znamo/course/course-tags";
+import { getContentRatingLabelKey } from "@znamo/course/course-utils";
 import { locales, type Locale } from "@/lib/i18n";
 import { getLocaleFlag } from "@/lib/locale-flags";
-import type { CourseMnemonic } from "@/lib/mnemonics";
+import type { CourseMnemonic } from "@znamo/course/mnemonics";
 import { useCourseVersionHistoryQuery, useUpdateDraftMetadataMutation } from "@/lib/course-queries";
 import { useCommitBlockerMessage } from "@/lib/use-commit-blocker";
 import {
@@ -93,14 +93,16 @@ import {
   isSerbianLocale,
   otherSerbianLocale,
   type SerbianScriptSetting,
-} from "@/lib/serbian-script";
+} from "@znamo/course/serbian-script";
 import { isGeneratedLocale, SerbianScriptContext, useGeneratedSerbianLocale } from "@/lib/use-serbian-script";
 import {
   useEntityAutosave,
   useForwardAutosaveStatus,
 } from "@/lib/use-entity-autosave";
-import { DEFAULT_GRADE_BANDS, type GradeBand } from "@/lib/grade-bands";
+import { DEFAULT_GRADE_BANDS, type GradeBand } from "@znamo/course/grade-bands";
 import { GradeBandsEditor } from "@/components/grade-bands-editor";
+import { CourseStyleSettings } from "@/components/draft-details/course-style-settings";
+import type { CourseStyle } from "@znamo/course/course-style";
 
 type CourseMetadataDraft = {
   contentRating: ContentRating;
@@ -111,6 +113,8 @@ type CourseMetadataDraft = {
   gradeBands: GradeBand[] | null;
   localizedCourse: Partial<Record<Locale, LocalizedCourseMetadata>>;
   serbianScript: SerbianScriptSetting | null;
+  // How lessons look (SLJ-258); null: the app's look.
+  style: CourseStyle | null;
   supportedLocales: Locale[];
 };
 
@@ -131,6 +135,7 @@ export function CourseMetadataEditor({
   courseId,
   courseIndex,
   courseSections,
+  courseStyle,
   defaultLocale,
   descriptiveTags,
   localizedCourse,
@@ -143,6 +148,7 @@ export function CourseMetadataEditor({
   courseId: string;
   courseIndex: boolean;
   courseSections: CourseSectionPreview[];
+  courseStyle: CourseStyle | null;
   defaultLocale: Locale;
   descriptiveTags: CourseTagDefinition[];
   localizedCourse: Partial<Record<Locale, LocalizedCourseMetadata>>;
@@ -163,6 +169,7 @@ export function CourseMetadataEditor({
     gradeBands: courseGradeBands,
     localizedCourse,
     serbianScript,
+    style: courseStyle,
     supportedLocales,
   }));
   const [draft, setDraft] = useState<CourseMetadataDraft>(seed);
@@ -205,6 +212,7 @@ export function CourseMetadataEditor({
       ),
       gradeBands: value.gradeBands,
       serbianScript: value.serbianScript,
+      style: value.style,
       supportedLocales: value.supportedLocales,
     }),
     [courseId, defaultLocale],
@@ -421,7 +429,7 @@ export function CourseMetadataEditor({
               <FieldGroup>
                 <Field>
                   <FieldLabel htmlFor={`draft-course-title-${locale}`}>
-                    Course title
+                    {t("courseMetadata.title")}
                   </FieldLabel>
                   <Input
                     className="h-9 text-base"
@@ -433,7 +441,7 @@ export function CourseMetadataEditor({
                         event.target.value,
                       )
                     }
-                    placeholder="Course"
+                    placeholder={t("courseMetadata.titlePlaceholder")}
                     ref={
                       locale === activeCourseLocale ? courseTitleRef : undefined
                     }
@@ -442,7 +450,7 @@ export function CourseMetadataEditor({
                 </Field>
                 <Field>
                   <FieldLabel htmlFor={`draft-course-description-${locale}`}>
-                    Description
+                    {t("courseMetadata.description")}
                   </FieldLabel>
                   <Textarea
                     id={`draft-course-description-${locale}`}
@@ -453,7 +461,7 @@ export function CourseMetadataEditor({
                         event.target.value,
                       )
                     }
-                    placeholder="Add a short course description"
+                    placeholder={t("courseMetadata.descriptionPlaceholder")}
                     ref={
                       locale === activeCourseLocale ? descriptionRef : undefined
                     }
@@ -470,7 +478,7 @@ export function CourseMetadataEditor({
             <Field>
               <FieldLabel htmlFor="draft-course-supported-locales">
                 <span className="flex items-center gap-3">
-                  <span>Supported languages</span>
+                  <span>{t("courseMetadata.supportedLanguages")}</span>
                   <Badge shape="circle" variant="secondary">
                     {draft.supportedLocales.length}
                   </Badge>
@@ -532,10 +540,10 @@ export function CourseMetadataEditor({
                       </ComboboxChip>
                     ))}
                   </ComboboxValue>
-                  <ComboboxChipsInput placeholder="Add supported languages" />
+                  <ComboboxChipsInput placeholder={t("courseMetadata.addLanguages")} />
                 </ComboboxChips>
                 <ComboboxContent anchor={supportedLocalesAnchor}>
-                  <ComboboxEmpty>No languages found.</ComboboxEmpty>
+                  <ComboboxEmpty>{t("courseMetadata.noLanguagesFound")}</ComboboxEmpty>
                   <ComboboxList>
                     {locales.map((locale) => (
                       <ComboboxItem key={locale} value={locale}>
@@ -636,6 +644,24 @@ export function CourseMetadataEditor({
             <CourseActivitySettings courseId={courseId} />
 
             <Accordion>
+              <AccordionItem value="lesson-style">
+                <div className="flex items-center gap-1">
+                  <AccordionTrigger className="flex-none" data-testid="course-style-toggle">
+                    {t("courseStyle.title")}
+                  </AccordionTrigger>
+                  <InfoTooltip aria-label={t("courseStyle.help")}>{t("courseStyle.help")}</InfoTooltip>
+                </div>
+                <AccordionContent>
+                  <CourseStyleSettings
+                    courseId={courseId}
+                    onChange={(style) => setDraft((current) => ({ ...current, style }))}
+                    value={draft.style}
+                  />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+
+            <Accordion>
               <AccordionItem value="grade-bands">
                 <div className="flex items-center gap-1">
                   <AccordionTrigger className="flex-none" data-testid="course-grade-bands-toggle">
@@ -657,7 +683,7 @@ export function CourseMetadataEditor({
               <AccordionItem value="descriptive-tags">
                 <div className="flex items-center gap-1">
                   <AccordionTrigger className="flex-none">
-                    Manage tags
+                    {t("courseMetadata.manageTags")}
                   </AccordionTrigger>
                   <InfoTooltip aria-label={t("courseTags.helpTooltip")}>
                     {t("courseTags.helpTooltip")}

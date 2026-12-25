@@ -55,7 +55,7 @@ function ensureProfile(userData, profileId) {
 }
 
 export async function launchApp({
-  userData = '/tmp/matko-e2e-userdata',
+  userData = '/tmp/znamo-e2e-userdata',
   fresh = true,
   timeout = 60_000,
   // A packaged app's executable (see scripts/check-packaged.mjs). It carries its
@@ -65,7 +65,7 @@ export async function launchApp({
   // build checked is the one that ships. Then there's a `page` but no `app`
   // (main can't be evaluated).
   packagedExecutable = null,
-  // Extra environment variables for the app, e.g. MATKO_DHT_BOOTSTRAP to keep a
+  // Extra environment variables for the app, e.g. ZNAMO_DHT_BOOTSTRAP to keep a
   // sharing test on a local DHT testnet (see e2e/sharing-suite.mjs).
   env = {},
   // The profile to open (created if missing), or null for the launcher (the
@@ -96,7 +96,7 @@ export async function launchApp({
   const app = await electron.launch({
     executablePath: electronBinary(),
     // `args` after the app's folder: Electron takes the first argument
-    // that isn't a flag as the folder (a `matko://` link would be it);
+    // that isn't a flag as the folder (a `znamo://` link would be it);
     // flags are read wherever they are.
     args: [...appArgs, APP_DIR, ...args],
     cwd: APP_DIR,

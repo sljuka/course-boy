@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { WordMarker } from "@/components/ui/word-marker";
-import type { MissingWordSegment } from "@/lib/course-package";
+import type { MissingWordSegment } from "@znamo/course/course-package";
 
 /**
  * Renders a sentence with each of its blanks inline. `renderBlank` swaps in

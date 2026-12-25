@@ -1,6 +1,6 @@
-import type { SharedPunctuationTestExerciseDefinition } from "@/lib/course-package";
+import type { SharedPunctuationTestExerciseDefinition } from "@znamo/course/course-package";
 import type { Locale } from "@/lib/i18n";
-import { DEFAULT_PUNCTUATION_MARKS, normalizeMarks, parsePunctuationText } from "@/lib/punctuation";
+import { DEFAULT_PUNCTUATION_MARKS, normalizeMarks, parsePunctuationText } from "@znamo/course/punctuation";
 
 import type {
   PunctuationExerciseLocaleContent,
@@ -58,9 +58,9 @@ export function validate(exercise: PunctuationTestExercise, locale: Locale): Sol
   const text = exercise.locales[locale]?.text ?? "";
   if (text.trim().length === 0) return { status: "idle" };
   if (!parsePunctuationText(text, marksFromText(exercise.marks)).gaps.some(Boolean)) {
-    return { message: "Write the sentence with its punctuation marks", status: "error" };
+    return { message: { key: "exerciseCheck.punctuation.writeSentence" }, status: "error" };
   }
-  return { message: "Looks good", status: "valid" };
+  return { message: { key: "exerciseCheck.common.looksGood" }, status: "valid" };
 }
 
 export function toShared(exercise: PunctuationTestExercise): SharedPunctuationTestExerciseDefinition {

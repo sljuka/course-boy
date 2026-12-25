@@ -27,8 +27,8 @@ import { Label } from "@/components/ui/label";
 import { PictureArea, PictureAreaNumber, PictureStage, PictureStageImage } from "@/components/ui/picture-areas";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { PictureArea as Area } from "@/lib/course-package";
-import { matkoAssetUrl } from "@/lib/course-assets";
+import type { PictureArea as Area } from "@znamo/course/course-package";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import { useUploadCourseAssetMutation } from "@/lib/course-queries";
 
 type Point = { x: number; y: number };
@@ -97,7 +97,7 @@ export function FindInPictureExerciseFields({ courseId, exercise, locale, moreOp
                 onChange((current) => addArea(current, drawing.from, to));
               }}
             >
-              <PictureStageImage alt={content.imageAlt} src={matkoAssetUrl(courseId, exercise.imageAssetFilename)} />
+              <PictureStageImage alt={content.imageAlt} src={znamoAssetUrl(courseId, exercise.imageAssetFilename)} />
               {exercise.areas.map((area, index) => (
                 <PictureArea key={area.id} shape={area.shape} style={areaStyle(area)} tone={area.correct ? "editorRight" : "editor"}>
                   <PictureAreaNumber className="m-1">{index + 1}</PictureAreaNumber>
@@ -204,7 +204,7 @@ export function FindInPictureExerciseFields({ courseId, exercise, locale, moreOp
           <Badge variant={validation.status === "valid" ? "success" : "warning"}>
             {t(validation.status === "valid" ? "listenChoose.valid" : "listenChoose.invalid")}
           </Badge>
-          <CardDescription>{validation.message}</CardDescription>
+          <CardDescription>{t(validation.message.key, validation.message.values)}</CardDescription>
         </div>
       )}
       {moreOptions && <ExerciseMoreOptions defaultOpen={hasMoreOptionsSet(exercise)}>{moreOptions}</ExerciseMoreOptions>}

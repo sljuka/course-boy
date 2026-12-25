@@ -16,7 +16,7 @@ import {
   MAX_GRADE_BANDS,
   sortGradeBands,
   splitGradeBands,
-} from "@/lib/grade-bands";
+} from "@znamo/course/grade-bands";
 
 type BandRow = { color: GradeBandColor; id: string; min: string };
 

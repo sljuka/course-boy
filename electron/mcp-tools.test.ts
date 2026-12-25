@@ -9,13 +9,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ensureLocalCoursesRoot } from "./course-paths";
 import { getCourseDetails } from "./course-registry";
-import { lessonBodyFromMarkdown, lessonBodyToMarkdown, questionsFromTest, registerMcpTools, testFromQuestions } from "./mcp-tools";
+import { keepOtherLanguages, lessonBodyFromMarkdown, lessonBodyToMarkdown, questionsFromTest, registerMcpTools, testFromQuestions } from "./mcp-tools";
 import { readProgram } from "./program-paths";
 
 let userDataDir = "";
 
 vi.mock("electron", () => ({
-  app: { getName: () => "matko", getPath: () => userDataDir },
+  app: { getName: () => "znamo", getPath: () => userDataDir },
   dialog: { showOpenDialog: vi.fn() },
 }));
 
@@ -23,13 +23,16 @@ process.env.APP_ROOT = process.cwd();
 
 let client: Client;
 const changed = vi.fn();
+let locale: "en" | "sr" | "sr-Cyrl" = "en";
 
 beforeEach(async () => {
-  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-mcp-"));
+  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-mcp-"));
   changed.mockClear();
-  const server = new McpServer({ name: "matko", version: "test" });
+  locale = "en";
+  const server = new McpServer({ name: "znamo", version: "test" });
   registerMcpTools(server, {
     changed,
+    locale: () => locale,
     ownCourseEntry: async (courseId) => ({
       code: null,
       courseId,
@@ -57,12 +60,12 @@ describe("lesson text", () => {
   it("wraps plain Markdown in one block, and gives text-only lessons back as plain Markdown", () => {
     const body = lessonBodyFromMarkdown("# Addition\n\nTwo plus two.");
 
-    expect(body).toBe("[matko-block]: <> (markdown)\n# Addition\n\nTwo plus two.");
+    expect(body).toBe("[znamo-block]: <> (markdown)\n# Addition\n\nTwo plus two.");
     expect(lessonBodyToMarkdown(body)).toBe("# Addition\n\nTwo plus two.");
   });
 
   it("keeps a lesson with images as stored, markers and all", () => {
-    const body = "[matko-block]: <> (markdown)\nLook:\n[matko-block]: <> (image)\n![A cat](cat-1234.png)";
+    const body = "[znamo-block]: <> (markdown)\nLook:\n[znamo-block]: <> (image)\n![A cat](cat-1234.png)";
 
     expect(lessonBodyFromMarkdown(body)).toBe(body);
     expect(lessonBodyToMarkdown(body)).toBe(body);
@@ -141,7 +144,7 @@ describe("questions", () => {
           correctOptionIndexes: [0],
           id: "q1",
           kind: "multiple-choice",
-          media: { alt: "A cat and a box", decorative: false, kind: "image", url: "matko-asset://course/cat-behind-0123456789abcdef.png" },
+          media: { alt: "A cat and a box", decorative: false, kind: "image", url: "znamo-asset://course/cat-behind-0123456789abcdef.png" },
           options: ["behind", "on"],
           prompt: "Where is the cat?",
           selectionMode: "single",
@@ -189,7 +192,7 @@ describe("questions", () => {
           areas: [{ correct: true, height: 0.1, id: "a", shape: "rect", width: 0.1, x: 0.8, y: 0.1 }],
           id: "q1",
           imageAlt: "A classroom",
-          imageUrl: "matko-asset://course/classroom-0123456789abcdef.png",
+          imageUrl: "znamo-asset://course/classroom-0123456789abcdef.png",
           kind: "find-in-picture",
           prompt: "Find the clock.",
           tags: [],
@@ -270,7 +273,7 @@ describe("questions", () => {
       exercises: [
         {
           id: "q1",
-          imageUrls: ["matko-asset://course/dig-0123456789abcdef.svg", null],
+          imageUrls: ["znamo-asset://course/dig-0123456789abcdef.svg", null],
           items: ["dig", "seed"],
           kind: "put-in-order",
           listen: false,
@@ -301,6 +304,9 @@ describe("questions", () => {
       space: "lg",
       tags: [],
     });
+    // No print space asked for: none below the answer row.
+    const [plain] = testFromQuestions([{ numbers, operation: "add" as const, prompt: "?", type: "written_calculation" as const }], "sr").exercises;
+    expect(plain).toMatchObject({ space: "sm" });
     expect(() =>
       testFromQuestions([{ numbers: [...numbers, ...numbers], operation: "subtract" as const, prompt: "?", type: "written_calculation" as const }], "sr"),
     ).toThrow("exactly 2");
@@ -326,6 +332,109 @@ describe("questions", () => {
       ],
     } as never);
     expect(readBack).toEqual({ checkCarries: true, numbers, operation: "add", printSpace: "md", prompt: "Izračunaj!", type: "written_calculation" });
+  });
+
+  it("become word-types exercises, and back", () => {
+    const question = {
+      prompt: "Mark the subject and the predicate",
+      text: "(The old dog){{s}} barks{{p}} at{{o}} night{{o}}.",
+      type: "word_types" as const,
+      wordTypes: [
+        { icon: "—", name: "Subject", symbol: "s" },
+        { color: "#fecaca", icon: "=", name: "Predicate", symbol: "p" },
+        { name: "Other", symbol: "o" },
+      ],
+    };
+    const [exercise] = testFromQuestions([question], "en").exercises;
+    expect(exercise).toEqual({
+      kind: "word-types",
+      locales: { en: { prompt: question.prompt, text: question.text } },
+      tags: [],
+      wordTypes: [
+        { color: "#bae6fd", icon: "—", id: "type_1", names: { en: "Subject" }, symbol: "s" },
+        { color: "#fecaca", icon: "=", id: "type_2", names: { en: "Predicate" }, symbol: "p" },
+        { color: "#bbf7d0", icon: "", id: "type_3", names: { en: "Other" }, symbol: "o" },
+      ],
+    });
+    expect(() => testFromQuestions([{ ...question, text: "Dogs{{x}} bark{{p}}." }], "en")).toThrow("no word type has the symbol x");
+    expect(() => testFromQuestions([{ ...question, text: "Dogs bark." }], "en")).toThrow("marks no word");
+    expect(() =>
+      testFromQuestions([{ ...question, wordTypes: [question.wordTypes[0], { name: "Again", symbol: "s" }] }], "en"),
+    ).toThrow("same symbol");
+    expect(() =>
+      testFromQuestions([{ ...question, wordTypes: [{ color: "red", name: "Subject", symbol: "s" }] }], "en"),
+    ).toThrow("isn't a hex color");
+
+    const [readBack] = questionsFromTest({
+      exercises: [
+        {
+          id: "q1",
+          kind: "word-types",
+          prompt: question.prompt,
+          tags: [],
+          tokens: [
+            { kind: "word", value: "The old dog", wordTypeId: "type_1" },
+            { kind: "text", value: " " },
+            { kind: "word", value: "barks", wordTypeId: "type_2" },
+            { kind: "text", value: "." },
+          ],
+          wordTypes: [
+            { color: "#bae6fd", icon: "—", id: "type_1", name: "Subject", symbol: "s" },
+            { color: "#fecaca", icon: "", id: "type_2", name: "Predicate", symbol: "p" },
+          ],
+        },
+      ],
+    } as never);
+    expect(readBack).toEqual({
+      prompt: question.prompt,
+      text: "(The old dog){{s}} barks{{p}}.",
+      type: "word_types",
+      wordTypes: [
+        { color: "#bae6fd", icon: "—", name: "Subject", symbol: "s" },
+        { color: "#fecaca", name: "Predicate", symbol: "p" },
+      ],
+    });
+  });
+
+  it("let every word be clicked with everyWord, and read it back", () => {
+    const [exercise] = testFromQuestions(
+      [{ everyWord: true, prompt: "Označi subjekat", text: "Pas{{s}} laje.", type: "word_types", wordTypes: [{ name: "Subjekat", symbol: "s" }] }],
+      "sr",
+    ).exercises;
+    expect(exercise).toMatchObject({ everyWord: true, kind: "word-types" });
+
+    const [readBack] = questionsFromTest({
+      exercises: [
+        {
+          id: "q1",
+          kind: "word-types",
+          prompt: "Označi subjekat",
+          tags: [],
+          tokens: [
+            { kind: "word", value: "Pas", wordTypeId: "type_1" },
+            { kind: "text", value: " " },
+            { kind: "word", value: "laje", wordTypeId: "" },
+            { kind: "text", value: "." },
+          ],
+          wordTypes: [{ color: "#bae6fd", icon: "", id: "type_1", name: "Subjekat", symbol: "s" }],
+        },
+      ],
+    } as never);
+    expect(readBack).toMatchObject({ everyWord: true, text: "Pas{{s}} laje." });
+  });
+
+  it("keep a word type's name in the other languages", () => {
+    const question = { prompt: "Označi", text: "Pas{{s}} laje{{p}}.", type: "word_types" as const, wordTypes: [{ name: "Subjekat", symbol: "s" }, { name: "Predikat", symbol: "p" }] };
+    const before = testFromQuestions([question], "sr");
+    const after = keepOtherLanguages(
+      testFromQuestions([{ ...question, prompt: "Mark", wordTypes: [{ name: "Subject", symbol: "s" }, { name: "Predicate", symbol: "p" }] }], "en"),
+      before,
+      "en",
+    );
+    expect(after.exercises[0]).toMatchObject({
+      locales: { en: { prompt: "Mark" }, sr: { prompt: "Označi" } },
+      wordTypes: [{ names: { en: "Subject", sr: "Subjekat" } }, { names: { en: "Predicate", sr: "Predikat" } }],
+    });
   });
 
   // SLJ-176: pairs in order; heard items need a language.
@@ -369,7 +478,7 @@ describe("questions", () => {
           listenLeft: true,
           prompt: "Listen and match.",
           right: ["smiling face", "crying face"],
-          rightImageUrls: ["matko-asset://course/happy-0123456789abcdef.svg", null],
+          rightImageUrls: ["znamo-asset://course/happy-0123456789abcdef.svg", null],
           speech: { lang: "en" },
           tags: [],
         },
@@ -552,10 +661,12 @@ describe("the tools", () => {
       "create_section_test",
       "get_course",
       "get_program",
+      "get_started",
       "list_courses",
       "list_programs",
       "read_lesson",
       "read_section_test",
+      "set_lesson_style",
       "set_lesson_test",
       "set_section_test_questions",
       "update_course",
@@ -565,6 +676,31 @@ describe("the tools", () => {
       "write_lesson",
       "write_section_intro",
     ]);
+  });
+
+  // SLJ-259: an agent can give a timeline event a type and any icon of the set.
+  it("tell agents about timeline event types and every icon", async () => {
+    const writeLesson = (await client.listTools()).tools.find((tool) => tool.name === "write_lesson");
+
+    expect(writeLesson?.description).toContain("type (what kind of event it is");
+    expect(writeLesson?.description).toContain("battle, fortress");
+    expect(writeLesson?.description).toContain("flask-conical");
+    // SLJ-260: a bar of steps.
+    expect(writeLesson?.description).toContain('scale ("steps"');
+  });
+
+  it("welcome the teacher in their language, with the courses they already have", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { title: "Arithmetic" });
+    locale = "sr";
+
+    const started = await call<{ language: string; welcome: string; yourCourses: { id: string; title: string }[] }>("get_started");
+
+    expect(started.language).toBe("sr");
+    expect(started.welcome).toMatch(/^Povezan sam sa aplikacijom Znamo\./);
+    expect(started.welcome).toContain("Kako mogu da ti pomognem sa kursevima?");
+    expect(started.welcome).toContain("- Predložim vrste zadataka");
+    expect(started.yourCourses).toEqual([{ id: courseId, title: "Arithmetic" }]);
+    expect(changed).toHaveBeenCalledTimes(1);
   });
 
   it("make a course with a lesson, its test and a section test, commit it, and put it in a program", async () => {
@@ -764,16 +900,42 @@ describe("the tools", () => {
     });
 
     expect(filename).toMatch(/^thor-[0-9a-f]+\.png$/);
-    expect(block).toBe(`[matko-block]: <> (image)\n![Thor with his hammer](${filename} "Max Koch, 'public domain'")`);
+    expect(block).toBe(`[znamo-block]: <> (image)\n![Thor with his hammer](${filename} "Max Koch, 'public domain'")`);
     const { lessonId } = await call<{ lessonId: string }>("create_lesson", {
-      content: `[matko-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
+      content: `[znamo-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
       courseId,
       sectionId,
       title: "Thursday",
     });
     expect(await call("read_lesson", { courseId, lessonId, sectionId })).toMatchObject({
-      content: `[matko-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
+      content: `[znamo-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
     });
+  });
+
+  // SLJ-258: the course's lesson style, as Course settings → Lesson style.
+  it("set a course's font and large first letter, keeping what's left out", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { title: "Kings" });
+    const fontPath = path.join(userDataDir, "EBGaramond-VariableFont_wght.ttf");
+    await fs.writeFile(fontPath, Buffer.from("not really a font"));
+
+    const { style } = await call<{ style: { font: { file: string } } }>("set_lesson_style", {
+      courseId,
+      firstLetter: true,
+      fontFilePath: fontPath,
+    });
+    expect(style).toEqual({
+      firstLetter: "large",
+      font: { file: expect.stringMatching(/^ebgaramond-variablefont-wght-[0-9a-f]+\.ttf$/), name: "EB Garamond", use: ["headings", "periods", "firstLetter"] },
+    });
+    expect(await call("set_lesson_style", { courseId, fontUse: ["text", "headings"] })).toEqual({
+      style: { firstLetter: "large", font: { ...style.font, use: ["headings", "text"] } },
+    });
+    expect(await call("get_course", { courseId })).toMatchObject({ style: { firstLetter: "large" } });
+    // A title change keeps the style.
+    await call("update_course", { courseId, title: "Kings and queens" });
+    expect(await call("set_lesson_style", { courseId, removeFont: true })).toEqual({ style: { firstLetter: "large" } });
+    await expect(call("set_lesson_style", { courseId, fontName: "X" })).rejects.toThrow("no font yet");
+    expect(await call("set_lesson_style", { courseId, firstLetter: false })).toEqual({ style: null });
   });
 
   it("refuse an image path that isn't absolute or isn't a file", async () => {
@@ -794,7 +956,105 @@ describe("the tools", () => {
 
     const details = await getCourseDetails(await ensureLocalCoursesRoot(), courseId, "en");
     expect(details).toMatchObject({ description: "All about it", title: "Final title" });
-    expect(details?.sections[0]).toMatchObject({ lessons: [{ body: "[matko-block]: <> (markdown)\nNew text.", id: lessonId, title: "Renamed" }], title: "Uno" });
+    expect(details?.sections[0]).toMatchObject({ lessons: [{ body: "[znamo-block]: <> (markdown)\nNew text.", id: lessonId, title: "Renamed" }], title: "Uno" });
+  });
+
+  it("add languages to a course, and have Serbian's Cyrillic made from its Latin", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vizantija" });
+    const { sectionId } = await call<{ sectionId: string }>("create_section", { courseId, title: "Carstvo" });
+    const { lessonId } = await call<{ lessonId: string }>("create_lesson", { content: "Car **Konstantin**.", courseId, sectionId, title: "Carigrad" });
+
+    // English, named in the same call; then the Cyrillic made from the Latin.
+    await call("update_course", { addLanguages: ["en"], courseId, language: "en", title: "Byzantium" });
+    await call("update_course", { courseId, serbianScript: "sr" });
+    expect(await call("get_course", { courseId })).toMatchObject({
+      languages: ["en", "sr", "sr-Cyrl"],
+      serbianScript: { generated: "sr-Cyrl", written: "sr" },
+      title: "Vizantija",
+    });
+    await call("write_lesson", { content: "Emperor **Constantine**.", courseId, language: "en", lessonId, sectionId, title: "Constantinople" });
+    const root = await ensureLocalCoursesRoot();
+    expect((await getCourseDetails(root, courseId, "en"))?.sections[0].lessons[0]).toMatchObject({ body: expect.stringContaining("Emperor"), title: "Constantinople" });
+    expect((await getCourseDetails(root, courseId, "sr-Cyrl"))?.sections[0].lessons[0]).toMatchObject({ body: expect.stringContaining("Константин"), title: "Цариград" });
+
+    // Asking again changes nothing; never another written script, or an unknown language.
+    await call("update_course", { addLanguages: ["en", "sr"], courseId, serbianScript: "sr" });
+    await expect(call("update_course", { courseId, serbianScript: "sr-Cyrl" })).rejects.toThrow("already makes its Cyrillic from its Latin");
+    await expect(call("update_course", { addLanguages: ["de"], courseId })).rejects.toThrow('Unknown language "de"');
+  });
+
+  it("keep a test's other languages when its questions are written in one", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vizantija" });
+    await call("update_course", { addLanguages: ["en"], courseId });
+    const { sectionId } = await call<{ sectionId: string }>("create_section", { courseId, title: "Carstvo" });
+    const sr = [
+      { correct: [1], options: ["313.", "330."], prompt: "Kada je osnovan Carigrad?", type: "multiple_choice" },
+      { answer: "1453", prompt: "Kada je pao Carigrad?", type: "number" },
+    ];
+    const { testId } = await call<{ testId: string }>("create_section_test", { courseId, questions: sr, sectionId, title: "Provera" });
+    const en = [
+      { correct: [1], options: ["313", "330"], prompt: "When was Constantinople founded?", type: "multiple_choice" },
+      { answer: "1453", prompt: "When did Constantinople fall?", type: "number" },
+    ];
+    await call("set_section_test_questions", { courseId, language: "en", questions: en, sectionId, testId });
+    const read = (language: string) => call<{ questions: { options?: string[]; prompt: string }[] }>("read_section_test", { courseId, language, sectionId, testId });
+    expect((await read("sr")).questions.map((question) => question.prompt)).toEqual(["Kada je osnovan Carigrad?", "Kada je pao Carigrad?"]);
+    expect((await read("en")).questions[0]).toMatchObject({ options: ["313", "330"], prompt: "When was Constantinople founded?" });
+
+    // A question with another number of options loses the other language's wording.
+    await call("set_section_test_questions", {
+      courseId,
+      language: "en",
+      questions: [{ ...en[0], options: ["313", "330", "395"] }, en[1]],
+      sectionId,
+      testId,
+    });
+    expect((await read("sr")).questions.map((question) => question.prompt)).toEqual(["", "Kada je pao Carigrad?"]);
+  });
+
+  it("never make a script that was written by hand", async () => {
+    const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vladari" });
+    await call("update_course", { addLanguages: ["sr-Cyrl"], courseId });
+    await expect(call("update_course", { courseId, serbianScript: "sr" })).rejects.toThrow("written by hand");
+  });
+
+  // SLJ-255: a Serbian course that makes its Cyrillic from its Latin.
+  async function serbianCourse(serbianScript: { source: "sr" | "sr-Cyrl" } | null) {
+    const { courseId } = await call<{ courseId: string }>("create_course", { language: "sr", title: "Vladari" });
+    const { sectionId } = await call<{ sectionId: string }>("create_section", { courseId, title: "Nemanjići" });
+    const { lessonId } = await call<{ lessonId: string }>("create_lesson", { courseId, sectionId, title: "Stefan" });
+    const manifestPath = path.join(await ensureLocalCoursesRoot(), courseId, "draft", "course.json");
+    const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+    manifest.supportedLocales = ["sr", "sr-Cyrl"];
+    manifest.locales["sr-Cyrl"] = { description: "", title: "Владари" };
+    if (serbianScript) manifest.serbianScript = serbianScript;
+    else delete manifest.serbianScript;
+    await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
+    return { courseId, lessonId, sectionId };
+  }
+
+  it("refuse a write in the script a Serbian course makes from the other, saying which to write", async () => {
+    const { courseId, lessonId, sectionId } = await serbianCourse({ source: "sr" });
+
+    await expect(call("write_lesson", { content: "Текст.", courseId, language: "sr-Cyrl", lessonId, sectionId })).rejects.toThrow(
+      'This course makes its Cyrillic ("sr-Cyrl") from its Latin ("sr")',
+    );
+    await expect(call("update_section", { courseId, language: "sr-Cyrl", sectionId, title: "Немањићи" })).rejects.toThrow('Write it in "sr"');
+    // Reading it is fine, and get_course says which script is written.
+    await call("read_lesson", { courseId, language: "sr-Cyrl", lessonId, sectionId });
+    expect(await call("get_course", { courseId })).toMatchObject({
+      serbianScript: { generated: "sr-Cyrl", keepAsWritten: [], written: "sr" },
+    });
+  });
+
+  it("write the source script of such a course, and either script of one that writes both", async () => {
+    const generated = await serbianCourse({ source: "sr" });
+    await call("write_lesson", { ...generated, content: "Tekst.", language: "sr" });
+
+    const both = await serbianCourse(null);
+    await call("write_lesson", { ...both, content: "Tekst.", language: "sr" });
+    await call("write_lesson", { ...both, content: "Текст.", language: "sr-Cyrl" });
+    expect(await call("get_course", { courseId: both.courseId })).not.toHaveProperty("serbianScript");
   });
 
   it("refuse a language the course doesn't have, as an error the agent sees", async () => {

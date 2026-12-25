@@ -1,6 +1,8 @@
+import type { KnownBlockType } from "@znamo/course/lesson-block-markers";
+
 import type { TestExercise } from "@/components/test-editor-prototype-types";
 import type { Locale } from "@/lib/i18n";
-import type { TimelineMarker } from "@/lib/lesson-timeline";
+import type { TimelineBar, TimelineMarker } from "@/lib/lesson-timeline";
 
 export type HeadingBlock = {
   id: string;
@@ -14,11 +16,16 @@ export type MarkdownBlock = {
   type: "markdown";
 };
 
+// Where a picture sits (SLJ-257): full width when unset, or beside the text
+// on the left or right, the text after it flowing around it.
+export type ImageSide = "left" | "right";
+
 export type ImageBlock = {
   alt: string;
   caption: string;
   id: string;
   path: string;
+  side?: ImageSide;
   type: "image";
 };
 
@@ -40,7 +47,7 @@ export type AudioBlock = {
 // flow — distinct from a lesson-attached or standalone test (see "Inline
 // quiz blocks" in docs/persistence-notes.md). Reuses the exact `TestExercise`
 // shape a test's own exercises use, so the same kind editors/runtimes
-// (`src/components/exercise-kinds/`, `src/lib/exercise-kinds/`) apply
+// (`src/components/exercise-kinds/`, `packages/course/src/exercise-kinds/`) apply
 // unchanged.
 export type ExerciseBlock = {
   exercise: TestExercise;
@@ -55,6 +62,14 @@ export type TimelineBlock = {
   id: string;
   marker: TimelineMarker;
   type: "timeline";
+};
+
+// The lesson's timeline bar (SLJ-252): the range of years it shows and its
+// periods. One per lesson (the first counts); students see nothing here.
+export type TimelineBarBlock = {
+  bar: TimelineBar;
+  id: string;
+  type: "timeline-bar";
 };
 
 // A block this app version can't read: a block type added by a newer
@@ -78,9 +93,17 @@ export type EditorPrototypeBlock =
   | AudioBlock
   | ExerciseBlock
   | TimelineBlock
+  | TimelineBarBlock
   | UnknownBlock;
 
 export type EditorPrototypeBlockType = EditorPrototypeBlock["type"];
+
+// The editor's blocks are exactly the ones the lesson format can store
+// (KNOWN_BLOCK_TYPES in @znamo/course's lesson-block-markers), plus "unknown"
+// for a block from a newer version. A block type added on one side only makes
+// this `never` and fails to compile where it's used below.
+type SameTypes<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
+export const editorBlockTypesMatchLessonFormat: SameTypes<Exclude<EditorPrototypeBlockType, "unknown">, KnownBlockType> = true;
 
 // A brand-new document starts with just its heading block — no example
 // content — so the author sees a blank page with only a title to fill in.

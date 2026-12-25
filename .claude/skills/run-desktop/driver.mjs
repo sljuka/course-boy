@@ -1,4 +1,4 @@
-// Interactive REPL for driving the Matko Electron app.
+// Interactive REPL for driving the Znamo Electron app.
 //
 // Shares its launch and DOM-interaction helpers with the CI suite (e2e/launch.mjs), so
 // what you observe here is what the assertions see.
@@ -22,7 +22,7 @@ import {
   waitFor,
 } from '../../../e2e/launch.mjs'
 
-const USER_DATA = process.env.MATKO_USER_DATA || '/tmp/matko-driver-userdata'
+const USER_DATA = process.env.ZNAMO_USER_DATA || '/tmp/znamo-driver-userdata'
 const SHOT_DIR = process.env.SCREENSHOT_DIR || '/tmp/shots'
 fs.mkdirSync(SHOT_DIR, { recursive: true })
 
@@ -294,5 +294,5 @@ rl.on('close', async () => {
   process.exit(0)
 })
 
-console.log('matko driver - "help" for commands, "launch" to start (fresh userData)')
+console.log('znamo driver - "help" for commands, "launch" to start (fresh userData)')
 rl.prompt()

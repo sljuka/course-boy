@@ -5,10 +5,10 @@ import {
   isBetterAttempt,
   nextSpree,
   type TestAttemptResult,
-} from '../src/lib/course-progress'
+} from '@znamo/course/course-progress'
 
 // A student's progress through their courses (SLJ-50): the only code that
-// reads or writes `course-progress.json` (see src/lib/course-progress.ts for
+// reads or writes `course-progress.json` (see packages/course/src/course-progress.ts for
 // what's kept and why there). Kept to this narrow API so the file could be
 // swapped for a database later without touching anything else.
 

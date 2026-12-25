@@ -1,8 +1,8 @@
 // Courses maintained by several publishers (SLJ-11): a version goes online
 // only when more than half of the maintainers approve it.
 //
-// The worker carries the operations out (workers/shared-course.cjs,
-// workers/maintainers.cjs); this decides when, and keeps what each
+// The worker carries the operations out (packages/p2p/src/shared-course.cjs,
+// packages/p2p/src/maintainers.cjs); this decides when, and keeps what each
 // maintainer's app knows about each shared course (per profile).
 //
 // - The owner invites maintainers (one code each, `invite`). Their answers
@@ -21,10 +21,10 @@
 //
 // No Electron dependency: unit-tested in maintainers.test.ts.
 
-import type { CourseChangelogEntry } from '../src/lib/course-package'
-import type { ApprovalGroup, ApprovalItem } from '../src/lib/maintainers'
-import { compareCourseVersions, isCourseVersion, parseCourseVersion } from '../src/lib/course-versioning'
-import { normalizePublisherName } from '../src/lib/publishers'
+import type { CourseChangelogEntry } from '@znamo/course/course-package'
+import type { ApprovalGroup, ApprovalItem } from '@znamo/course/maintainers'
+import { compareCourseVersions, isCourseVersion, parseCourseVersion } from '@znamo/course/course-versioning'
+import { normalizePublisherName } from '@znamo/course/publishers'
 import type { MaintainerSelf, MailboxContents, ProposalChange, SharedCourseSpecInput } from './bare-worker'
 
 export type Member = MaintainerSelf

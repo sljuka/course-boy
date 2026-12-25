@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CourseSectionPreview } from "@/lib/course-package";
+import type { CourseSectionPreview } from "@znamo/course/course-package";
 import { editorNodeHref, findEditorNodeTitle, parseEditorNode } from "@/lib/editor-node";
 
 const sections = [

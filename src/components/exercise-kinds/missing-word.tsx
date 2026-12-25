@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import type {
   MissingWordCourseExercise,
   SharedMissingWordTestExerciseDefinition,
-} from "@/lib/course-package";
-import { decodeMissingWordAnswers, encodeMissingWordAnswers } from "@/lib/exercise-kinds/missing-word";
+} from "@znamo/course/course-package";
+import { decodeMissingWordAnswers, encodeMissingWordAnswers } from "@znamo/course/exercise-kinds/missing-word";
 
 import { MissingWordExerciseFields } from "@/components/missing-word-exercise-fields";
 import { MissingWordText } from "@/components/missing-word-tokens";
@@ -83,8 +83,8 @@ export const missingWordExerciseEditor: ExerciseKindEditor<
   createExercise,
   fromShared,
   kind: "missing-word",
-  label: "Missing words",
-  description: "A passage with blanks the student fills in with the correct word or phrase.",
+  labelKey: "exerciseEditor.kinds.missingWord.label",
+  descriptionKey: "exerciseEditor.kinds.missingWord.description",
   toShared,
   validate,
 };

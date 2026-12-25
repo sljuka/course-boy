@@ -1,8 +1,8 @@
 import type { SolutionValidationResult, SortGroupsTestExercise } from "@/components/test-editor-prototype-types";
 import { filterValidLocaleEntries } from "@/components/exercise-kinds/types";
-import type { SharedSortGroupsTestExerciseDefinition } from "@/lib/course-package";
-import { MAX_CARDS, MAX_GROUPS, MIN_CARDS, MIN_GROUPS } from "@/lib/exercise-kinds/sort-groups";
-import { isValidExerciseSpeech, type SpeechLanguage } from "@/lib/exercise-speech";
+import type { SharedSortGroupsTestExerciseDefinition } from "@znamo/course/course-package";
+import { MAX_CARDS, MAX_GROUPS, MIN_CARDS, MIN_GROUPS } from "@znamo/course/exercise-kinds/sort-groups";
+import { isValidExerciseSpeech, type SpeechLanguage } from "@znamo/course/exercise-speech";
 import type { Locale } from "@/lib/i18n";
 
 // Sort into groups (SLJ-178) in the editor: group names and card texts per
@@ -122,16 +122,16 @@ export function validate(exercise: SortGroupsTestExercise, locale: Locale): Solu
   const hasPicture = exercise.cardImages.some((image) => image !== null);
   if ([...content.groups, ...content.cards].every((text) => !text.trim()) && !hasPicture) return { status: "idle" };
 
-  if (content.groups.some((group) => !group.trim())) return { message: "Name every group", status: "error" };
+  if (content.groups.some((group) => !group.trim())) return { message: { key: "exerciseCheck.sortGroups.nameEveryGroup" }, status: "error" };
   if (content.cards.some((card) => !card.trim())) {
-    return { message: "Every card needs text (for a picture: what it shows)", status: "error" };
+    return { message: { key: "exerciseCheck.sortGroups.cardNeedsText" }, status: "error" };
   }
   if (!exercise.noRightAnswer) {
     const empty = content.groups.findIndex((_group, index) => !exercise.cardGroups.includes(index));
-    if (empty !== -1) return { message: `No card belongs in "${content.groups[empty]}"`, status: "error" };
+    if (empty !== -1) return { message: { key: "exerciseCheck.sortGroups.emptyGroup", values: { group: content.groups[empty] } }, status: "error" };
   }
-  if (exercise.listen && !exercise.speech) return { message: "Choose the language the cards are heard in", status: "error" };
-  return { message: "Looks good", status: "valid" };
+  if (exercise.listen && !exercise.speech) return { message: { key: "exerciseCheck.sortGroups.chooseLanguage" }, status: "error" };
+  return { message: { key: "exerciseCheck.common.looksGood" }, status: "valid" };
 }
 
 export function toShared(exercise: SortGroupsTestExercise): SharedSortGroupsTestExerciseDefinition {

@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 
-import type { CourseChange, CourseChangeLocation } from "@/lib/course-package";
+import type { CourseChange, CourseChangeLocation } from "@znamo/course/course-package";
 import type { Locale } from "@/lib/i18n";
 import { getLocaleLabel } from "@/components/draft-details/draft-locale-utils";
 

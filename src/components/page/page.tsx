@@ -16,6 +16,7 @@ import {
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useIsCompactSidePanels } from "@/hooks/use-mobile";
 import { useLayoutActionBarStart } from "@/lib/use-layout-action-bar-start";
+import { useLayoutActionsInToolbar } from "@/lib/use-layout-actions-in-toolbar";
 import { useLayoutBreadcrumbs } from "@/lib/use-layout-breadcrumbs";
 import { useImmersiveMode } from "@/lib/use-immersive-mode";
 import { usePageSidePanels, type PageSidePanelValue } from "@/lib/use-page-side-panel";
@@ -29,6 +30,13 @@ type PageProps = {
   actionBarCenter?: ReactNode;
   // Row 2, end: the page's actions (Import, Create, Preview, Commit, Print…).
   actions?: ReactNode;
+  // Put row 2 into row 1 (panel toggle, breadcrumbs, start, actions) instead
+  // of a row of its own: for a page whose action bar holds only a few icon
+  // buttons, such as the lesson and test players. In full screen, where row 1
+  // hides, they go back to the action bar (if `keepsActionBarInFullScreen`).
+  // Defaults to the route layout's choice (LayoutActionsInToolbarContext):
+  // the course editor's pages.
+  actionsInToolbar?: boolean;
   // Row 1: where this page sits (last = this page). Defaults to the route
   // layout's trail (`LayoutBreadcrumbsContext`), if any.
   breadcrumbs?: readonly PageBreadcrumb[];
@@ -41,16 +49,24 @@ type PageProps = {
   // Full screen keeps the action bar (the course player's ✕, print and
   // stepper) instead of hiding it with the other toolbars.
   keepsActionBarInFullScreen?: boolean;
+  // The content reads larger (the student's Aa choice, SLJ-251): the test
+  // player. A lesson enlarges its own blocks and timeline instead.
+  largeText?: boolean;
   // The page's own heading block (title, description, badges) at the top of
   // the scrolling content.
   header?: ReactNode;
+  // Above the content, across the whole body, outside its width cap: the
+  // lesson's timeline bar (SLJ-256), which sticks to the body's top.
+  top?: ReactNode;
 };
 
 // What every page renders inside the layout's `PagePanel`:
 //
 //   row 1  PageToolbar    breadcrumbs · item actions                 (navigation)
 //   row 2  PageActionBar  [left toggle] start · centre · actions [right toggle]
+//          (or, with `actionsInToolbar`, all of it in row 1 around the breadcrumbs)
 //   body   [left panel]   PageBody (the only scroll area)   [right panel]
+//                         top (full width), then the capped content
 //
 // Each row shows only when it has something in it. Panels come from the route
 // layout (`PageSidePanelsContext`); on narrow windows (below
@@ -61,17 +77,22 @@ export function Page({
   actionBarCenter,
   actionBarStart: ownActionBarStart,
   actions,
+  actionsInToolbar: ownActionsInToolbar,
   breadcrumbs,
   children,
   className,
   crumbActions,
   fullBleed,
   header,
+  largeText = false,
+  top,
   keepsActionBarInFullScreen = false,
 }: PageProps) {
   const layoutBreadcrumbs = useLayoutBreadcrumbs();
   const layoutActionBarStart = useLayoutActionBarStart();
+  const layoutActionsInToolbar = useLayoutActionsInToolbar();
   const actionBarStart = ownActionBarStart ?? layoutActionBarStart;
+  const actionsInToolbar = ownActionsInToolbar ?? layoutActionsInToolbar;
   // Full screen: no toolbars (but the action bar, if the page keeps it) or
   // side panels (but one that `keepsInFullScreen`), the content at a reading
   // width (see lib/immersive-mode.tsx).
@@ -86,35 +107,51 @@ export function Page({
   // Below the side panels' compact width they become drawers (sheets).
   const isMobile = useIsCompactSidePanels();
   const trail = breadcrumbs ?? layoutBreadcrumbs ?? undefined;
-  const hasToolbar = !isImmersive && Boolean(trail?.length || crumbActions);
-  const hasActionBar =
-    (!isImmersive || keepsActionBarInFullScreen) &&
-    Boolean(panels.left || panels.right || actionBarStart || actionBarCenter || actions);
+  const hasActionBarContent = Boolean(
+    panels.left || panels.right || actionBarStart || actionBarCenter || actions,
+  );
+  // Row 2 merged into row 1 (`actionsInToolbar`), outside full screen.
+  const isMerged = actionsInToolbar && !isImmersive;
+  const hasToolbar =
+    !isImmersive && Boolean(trail?.length || crumbActions || (isMerged && hasActionBarContent));
+  const hasActionBar = !isMerged && (!isImmersive || keepsActionBarInFullScreen) && hasActionBarContent;
+  const leftToggle = panels.left && (
+    <PanelToggle icon={FolderTree} isMobile={isMobile} panel={panels.left} side="left" />
+  );
+  const rightToggle = panels.right && (
+    <PanelToggle icon={PanelRight} isMobile={isMobile} panel={panels.right} side="right" />
+  );
 
   return (
     <>
       {hasToolbar && (
-        <PageToolbar>
+        <PageToolbar className={isMerged ? "px-3" : undefined}>
           <PageToolbarStart>
+            {isMerged && leftToggle}
             {trail && trail.length > 0 && <PageBreadcrumbs items={trail} />}
             {crumbActions}
+            {isMerged && actionBarStart}
           </PageToolbarStart>
+          {isMerged && actionBarCenter && <PageToolbarCenter>{actionBarCenter}</PageToolbarCenter>}
+          {isMerged && (actions || rightToggle) && (
+            // Only as wide as its buttons, so the breadcrumbs get the rest.
+            <PageToolbarEnd className="flex-none">
+              {actions}
+              {rightToggle}
+            </PageToolbarEnd>
+          )}
         </PageToolbar>
       )}
       {hasActionBar && (
         <PageActionBar>
           <PageToolbarStart>
-            {panels.left && (
-              <PanelToggle icon={FolderTree} isMobile={isMobile} panel={panels.left} side="left" />
-            )}
+            {leftToggle}
             {actionBarStart}
           </PageToolbarStart>
           {actionBarCenter && <PageToolbarCenter>{actionBarCenter}</PageToolbarCenter>}
           <PageToolbarEnd>
             {actions}
-            {panels.right && (
-              <PanelToggle icon={PanelRight} isMobile={isMobile} panel={panels.right} side="right" />
-            )}
+            {rightToggle}
           </PageToolbarEnd>
         </PageActionBar>
       )}
@@ -125,6 +162,7 @@ export function Page({
           </PageSidePanel>
         )}
         <PageBody className="min-w-0">
+          {top}
           <div
             className={cn(
               "mx-auto flex w-full flex-col gap-4 p-4 sm:p-5 lg:p-6 print:block print:max-w-none print:p-0",
@@ -134,6 +172,7 @@ export function Page({
               isImmersive && !hasActionBar && "pt-10",
               className,
             )}
+            data-lesson-text={largeText ? "large" : undefined}
           >
             {header && <div className="min-w-0">{header}</div>}
             {children}

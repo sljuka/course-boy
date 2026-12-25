@@ -1,6 +1,7 @@
 import type {
   EditorPrototypeBlock,
   ExerciseBlock,
+  ImageSide,
   UnknownBlock,
 } from "@/components/editor-prototype/editor-prototype-types";
 import {
@@ -12,10 +13,29 @@ import {
   type KnownBlockType,
   blockMarker,
   isKnownBlockType,
-} from "@/lib/lesson-block-markers";
-import { parseTimelineMarker, serializeTimelineMarker } from "@/lib/lesson-timeline";
+} from "@znamo/course/lesson-block-markers";
+import {
+  parseTimelineBar,
+  parseTimelineMarker,
+  serializeTimelineBar,
+  serializeTimelineMarker,
+  type TimelineBar,
+  type TimelineMarker,
+} from "@/lib/lesson-timeline";
 
 const imageBlockContentPattern = /^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/;
+// A picture beside the text (SLJ-257) has a second line, `{"side":"left"}`.
+const IMAGE_SIDES = new Set(["left", "right"]);
+
+function parseImageSide(line: string | undefined): ImageSide | undefined {
+  if (!line?.trim().startsWith("{")) return undefined;
+  try {
+    const side = (JSON.parse(line) as { side?: unknown }).side;
+    return typeof side === "string" && IMAGE_SIDES.has(side) ? (side as ImageSide) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 const linkBlockContentPattern = /^\[([^\]]*)\]\(([^\s)]+)\)$/;
 
 function serializeBlock(block: EditorPrototypeBlock): string {
@@ -32,8 +52,9 @@ function serializeBlock(block: EditorPrototypeBlock): string {
       return `${marker}\n${block.source}`;
     case "image": {
       const captionSuffix = block.caption ? ` "${block.caption}"` : "";
+      const sideLine = block.side ? `\n${JSON.stringify({ side: block.side })}` : "";
 
-      return `${marker}\n![${block.alt}](${block.path}${captionSuffix})`;
+      return `${marker}\n![${block.alt}](${block.path}${captionSuffix})${sideLine}`;
     }
     case "video":
     case "audio":
@@ -42,6 +63,8 @@ function serializeBlock(block: EditorPrototypeBlock): string {
       return `${marker}\n${JSON.stringify(toSharedTestExerciseDefinition(block.exercise))}`;
     case "timeline":
       return `${marker}\n${serializeTimelineMarker(block.marker)}`;
+    case "timeline-bar":
+      return `${marker}\n${serializeTimelineBar(block.bar)}`;
   }
 }
 
@@ -71,13 +94,16 @@ function parseKnownBlockContent(type: KnownBlockType, content: string): EditorPr
     case "markdown":
       return { id, source: trimmedContent, type };
     case "image": {
-      const match = trimmedContent.match(imageBlockContentPattern);
+      const [pictureLine, sideLine] = trimmedContent.split("\n");
+      const match = pictureLine.trim().match(imageBlockContentPattern);
+      const side = parseImageSide(sideLine);
 
       return {
         alt: match?.[1] ?? "",
         caption: match?.[3] ?? "",
         id,
         path: match?.[2] ?? "",
+        ...(side ? { side } : {}),
         type,
       };
     }
@@ -98,6 +124,10 @@ function parseKnownBlockContent(type: KnownBlockType, content: string): EditorPr
       // One it can't read is kept as it was, like an exercise.
       const timelineMarker = parseTimelineMarker(trimmedContent);
       return timelineMarker ? { id, marker: timelineMarker, type } : unknownBlock(type, content);
+    }
+    case "timeline-bar": {
+      const bar = parseTimelineBar(trimmedContent);
+      return bar ? { bar, id, type } : unknownBlock(type, content);
     }
   }
 }
@@ -143,4 +173,15 @@ export function markdownToBlocks(markdown: string): EditorPrototypeBlock[] {
 
 export function hasUnknownBlocks(blocks: EditorPrototypeBlock[]): boolean {
   return blocks.some((block) => block.type === "unknown");
+}
+
+// A lesson's timeline points, in order (SLJ-35).
+export function lessonTimelineMarkers(source: string): TimelineMarker[] {
+  return markdownToBlocks(source).flatMap((block) => (block.type === "timeline" ? [block.marker] : []));
+}
+
+// A lesson's timeline bar settings (SLJ-252): its first `timeline-bar` block.
+export function lessonTimelineBar(source: string): TimelineBar | null {
+  for (const block of markdownToBlocks(source)) if (block.type === "timeline-bar") return block.bar;
+  return null;
 }

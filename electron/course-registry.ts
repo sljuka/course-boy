@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { parseCourseStyle } from "@znamo/course/course-style";
 import type {
-  ContentRating,
   CourseTest,
   CourseDistribution,
   CourseLesson,
@@ -13,30 +13,21 @@ import type {
   CourseManifest,
   CoursePreviewItem,
   CourseSummary,
-  CourseStatus,
   CourseVersionBadge,
   CourseVersionHistory,
   CourseVersionHistoryEntry,
   LessonPreview,
   LocalizedCourseMetadata,
-  LocalizedLessonMetadata,
-  LocalizedSectionMetadata,
   SharedTestDefinition,
-  StoredSectionDefinition,
-} from "../src/lib/course-package";
-import { resolveTestIdForLesson } from "../src/lib/course-test-id";
-import { lessonFilePattern, orderIds, sectionDirectoryPattern, sectionTestFilePattern } from "./course-order";
-import { isLocale, type Locale } from "../src/lib/i18n";
-import { isSerbianScriptSetting } from "../src/lib/serbian-script";
-import { publishersFromSource, type CoursePublisher } from "../src/lib/publishers";
+} from "@znamo/course/course-package";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
+import type { Locale } from "../src/lib/i18n";
+import { publishersFromSource, type CoursePublisher } from "@znamo/course/publishers";
 import {
   compareCourseVersions,
-  formatCourseVersion,
-  isCourseVersion,
   parseCourseVersion,
-  type CourseVersionInfo,
   type CourseVersionReleaseType,
-} from "../src/lib/course-versioning";
+} from "@znamo/course/course-versioning";
 import {
   findMostRecentSnapshot,
   readVersionFileHashes,
@@ -46,56 +37,38 @@ import {
 } from "./course-paths";
 import { readChangelog } from "./course-changes";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
-import { isValidCourseId } from "../src/lib/course-id";
+import { isValidCourseId } from "@znamo/course/course-id";
+import { resolveSharedTestForPlayer } from "@znamo/course/exercise-kinds/registry";
+import { promptGaps, titleGaps, writtenLocales } from "@znamo/course/course-gaps";
 import {
-  getExerciseKindRuntime,
-  normalizeExerciseKind,
-  resolveSharedTestForPlayer,
-} from "../src/lib/exercise-kinds/registry";
-import { hasValidExerciseMedia } from "../src/lib/exercise-media";
-import { hasValidExerciseSpeech } from "../src/lib/exercise-speech";
-import { isExercisePoints, isGradeBands } from "../src/lib/grade-bands";
-import { isExerciseCount } from "../src/lib/course-exercise-pool";
-import { promptGaps, titleGaps, writtenLocales } from "../src/lib/course-gaps";
+  isCourseVersionReleaseType,
+  isRawCourseManifest,
+  isSharedTestDefinition,
+  normalizeCourseManifest,
+  type SharedLessonDefinition,
+  type SharedSectionDefinition,
+  type StoredSectionTestDefinition,
+} from "@znamo/course/course-package-guards";
+import {
+  listCoursePackages,
+  packageDirectoryCandidates,
+  readJson,
+  readLessonBody,
+  readLessonDefinition,
+  readSectionDefinitions,
+  readSectionIntro,
+  SECTION_INTRO_FILENAME,
+  readSectionTestDefinition,
+  readTestDefinition,
+  requestedLocales as localesToRead,
+} from "@znamo/course/course-reader";
+import { nodeCourseFiles } from "./node-course-files";
 
 type CourseRecord = {
   courseRootPath: string;
   distribution: CourseDistribution;
   manifest: CourseManifest;
   packageDirectoryPath: string;
-};
-
-type RawCourseManifest = Omit<CourseManifest, "status"> & {
-  contentRating?: ContentRating;
-  status?: CourseStatus;
-};
-
-type SharedLessonDefinition = {
-  id: string;
-  icon?: string;
-  locales: Record<Locale, LocalizedLessonMetadata>;
-  slug: string;
-  template?: string;
-};
-
-type SharedSectionDefinition = {
-  id: string;
-  locales: Record<Locale, LocalizedSectionMetadata>;
-  lessonIds: string[];
-  testIds: string[];
-  slug: string;
-};
-
-// The on-disk shape of a `section-test-XX-slug.json` file — a standalone
-// test's own metadata (id/slug/locales, like a lesson's), independent of any
-// lesson. Unlike a lesson/test pair, there's no document to justify splitting
-// metadata from content, so the same file also carries `SharedTestDefinition`
-// fields once the author saves at least one exercise — see
-// `isStoredSectionTestDefinition` and `readCourseSectionTest`.
-type StoredSectionTestDefinition = {
-  id: string;
-  locales: Record<Locale, LocalizedLessonMetadata>;
-  slug: string;
 };
 
 const allowedIconExtensions = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg"]);
@@ -106,355 +79,6 @@ const iconMimeTypes: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
 };
-
-function isCourseStatus(value: unknown): value is CourseStatus {
-  return value === "draft" || value === "published";
-}
-
-function isContentRating(value: unknown): value is ContentRating {
-  return (
-    value === "all-ages" ||
-    value === "mature-themes" ||
-    value === "explicit"
-  );
-}
-
-function isCourseVersionReleaseType(
-  value: unknown,
-): value is CourseVersionInfo["releaseType"] {
-  return (
-    value === "initial" ||
-    value === "major" ||
-    value === "minor"
-  );
-}
-
-function isCourseVersionInfo(value: unknown): value is CourseVersionInfo {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const versionInfo = value as Partial<CourseVersionInfo>;
-
-  return (
-    typeof versionInfo.major === "number" &&
-    Number.isInteger(versionInfo.major) &&
-    versionInfo.major >= 0 &&
-    typeof versionInfo.minor === "number" &&
-    Number.isInteger(versionInfo.minor) &&
-    versionInfo.minor >= 0 &&
-    // Written by builds that had a third (patch) number: not loaded.
-    !("patch" in versionInfo) &&
-    isCourseVersionReleaseType(versionInfo.releaseType)
-  );
-}
-
-function isRawCourseManifest(value: unknown): value is RawCourseManifest {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const manifest = value as Partial<RawCourseManifest>;
-
-  return (
-    typeof manifest.id === "string" &&
-    isCourseVersion(manifest.version) &&
-    (typeof manifest.versionInfo === "undefined" ||
-      isCourseVersionInfo(manifest.versionInfo)) &&
-    typeof manifest.builtin === "boolean" &&
-    (typeof manifest.contentRating === "undefined" ||
-      isContentRating(manifest.contentRating)) &&
-    (typeof manifest.courseIndex === "undefined" || typeof manifest.courseIndex === "boolean") &&
-    typeof manifest.slug === "string" &&
-    (typeof manifest.status === "undefined" || isCourseStatus(manifest.status)) &&
-    Boolean(manifest.locales) &&
-    typeof manifest.locales === "object" &&
-    Object.entries(manifest.locales).every(([locale, metadata]) => {
-      return isLocale(locale) && isLocalizedCourseMetadata(metadata);
-    }) &&
-    isLocale(manifest.defaultLocale) &&
-    Array.isArray(manifest.supportedLocales) &&
-    manifest.supportedLocales.every(
-      (locale) => isLocale(locale) && Boolean(manifest.locales?.[locale]),
-    ) &&
-    // Generating one Serbian script from the other needs both on the course.
-    (typeof manifest.serbianScript === "undefined" ||
-      (isSerbianScriptSetting(manifest.serbianScript) &&
-        manifest.supportedLocales.includes("sr") &&
-        manifest.supportedLocales.includes("sr-Cyrl"))) &&
-    (typeof manifest.gradeBands === "undefined" || isGradeBands(manifest.gradeBands))
-  );
-}
-
-function isLocalizedCourseMetadata(
-  value: unknown,
-): value is LocalizedCourseMetadata {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const metadata = value as Partial<LocalizedCourseMetadata>;
-
-  return (
-    typeof metadata.title === "string" &&
-    typeof metadata.description === "string"
-  );
-}
-
-function isLocalizedLessonMetadata(
-  value: unknown,
-): value is LocalizedLessonMetadata {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const metadata = value as Partial<LocalizedLessonMetadata>;
-
-  return (
-    typeof metadata.title === "string" &&
-    typeof metadata.description === "string"
-  );
-}
-
-export function isLocalizedSectionMetadata(
-  value: unknown,
-): value is LocalizedSectionMetadata {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const metadata = value as Partial<LocalizedSectionMetadata>;
-
-  return (
-    typeof metadata.title === "string" &&
-    (typeof metadata.description === "undefined" ||
-      typeof metadata.description === "string")
-  );
-}
-
-function isSharedLessonDefinition(
-  value: unknown,
-): value is SharedLessonDefinition {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const lesson = value as Partial<SharedLessonDefinition>;
-
-  return (
-    typeof lesson.id === "string" &&
-    typeof lesson.slug === "string" &&
-    Boolean(lesson.locales) &&
-    typeof lesson.locales === "object" &&
-    Object.entries(lesson.locales).every(([locale, metadata]) => {
-      return isLocale(locale) && isLocalizedLessonMetadata(metadata);
-    }) &&
-    (typeof lesson.icon === "undefined" || typeof lesson.icon === "string") &&
-    (typeof lesson.template === "undefined" || typeof lesson.template === "string")
-  );
-}
-
-function isStoredSectionDefinition(
-  value: unknown,
-): value is StoredSectionDefinition {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const section = value as Partial<StoredSectionDefinition>;
-
-  return (
-    typeof section.id === "string" &&
-    typeof section.slug === "string" &&
-    Boolean(section.locales) &&
-    typeof section.locales === "object" &&
-    Object.entries(section.locales).every(([locale, metadata]) => {
-      return isLocale(locale) && isLocalizedSectionMetadata(metadata);
-    })
-  );
-}
-
-function isStoredSectionTestDefinition(
-  value: unknown,
-): value is StoredSectionTestDefinition {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const test = value as Partial<StoredSectionTestDefinition>;
-
-  return (
-    typeof test.id === "string" &&
-    typeof test.slug === "string" &&
-    Boolean(test.locales) &&
-    typeof test.locales === "object" &&
-    Object.entries(test.locales).every(([locale, metadata]) => {
-      return isLocale(locale) && isLocalizedLessonMetadata(metadata);
-    })
-  );
-}
-
-// Requires at least one exercise — this is what keeps an empty test
-// invisible to a student (see its call site in `resolveSharedSectionTest`
-// below: a shape mismatch resolves `test` to `null`, same as "no test
-// exists yet"). Used for anything a player might actually read: published
-// content, and a draft's own preview. `isDraftSharedTestDefinition` below
-// is the version used for *saving* a draft, which doesn't need this.
-export function isSharedTestDefinition(
-  value: unknown,
-): value is SharedTestDefinition {
-  return isSharedTestDefinitionShape(value, { requireExercises: true });
-}
-
-// A draft test file is allowed to exist with zero exercises — a teacher can
-// save a test-in-progress before it has any content, the same way a lesson
-// document can be thin or incomplete without blocking a save. Used only by
-// the draft read/write paths in course-paths.ts; every real read of course
-// content (a student's or a preview's) still goes through the stricter
-// `isSharedTestDefinition` above, so an empty test never actually becomes
-// playable. Cutting a version doesn't re-check this either — a test left
-// empty just publishes as "no test," same as if it were `null`.
-export function isDraftSharedTestDefinition(
-  value: unknown,
-): value is SharedTestDefinition {
-  return isSharedTestDefinitionShape(value, { requireExercises: false });
-}
-
-function isSharedTestDefinitionShape(
-  value: unknown,
-  { requireExercises }: { requireExercises: boolean },
-): value is SharedTestDefinition {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const test = value as Partial<SharedTestDefinition>;
-
-  if (
-    typeof test.template !== "string" ||
-    !Array.isArray(test.exercises) ||
-    // A final test (SLJ-136) can have no exercises of its own.
-    (requireExercises && test.exercises.length === 0 && test.includeCourseExercises !== true)
-  ) {
-    return false;
-  }
-
-  // Each kind's structural guard (and the "no `kind` field → numeric" legacy
-  // default) lives with that kind in src/lib/exercise-kinds/ — see "Adding an
-  // exercise kind" in docs/contracts.md.
-  const exercisesAreValid = test.exercises.every((exercise) => {
-    if (!exercise || typeof exercise !== "object") {
-      return false;
-    }
-
-    const typedExercise = exercise as Record<string, unknown>;
-    const kind = normalizeExerciseKind(typedExercise.kind);
-
-    if (!kind) {
-      return false;
-    }
-
-    return (
-      getExerciseKindRuntime(kind).isValid(typedExercise) &&
-      hasValidExerciseMedia(typedExercise) &&
-      hasValidExerciseSpeech(typedExercise) &&
-      (typeof typedExercise.points === "undefined" || isExercisePoints(typedExercise.points))
-    );
-  });
-
-  if (!exercisesAreValid) {
-    return false;
-  }
-
-  // Graded tests (SLJ-135). An older file's `strictAdvancement` isn't read.
-  if (typeof test.graded !== "undefined" && typeof test.graded !== "boolean") {
-    return false;
-  }
-
-  if (typeof test.gradeBands !== "undefined" && !isGradeBands(test.gradeBands)) {
-    return false;
-  }
-
-  // Final tests (SLJ-136).
-  if (typeof test.includeCourseExercises !== "undefined" && typeof test.includeCourseExercises !== "boolean") {
-    return false;
-  }
-
-  if (typeof test.partialCredit !== "undefined" && typeof test.partialCredit !== "boolean") {
-    return false;
-  }
-
-  // The start screen (SLJ-137).
-  if (typeof test.showStartScreen !== "undefined" && typeof test.showStartScreen !== "boolean") {
-    return false;
-  }
-
-  // The summary after a graded test (SLJ-140).
-  if (typeof test.showSummary !== "undefined" && typeof test.showSummary !== "boolean") {
-    return false;
-  }
-
-  // Showing the correct answer in a practice test (SLJ-141).
-  if (typeof test.allowShowAnswer !== "undefined" && typeof test.allowShowAnswer !== "boolean") {
-    return false;
-  }
-
-  if (typeof test.exerciseCount !== "undefined" && !isExerciseCount(test.exerciseCount)) {
-    return false;
-  }
-
-  if (typeof test.showMnemonics !== "undefined" && typeof test.showMnemonics !== "boolean") {
-    return false;
-  }
-
-  if (typeof test.structure === "undefined") {
-    return true;
-  }
-
-  // Whether enough exercises exist to fill a rule is a content-completeness
-  // concern, not a structural one — buildTestExerciseSequence (src/lib/
-  // course-player-utils.ts) already takes however many are available per
-  // rule instead of failing, so an underfilled rule must not block saving.
-  return (
-    Array.isArray(test.structure) &&
-    test.structure.every((rule) => {
-      return (
-        Boolean(rule) &&
-        typeof rule === "object" &&
-        typeof rule.tag === "string" &&
-        typeof rule.count === "number" &&
-        Number.isInteger(rule.count) &&
-        rule.count > 0
-      );
-    })
-  );
-}
-
-async function readJsonFile<T>(
-  filePath: string,
-  validator: (value: unknown) => value is T,
-): Promise<T> {
-  const fileContents = await fs.readFile(filePath, "utf8");
-  const parsedValue = JSON.parse(fileContents) as unknown;
-
-  if (!validator(parsedValue)) {
-    throw new Error(`Invalid JSON structure in ${filePath}`);
-  }
-
-  return parsedValue;
-}
-
-function normalizeCourseManifest(manifest: RawCourseManifest): CourseManifest {
-  const normalizedVersionInfo = manifest.versionInfo ?? parseCourseVersion(manifest.version);
-
-  return {
-    ...manifest,
-    contentRating: manifest.contentRating ?? "all-ages",
-    status: manifest.status ?? "published",
-    version: formatCourseVersion(normalizedVersionInfo),
-    versionInfo: normalizedVersionInfo,
-  };
-}
 
 // Whose course this is on this device, from the folder layout alone (see
 // `CourseDistribution`). Never read from course.json: a package's own claim
@@ -481,84 +105,34 @@ export function resolveCourseDistribution(
 //   the teacher's own courses have a draft/, so never get here),
 // - the root (the bundled seed, and an imported course not migrated yet).
 export async function resolvePackageDirectoryCandidates(courseRootPath: string): Promise<string[]> {
-  const { publishedVersion } = await readCourseReleaseState(courseRootPath);
-  // Only a real version number becomes a path segment.
-  const versionPath =
-    isCourseVersion(publishedVersion)
-      ? [path.join(courseRootPath, "versions", publishedVersion)]
-      : [];
-
-  return [path.join(courseRootPath, "draft"), ...versionPath, courseRootPath];
+  return (await packageDirectoryCandidates(nodeCourseFiles, courseRootPath)).map((candidate) => path.normalize(candidate));
 }
 
+// Hidden folders are never courses: they're a download or an update still
+// being put together (`.import-staging-*`, `.recover-*`, `.update-*`),
+// holding a course.json of their own (see `listCoursePackages`).
 async function listCourseRecords(rootDirectoryPath: string): Promise<CourseRecord[]> {
-  let directoryEntries;
+  const coursePackages = await listCoursePackages(nodeCourseFiles, rootDirectoryPath);
 
-  try {
-    directoryEntries = await fs.readdir(rootDirectoryPath, {
-      withFileTypes: true,
-    });
-  } catch (error) {
-    const nodeError = error as NodeJS.ErrnoException;
+  return coursePackages.map((coursePackage) => {
+    // The reader joins with "/"; Windows paths are compared with "\".
+    const courseRootPath = path.normalize(coursePackage.courseRootPath);
+    const packageDirectoryPath = path.normalize(coursePackage.packageDirectoryPath);
 
-    if (nodeError.code === "ENOENT") {
-      return [];
-    }
-
-    throw error;
-  }
-
-  const courseRecords = await Promise.all(
-    directoryEntries
-      // Hidden folders are never courses: they're a download or an update still
-      // being put together (`.import-staging-*`, `.recover-*`, `.update-*`),
-      // holding a course.json of their own.
-      .filter((directoryEntry) => directoryEntry.isDirectory() && !directoryEntry.name.startsWith("."))
-      .map(async (directoryEntry) => {
-        const courseRootPath = path.join(rootDirectoryPath, directoryEntry.name);
-        const packageDirectoryCandidates = await resolvePackageDirectoryCandidates(courseRootPath);
-
-        for (const packageDirectoryPath of packageDirectoryCandidates) {
-          const manifestPath = path.join(packageDirectoryPath, "course.json");
-
-          try {
-            const rawManifest = await readJsonFile(manifestPath, isRawCourseManifest);
-            const manifest = normalizeCourseManifest(rawManifest);
-
-            return {
-              courseRootPath,
-              distribution: resolveCourseDistribution(
-                manifest.id,
-                courseRootPath,
-                packageDirectoryPath,
-              ),
-              manifest,
-              packageDirectoryPath,
-            } satisfies CourseRecord;
-          } catch {
-            continue;
-          }
-        }
-
-        return null;
-      }),
-  );
-
-  return courseRecords.filter(
-    (courseRecord): courseRecord is CourseRecord => courseRecord !== null,
-  );
+    return {
+      courseRootPath,
+      distribution: resolveCourseDistribution(coursePackage.manifest.id, courseRootPath, packageDirectoryPath),
+      manifest: coursePackage.manifest,
+      packageDirectoryPath,
+    };
+  });
 }
 
 async function readLocalizedCourseMetadata(
   courseRecord: CourseRecord,
   preferredLocale?: Locale,
 ): Promise<LocalizedCourseMetadata> {
-  const requestedLocales = [
-    preferredLocale,
-    courseRecord.manifest.defaultLocale,
-  ].filter((locale, index, locales): locale is Locale => {
-    return Boolean(locale) && locales.indexOf(locale) === index;
-  });
+  const requestedLocales = localesToRead(preferredLocale, courseRecord.manifest.defaultLocale);
 
   for (const locale of requestedLocales) {
     const metadata = courseRecord.manifest.locales[locale];
@@ -573,92 +147,28 @@ async function readLocalizedCourseMetadata(
   );
 }
 
-function resolveSectionDirectoryPath(
-  courseRecord: CourseRecord,
-  sectionId: string,
-): string {
-  return path.join(courseRecord.packageDirectoryPath, sectionId);
-}
-
-function resolveSectionLocaleDirectoryPath(
-  courseRecord: CourseRecord,
-  sectionId: string,
-  locale: Locale,
-): string {
-  return path.join(resolveSectionDirectoryPath(courseRecord, sectionId), "locales", locale);
-}
-
-async function readSharedLessonDefinition(
+function readSharedLessonDefinition(
   courseRecord: CourseRecord,
   sectionId: string,
   lessonId: string,
 ): Promise<SharedLessonDefinition> {
-  return readJsonFile(
-    path.join(resolveSectionDirectoryPath(courseRecord, sectionId), `${lessonId}.json`),
-    isSharedLessonDefinition,
-  );
+  return readLessonDefinition(nodeCourseFiles, courseRecord.packageDirectoryPath, sectionId, lessonId);
 }
 
-async function readSharedSectionDefinition(
-  courseRecord: CourseRecord,
-  sectionId: string,
-): Promise<SharedSectionDefinition> {
-  const sectionDirectoryPath = resolveSectionDirectoryPath(courseRecord, sectionId);
-  const storedSection = await readJsonFile(
-    path.join(sectionDirectoryPath, "section.json"),
-    isStoredSectionDefinition,
-  );
-  const directoryEntries = await fs.readdir(sectionDirectoryPath, {
-    withFileTypes: true,
-  });
-  const filesMatching = (pattern: RegExp) =>
-    directoryEntries
-      .filter((entry) => entry.isFile() && pattern.test(entry.name))
-      .map((entry) => entry.name.replace(/\.json$/, ""));
-  const lessonIds = orderIds(storedSection.lessonIds, filesMatching(lessonFilePattern));
-  const testIds = orderIds(storedSection.testIds, filesMatching(sectionTestFilePattern));
-
-  if (lessonIds.length === 0 && testIds.length === 0) {
-    if (courseRecord.manifest.status === "draft") {
-      return {
-        ...storedSection,
-        lessonIds: [],
-        testIds: [],
-      };
-    }
-
-    throw new Error(
-      `Section "${sectionId}" does not contain any lessons or tests`,
-    );
-  }
-
-  return {
-    ...storedSection,
-    lessonIds,
-    testIds,
-  };
-}
-
-async function readSharedTestDefinition(
+function readSharedTestDefinition(
   courseRecord: CourseRecord,
   sectionId: string,
   testId: string,
 ): Promise<SharedTestDefinition> {
-  return readJsonFile(
-    path.join(resolveSectionDirectoryPath(courseRecord, sectionId), `${testId}.json`),
-    isSharedTestDefinition,
-  );
+  return readTestDefinition(nodeCourseFiles, courseRecord.packageDirectoryPath, sectionId, testId);
 }
 
-async function readSharedSectionTestDefinition(
+function readSharedSectionTestDefinition(
   courseRecord: CourseRecord,
   sectionId: string,
   testId: string,
 ): Promise<StoredSectionTestDefinition> {
-  return readJsonFile(
-    path.join(resolveSectionDirectoryPath(courseRecord, sectionId), `${testId}.json`),
-    isStoredSectionTestDefinition,
-  );
+  return readSectionTestDefinition(nodeCourseFiles, courseRecord.packageDirectoryPath, sectionId, testId);
 }
 
 async function readCourseSectionTest(
@@ -672,12 +182,7 @@ async function readCourseSectionTest(
     sectionId,
     testId,
   );
-  const requestedLocales = [
-    preferredLocale,
-    courseRecord.manifest.defaultLocale,
-  ].filter((locale, index, locales): locale is Locale => {
-    return Boolean(locale) && locales.indexOf(locale) === index;
-  });
+  const requestedLocales = localesToRead(preferredLocale, courseRecord.manifest.defaultLocale);
   // An empty title is a missing translation: fall back like a missing one.
   const matchedLocale = requestedLocales.find(
     (locale) => sharedSectionTest.locales[locale]?.title?.trim(),
@@ -713,18 +218,6 @@ async function readCourseSectionTest(
   return { ...preview, gaps, locales: sharedSectionTest.locales, test };
 }
 
-function resolveLocalizedLessonBodyPath(
-  courseRecord: CourseRecord,
-  sectionId: string,
-  locale: Locale,
-  lessonId: string,
-): string {
-  return path.join(
-    resolveSectionLocaleDirectoryPath(courseRecord, sectionId, locale),
-    `${lessonId}.md`,
-  );
-}
-
 async function readLessonPreview(
   courseRecord: CourseRecord,
   sectionId: string,
@@ -732,12 +225,7 @@ async function readLessonPreview(
   preferredLocale?: Locale,
 ): Promise<LessonPreview> {
   const sharedLesson = await readSharedLessonDefinition(courseRecord, sectionId, lessonId);
-  const requestedLocales = [
-    preferredLocale,
-    courseRecord.manifest.defaultLocale,
-  ].filter((locale, index, locales): locale is Locale => {
-    return Boolean(locale) && locales.indexOf(locale) === index;
-  });
+  const requestedLocales = localesToRead(preferredLocale, courseRecord.manifest.defaultLocale);
 
   for (const locale of requestedLocales) {
     const lessonMetadata = sharedLesson.locales[locale];
@@ -760,31 +248,19 @@ async function readLessonPreview(
   };
 }
 
-async function readLocalizedLessonBody(
+function readLocalizedLessonBody(
   courseRecord: CourseRecord,
   sectionId: string,
   lessonId: string,
   preferredLocale?: Locale,
 ): Promise<string> {
-  const requestedLocales = [
-    preferredLocale,
-    courseRecord.manifest.defaultLocale,
-  ].filter((locale, index, locales): locale is Locale => {
-    return Boolean(locale) && locales.indexOf(locale) === index;
-  });
-
-  for (const locale of requestedLocales) {
-    try {
-      return await fs.readFile(
-        resolveLocalizedLessonBodyPath(courseRecord, sectionId, locale, lessonId),
-        "utf8",
-      );
-    } catch {
-      continue;
-    }
-  }
-
-  return "";
+  return readLessonBody(
+    nodeCourseFiles,
+    courseRecord.packageDirectoryPath,
+    sectionId,
+    lessonId,
+    localesToRead(preferredLocale, courseRecord.manifest.defaultLocale),
+  );
 }
 
 async function readLessonTest(
@@ -794,12 +270,7 @@ async function readLessonTest(
   preferredLocale?: Locale,
 ): Promise<CourseTest | null> {
   const sharedTest = await readSharedTestDefinition(courseRecord, sectionId, testId);
-  const requestedLocales = [
-    preferredLocale,
-    courseRecord.manifest.defaultLocale,
-  ].filter((locale, index, locales): locale is Locale => {
-    return Boolean(locale) && locales.indexOf(locale) === index;
-  });
+  const requestedLocales = localesToRead(preferredLocale, courseRecord.manifest.defaultLocale);
 
   // `sharedTest` passed `isSharedTestDefinition` to get here, so every
   // exercise's kind is always resolvable — `resolveSharedTestForPlayer`
@@ -903,7 +374,7 @@ async function hasLessonTest(
 
   try {
     await fs.access(
-      path.join(resolveSectionDirectoryPath(courseRecord, sectionId), `${testId}.json`),
+      path.join(courseRecord.packageDirectoryPath, sectionId, `${testId}.json`),
     );
     return true;
   } catch {
@@ -977,30 +448,17 @@ function formatSectionTitle(sectionSlug: string): string {
     .join(" ");
 }
 
-// The section intro (SLJ-45): locales/<lang>/intro.md, the lesson body format.
-const SECTION_INTRO_FILENAME = "intro.md";
-
-async function readLocalizedSectionIntro(
+function readLocalizedSectionIntro(
   courseRecord: CourseRecord,
   sectionId: string,
   preferredLocale?: Locale,
 ): Promise<string | null> {
-  const requestedLocales = [preferredLocale, courseRecord.manifest.defaultLocale].filter(
-    (locale, index, locales): locale is Locale => Boolean(locale) && locales.indexOf(locale) === index,
+  return readSectionIntro(
+    nodeCourseFiles,
+    courseRecord.packageDirectoryPath,
+    sectionId,
+    localesToRead(preferredLocale, courseRecord.manifest.defaultLocale),
   );
-
-  for (const locale of requestedLocales) {
-    try {
-      return await fs.readFile(
-        path.join(resolveSectionLocaleDirectoryPath(courseRecord, sectionId, locale), SECTION_INTRO_FILENAME),
-        "utf8",
-      );
-    } catch {
-      continue;
-    }
-  }
-
-  return null;
 }
 
 // Your own course: whether any committed version (versions/<v>/) has an intro
@@ -1031,12 +489,7 @@ async function readCourseSections(
 ): Promise<CourseSectionPreview[]> {
   return Promise.all(
     sections.map(async (section) => {
-      const requestedLocales = [
-        preferredLocale,
-        courseRecord.manifest.defaultLocale,
-      ].filter((locale, index, locales): locale is Locale => {
-        return Boolean(locale) && locales.indexOf(locale) === index;
-      });
+      const requestedLocales = localesToRead(preferredLocale, courseRecord.manifest.defaultLocale);
       // An empty title is a missing translation: fall back like a missing one.
       const localizedSectionMetadata =
         requestedLocales
@@ -1077,41 +530,8 @@ async function readCourseLessonIds(
   return [...new Set(sections.flatMap((section) => section.lessonIds))];
 }
 
-async function readSharedSectionDefinitions(
-  courseRecord: CourseRecord,
-): Promise<SharedSectionDefinition[]> {
-  let directoryEntries;
-
-  try {
-    directoryEntries = await fs.readdir(courseRecord.packageDirectoryPath, {
-      withFileTypes: true,
-    });
-  } catch {
-    throw new Error(
-      `Unable to read sections for course "${courseRecord.manifest.id}"`,
-    );
-  }
-
-  const sectionDirectories = directoryEntries
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .filter((name) => sectionDirectoryPattern.test(name));
-
-  if (sectionDirectories.length === 0) {
-    if (courseRecord.manifest.status === "draft") {
-      return [];
-    }
-
-    throw new Error(
-      `Course "${courseRecord.manifest.id}" does not contain any sections`,
-    );
-  }
-
-  return Promise.all(
-    orderIds(courseRecord.manifest.sectionIds, sectionDirectories).map((sectionId) =>
-      readSharedSectionDefinition(courseRecord, sectionId),
-    ),
-  );
+function readSharedSectionDefinitions(courseRecord: CourseRecord): Promise<SharedSectionDefinition[]> {
+  return readSectionDefinitions(nodeCourseFiles, courseRecord);
 }
 
 async function hashDirectoryContents(
@@ -1201,7 +621,7 @@ function areFileHashesEqual(
 
 /**
  * A "local" course's badge reflects whether its draft has diverged from the
- * last cut version — see `CourseVersionBadge` in src/lib/course-package.ts.
+ * last cut version — see `CourseVersionBadge` in packages/course/src/course-package.ts.
  * A "bundled" course (no draft/ to diverge) is always at its version.
  */
 async function computeCourseVersionBadge(courseRecord: CourseRecord): Promise<CourseVersionBadge> {
@@ -1369,6 +789,7 @@ export async function getCourseDetails(
     sectionIds,
     serbianScript: courseRecord.manifest.serbianScript ?? null,
     slug: courseRecord.manifest.slug,
+    style: parseCourseStyle(courseRecord.manifest.style),
     versionCutAt: await readVersionCutAt(courseRecord),
   };
 }
@@ -1462,7 +883,8 @@ async function readCourseVersionMeta(
 export async function assertCoursePackageIsPublishable(
   packageDirectoryPath: string,
 ): Promise<void> {
-  const rawManifest = await readJsonFile(
+  const rawManifest = await readJson(
+    nodeCourseFiles,
     path.join(packageDirectoryPath, "course.json"),
     isRawCourseManifest,
   );
@@ -1496,7 +918,8 @@ export async function getCourseVersionHistory(
   let draftManifest: CourseManifest;
 
   try {
-    const rawManifest = await readJsonFile(
+    const rawManifest = await readJson(
+      nodeCourseFiles,
       path.join(courseRootPath, "draft", "course.json"),
       isRawCourseManifest,
     );

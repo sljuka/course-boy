@@ -16,7 +16,7 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { shareCodeFromText } from "@/lib/app-links";
+import { shareCodeFromText } from "@znamo/course/app-links";
 import { usePublishersQuery } from "@/lib/publishers-queries";
 import {
   discardImport,
@@ -28,7 +28,7 @@ import { transferErrorText } from "@/lib/transfer-errors";
 import { useAppState } from "@/lib/use-app-state";
 
 type ImportCourseDialogProps = {
-  // A code from a `matko://import/…` link (SLJ-8): filled in, never imported
+  // A code from a `znamo://import/…` link (SLJ-8): filled in, never imported
   // by itself, with a word about where it came from.
   initialCode?: string | null;
   onOpenChange: (open: boolean) => void;
@@ -124,7 +124,7 @@ export function ImportCourseDialog({ initialCode = null, onOpenChange, open }: I
   }
 
   // What the student can do now: find (a link's code), import (found, or
-  // nobody online), or nothing (finding, not Matko's, over a limit).
+  // nobody online), or nothing (finding, not Znamo's, over a limit).
   const canImport =
     (found?.status === "found" && !found.contents?.limit) || found?.status === "nobody-online";
   const importLabel =
@@ -182,9 +182,9 @@ export function ImportCourseDialog({ initialCode = null, onOpenChange, open }: I
             <AlertDescription>{t("importCourse.find.nobodyOnline")}</AlertDescription>
           </Alert>
         )}
-        {found?.status === "not-matko" && (
-          <Alert data-testid="found-code-not-matko" variant="destructive">
-            <AlertDescription>{t("importCourse.find.notMatko")}</AlertDescription>
+        {found?.status === "not-znamo" && (
+          <Alert data-testid="found-code-not-znamo" variant="destructive">
+            <AlertDescription>{t("importCourse.find.notZnamo")}</AlertDescription>
           </Alert>
         )}
         {find.isError && (

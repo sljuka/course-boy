@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import type { CourseProgressSummary } from "@/lib/course-progress";
+import type { CourseProgressSummary } from "@znamo/course/course-progress";
 
 // "3 of 8 done", or "Finished", or nothing before the course is started.
 export function useCourseProgressLabel(summary: CourseProgressSummary | undefined, isStarted: boolean): string | null {

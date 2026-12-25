@@ -1,6 +1,20 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
+    "strict": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@znamo/course/*": [
+        "../packages/course/src/*"
+      ],
+      "@znamo/locales": [
+        "../packages/locales/src/index.ts"
+      ],
+      "@znamo/p2p/*": [
+        "../packages/p2p/src/*"
+      ]
+    }
   }
 }

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { shortPublisherId } from "@/lib/maintainers-queries";
-import { MAX_PUBLISHER_NAME_LENGTH } from "@/lib/publishers";
+import { MAX_PUBLISHER_NAME_LENGTH } from "@znamo/course/publishers";
 
 // The Publisher name: optional, carried by every course and program the
 // teacher publishes and shown to students as "Ana (4y9dgb89…)", or just

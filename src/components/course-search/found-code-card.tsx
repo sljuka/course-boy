@@ -5,17 +5,17 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { PropertyList, PropertyRow } from "@/components/ui/property-list";
-import { getContentRatingLabelKey } from "@/lib/course-utils";
+import { getContentRatingLabelKey } from "@znamo/course/course-utils";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { getLocaleFlag } from "@/lib/locale-flags";
-import type { ContentRating } from "@/lib/course-package";
-import type { FoundCode } from "@/lib/sharing";
+import type { ContentRating } from "@znamo/course/course-package";
+import type { FoundCode } from "@znamo/course/sharing";
 import { transferErrorText } from "@/lib/transfer-errors";
-import { formatBytes } from "@/lib/transfer-progress";
+import { formatBytes } from "@znamo/course/transfer-progress";
 
 // Above this, the card asks the student to check it's what they expected
 // (SLJ-153). Courses with video are legitimately this big; the hard limits
-// are in workers/download-limits.cjs.
+// are in packages/p2p/src/download-limits.cjs.
 const LARGE_DOWNLOAD_BYTES = 1024 ** 3;
 
 const CONTENT_RATINGS = ["all-ages", "mature-themes", "explicit"];

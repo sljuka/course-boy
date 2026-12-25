@@ -1,9 +1,9 @@
 import type { Locale } from "@/lib/i18n";
-import type { ExerciseMediaKind } from "@/lib/exercise-media";
-import type { ExerciseSpeech } from "@/lib/exercise-speech";
-import type { CourseTagDefinition } from "@/lib/course-tags";
-import type { GradeBand } from "@/lib/grade-bands";
-import type { ColumnArithmeticOperation, ColumnArithmeticRegrouping, PictureArea } from "@/lib/course-package";
+import type { ExerciseMediaKind } from "@znamo/course/exercise-media";
+import type { ExerciseSpeech } from "@znamo/course/exercise-speech";
+import type { CourseTagDefinition } from "@znamo/course/course-tags";
+import type { GradeBand } from "@znamo/course/grade-bands";
+import type { ColumnArithmeticOperation, ColumnArithmeticRegrouping, PictureArea } from "@znamo/course/course-package";
 
 type BlueprintRule = {
   count: number;
@@ -186,6 +186,8 @@ type WordTypeExerciseLocaleContent = {
 };
 
 type WordTypeTestExercise = {
+  // See SharedWordTypeTestExerciseDefinition's `everyWord`.
+  everyWord?: boolean;
   kind: "word-types";
   id: string;
   media?: ExerciseMediaDraft;
@@ -363,16 +365,24 @@ type TestEditorState = {
   useBlueprint: boolean;
 };
 
+// A check's message, as a translation key and its values, so the editor shows
+// it in the app's language (SLJ-235): `t(message.key, message.values)`.
+type CheckMessage = {
+  key: string;
+  values?: Record<string, number | string>;
+};
+
 type SolutionValidationResult =
   | { status: "idle" }
   | {
-      message: string;
+      message: CheckMessage;
       sampleResult?: number;
       sampleVariables?: Record<string, number>;
       status: "error" | "valid" | "warning";
     };
 
 export type {
+  CheckMessage,
   BlueprintRule,
   ColumnArithmeticTestExercise,
   ExerciseMediaDraft,

@@ -7,7 +7,7 @@
     "en"
   ],
   "builtin": false,
-  "slug": "matko-getting-started",
+  "slug": "znamo-getting-started",
   "status": "published",
   "entrySectionId": "section-01-welcome",
   "minAppVersion": "0.1",
@@ -16,8 +16,8 @@
   "isSeededOnFirstRun": true,
   "locales": {
     "en": {
-      "title": "Getting Started with Matko",
-      "description": "Learn onboarding, taking courses, creating course packages, keys, sharing, and the basics of using Matko."
+      "title": "Getting Started with Znamo",
+      "description": "Learn onboarding, taking courses, creating course packages, keys, sharing, and the basics of using Znamo."
     }
   }
 }

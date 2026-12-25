@@ -1,15 +1,17 @@
 import {
+  collectFormulaVariables,
   evaluateFormulaAst,
   parseFormula,
-  type FormulaAstNode,
-} from "@/lib/formula-dsl";
+  FormulaError,
+} from "@znamo/course/formula-dsl";
 import type {
   CourseExerciseVariable,
   SharedNumericTestExerciseDefinition,
-} from "@/lib/course-package";
+} from "@znamo/course/course-package";
 import type { Locale } from "@/lib/i18n";
 
 import type {
+  CheckMessage,
   NumericSolutionSpace,
   NumericTestExercise,
   PromptVariable,
@@ -18,8 +20,12 @@ import type {
   VariableConstraintType,
 } from "@/components/test-editor-prototype-types";
 import { filterValidLocaleEntries } from "@/components/exercise-kinds/types";
-import { findTemplateVariables } from "@/lib/template-variables";
-import { earlierSolutionName, solveInOrder } from "@/lib/exercise-kinds/numeric";
+import {
+  findInvalidPlaceholders,
+  findPlaceholderFormulas,
+  findTemplateVariables,
+} from "@znamo/course/template-variables";
+import { earlierSolutionName, solveInOrder } from "@znamo/course/exercise-kinds/numeric";
 
 function createId(prefix: string) {
   return `${prefix}_${Math.random().toString(36).slice(2, 8)}`;
@@ -75,14 +81,6 @@ function normalizeSolutionSpace(space: unknown): NumericSolutionSpace {
 
 export function extractPromptVariables(prompt: string) {
   return findTemplateVariables(prompt);
-}
-
-export function getConstraintLabel(constraint: VariableConstraint) {
-  if (constraint.value === null) {
-    return constraint.type;
-  }
-
-  return `${constraint.type}: ${constraint.value}`;
 }
 
 export function syncExercisePrompt(
@@ -177,19 +175,6 @@ export function removeVariableFromExercise(
   };
 }
 
-function collectFormulaVariables(node: FormulaAstNode): string[] {
-  switch (node.type) {
-    case "variable":
-      return [node.name];
-    case "binary":
-      return [...collectFormulaVariables(node.left), ...collectFormulaVariables(node.right)];
-    case "negate":
-      return collectFormulaVariables(node.operand);
-    case "number":
-      return [];
-  }
-}
-
 type VariableBounds = {
   max: number;
   min: number;
@@ -211,7 +196,9 @@ export function resolveVariableBounds(variable: PromptVariable): VariableBounds 
   );
 
   if (hasEvenConstraint && hasOddConstraint) {
-    throw new Error(`Variable "${variable.name}" cannot be both even and odd`);
+    throw new FormulaError(`Variable "${variable.name}" cannot be both even and odd`, "exerciseCheck.numeric.evenAndOdd", {
+      name: variable.name,
+    });
   }
 
   const minValue = minValueConstraints.reduce(
@@ -227,8 +214,10 @@ export function resolveVariableBounds(variable: PromptVariable): VariableBounds 
   const resolvedMax = Number.isFinite(maxValue) ? maxValue : 100;
 
   if (resolvedMin > resolvedMax) {
-    throw new Error(
+    throw new FormulaError(
       `Variable "${variable.name}" has impossible bounds (${resolvedMin} > ${resolvedMax})`,
+      "exerciseCheck.numeric.impossibleBounds",
+      { max: resolvedMax, min: resolvedMin, name: variable.name },
     );
   }
 
@@ -255,11 +244,36 @@ function resolveSampleValue(variable: PromptVariable): number {
     return candidate;
   }
 
-  throw new Error(`Variable "${variable.name}" has no valid values`);
+  throw new FormulaError(`Variable "${variable.name}" has no valid values`, "exerciseCheck.numeric.noValidValues", {
+    name: variable.name,
+  });
 }
 
 export function validate(exercise: NumericTestExercise, locale: Locale): SolutionValidationResult {
+  const promptProblem = checkPromptPlaceholders(exercise, locale);
+  if (promptProblem) return { message: promptProblem, status: "error" };
   return validateFormula(exercise, locale, exercise.solution);
+}
+
+// The prompt's `{{…}}`: each must be a variable or a formula over variables
+// (SLJ-233), and calculable with a sample value for each variable, so the
+// student never sees one as written. Null when they all are.
+export function checkPromptPlaceholders(exercise: NumericTestExercise, locale: Locale): CheckMessage | null {
+  const prompt = exercise.locales[locale]?.prompt ?? "";
+  const [invalid] = findInvalidPlaceholders(prompt);
+  if (invalid) return { key: "exerciseCheck.numeric.badPlaceholder", values: { example: "{{a * 100}}", placeholder: invalid } };
+
+  try {
+    const samples = Object.fromEntries(
+      exercise.variables.map((variable) => [variable.name, resolveSampleValue(variable)]),
+    );
+    for (const formula of findPlaceholderFormulas(prompt)) evaluateFormulaAst(formula, samples);
+  } catch (error) {
+    if (error instanceof FormulaError) return { key: error.key, values: error.values };
+    return { key: "exerciseCheck.formula.invalid" };
+  }
+
+  return null;
 }
 
 // One solution's formula, checked against the exercise's variables with a
@@ -295,7 +309,7 @@ export function validateFormula(
 
     if (unknownVariables.length > 0) {
       return {
-        message: `Unknown variable "${unknownVariables[0]}"`,
+        message: { key: "exerciseCheck.formula.unknownVariable", values: { name: unknownVariables[0] } },
         status: "error",
       };
     }
@@ -328,7 +342,7 @@ export function validateFormula(
 
     if (promptUnusedVariables.length > 0) {
       return {
-        message: `Variable "${promptUnusedVariables[0]}" is not used in prompt`,
+        message: { key: "exerciseCheck.numeric.unusedInPrompt", values: { name: promptUnusedVariables[0] } },
         sampleResult,
         sampleVariables,
         status: "warning",
@@ -336,14 +350,18 @@ export function validateFormula(
     }
 
     return {
-      message: `Result is ${sampleResult}`,
+      message: { key: "exerciseCheck.numeric.result", values: { result: sampleResult } },
       sampleResult,
       sampleVariables,
       status: "valid",
     };
   } catch (error) {
     return {
-      message: error instanceof Error ? error.message : "Invalid solution",
+      // Anything that isn't a FormulaError is a bug, not the teacher's mistake.
+      message:
+        error instanceof FormulaError
+          ? { key: error.key, values: error.values }
+          : { key: "exerciseCheck.formula.invalid" },
       status: "error",
     };
   }
