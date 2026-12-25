@@ -24,10 +24,10 @@ description: >-
   this box to see. It never publishes anything and holds no publishing identity.
 releaseNotes: ""
 developer: Znamo
-website: https://github.com/sljuka/course-boy
+website: https://github.com/znamo-app/znamo
 dependencies: []
-repo: https://github.com/sljuka/course-boy
-support: https://github.com/sljuka/course-boy/issues
+repo: https://github.com/znamo-app/znamo
+support: https://github.com/znamo-app/znamo/issues
 port: 8380
 gallery: []
 path: ""
@@ -36,4 +36,4 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 submitter: Znamo
-submission: https://github.com/sljuka/course-boy
+submission: https://github.com/znamo-app/znamo

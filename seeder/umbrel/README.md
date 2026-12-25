@@ -15,7 +15,7 @@ pin-image.sh                  points the app at a released image, pinned by dige
 
 ## Publishing a version of the app
 
-1. A release pushes the image to GHCR (`ghcr.io/sljuka/znamo-seeder:<version>`, amd64
+1. A release pushes the image to GHCR (`ghcr.io/znamo-app/znamo-seeder:<version>`, amd64
    and arm64; the `seeder-image` jobs in `.github/workflows/release.yml`). The first time,
    make the package public on GitHub (Packages → znamo-seeder → Package settings →
    Change visibility), since Umbrel pulls it without credentials.
