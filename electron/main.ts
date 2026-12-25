@@ -559,7 +559,7 @@ function openProfileServices(dataDir: string) {
     chooseFile: async () => {
       const window = BrowserWindow.getFocusedWindow()
       const options = {
-        filters: [{ extensions: ['matko-identity'], name: 'Znamo identity file' }],
+        filters: [{ extensions: ['znamo-identity'], name: 'Znamo identity file' }],
         properties: ['openFile' as const],
       }
       // Read at call time (not destructured), so e2e tests can stub it.
@@ -593,9 +593,9 @@ function openProfileServices(dataDir: string) {
       return landed
     },
     // Test-only: a shorter wait per course number (e2e/sharing-restore.e2e.mjs). Unset in the app.
-    lookupTimeoutMs: Number(process.env.MATKO_RESTORE_LOOKUP_MS) || undefined,
+    lookupTimeoutMs: Number(process.env.ZNAMO_RESTORE_LOOKUP_MS) || undefined,
     // Test-only too: fewer misses before the search ends. Unset in the app.
-    gapLimit: Number(process.env.MATKO_RESTORE_GAP_LIMIT) || undefined,
+    gapLimit: Number(process.env.ZNAMO_RESTORE_GAP_LIMIT) || undefined,
     onCourseFound: ({ courseId, driveKey, publicId, publicIndex }) => {
       courseSharingStore.set('published', {
         ...courseSharingStore.get('published'),
@@ -752,7 +752,7 @@ function openProfileServices(dataDir: string) {
     store: { read: () => courseBoardsStore.store, write: (state) => (courseBoardsStore.store = state) },
   })
   const boardsOpened = courseBoards
-  const activityDelay = Number(process.env.MATKO_ACTIVITY_DELAY_MS)
+  const activityDelay = Number(process.env.ZNAMO_ACTIVITY_DELAY_MS)
   courseActivity = createCourseActivity({
     board: (courseId) => boardsOpened.boardFor(courseId),
     course: async (courseId) => {
@@ -841,7 +841,7 @@ function openProfileServices(dataDir: string) {
     },
     // Test-only: ask seeders for their status more often than every minute
     // (e2e/sharing-my-seeders.e2e.mjs). Unset in the app.
-    statusEveryMs: Number(process.env.MATKO_SEEDER_STATUS_MS) || undefined,
+    statusEveryMs: Number(process.env.ZNAMO_SEEDER_STATUS_MS) || undefined,
     store: { read: () => seedersStore.store, write: (state) => (seedersStore.store = state) },
     worker: {
       connect: whileOpen(seederConnect),

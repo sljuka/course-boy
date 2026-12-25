@@ -11,7 +11,7 @@ function workerError(code: string) {
 // The identity file as the worker would seal it, here readable: the public
 // part (publisherId) and the key with the password it opens with.
 function sealed(key: Buffer, password: string) {
-  return JSON.stringify({ format: 'matko-identity', key: key.toString('base64'), password, publisherId: publisherIdOf(key) })
+  return JSON.stringify({ format: 'znamo-identity', key: key.toString('base64'), password, publisherId: publisherIdOf(key) })
 }
 
 function setup() {

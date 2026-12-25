@@ -1,6 +1,6 @@
 // What the sharing e2e files share (SLJ-69): each file is one area, with its own
 // folder, its own local DHT testnet (`hyperdht/testnet`, passed to each app's
-// worker as MATKO_DHT_BOOTSTRAP, so nothing touches the public network) and its
+// worker as ZNAMO_DHT_BOOTSTRAP, so nothing touches the public network) and its
 // own apps, all closed when the file ends. A file can run on its own, and one
 // area's leftovers (apps, stale announcements) never slow another down.
 
@@ -34,7 +34,7 @@ export function sharingSuite(area, names) {
   beforeAll(async () => {
     fs.rmSync(ROOT, { force: true, recursive: true })
     testnet = await createTestnet(TESTNET_NODES)
-    env = { MATKO_DHT_BOOTSTRAP: testnet.bootstrap.map(({ host, port }) => `${host}:${port}`).join(',') }
+    env = { ZNAMO_DHT_BOOTSTRAP: testnet.bootstrap.map(({ host, port }) => `${host}:${port}`).join(',') }
   })
 
   afterAll(async () => {
@@ -53,10 +53,10 @@ export function sharingSuite(area, names) {
     delete apps[name]
   }
 
-  const identityFilePath = (name) => path.join(data[name], 'publisher-identity.matko-identity')
+  const identityFilePath = (name) => path.join(data[name], 'publisher-identity.znamo-identity')
 
   // The testnet's address, for a process that isn't an app (the seeder, SLJ-144).
-  const bootstrap = () => env.MATKO_DHT_BOOTSTRAP
+  const bootstrap = () => env.ZNAMO_DHT_BOOTSTRAP
 
   return { ROOT, apps, bootstrap, close, data, dirs, identityFilePath, launch }
 }
@@ -94,7 +94,7 @@ export async function writeLesson(page, ids, text) {
       window.courses.updateLessonContent({
         courseId,
         lessonId,
-        locales: { en: { body: `[matko-block]: <> (markdown)\n${text}` } },
+        locales: { en: { body: `[znamo-block]: <> (markdown)\n${text}` } },
         sectionId,
       }),
     { ...ids, text },

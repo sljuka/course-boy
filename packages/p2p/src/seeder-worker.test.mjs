@@ -12,7 +12,7 @@ import { startWorker } from './worker-client.mjs'
 // the matko-seeder/1 channel (seeder-link.cjs), through the worker's commands
 // and events.
 const here = path.dirname(fileURLToPath(import.meta.url))
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-seeder-worker-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-seeder-worker-'))
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 
 const CMD = protocol.commands

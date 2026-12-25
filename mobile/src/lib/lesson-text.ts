@@ -1,6 +1,6 @@
 import { BLOCK_MARKER_PATTERN } from "@matko/course/lesson-block-markers";
 
-// A lesson body (markdown with `[matko-block]` markers, docs/contracts.md)
+// A lesson body (markdown with `[znamo-block]` markers, docs/contracts.md)
 // as plain blocks to show on the phone: headings, paragraphs and list items.
 // A first reader: images, tables, exercises and the desktop's special blocks
 // (timelines, mnemonics) aren't shown yet, and inline marks (bold, links)

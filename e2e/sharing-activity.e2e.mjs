@@ -1,6 +1,6 @@
 // SLJ-168: course activity between a teacher and two students, each its own
 // app on the file's local testnet. The students' devices work events out
-// from their progress and send them (no delay here: MATKO_ACTIVITY_DELAY_MS);
+// from their progress and send them (no delay here: ZNAMO_ACTIVITY_DELAY_MS);
 // the teacher's device counts them, in the editor's Activity tab and on the
 // Activity page. A student who turns sharing off sends nothing.
 
@@ -21,7 +21,7 @@ const { apps, launch } = sharingSuite('activity', {
   teacher: 'teacher',
 })
 
-const noDelay = { MATKO_ACTIVITY_DELAY_MS: '0' }
+const noDelay = { ZNAMO_ACTIVITY_DELAY_MS: '0' }
 const activity = (page, courseId) => page.evaluate((id) => window.activity.get(id), courseId)
 
 describe('course activity', () => {

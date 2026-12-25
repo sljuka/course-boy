@@ -11,7 +11,7 @@
 //
 // Stored as one line of JSON after the block's marker (see "Lesson block
 // markers" in docs/contracts.md):
-//   [matko-block]: <> (timeline)
+//   [znamo-block]: <> (timeline)
 //   {"label":"Kosovska bitka","year":1389,"image":"knez-lazar-3fa1c2d9.png"}
 //
 // The bar itself can be set up by a `timeline-bar` block (SLJ-252), one per
@@ -22,7 +22,7 @@
 // "steps"` (SLJ-260) the bar has no time scale: its events are steps in the
 // lesson's order (an experiment's, a story's), evenly spaced, and years and
 // periods are ignored.
-//   [matko-block]: <> (timeline-bar)
+//   [znamo-block]: <> (timeline-bar)
 //   {"from":1100,"to":1500,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"}]}
 
 // The icons that have a name of their own (SLJ-35, SLJ-250): who (a ruler, a
@@ -227,7 +227,7 @@ export function timelineMarkersInMarkdown(markdown: string): TimelineMarker[] {
   const lines = markdown.split(/\r?\n/);
   const markers: TimelineMarker[] = [];
   lines.forEach((line, index) => {
-    if (line.trim() !== "[matko-block]: <> (timeline)") return;
+    if (line.trim() !== "[znamo-block]: <> (timeline)") return;
     const body = lines.slice(index + 1).find((next) => next.trim() !== "");
     const marker = body === undefined ? null : parseTimelineMarker(body.trim());
     if (marker) markers.push(marker);

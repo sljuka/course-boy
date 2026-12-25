@@ -479,7 +479,7 @@ only publishers ever touch, not an onboarding step every user sees.
      without awaiting `flushed()`, so offline startup doesn't block) and `stopSharing`.
      The worker keeps its open drives in maps, so a repeat publish reuses the drive
      instead of opening a second instance.
-   - **Test-only `MATKO_DHT_BOOTSTRAP`** (comma-separated `host:port`) is passed by
+   - **Test-only `ZNAMO_DHT_BOOTSTRAP`** (comma-separated `host:port`) is passed by
      `electron/bare-worker.ts` as the worker's third argument and becomes Hyperswarm's
      `bootstrap`. Unset in the app.
 
@@ -632,7 +632,7 @@ and an optional second password, and the identity sat in the OS keychain.
   twice. It runs at the **first Publish** (`usePublishWithConsent`: cancelling it
   cancels the Publish) or from **Settings → Sharing → "Set up your publishing
   identity"**. Teachers who only make, print or hand over course files never see it.
-- **The identity file** is `<profile>/publisher-identity.matko-identity`
+- **The identity file** is `<profile>/publisher-identity.znamo-identity`
   ([electron/publisher-identity.ts](../electron/publisher-identity.ts:1)). It's written
   once and never changes, so a copy never goes stale. **Settings → Sharing → "Open
   identity file"** shows it in Finder or Explorer (`shell.showItemInFolder`) for
@@ -1372,7 +1372,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   course on only once it has downloaded a version. Updates need someone online with it: the
   maintainer's computer or students who have it. An always-on seeder is an operational
   choice for later.
-- **Tests:** `MATKO_BUNDLED_COURSES_DIR` (tests only) points the app and the script at
+- **Tests:** `ZNAMO_BUNDLED_COURSES_DIR` (tests only) points the app and the script at
   another snapshot. `e2e/sharing-built-in.e2e.mjs` runs the whole path: adopt, publish,
   snapshot, an install from before moving over with its progress, then the next version
   arriving as an update.
@@ -1449,7 +1449,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   `COURSE_TOO_BIG`), or when twice its size plus 1 GB isn't free (`NOT_ENOUGH_SPACE`),
   before any file data is downloaded. The worker's error message starts with the code,
   which `src/lib/transfer-errors.ts` turns into a sentence (IPC keeps only messages).
-  `MATKO_DOWNLOAD_LIMITS` (JSON, test-only) lowers the limits for e2e.
+  `ZNAMO_DOWNLOAD_LIMITS` (JSON, test-only) lowers the limits for e2e.
 - **Downloads try again (SLJ-173):** once files are coming, a dropped peer or a timed-out
   read used to end an import or update. Now the download step (`mirrorWithProgress`) is
   tried up to three times, pausing 2 s then 5 s (`packages/p2p/src/import-retry.cjs`), each import
@@ -1563,7 +1563,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   start the next one, counted in `course-activity.json` apart from progress, for the
   first 5 attempts.
 - **Sending (`electron/course-activity.ts`):** each event is queued once, at a random
-  moment within 2 hours (`MATKO_ACTIVITY_DELAY_MS` in tests), kept through restarts,
+  moment within 2 hours (`ZNAMO_ACTIVITY_DELAY_MS` in tests), kept through restarts,
   and sent through the course's board in the worker.
 - **Records (`packages/p2p/src/activity-events.cjs`):** one key per event, derived from the
   worker's store and the course's id (`activity/<course id>/<event id>`), so events of

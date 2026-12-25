@@ -94,7 +94,7 @@ const MARKDOWN_MARKER = blockMarker("markdown");
 const HEADING_MARKER = blockMarker("heading");
 
 // Plain Markdown becomes one Markdown block; a body that already has
-// `[matko-block]` markers (read from a lesson with images or exercises) is
+// `[znamo-block]` markers (read from a lesson with images or exercises) is
 // kept as it is.
 export function lessonBodyFromMarkdown(markdown: string): string {
   const trimmed = markdown.trim();
@@ -1461,7 +1461,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     {
       annotations: { readOnlyHint: true },
       description:
-        "A lesson's title and text (Markdown), and its test's questions if it has one. A lesson with images or exercises comes with its [matko-block] markers: keep them when writing it back.",
+        "A lesson's title and text (Markdown), and its test's questions if it has one. A lesson with images or exercises comes with its [znamo-block] markers: keep them when writing it back.",
       inputSchema: { courseId, language, lessonId, sectionId },
     },
     read(async (args: { courseId: string; language?: string; lessonId: string; sectionId: string }) => {
@@ -1644,7 +1644,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     "add_image",
     {
       description:
-        "Copies an image file from this computer into a course, for its lessons and section intros. Returns the Markdown block to put in a lesson: lesson text with an image is a list of blocks, each after its [matko-block] marker (\"[matko-block]: <> (markdown)\" before text).",
+        "Copies an image file from this computer into a course, for its lessons and section intros. Returns the Markdown block to put in a lesson: lesson text with an image is a list of blocks, each after its [znamo-block] marker (\"[znamo-block]: <> (markdown)\" before text).",
       inputSchema: {
         alt: z.string().min(1).describe("What the image shows, for students who can't see it"),
         caption: z.string().optional().describe("Shown under the image, e.g. its author and licence"),
@@ -1780,7 +1780,7 @@ export function registerMcpTools(server: McpServer, deps: McpToolDeps): void {
     "write_lesson",
     {
       description:
-        `Replaces a lesson's text (Markdown) in one of the course's languages, and optionally renames it. A lesson can have a timeline: a bar at the top that moves through time as the student reads. Each point goes where the text reaches that moment, as a block of its own between Markdown blocks: "[matko-block]: <> (timeline)" and on the next line JSON with label, year (negative before the common era), and optionally endYear, dateText (e.g. "14. vek"), caption, image (a filename from add_image) and imageAlt, type (what kind of event it is, in the lesson's language, e.g. "Bitka", "Element discovered"; use the same wording for the same kind throughout the course) and icon, one of: ${TIMELINE_ICON_NAMES.join(", ")}. The first ones (emperor … uprising) have a name of their own that shows when type is left out; prince is a ruler below a king (knez, župan, despot). With an image too, the icon is a badge on it saying what kind of event it is (a coronation: the new king's portrait with the coronation icon). The bar itself can be set up by one "[matko-block]: <> (timeline-bar)" block, best at the top, with JSON on the next line: optionally from and to (the years it shows at least; without them it runs from the first point to the last), font ("serif" for a book lettering of the period names; sans when left out), scale ("steps" when the events are steps in the lesson's order rather than dates, such as an experiment's or a story's: evenly spaced, with no years or periods shown; leave it out for a time scale) and periods, a list of spans drawn as colored bands above the events, each with label, year, endYear and a color: red, amber, green, teal, blue or violet (e.g. {"from":1100,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"}]}). A picture block (from add_image) is full width; to put it beside the text, add a line {"side":"left"} or {"side":"right"} under its picture line and place the block just before the paragraph that flows around it (after its heading). With any block marker, every text part needs its own "[matko-block]: <> (markdown)" before it.`,
+        `Replaces a lesson's text (Markdown) in one of the course's languages, and optionally renames it. A lesson can have a timeline: a bar at the top that moves through time as the student reads. Each point goes where the text reaches that moment, as a block of its own between Markdown blocks: "[znamo-block]: <> (timeline)" and on the next line JSON with label, year (negative before the common era), and optionally endYear, dateText (e.g. "14. vek"), caption, image (a filename from add_image) and imageAlt, type (what kind of event it is, in the lesson's language, e.g. "Bitka", "Element discovered"; use the same wording for the same kind throughout the course) and icon, one of: ${TIMELINE_ICON_NAMES.join(", ")}. The first ones (emperor … uprising) have a name of their own that shows when type is left out; prince is a ruler below a king (knez, župan, despot). With an image too, the icon is a badge on it saying what kind of event it is (a coronation: the new king's portrait with the coronation icon). The bar itself can be set up by one "[znamo-block]: <> (timeline-bar)" block, best at the top, with JSON on the next line: optionally from and to (the years it shows at least; without them it runs from the first point to the last), font ("serif" for a book lettering of the period names; sans when left out), scale ("steps" when the events are steps in the lesson's order rather than dates, such as an experiment's or a story's: evenly spaced, with no years or periods shown; leave it out for a time scale) and periods, a list of spans drawn as colored bands above the events, each with label, year, endYear and a color: red, amber, green, teal, blue or violet (e.g. {"from":1100,"periods":[{"label":"Carstvo","year":1346,"endYear":1371,"color":"violet"}]}). A picture block (from add_image) is full width; to put it beside the text, add a line {"side":"left"} or {"side":"right"} under its picture line and place the block just before the paragraph that flows around it (after its heading). With any block marker, every text part needs its own "[znamo-block]: <> (markdown)" before it.`,
       inputSchema: { content: z.string(), courseId, language, lessonId, sectionId, title: z.string().min(1).optional() },
     },
     write(async (args: { content: string; courseId: string; language?: string; lessonId: string; sectionId: string; title?: string }) => {

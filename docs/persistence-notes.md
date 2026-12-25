@@ -166,7 +166,7 @@ it and checks it, right there in the document
 It reuses each exercise kind's own `FieldsComponent`/`AnswerComponent`/
 `grade()` unchanged, and persists via the same
 `toSharedTestExerciseDefinition`/`fromSharedTestExerciseDefinition` a test's
-exercises already use, inside its own `[matko-block]: <> (exercise)` marker
+exercises already use, inside its own `[znamo-block]: <> (exercise)` marker
 in the lesson's markdown (docs/contracts.md §4).
 
 Because it's a single exercise rather than a whole test, it does **not**

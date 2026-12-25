@@ -114,10 +114,10 @@ function normalizeContentRating(value: unknown): ContentRating {
   return "all-ages";
 }
 
-// MATKO_BUNDLED_COURSES_DIR: tests only, to ship a different snapshot (a
+// ZNAMO_BUNDLED_COURSES_DIR: tests only, to ship a different snapshot (a
 // course a test teacher published, SLJ-115).
 function getBundledCoursesRoot(): string {
-  return process.env.MATKO_BUNDLED_COURSES_DIR ?? path.join(process.env.APP_ROOT, "courses");
+  return process.env.ZNAMO_BUNDLED_COURSES_DIR ?? path.join(process.env.APP_ROOT, "courses");
 }
 
 // ─── The built-in course as a published course (SLJ-115) ───────────────────

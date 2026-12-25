@@ -267,7 +267,7 @@ TEXT['sr-Cyrl'] = cyrillicText(TEXT.sr)
 
 function storedLanguage() {
   try {
-    return localStorage.getItem('matko-seeder-language')
+    return localStorage.getItem('znamo-seeder-language')
   } catch {
     return null
   }
@@ -296,7 +296,7 @@ export const currentLanguage = () => language
 export function setLanguage(next) {
   language = next
   try {
-    localStorage.setItem('matko-seeder-language', language)
+    localStorage.setItem('znamo-seeder-language', language)
   } catch {
     // remembered for this visit only
   }

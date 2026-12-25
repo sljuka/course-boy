@@ -44,7 +44,7 @@ export type ActivityState = {
 export const DEFAULT_ACTIVITY_SETTINGS: ActivitySettings = { enabled: true }
 
 // Events go out at a random moment within this long; tests shorten it
-// (MATKO_ACTIVITY_DELAY_MS).
+// (ZNAMO_ACTIVITY_DELAY_MS).
 const MAX_DELAY_MS = 2 * 60 * 60_000
 // An event that couldn't go out (the course's board not open yet) is tried
 // again after this long.

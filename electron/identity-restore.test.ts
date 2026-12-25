@@ -18,7 +18,7 @@ type Online = Record<number, { courseId: string; title: string; publisherId?: st
 function setup({
   currentPublisherId = 'publisher-boris' as string | null,
   hasPublishedCourses = false,
-  filePath = '/backups/ana.matko-identity' as string | null,
+  filePath = '/backups/ana.znamo-identity' as string | null,
   online = { 0: { courseId: 'aaaaaaaaaaaaaaaa', title: 'Fractions' }, 2: { courseId: 'bbbbbbbbbbbbbbbb', title: 'Verbs' } } as Online,
   onDevice = {} as Record<string, string>,
   // Program numbers online, and the program each one is (SLJ-32).
@@ -44,7 +44,7 @@ function setup({
     })),
     onProgramFound: vi.fn(),
     programOnDevice: vi.fn(async (programId: string) => (onDevice[programId] ? { title: onDevice[programId] } : null)),
-    readFile: vi.fn(async () => '{"format":"matko-identity"}'),
+    readFile: vi.fn(async () => '{"format":"znamo-identity"}'),
     removeStaging: vi.fn(async () => {}),
     store: { read: () => state, write: (next: IdentityRestoreState) => (state = next) },
     worker: {
@@ -92,7 +92,7 @@ describe('identity restore', () => {
     const { service } = setup()
 
     expect(await service.chooseFile()).toEqual({
-      file: { createdAt: '2026-10-01T09:00:00Z', fileName: 'ana.matko-identity', publisherId: 'publisher-ana' },
+      file: { createdAt: '2026-10-01T09:00:00Z', fileName: 'ana.znamo-identity', publisherId: 'publisher-ana' },
     })
   })
 
@@ -119,7 +119,7 @@ describe('identity restore', () => {
     const { deps, restore, service } = setup()
 
     expect(await restore()).toEqual({ restored: true })
-    expect(deps.installIdentity).toHaveBeenCalledWith('{"format":"matko-identity"}', expect.any(Buffer))
+    expect(deps.installIdentity).toHaveBeenCalledWith('{"format":"znamo-identity"}', expect.any(Buffer))
 
     // 0 and 2 are online; 1 is a gap. After 2, GAP_LIMIT more misses end it.
     const looked = deps.worker.findCourse.mock.calls.map(([input]) => input.index).sort((a, b) => a - b)

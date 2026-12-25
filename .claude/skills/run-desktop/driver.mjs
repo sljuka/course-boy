@@ -22,7 +22,7 @@ import {
   waitFor,
 } from '../../../e2e/launch.mjs'
 
-const USER_DATA = process.env.MATKO_USER_DATA || '/tmp/matko-driver-userdata'
+const USER_DATA = process.env.ZNAMO_USER_DATA || '/tmp/matko-driver-userdata'
 const SHOT_DIR = process.env.SCREENSHOT_DIR || '/tmp/shots'
 fs.mkdirSync(SHOT_DIR, { recursive: true })
 

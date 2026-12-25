@@ -22,7 +22,7 @@
 #
 # The headless seeder's Docker image (SLJ-194) is built and tested on every
 # run (`seeder-image`, one runner per architecture) and, for a release, pushed
-# to GHCR as ghcr.io/<owner>/matko-seeder:<version> and :latest. That push is
+# to GHCR as ghcr.io/<owner>/znamo-seeder:<version> and :latest. That push is
 # the one thing here that publishes without a manual step.
 #
 # Triggers:
@@ -181,7 +181,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: matko-${{ matrix.name }}
+          name: znamo-${{ matrix.name }}
           retention-days: 7
           if-no-files-found: error
           path: |
@@ -230,10 +230,10 @@ jobs:
       # The e2e's teachers and students are the built app.
       - run: npx vite build
       - name: Build the image
-        run: docker build -f seeder/Dockerfile -t matko-seeder:ci .
+        run: docker build -f seeder/Dockerfile -t znamo-seeder:ci .
       - name: Seeder e2e against the image
         env:
-          MATKO_SEEDER_IMAGE: matko-seeder:ci
+          ZNAMO_SEEDER_IMAGE: znamo-seeder:ci
         run: |
           # As in `build`: Electron's sandbox needs unprivileged user namespaces.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
@@ -245,9 +245,9 @@ jobs:
           TAG: ${{ needs.release.outputs.tag }}
           TOKEN: ${{ github.token }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/matko-seeder:${TAG#v}-${{ matrix.arch }}"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/znamo-seeder:${TAG#v}-${{ matrix.arch }}"
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker tag matko-seeder:ci "$image"
+          docker tag znamo-seeder:ci "$image"
           docker push "$image"
 
   # One image for both architectures, as `<version>` and `latest`.
@@ -263,7 +263,7 @@ jobs:
           TAG: ${{ needs.release.outputs.tag }}
           TOKEN: ${{ github.token }}
         run: |
-          base="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/matko-seeder"
+          base="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/znamo-seeder"
           version="${TAG#v}"
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker buildx imagetools create -t "$base:$version" -t "$base:latest" "$base:$version-amd64" "$base:$version-arm64"

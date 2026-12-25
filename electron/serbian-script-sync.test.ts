@@ -49,7 +49,7 @@ async function seedLatinCourse() {
   await updateLocalCourseLessonContent({
     courseId,
     lessonId,
-    locales: { sr: { body: "[matko-block]: <> (markdown)\nKoliko je {{x}}?" } },
+    locales: { sr: { body: "[znamo-block]: <> (markdown)\nKoliko je {{x}}?" } },
     sectionId,
   });
 
@@ -93,7 +93,7 @@ describe("generating one Serbian script from the other (SLJ-17)", () => {
     expect(
       (await readJson(path.join(course.sectionDir, `${course.lessonId}.json`))).locales["sr-Cyrl"].title,
     ).toBe("Сабирање");
-    expect(await course.lessonBody("sr-Cyrl")).toBe("[matko-block]: <> (markdown)\nКолико је {{x}}?");
+    expect(await course.lessonBody("sr-Cyrl")).toBe("[znamo-block]: <> (markdown)\nКолико је {{x}}?");
   });
 
   it("generates the other script of a section intro (SLJ-45)", async () => {
@@ -102,12 +102,12 @@ describe("generating one Serbian script from the other (SLJ-17)", () => {
     await course.setMetadata(["sr"], { source: "sr" });
     await updateLocalCourseSectionIntro({
       courseId: course.courseId,
-      locales: { sr: { body: "[matko-block]: <> (markdown)\nDobro došli." } },
+      locales: { sr: { body: "[znamo-block]: <> (markdown)\nDobro došli." } },
       sectionId: course.sectionId,
     });
 
     expect(await fs.readFile(path.join(course.sectionDir, "locales", "sr-Cyrl", "intro.md"), "utf8")).toBe(
-      "[matko-block]: <> (markdown)\nДобро дошли.",
+      "[znamo-block]: <> (markdown)\nДобро дошли.",
     );
   });
 

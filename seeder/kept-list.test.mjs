@@ -6,7 +6,7 @@ import IdEncoding from 'hypercore-id-encoding'
 import { addCode, codeFromInput, readKeptList, removeCode } from './kept-list.mjs'
 
 // SLJ-144: the seeder's list of codes to keep.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-seeder-list-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-seeder-list-'))
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 
 const code = 'fwy8xnz8ejdswp6aukomadwpeitpspbgotbm3c8zk4mzsxrhyk1y'

@@ -57,7 +57,7 @@ creates a *draft* GitHub Release, to which the builds attach the installers. Don
 versions or push tags by hand. The headless seeder's Docker image (`seeder/Dockerfile`,
 SLJ-194) is built natively per architecture (amd64, arm64) on every push, with the
 seeder's e2e run against the container, and a release pushes it to GHCR
-(`ghcr.io/<owner>/matko-seeder:<version>` and `:latest`): the one publishing step that
+(`ghcr.io/<owner>/znamo-seeder:<version>` and `:latest`): the one publishing step that
 isn't a draft. "Run workflow" only builds (its files are downloads on the
 run for 7 days). Linux ships as an AppImage, a deb and an rpm (Fedora). Builds are
 unsigned for now (SLJ-34).
@@ -85,14 +85,14 @@ bundles (all renderer libraries, and main-process ones like `electron-store`) is
 - **Automated:** `e2e/app.e2e.mjs` via `npm run check:e2e`. Sharing between app
   instances is `e2e/sharing-*.e2e.mjs`, one file per area (restarts and updates,
   restore, password, programs, maintainers, boards, activity, the seeder): teachers and students as separate
-  instances, each file on its own local DHT testnet (`MATKO_DHT_BOOTSTRAP`, set up by
+  instances, each file on its own local DHT testnet (`ZNAMO_DHT_BOOTSTRAP`, set up by
   `e2e/sharing-suite.mjs`), never the public network. Run just the file for the area you
   touched, e.g. `npx vitest run --config vitest.config.e2e.mjs e2e/sharing-programs.e2e.mjs`.
 
 `e2e/memory.e2e.mjs` goes round the course page, its timeline, lessons, the editor and
 Home many times and fails if the window keeps memory, page elements or listeners; it
-prints what it measured. For a closer look: `MATKO_MEMORY_ROUNDS=20` (more rounds) and
-`MATKO_MEMORY_SNAPSHOTS=<folder>` (heap snapshots from before and after, to compare in
+prints what it measured. For a closer look: `ZNAMO_MEMORY_ROUNDS=20` (more rounds) and
+`ZNAMO_MEMORY_SNAPSHOTS=<folder>` (heap snapshots from before and after, to compare in
 DevTools → Memory).
 
 Both share `e2e/launch.mjs`, so the REPL and the assertions behave identically. Prefer
@@ -132,7 +132,7 @@ display was already off when the run started.
   its page with the same code, unless it was shared only with chosen students (`gated`).
   The first Publish sets up the **publishing identity** (one password, one file; SLJ-55):
   a wizard creates it, locked with the teacher's password in
-  `publisher-identity.matko-identity` in the profile, which is also the backup (Settings →
+  `publisher-identity.znamo-identity` in the profile, which is also the backup (Settings →
   Publishing → "Open identity file"). The profile asks for the password when it opens;
   unlocked, the identity goes to the worker in memory only, and the worker's store holds
   no secret. Each course's code comes from a public id derived from the identity and its

@@ -60,12 +60,12 @@ describe("lesson text", () => {
   it("wraps plain Markdown in one block, and gives text-only lessons back as plain Markdown", () => {
     const body = lessonBodyFromMarkdown("# Addition\n\nTwo plus two.");
 
-    expect(body).toBe("[matko-block]: <> (markdown)\n# Addition\n\nTwo plus two.");
+    expect(body).toBe("[znamo-block]: <> (markdown)\n# Addition\n\nTwo plus two.");
     expect(lessonBodyToMarkdown(body)).toBe("# Addition\n\nTwo plus two.");
   });
 
   it("keeps a lesson with images as stored, markers and all", () => {
-    const body = "[matko-block]: <> (markdown)\nLook:\n[matko-block]: <> (image)\n![A cat](cat-1234.png)";
+    const body = "[znamo-block]: <> (markdown)\nLook:\n[znamo-block]: <> (image)\n![A cat](cat-1234.png)";
 
     expect(lessonBodyFromMarkdown(body)).toBe(body);
     expect(lessonBodyToMarkdown(body)).toBe(body);
@@ -900,15 +900,15 @@ describe("the tools", () => {
     });
 
     expect(filename).toMatch(/^thor-[0-9a-f]+\.png$/);
-    expect(block).toBe(`[matko-block]: <> (image)\n![Thor with his hammer](${filename} "Max Koch, 'public domain'")`);
+    expect(block).toBe(`[znamo-block]: <> (image)\n![Thor with his hammer](${filename} "Max Koch, 'public domain'")`);
     const { lessonId } = await call<{ lessonId: string }>("create_lesson", {
-      content: `[matko-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
+      content: `[znamo-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
       courseId,
       sectionId,
       title: "Thursday",
     });
     expect(await call("read_lesson", { courseId, lessonId, sectionId })).toMatchObject({
-      content: `[matko-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
+      content: `[znamo-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
     });
   });
 
@@ -956,7 +956,7 @@ describe("the tools", () => {
 
     const details = await getCourseDetails(await ensureLocalCoursesRoot(), courseId, "en");
     expect(details).toMatchObject({ description: "All about it", title: "Final title" });
-    expect(details?.sections[0]).toMatchObject({ lessons: [{ body: "[matko-block]: <> (markdown)\nNew text.", id: lessonId, title: "Renamed" }], title: "Uno" });
+    expect(details?.sections[0]).toMatchObject({ lessons: [{ body: "[znamo-block]: <> (markdown)\nNew text.", id: lessonId, title: "Renamed" }], title: "Uno" });
   });
 
   it("add languages to a course, and have Serbian's Cyrillic made from its Latin", async () => {

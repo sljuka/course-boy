@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { gatherCourseTimeline } from "@/lib/course-timeline";
 
-const block = (type: string, data: unknown) => `[matko-block]: <> (${type})\n${JSON.stringify(data)}`;
+const block = (type: string, data: unknown) => `[znamo-block]: <> (${type})\n${JSON.stringify(data)}`;
 const lesson = (id: string, ...blocks: string[]) => ({ body: blocks.join("\n\n"), id, title: `Lesson ${id}` });
 
 describe("gatherCourseTimeline", () => {

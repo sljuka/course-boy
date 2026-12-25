@@ -65,7 +65,7 @@ export async function launchApp({
   // build checked is the one that ships. Then there's a `page` but no `app`
   // (main can't be evaluated).
   packagedExecutable = null,
-  // Extra environment variables for the app, e.g. MATKO_DHT_BOOTSTRAP to keep a
+  // Extra environment variables for the app, e.g. ZNAMO_DHT_BOOTSTRAP to keep a
   // sharing test on a local DHT testnet (see e2e/sharing-suite.mjs).
   env = {},
   // The profile to open (created if missing), or null for the launcher (the

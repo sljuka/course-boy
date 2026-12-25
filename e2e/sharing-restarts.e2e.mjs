@@ -120,7 +120,7 @@ describe('sharing across restarts', () => {
       await window.courses.updateLessonContent({
         courseId,
         lessonId,
-        locales: { en: { body: '[matko-block]: <> (markdown)\nHello.' } },
+        locales: { en: { body: '[znamo-block]: <> (markdown)\nHello.' } },
         sectionId,
       })
       const { version } = await window.courses.cutVersion({ courseId, releaseType: 'minor' })
@@ -493,7 +493,7 @@ describe('sharing across restarts', () => {
         await window.courses.updateLessonContent({
           courseId,
           lessonId,
-          locales: { en: { body: `[matko-block]: <> (image)\n![Big](${asset.path})` } },
+          locales: { en: { body: `[znamo-block]: <> (image)\n![Big](${asset.path})` } },
           sectionId,
         })
         return { courseId, lessonId, sectionId }

@@ -59,7 +59,7 @@ node seeder/cli.mjs allow <code>     # let a removed code be added again
 
 ### The web page
 
-`run --web <port>` (or `MATKO_SEED_WEB_PORT`) also serves a small page for people who'd
+`run --web <port>` (or `ZNAMO_SEED_WEB_PORT`) also serves a small page for people who'd
 rather not use a terminal: whether it's online and the disk space left, a box to paste a
 code or link, what it keeps (with what a channel or program keeps for it, underneath)
 and Remove, and what happened recently. In English and Serbian (Latin and Cyrillic).
@@ -74,7 +74,7 @@ someone is.
 node seeder/cli.mjs run --web 8380      # then open http://127.0.0.1:8380/
 ```
 
-It listens on `127.0.0.1` unless `MATKO_SEED_WEB_HOST` says otherwise (`0.0.0.0` for
+It listens on `127.0.0.1` unless `ZNAMO_SEED_WEB_HOST` says otherwise (`0.0.0.0` for
 every network). It never shows a course's content, and can't publish.
 
 #### Accounts
@@ -90,10 +90,10 @@ and remove what's kept, and change their own password.
 - **Before that, on `127.0.0.1` only,** anyone on this computer can use it without
   signing in, as before accounts.
 - **Before that, on a network,** the page offers to create the admin account to a
-  visitor on this computer, or to anyone with `MATKO_SEED_WEB_SETUP=open` (the Umbrel
+  visitor on this computer, or to anyone with `ZNAMO_SEED_WEB_SETUP=open` (the Umbrel
   app, whose owner opens it right after installing). Anyone else is told to create it
   with `add-user`, so a seeder on a server can't be claimed by whoever finds it first.
-- **`MATKO_SEED_WEB_OPEN=1`:** no accounts, for a page behind a reverse proxy that
+- **`ZNAMO_SEED_WEB_OPEN=1`:** no accounts, for a page behind a reverse proxy that
   already checks who's there.
 
 Accounts from the command line, for the first account on a server or a lost password
@@ -106,15 +106,15 @@ node seeder/cli.mjs remove-user <name>     # never the admin
 node seeder/cli.mjs make-admin <name>      # another account becomes the admin
 node seeder/cli.mjs accounts
 # in Docker:
-docker exec -it matko-seeder node seeder/cli.mjs reset-password <name>
+docker exec -it znamo-seeder node seeder/cli.mjs reset-password <name>
 ```
 
 Passwords are kept as scrypt hashes in `<data>/accounts.json`, and sign-ins (30 days,
 renewed while used) by a hash of their token in `<data>/sessions.json`. Five wrong
 passwords from one address make it wait a minute.
 
-`--data <dir>` chooses where it keeps everything (default: `$MATKO_SEED_DATA`, or
-`~/.matko-seed`):
+`--data <dir>` chooses where it keeps everything (default: `$ZNAMO_SEED_DATA`, or
+`~/.znamo-seed`):
 
 ```
 <data>/
@@ -134,8 +134,8 @@ student.
 An always-on box runs other things too, so the seeder doesn't fill its disk (SLJ-194). A
 new code starts being kept only while there's space:
 
-- `MATKO_SEED_MIN_FREE`: free disk space it always leaves (default `1GB`).
-- `MATKO_SEED_MAX_SIZE`: a cap on its own store, e.g. `40GB` (no cap unless set).
+- `ZNAMO_SEED_MIN_FREE`: free disk space it always leaves (default `1GB`).
+- `ZNAMO_SEED_MAX_SIZE`: a cap on its own store, e.g. `40GB` (no cap unless set).
 
 Sizes are binary (1 GB = 1024 MB), like the page shows them. When either limit is
 reached, a new code waits ("waiting for space" in `status` and on the page) and starts
@@ -151,30 +151,30 @@ Build it from the repository root, on the machine that will run it or for its
 platform (`linux/amd64` or `linux/arm64`):
 
 ```sh
-docker build -f seeder/Dockerfile -t matko-seeder .
+docker build -f seeder/Dockerfile -t znamo-seeder .
 ```
 
 Run it with its data in a volume, and add codes in the running container:
 
 ```sh
-docker run -d --name matko-seeder --restart unless-stopped \
-  --network host -v matko-seeder:/data matko-seeder
-docker exec matko-seeder node seeder/cli.mjs add <code>
-docker exec matko-seeder node seeder/cli.mjs status
-docker logs -f matko-seeder
+docker run -d --name znamo-seeder --restart unless-stopped \
+  --network host -v znamo-seeder:/data znamo-seeder
+docker exec znamo-seeder node seeder/cli.mjs add <code>
+docker exec znamo-seeder node seeder/cli.mjs status
+docker logs -f znamo-seeder
 ```
 
 With the web page, on port 8380 of every network the host is on, and its admin account
 created in the container:
 
 ```sh
-docker run -d --name matko-seeder --restart unless-stopped \
-  --network host -v matko-seeder:/data \
-  -e MATKO_SEED_WEB_PORT=8380 -e MATKO_SEED_WEB_HOST=0.0.0.0 matko-seeder
-docker exec -it matko-seeder node seeder/cli.mjs add-user <name>
+docker run -d --name znamo-seeder --restart unless-stopped \
+  --network host -v znamo-seeder:/data \
+  -e ZNAMO_SEED_WEB_PORT=8380 -e ZNAMO_SEED_WEB_HOST=0.0.0.0 znamo-seeder
+docker exec -it znamo-seeder node seeder/cli.mjs add-user <name>
 ```
 
-On a home network only, `-e MATKO_SEED_WEB_SETUP=open` lets you create it on the page
+On a home network only, `-e ZNAMO_SEED_WEB_SETUP=open` lets you create it on the page
 instead.
 
 `--network host` keeps the seeder off Docker's own NAT, so other computers reach it
@@ -187,7 +187,7 @@ To run the seeder's end-to-end test against an image instead of the repository's
 seeder:
 
 ```sh
-MATKO_SEEDER_IMAGE=matko-seeder npx vitest run --config vitest.config.e2e.mjs e2e/sharing-seeder.e2e.mjs
+ZNAMO_SEEDER_IMAGE=znamo-seeder npx vitest run --config vitest.config.e2e.mjs e2e/sharing-seeder.e2e.mjs
 ```
 
 It needs host networking (above), since the test's apps and the seeder meet on a
@@ -199,17 +199,17 @@ Without Docker, on a Linux machine with Node 22: a copy of the repository with o
 the runtime dependencies (`npm ci --omit=dev --ignore-scripts`), and a unit like:
 
 ```ini
-# /etc/systemd/system/matko-seeder.service
+# /etc/systemd/system/znamo-seeder.service
 [Unit]
 Description=Znamo seeder
 Wants=network-online.target
 After=network-online.target
 
 [Service]
-User=matko
-WorkingDirectory=/opt/matko
-Environment=MATKO_SEED_DATA=/var/lib/matko-seed
-StateDirectory=matko-seed
+User=znamo
+WorkingDirectory=/opt/znamo
+Environment=ZNAMO_SEED_DATA=/var/lib/znamo-seed
+StateDirectory=znamo-seed
 ExecStart=/usr/bin/node seeder/cli.mjs run
 Restart=on-failure
 
@@ -217,8 +217,8 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-Then `systemctl enable --now matko-seeder`, and add codes as the same user:
-`sudo -u matko MATKO_SEED_DATA=/var/lib/matko-seed node /opt/matko/seeder/cli.mjs add <code>`.
+Then `systemctl enable --now znamo-seeder`, and add codes as the same user:
+`sudo -u znamo ZNAMO_SEED_DATA=/var/lib/znamo-seed node /opt/znamo/seeder/cli.mjs add <code>`.
 
 ## Not yet
 

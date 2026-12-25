@@ -15,7 +15,7 @@ import {
 } from './accounts.mjs'
 
 // SLJ-194: the seeder page's accounts; the first is the admin.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-seeder-accounts-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-seeder-accounts-'))
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 const fresh = () => fs.mkdtempSync(path.join(root, 'data-'))
 

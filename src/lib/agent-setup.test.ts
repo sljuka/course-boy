@@ -27,9 +27,9 @@ describe("agent setup", () => {
     const { znamo } = JSON.parse(agentSetup("claude-desktop", connection).text).mcpServers;
 
     expect(znamo).toEqual({
-      args: ["-y", "mcp-remote", connection.url, "--header", "Authorization:${MATKO_AUTHORIZATION}"],
+      args: ["-y", "mcp-remote", connection.url, "--header", "Authorization:${ZNAMO_AUTHORIZATION}"],
       command: "npx",
-      env: { MATKO_AUTHORIZATION: "Bearer abc_123-XYZ" },
+      env: { ZNAMO_AUTHORIZATION: "Bearer abc_123-XYZ" },
     });
   });
 

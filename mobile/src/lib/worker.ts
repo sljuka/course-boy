@@ -29,7 +29,7 @@ function worker(): Rpc {
   if (rpc) return rpc;
   for (const name of ["p2p", "courses", "programs"]) new Directory(Paths.document, name).create({ idempotent: true });
   const worklet = new Worklet();
-  worklet.start("/worker.bundle", bundle, ["--matko-worker", `${documentPath()}/p2p`]);
+  worklet.start("/worker.bundle", bundle, ["--znamo-worker", `${documentPath()}/p2p`]);
   // Bare Kit's IPC is a streamx Duplex; its typings differ from bare-stream's.
   rpc = new RPC(worklet.IPC as unknown as ConstructorParameters<typeof RPC>[0], () => {}) as unknown as Rpc;
   return rpc;

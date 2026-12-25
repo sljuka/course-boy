@@ -5,7 +5,7 @@ import path from 'node:path'
 import { DEFAULT_MIN_FREE, diskOf, folderSize, parseSize, spaceState } from './space.mjs'
 
 // SLJ-194: the seeder never fills the box's disk.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-seeder-space-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-seeder-space-'))
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 
 const GB = 1024 ** 3

@@ -1213,7 +1213,7 @@ describe("section intro", () => {
 
   it("is written, read back, recorded as committed once cut, and removed", async () => {
     const { courseId, root, section, sectionId } = await seedCourseWithSection();
-    const body = "[matko-block]: <> (heading)\n## Fractions\n\n[matko-block]: <> (markdown)\nWelcome.";
+    const body = "[znamo-block]: <> (heading)\n## Fractions\n\n[znamo-block]: <> (markdown)\nWelcome.";
 
     expect((await section()).intro).toBeNull();
 
@@ -1251,7 +1251,7 @@ describe("section intro", () => {
 
     await updateLocalCourseSectionIntro({
       courseId,
-      locales: { en: { body: `[matko-block]: <> (image)\n![Map](${asset.path})` } },
+      locales: { en: { body: `[znamo-block]: <> (image)\n![Map](${asset.path})` } },
       sectionId,
     });
 
@@ -1294,11 +1294,11 @@ describe("built-in course as a published course", () => {
 
   beforeEach(() => {
     shippedDir = path.join(userDataDir, "shipped");
-    process.env.MATKO_BUNDLED_COURSES_DIR = shippedDir;
+    process.env.ZNAMO_BUNDLED_COURSES_DIR = shippedDir;
   });
 
   afterEach(() => {
-    delete process.env.MATKO_BUNDLED_COURSES_DIR;
+    delete process.env.ZNAMO_BUNDLED_COURSES_DIR;
     forgetLocalCoursesRootSetupForTests();
   });
 
@@ -1312,11 +1312,11 @@ describe("built-in course as a published course", () => {
   });
 
   it("moves a copy installed before at the course's root into versions/", async () => {
-    delete process.env.MATKO_BUNDLED_COURSES_DIR;
+    delete process.env.ZNAMO_BUNDLED_COURSES_DIR;
     const coursesRoot = await start();
     expect(await builtIn()).toMatchObject({ distribution: "bundled", isBuiltIn: true });
 
-    process.env.MATKO_BUNDLED_COURSES_DIR = shippedDir;
+    process.env.ZNAMO_BUNDLED_COURSES_DIR = shippedDir;
     await ship("0.2");
     await start();
 

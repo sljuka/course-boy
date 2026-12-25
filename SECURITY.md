@@ -89,7 +89,7 @@ Everything in this repository, including:
 
 Please test only against your own computers, profiles and courses, and your own seeder.
 For peer-to-peer testing, use a private test network as the e2e tests do (see
-`MATKO_DHT_BOOTSTRAP` in `e2e/sharing-suite.mjs`), not courses or people on the public
+`ZNAMO_DHT_BOOTSTRAP` in `e2e/sharing-suite.mjs`), not courses or people on the public
 network. Don't access, change or delete other people's data, and stop and tell us if you
 come across any.
 

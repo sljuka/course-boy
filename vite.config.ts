@@ -8,10 +8,10 @@ import electron from 'vite-plugin-electron/simple'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// MATKO_DEV_ELECTRON_ARGS: extra arguments for the dev app, space-separated,
+// ZNAMO_DEV_ELECTRON_ARGS: extra arguments for the dev app, space-separated,
 // e.g. "--user-data-dir=/tmp/matko-teacher" to keep a teacher and a student
 // apart while developing.
-const devElectronArgs = ['.', '--no-sandbox', ...(process.env.MATKO_DEV_ELECTRON_ARGS?.split(' ').filter(Boolean) ?? [])]
+const devElectronArgs = ['.', '--no-sandbox', ...(process.env.ZNAMO_DEV_ELECTRON_ARGS?.split(' ').filter(Boolean) ?? [])]
 
 // After a change to the main process the plugin restarts Electron: it kills the
 // old one and starts the new one at once. The new one then finds the old one

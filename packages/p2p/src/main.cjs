@@ -5,7 +5,7 @@
 //
 // On a phone (the mobile spike, SLJ-20) the same worker runs inside the app
 // through Bare Kit: it talks over `BareKit.IPC` instead of the fd-3 pipe, and
-// its arguments follow a `--matko-worker` marker in `Bare.argv`.
+// its arguments follow a `--znamo-worker` marker in `Bare.argv`.
 const RPC = require('bare-rpc')
 const Corestore = require('corestore')
 const Hyperdrive = require('hyperdrive')
@@ -80,7 +80,7 @@ const DRIVE_DB_OPTIONS = { keyEncoding: 'utf-8', valueEncoding: 'json', metadata
 // The worker's own arguments, wherever it runs: [2] onward, as on desktop.
 const argv = (() => {
   if (typeof BareKit === 'undefined') return Bare.argv
-  const marker = Bare.argv.indexOf('--matko-worker')
+  const marker = Bare.argv.indexOf('--znamo-worker')
   return ['bare', 'worker', ...Bare.argv.slice(marker + 1)]
 })()
 
@@ -98,7 +98,7 @@ const bootstrap = argv[3]
 // identity is held by main and handed over in memory (CMD.SET_IDENTITY); every
 // core is created from its public manifest, and only a writing session gets the
 // key pair, in memory. See "Publisher key at rest" in docs/pear-integration-notes.md.
-// Test-only: smaller download limits, as JSON (MATKO_DOWNLOAD_LIMITS, see
+// Test-only: smaller download limits, as JSON (ZNAMO_DOWNLOAD_LIMITS, see
 // electron/bare-worker.ts). Only known limits with positive numbers count.
 const downloadLimits = (() => {
   const given = (() => {

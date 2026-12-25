@@ -5,7 +5,7 @@
 // wizard creates it (at the first Publish, or from Settings → Sharing),
 // never before, so a teacher who only makes or prints courses never has one.
 //
-// It's kept in the profile's identity file, `publisher-identity.matko-identity`:
+// It's kept in the profile's identity file, `publisher-identity.znamo-identity`:
 // the identity encrypted with the teacher's password, in the backup file's
 // format (packages/p2p/src/identity-backup.cjs; the worker seals and opens it). The file
 // never changes after setup, so it is the backup: "Open identity file" shows it
@@ -22,7 +22,7 @@
 import type { IdentityStatus, SetUpIdentityResult, UnlockIdentityResult } from '@matko/course/publisher-identity'
 import { MIN_IDENTITY_PASSWORD_LENGTH } from '@matko/course/publisher-identity'
 
-export const IDENTITY_FILE_NAME = 'publisher-identity.matko-identity'
+export const IDENTITY_FILE_NAME = 'publisher-identity.znamo-identity'
 
 export type PublisherIdentityDeps = {
   file: { read(): string | null; write(text: string): void }

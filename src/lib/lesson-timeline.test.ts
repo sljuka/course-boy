@@ -349,17 +349,17 @@ describe("event types", () => {
 
   it("finds a lesson's points in its text", () => {
     const markdown = [
-      "[matko-block]: <> (markdown)",
+      "[znamo-block]: <> (markdown)",
       "Tekst.",
-      "[matko-block]: <> (timeline)",
+      "[znamo-block]: <> (timeline)",
       '{"label":"A","year":1}',
       "",
-      "[matko-block]: <> (timeline-bar)",
+      "[znamo-block]: <> (timeline-bar)",
       '{"periods":[]}',
-      "[matko-block]: <> (timeline)",
+      "[znamo-block]: <> (timeline)",
       "",
       '{"label":"B","type":"Otkriće"}',
-      "[matko-block]: <> (timeline)",
+      "[znamo-block]: <> (timeline)",
       "not json",
     ].join("\n");
     expect(timelineMarkersInMarkdown(markdown)).toEqual([{ label: "A", year: 1 }, { label: "B", type: "Otkriće" }]);

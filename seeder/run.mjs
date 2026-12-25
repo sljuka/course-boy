@@ -89,7 +89,7 @@ const MEASURE_MS = 60_000
 // `web`: { port, host, open, setupOpen } to serve the page (web.mjs), or null.
 // `maxStore` / `minFree`: the space limits in bytes (space.mjs).
 export async function runSeeder({
-  bootstrap = process.env.MATKO_DHT_BOOTSTRAP ?? '',
+  bootstrap = process.env.ZNAMO_DHT_BOOTSTRAP ?? '',
   dataDir,
   handleSignals = false,
   log: print = (line) => console.log(`[${new Date().toISOString()}] ${line}`),

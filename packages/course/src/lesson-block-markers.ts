@@ -1,13 +1,13 @@
 
 // A lesson body (`locales/<lang>/lesson-….md`) is a sequence of blocks, each
-// introduced by a `[matko-block]: <> (type)` line (a CommonMark link-reference
+// introduced by a `[znamo-block]: <> (type)` line (a CommonMark link-reference
 // definition, so other markdown tools render nothing for it). See "Lesson block
 // markers" in docs/contracts.md.
 //
 // The pattern accepts *any* type name, not just the ones this app version
 // knows: a lesson written by a newer version must still split into its blocks
 // here, so the unknown ones can be kept as-is instead of swallowing the lesson.
-export const BLOCK_MARKER_PATTERN = /^\[matko-block\]: <> \(([A-Za-z0-9_-]+)\)$/;
+export const BLOCK_MARKER_PATTERN = /^\[znamo-block\]: <> \(([A-Za-z0-9_-]+)\)$/;
 
 // Every block type this version can read and write. The desktop's lesson
 // editor checks at compile time that its block types are exactly these
@@ -32,5 +32,5 @@ export function isKnownBlockType(type: string): type is KnownBlockType {
 }
 
 export function blockMarker(type: string): string {
-  return `[matko-block]: <> (${type})`;
+  return `[znamo-block]: <> (${type})`;
 }

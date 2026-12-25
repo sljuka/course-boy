@@ -96,7 +96,7 @@ describe('profiles', () => {
     expect(await page.evaluate(() => window.sharing.setUpIdentity('correct horse battery'))).toEqual({ ok: true })
     anaCreatorKey = await page.evaluate(() => window.sharing.getCreatorKey())
     expect(anaCreatorKey).toMatch(/./)
-    expect(fs.existsSync(path.join(USER_DATA, 'profiles', ana, 'publisher-identity.matko-identity'))).toBe(true)
+    expect(fs.existsSync(path.join(USER_DATA, 'profiles', ana, 'publisher-identity.znamo-identity'))).toBe(true)
     expect(fs.existsSync(path.join(USER_DATA, 'profiles', ana, 'courses', anaCourseId))).toBe(true)
   })
 

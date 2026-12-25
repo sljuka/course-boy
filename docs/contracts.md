@@ -79,7 +79,7 @@ file and its line in `translations`, the `locales` list, the `detectLocale()` an
 ## 4. Lesson block markers: known types are checked, unknown types are kept
 
 [src/lib/lesson-content-markdown.ts](../src/lib/lesson-content-markdown.ts:1) serializes
-each `EditorPrototypeBlock` as a `[matko-block]: <> (type)` CommonMark link-reference
+each `EditorPrototypeBlock` as a `[znamo-block]: <> (type)` CommonMark link-reference
 line followed by the block's body, and `markdownToBlocks` parses a lesson's stored
 markdown back into blocks by matching that marker against `BLOCK_MARKER_PATTERN` in
 [packages/course/src/lesson-block-markers.ts](../packages/course/src/lesson-block-markers.ts:1). The pattern
@@ -259,7 +259,7 @@ is its **summary**: one line, at most 128 characters counted as people see them
 (`countCharacters` in [packages/course/src/section-summary.ts](../packages/course/src/section-summary.ts:1)),
 shown wherever sections are listed; an older, longer description is cut off with "…" when
 shown, never on disk. A section's **intro** is an optional `locales/<lang>/intro.md` in the
-lesson body format (`[matko-block]` markers, the same reader and writer, so SLJ-36's
+lesson body format (`[znamo-block]` markers, the same reader and writer, so SLJ-36's
 unknown-block handling applies). It is written in every language the course supports
 when added (`updateLocalCourseSectionIntro`, Serbian generated like a lesson body), and
 removed from all of them (`removeLocalCourseSectionIntro`); a missing file means no
@@ -1122,7 +1122,7 @@ fails loudly when something misses that, so these rules span files:
   how: `stop()`, plus `whileOpen()` around its worker calls.
 - **The P2P worker** is stopped and started again on every switch (`stopBareWorker`,
   `spawnBareWorker`), on the new profile's `p2p/` store. The publishing identity is the
-  profile's `publisher-identity.matko-identity`, locked again on every switch; it reaches
+  profile's `publisher-identity.znamo-identity`, locked again on every switch; it reaches
   the worker in memory only once its password is given (SLJ-55).
 - **The renderer** is reloaded at Home after a switch, so React Query caches and
   component state never carry over. Nothing personal may live in Chromium storage
@@ -1157,7 +1157,7 @@ besides IPC, and the same rules hold:
   (web pages) or a `Host` other than `127.0.0.1`/`localhost` with its port (DNS
   rebinding).
 - **Simple formats for agents:** a lesson is Markdown (wrapped as one `markdown` block;
-  a body with `[matko-block]` markers passes through), a test is a list of
+  a body with `[znamo-block]` markers passes through), a test is a list of
   `multiple_choice`, `number`, `fill_in`, `punctuation` or `rewrite` questions (`fill_in`
   is the `missing-word` kind: a text with `{{name}}` blanks and each blank's accepted
   answers; `punctuation` is the sentence with its marks, and optionally which marks are

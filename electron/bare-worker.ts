@@ -603,10 +603,10 @@ export function spawnBareWorker(): void {
 
     // Test-only: point the worker's swarm at a local DHT testnet instead of the
     // public one (see e2e/sharing-suite.mjs). Unset in the app.
-    const bootstrap = process.env.MATKO_DHT_BOOTSTRAP ?? ''
+    const bootstrap = process.env.ZNAMO_DHT_BOOTSTRAP ?? ''
     // Test-only: smaller download limits (packages/p2p/src/download-limits.cjs), as
     // JSON, so an e2e test can cross them with a tiny course. Unset in the app.
-    const downloadLimits = process.env.MATKO_DOWNLOAD_LIMITS ?? ''
+    const downloadLimits = process.env.ZNAMO_DOWNLOAD_LIMITS ?? ''
 
     // Each event is JSON naming the drive or maintainer it's about.
     const parse = <T>(data: string): T | null => {

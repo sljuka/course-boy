@@ -1,7 +1,7 @@
 # The Znamo seeder (SLJ-144, SLJ-194): keeps courses online without the app.
 # Build from the repository root:
 #
-#   docker build -f seeder/Dockerfile -t matko-seeder .
+#   docker build -f seeder/Dockerfile -t znamo-seeder .
 #
 # Multi-arch (linux/amd64, linux/arm64) in CI with buildx. Each architecture
 # installs its own runtime dependencies, so the Bare runtime's binary always
@@ -28,7 +28,7 @@ LABEL org.opencontainers.image.title="Znamo seeder" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later" \
       org.opencontainers.image.source="https://github.com/sljuka/course-boy"
 ENV NODE_ENV=production \
-    MATKO_SEED_DATA=/data
+    ZNAMO_SEED_DATA=/data
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
@@ -37,7 +37,7 @@ COPY seeder ./seeder
 RUN mkdir -p /data && chown node:node /data
 USER node
 VOLUME ["/data"]
-# The web page's usual port, when MATKO_SEED_WEB_PORT asks for it (off unless set).
+# The web page's usual port, when ZNAMO_SEED_WEB_PORT asks for it (off unless set).
 EXPOSE 8380
 ENTRYPOINT ["node", "seeder/cli.mjs"]
 CMD ["run"]
