@@ -13,7 +13,7 @@ it's used against anyone.
 Report it in one of two ways:
 
 - **Email:** [security@znamo.app](mailto:security@znamo.app)
-- **GitHub:** [report a vulnerability privately](https://github.com/sljuka/course-boy/security/advisories/new)
+- **GitHub:** [report a vulnerability privately](https://github.com/znamo-app/znamo/security/advisories/new)
   (the repository's Security tab → "Report a vulnerability").
 
 Helpful things to include:

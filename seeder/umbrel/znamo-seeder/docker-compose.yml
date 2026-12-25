@@ -3,7 +3,7 @@ version: "3.7"
 services:
   seeder:
     # Filled in by pin-image.sh from the released multi-arch image.
-    image: ghcr.io/sljuka/znamo-seeder:VERSION@sha256:DIGEST
+    image: ghcr.io/znamo-app/znamo-seeder:VERSION@sha256:DIGEST
     # The host's network, not Umbrel's bridge (SLJ-194): behind the bridge, a
     # teacher's app on the same home network couldn't be reached from the
     # seeder (checked on a real Umbrel). Host-network apps can't use Umbrel's

@@ -26,7 +26,7 @@ FROM node:22-bookworm-slim
 LABEL org.opencontainers.image.title="Znamo seeder" \
       org.opencontainers.image.description="Keeps Znamo courses online while their teacher's computer is off" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later" \
-      org.opencontainers.image.source="https://github.com/sljuka/course-boy"
+      org.opencontainers.image.source="https://github.com/znamo-app/znamo"
 ENV NODE_ENV=production \
     ZNAMO_SEED_DATA=/data
 WORKDIR /app
