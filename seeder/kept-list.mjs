@@ -14,11 +14,18 @@ import IdEncoding from 'hypercore-id-encoding'
 export const KEPT_FILE = 'kept.json'
 
 // The code in what was given: a share code (z-base-32 or hex, as the app's
-// Share shows it) or an import link (`matko://import/<code>`), normalized to
+// Share shows it) or an import link (`znamo://import/<code>`), normalized to
 // z-base-32. Null for anything else.
+//
+// The app's link schemes, the current name's first: APP_LINK_SCHEMES in
+// packages/course/src/app-links.ts (the seeder runs plain JavaScript, so the
+// list is repeated). A rename adds its scheme and keeps the earlier ones.
+const APP_LINK_SCHEMES = ['znamo']
+const IMPORT_LINK = new RegExp(`^(?:${APP_LINK_SCHEMES.join('|')}):\\/\\/import\\/([^/?#]+)\\/?(?:[?#].*)?$`, 'i')
+
 export function codeFromInput(input) {
   const text = String(input ?? '').trim()
-  const link = /^matko:\/\/import\/([^/?#]+)\/?(?:[?#].*)?$/i.exec(text)
+  const link = IMPORT_LINK.exec(text)
   const candidate = (link ? decodeURIComponent(link[1]) : text).toLowerCase()
   if (!/^(?:[ybndrfg8ejkmcpqxot1uwisza345h769]{52}|[0-9a-f]{64})$/.test(candidate)) return null
   try {

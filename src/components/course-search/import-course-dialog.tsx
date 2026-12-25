@@ -28,7 +28,7 @@ import { transferErrorText } from "@/lib/transfer-errors";
 import { useAppState } from "@/lib/use-app-state";
 
 type ImportCourseDialogProps = {
-  // A code from a `matko://import/…` link (SLJ-8): filled in, never imported
+  // A code from a `znamo://import/…` link (SLJ-8): filled in, never imported
   // by itself, with a word about where it came from.
   initialCode?: string | null;
   onOpenChange: (open: boolean) => void;
@@ -124,7 +124,7 @@ export function ImportCourseDialog({ initialCode = null, onOpenChange, open }: I
   }
 
   // What the student can do now: find (a link's code), import (found, or
-  // nobody online), or nothing (finding, not Matko's, over a limit).
+  // nobody online), or nothing (finding, not Znamo's, over a limit).
   const canImport =
     (found?.status === "found" && !found.contents?.limit) || found?.status === "nobody-online";
   const importLabel =

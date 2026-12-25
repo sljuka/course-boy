@@ -39,6 +39,6 @@ describe("voicesFor / pickVoice", () => {
 describe("speechText", () => {
   it("says the words, not the markup, and a blank as a pause", () => {
     expect(speechText("Where is the **blue kid**? It's `under` the {{b1}}.")).toBe("Where is the blue kid? It's under the ….")
-    expect(speechText("[Open](matko://lesson/x) the ![door](door.png) door")).toBe("Open the door")
+    expect(speechText("[Open](znamo://lesson/x) the ![door](door.png) door")).toBe("Open the door")
   })
 })

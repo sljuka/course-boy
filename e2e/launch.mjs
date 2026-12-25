@@ -96,7 +96,7 @@ export async function launchApp({
   const app = await electron.launch({
     executablePath: electronBinary(),
     // `args` after the app's folder: Electron takes the first argument
-    // that isn't a flag as the folder (a `matko://` link would be it);
+    // that isn't a flag as the folder (a `znamo://` link would be it);
     // flags are read wherever they are.
     args: [...appArgs, APP_DIR, ...args],
     cwd: APP_DIR,

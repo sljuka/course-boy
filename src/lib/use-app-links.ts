@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { type AppLink, appLinkPath, courseIdOfPath, newestAppLink } from "@matko/course/app-links";
 import { useOptionalAppTabs } from "@/lib/use-app-tabs";
 
-// Opens the `matko://` links main keeps for the window (SLJ-8, SLJ-60):
+// Opens the `znamo://` links main keeps for the window (SLJ-8, SLJ-60):
 // clicked in a lesson, in another app, or the one that launched the app.
 // Mounted only with a profile open, so a link that arrives during the
 // launcher or onboarding waits in main until then. A link opens in this tab,

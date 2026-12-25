@@ -293,7 +293,7 @@ export default [
             {
               group: ["@/*", "node:*", "electron", "electron/*", "react", "react-*", "react/*", "i18next", "react-i18next", "@tanstack/*"],
               message:
-                "@matko/course runs in every Matko app (desktop, phone, seeder): it can't import the desktop app, Node, Electron, React or i18next. Keep platform code in the app and pass what the package needs in.",
+                "@matko/course runs in every Znamo app (desktop, phone, seeder): it can't import the desktop app, Node, Electron, React or i18next. Keep platform code in the app and pass what the package needs in.",
             },
           ],
         },
@@ -302,7 +302,7 @@ export default [
         "error",
         ...["window", "document", "navigator", "localStorage", "sessionStorage", "process", "require", "Buffer"].map((name) => ({
           name,
-          message: "@matko/course runs in every Matko app: no browser, Node or Electron globals. Pass what the package needs in.",
+          message: "@matko/course runs in every Znamo app: no browser, Node or Electron globals. Pass what the package needs in.",
         })),
       ],
     },

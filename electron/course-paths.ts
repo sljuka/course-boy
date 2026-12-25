@@ -88,7 +88,7 @@ import { publishersFromSource, type CoursePublisher } from "@matko/course/publis
 import { parseMnemonics } from "@matko/course/mnemonics";
 import { isGradeBands, sortGradeBands } from "@matko/course/grade-bands";
 
-// The bundled "Getting Started with Matko" course. Its id follows the same
+// The bundled "Getting Started with Znamo" course. Its id follows the same
 // random format as every other course (see packages/course/src/course-id.ts); it was
 // "matko-getting-started" before ids became opaque.
 const bundledSeedCourseIds = ["thys2vej6my5mpxt"] as const;

@@ -279,7 +279,7 @@
     "codeLabel": "Course code",
     "statusSharing": "Putting the course online…",
     "statusShared": "Online",
-    "statusWaiting": "Waiting to go online. Matko keeps trying in the background.",
+    "statusWaiting": "Waiting to go online. Znamo keeps trying in the background.",
     "notPublished": "Publish a version so students can get this course.",
     "done": "Done",
     "shareCourse": "Share course",
@@ -289,7 +289,7 @@
   "importCourse": {
     "codeLabel": "Code or link",
     "codePlaceholder": "Paste the code or link",
-    "description": "Paste the code or link of a course, program or channel you got from your teacher or a classmate. Matko finds it and shows what it is before you import it.",
+    "description": "Paste the code or link of a course, program or channel you got from your teacher or a classmate. Znamo finds it and shows what it is before you import it.",
     "errorTitle": "Couldn't import",
     "importing": "Importing...",
     "openButton": "Import course",
@@ -298,7 +298,7 @@
     "find": {
       "button": "Find",
       "finding": "Finding…",
-      "invalid": "This isn't a Matko code or link. Check that you copied all of it.",
+      "invalid": "This isn't a Znamo code or link. Check that you copied all of it.",
       "kind": {
         "course": "Course",
         "program": "Program",
@@ -324,7 +324,7 @@
       "large": "This is a large download ({{size}}). Make sure that's what you expected.",
       "newPublisher": "You haven't imported anything from this publisher before. A name can say anything: check the Publisher ID with whoever gave you the code.",
       "nobodyOnline": "Nobody sharing this code is online right now, so it couldn't be checked. You can still import it: it downloads when they're back.",
-      "notMatko": "This code isn't a Matko course, program or channel."
+      "notMatko": "This code isn't a Znamo course, program or channel."
     }
   },
   "courseItems": {
@@ -437,7 +437,7 @@
   "coursesSubtitle": "Choose a course to continue. More courses will be added here over time.",
   "coursesTitle": "Choose a course",
   "inDevelopment": {
-    "description": "This part of Matko is still being built. The teacher workspace isn't ready yet, but the route is in place and will be available soon.",
+    "description": "This part of Znamo is still being built. The teacher workspace isn't ready yet, but the route is in place and will be available soon.",
     "title": "Under development"
   },
   "language": {
@@ -463,7 +463,7 @@
     "courseBot": "Course bot",
     "courseMonster": "Course monster"
   },
-  "roleSubtitle": "Choose the path that fits how you want to use Matko right now.",
+  "roleSubtitle": "Choose the path that fits how you want to use Znamo right now.",
   "roleTitle": "Hi {{name}}, are you a student or a teacher?",
   "roles": {
     "student": "Student",
@@ -649,7 +649,7 @@
     "showSummaryHelp": "Only in a graded test: after the score, the student can open a summary of their answers, with the correct ones. Off, there’s no summary.",
     "solutionFormulaEarlier": "Can use the result of the solutions above: {{names}}."
   },
-  "welcomeSubtitle": "Matko is an open platform for creating and attending courses. Tests and documents that make up the courses are adjusted to be print-friendly. The focus is on making learning and teaching an enjoyable experience.",
+  "welcomeSubtitle": "Znamo is an open platform for creating and attending courses. Tests and documents that make up the courses are adjusted to be print-friendly. The focus is on making learning and teaching an enjoyable experience.",
   "welcomeTitle": "Welcome!",
   "titleBar": {
     "tabs": "Open tabs",
@@ -682,7 +682,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Preferences for how you use Matko on this device.",
+    "subtitle": "Preferences for how you use Znamo on this device.",
     "general": {
       "title": "General",
       "profileName": "Profile name",
@@ -691,13 +691,13 @@
     },
     "role": {
       "title": "Role",
-      "description": "Changes what Matko shows you. You can switch at any time.",
+      "description": "Changes what Znamo shows you. You can switch at any time.",
       "studentDescription": "Take courses shared with you.",
       "teacherDescription": "Create, edit, print and share your own courses, and take courses too."
     },
     "home": {
       "showBundledCourses": "Show Getting Started course",
-      "showBundledCoursesDescription": "A short guide to Matko, on Home. Hiding it keeps it on this device, so you can bring it back here any time."
+      "showBundledCoursesDescription": "A short guide to Znamo, on Home. Hiding it keeps it on this device, so you can bring it back here any time."
     },
     "interface": {
       "title": "Interface",
@@ -786,7 +786,7 @@
   },
   "serbianScript": {
     "title": "Serbian scripts",
-    "description": "Write Serbian once and let Matko generate the other script every time you save.",
+    "description": "Write Serbian once and let Znamo generate the other script every time you save.",
     "sourceLatin": "Write in Latin, Cyrillic generated",
     "sourceLatinDescription": "You edit the Latin text; the Cyrillic text is made from it.",
     "sourceCyrillic": "Write in Cyrillic, Latin generated",
@@ -794,7 +794,7 @@
     "separately": "Write both separately",
     "separatelyDescription": "You write the Latin and the Cyrillic text yourself.",
     "keepAsIsLabel": "Words to keep as written",
-    "keepAsIsPlaceholder": "Matko, GeoGebra",
+    "keepAsIsPlaceholder": "Znamo, GeoGebra",
     "keepAsIsDescription": "Names or foreign words that shouldn't change script, separated by commas. Words with q, w, x or y are always kept.",
     "confirmLatinTitle": "Generate the Cyrillic text from the Latin?",
     "confirmLatinDescription": "All Cyrillic text in this course is replaced with text made from the Latin. Anything written separately in Cyrillic is lost.",
@@ -810,11 +810,11 @@
     "editCyrillic": "Edit Cyrillic"
   },
   "lessonContent": {
-    "unsupportedNoticeTitle": "Part of this lesson needs a newer version of Matko",
-    "unsupportedNoticeDescription": "This lesson uses features your version doesn't support yet, so some content may be missing. Update Matko to see the full lesson.",
+    "unsupportedNoticeTitle": "Part of this lesson needs a newer version of Znamo",
+    "unsupportedNoticeDescription": "This lesson uses features your version doesn't support yet, so some content may be missing. Update Znamo to see the full lesson.",
     "dismissUnsupportedNotice": "Dismiss",
-    "unsupportedBlockTitle": "Content from a newer version of Matko",
-    "unsupportedBlockDescription": "This block can't be shown or edited in your version. It's kept as it is when you save. Update Matko to edit it."
+    "unsupportedBlockTitle": "Content from a newer version of Znamo",
+    "unsupportedBlockDescription": "This block can't be shown or edited in your version. It's kept as it is when you save. Update Znamo to edit it."
   },
   "imagePlacement": {
     "full": "Full width",
@@ -959,7 +959,7 @@
       "updateDescription": "You have version {{installed}}. Update it on the course page.",
       "showUpdate": "Show the update",
       "nobodyOnlineTitle": "Nobody sharing this course is online",
-      "nobodyOnlineDescription": "Try again when your teacher or a classmate has Matko open. You have version {{version}}.",
+      "nobodyOnlineDescription": "Try again when your teacher or a classmate has Znamo open. You have version {{version}}.",
       "errorTitle": "Couldn’t check for updates",
       "errorFailed": "Something went wrong while asking. Try again in a little while.",
       "errorNotFollowed": "This device doesn’t follow this course for updates.",
@@ -988,7 +988,7 @@
   "transfer": {
     "finding": "Looking for the course…",
     "retrying": "Connection lost, trying again…",
-    "nobodyOnline": "Nobody sharing this course is online right now. It downloads as soon as your teacher or a classmate who has it opens Matko.",
+    "nobodyOnline": "Nobody sharing this course is online right now. It downloads as soon as your teacher or a classmate who has it opens Znamo.",
     "downloading": "Downloading {{done}} of {{total}}",
     "speed": "{{speed}}/s",
     "cancel": "Cancel",
@@ -997,7 +997,7 @@
       "COURSE_TOO_BIG": "This course is too big to download (over 20 GB). It may not be a real course.",
       "TOO_MANY_FILES": "This course has too many files to download (over 50,000). It may not be a real course.",
       "NOT_ENOUGH_SPACE": "Not enough free space on this computer to download this course. Free up some space and try again.",
-      "NOT_MATKO": "This code isn't a Matko course, program or channel."
+      "NOT_MATKO": "This code isn't a Znamo course, program or channel."
     }
   },
   "home": {
@@ -1073,7 +1073,7 @@
     "signingTitle": "Signing",
     "signingText": "Every course you publish gets your digital signature, like a letter you sign. It tells your students' apps that an update really comes from you, so nobody else can publish in your name.",
     "fileTitle": "Your identity file",
-    "fileText": "Your digital signature is made with your publishing identity: a secret that Matko keeps in a file, locked with a password you choose. That file is also your backup. Copy it somewhere safe: with it and the password, you can keep publishing from a new computer.",
+    "fileText": "Your digital signature is made with your publishing identity: a secret that Znamo keeps in a file, locked with a password you choose. That file is also your backup. Copy it somewhere safe: with it and the password, you can keep publishing from a new computer.",
     "lead": "Let's start with the password.",
     "next": "Choose a password",
     "passwordTitle": "Choose a password",
@@ -1090,7 +1090,7 @@
     "settingsTitle": "Publishing identity",
     "notSetUp": "Needed only to publish courses online. Making, printing or sharing course files from your computer works without it.",
     "setUpButton": "Set up your publishing identity",
-    "settingsDescription": "Matko signs every course you publish with your publishing identity, so students know updates really come from you. It's locked with your password, which Matko asks for when this profile opens. The password protects publishing in your name, not your course files: they stay ordinary files on this computer.",
+    "settingsDescription": "Znamo signs every course you publish with your publishing identity, so students know updates really come from you. It's locked with your password, which Znamo asks for when this profile opens. The password protects publishing in your name, not your course files: they stay ordinary files on this computer.",
     "fileNote": "Your identity file is also your backup. Copy it somewhere safe: with it and the password, you can keep publishing from a new computer.",
     "openFile": "Open identity file",
     "tipsTitle": "How to keep it safe",
@@ -1117,7 +1117,7 @@
   },
   "identityRestore": {
     "title": "Restore your publishing identity",
-    "description": "Have courses published with Matko on another computer? Choose a copy of your identity file from there and enter its password. Matko then looks for your courses among the people who have them, like your students.",
+    "description": "Have courses published with Znamo on another computer? Choose a copy of your identity file from there and enter its password. Znamo then looks for your courses among the people who have them, like your students.",
     "chooseFile": "Choose identity file…",
     "chooseOtherFile": "Choose another file…",
     "fileSummary": "{{fileName}}, made on {{date}}",
@@ -1131,17 +1131,17 @@
     "foundMore": "Missing a course or program? It comes back only while someone who has it is online.",
     "lookAgain": "Look again",
     "settingsButton": "Restore from a file…",
-    "settingsHint": "Have courses published with Matko on another computer? Restore your publishing identity from a copy of its file and keep updating them from here.",
+    "settingsHint": "Have courses published with Znamo on another computer? Restore your publishing identity from a copy of its file and keep updating them from here.",
     "comingBack": "Courses found again",
     "errors": {
-      "invalidFile": "This isn't a Matko identity file, or it's damaged.",
-      "unsupportedVersion": "This file was made by a newer version of Matko. Update Matko and try again.",
+      "invalidFile": "This isn't a Znamo identity file, or it's damaged.",
+      "unsupportedVersion": "This file was made by a newer version of Znamo. Update Znamo and try again.",
       "wrongPassword": "Wrong password.",
       "alreadyPublishing": "This profile already publishes courses with its own publishing identity. To restore another one, create a new profile and restore it there.",
       "noFile": "Choose the identity file first."
     },
     "restoringTitle": "Restoring your courses",
-    "restoringDescription": "Matko is looking for your courses among the people who have them; they appear here as they're found, and you can keep working. Only the published version of each course comes back: earlier versions and changes that were never published stayed on the other computer."
+    "restoringDescription": "Znamo is looking for your courses among the people who have them; they appear here as they're found, and you can keep working. Only the published version of each course comes back: earlier versions and changes that were never published stayed on the other computer."
   },
   "removeProfile": {
     "open": "Remove profile",
@@ -1193,7 +1193,7 @@
     "altVideoHint": "What the video shows, for students who can’t watch it.",
     "image": "Image",
     "enlarge": "Enlarge image",
-    "printVideo": "Video: watch it in Matko",
+    "printVideo": "Video: watch it in Znamo",
     "printDecorative": "Decorative images and videos"
   },
   "courseProgress": {
@@ -1481,25 +1481,25 @@
     "summary": "{{available}} of {{total}} courses available right now"
   },
   "background": {
-    "askTitle": "Keep sharing while Matko is closed?",
-    "askBody": "Matko keeps the courses you made and imported available, so others can get them from you even when the teacher is offline. Courses you're importing keep downloading in the background. It uses some battery and internet. You can change this any time in Settings → Sharing.",
-    "askOpenAtLogin": "Also start Matko when I log in, in the menu bar",
-    "askQuit": "Quit Matko",
+    "askTitle": "Keep sharing while Znamo is closed?",
+    "askBody": "Znamo keeps the courses you made and imported available, so others can get them from you even when the teacher is offline. Courses you're importing keep downloading in the background. It uses some battery and internet. You can change this any time in Settings → Sharing.",
+    "askOpenAtLogin": "Also start Znamo when I log in, in the menu bar",
+    "askQuit": "Quit Znamo",
     "askKeep": "Keep sharing",
-    "trayOpen": "Open Matko",
-    "trayQuit": "Quit Matko",
+    "trayOpen": "Open Znamo",
+    "trayQuit": "Quit Znamo",
     "trayStatus": "Courses shared: {{count}}",
-    "trayTooltip": "Matko is sharing in the background",
+    "trayTooltip": "Znamo is sharing in the background",
     "settingKeep": "Keep sharing when the window is closed",
-    "settingKeepHint": "Keeps the courses you made and imported available to others while Matko runs in the menu bar.",
+    "settingKeepHint": "Keeps the courses you made and imported available to others while Znamo runs in the menu bar.",
     "settingOpenAtLogin": "Open at login",
-    "settingOpenAtLoginHint": "Starts Matko in the menu bar when you log in, without a window."
+    "settingOpenAtLoginHint": "Starts Znamo in the menu bar when you log in, without a window."
   },
   "agents": {
     "title": "Agents",
     "description": "AI agents on this computer, like Claude Code, making courses with you.",
     "enable": "Let agents make courses and programs",
-    "enableHint": "While Matko is open, an agent can create and edit your courses, lessons, tests and programs, and commit versions. It can't publish, share or delete anything, or use your publishing identity. Only programs on this computer can connect, with the access code below.",
+    "enableHint": "While Znamo is open, an agent can create and edit your courses, lessons, tests and programs, and commit versions. It can't publish, share or delete anything, or use your publishing identity. Only programs on this computer can connect, with the access code below.",
     "notRunning": "Agents can't connect right now: {{error}}",
     "address": "Address",
     "accessCode": "Access code",
@@ -1507,7 +1507,7 @@
     "newAccessCodeHint": "Agents using the current code can't connect any more until they're set up with the new one.",
     "newAccessCodeAction": "New code",
     "pasteToAgent": "Or paste this to {{client}}, and it sets itself up",
-    "pasteToAgentMessage": "Connect to Matko, the app I make courses in, by running this command: {{setup}} — then tell me to restart you so the connection loads. After the restart, call Matko's get_started tool and ask me how you can help.",
+    "pasteToAgentMessage": "Connect to Znamo, the app I make courses in, by running this command: {{setup}} — then tell me to restart you so the connection loads. After the restart, call Znamo's get_started tool and ask me how you can help.",
     "setupTitle": "Set up an agent app",
     "clientsLabel": "Agent app",
     "clients": {
@@ -1522,23 +1522,23 @@
       "codex": "Add this to Codex's settings file, ~/.codex/config.toml, then restart Codex.",
       "claudeDesktop": "In Claude Desktop, open Settings → Developer → Edit Config, add this to the file and restart Claude Desktop. It needs Node.js on this computer.",
       "cursor": "Add this to ~/.cursor/mcp.json (Cursor Settings → MCP), then reload Cursor.",
-      "vsCode": "In VS Code, run “MCP: Open User Configuration” from the Command Palette, add this and start the matko server."
+      "vsCode": "In VS Code, run “MCP: Open User Configuration” from the Command Palette, add this and start the znamo server."
     },
     "commandLabel": "Command",
     "settingsLabel": "Settings entry",
-    "otherServers": "If the file already lists other servers, put the matko entry next to them.",
+    "otherServers": "If the file already lists other servers, put the znamo entry next to them.",
     "afterSetup": "Then start a new conversation and say hello: the agent asks how it can help.",
-    "pasteToAgentSettings": "Connect to Matko, the app I make courses in, by adding this to {{file}} (next to any servers already there):\n\n{{setup}}\n\nThen tell me to restart you so the connection loads. After the restart, call Matko's get_started tool and ask me how you can help."
+    "pasteToAgentSettings": "Connect to Znamo, the app I make courses in, by adding this to {{file}} (next to any servers already there):\n\n{{setup}}\n\nThen tell me to restart you so the connection loads. After the restart, call Znamo's get_started tool and ask me how you can help."
   },
   "agentWelcome": {
-    "connected": "I'm connected to Matko. How would you like me to help with your courses? For example, I can:",
+    "connected": "I'm connected to Znamo. How would you like me to help with your courses? For example, I can:",
     "organize": "Help you organise a course into sections, lessons and tests, if you haven't planned it out yet.",
-    "exerciseTypes": "Suggest exercise types for a test, from what Matko offers: multiple choice, numbers, fill in the blanks, matching, putting in order, sorting into groups, maps, written calculation and more.",
-    "ownMaterial": "Bring your own material into Matko, like notes, a textbook chapter or an old test, keeping your words.",
+    "exerciseTypes": "Suggest exercise types for a test, from what Znamo offers: multiple choice, numbers, fill in the blanks, matching, putting in order, sorting into groups, maps, written calculation and more.",
+    "ownMaterial": "Bring your own material into Znamo, like notes, a textbook chapter or an old test, keeping your words.",
     "review": "Look over a course you've started and point out gaps, like a lesson without a test.",
     "programs": "Put courses together into a program, in the order students should take them.",
     "youDecide": "You decide how much I do: I can suggest while you write, or draft something for you to change. I'll tell you what I'm about to change in a course before I change it.",
-    "inApp": "Publishing, sharing with students and removing anything stay with you, in Matko.",
+    "inApp": "Publishing, sharing with students and removing anything stay with you, in Znamo.",
     "examplesTitle": "You could ask:",
     "example1": "“Help me lay out sections and lessons for a Year 4 science course.”",
     "example2": "“Which exercise types would suit a test on telling the time?”",
@@ -1619,12 +1619,12 @@
     "copy": "Copy: {{what}}",
     "link": "Link",
     "message": "Message to send",
-    "messageText": "Open in Matko: {{link}}\nOr paste this code into Import course: {{code}}",
+    "messageText": "Open in Znamo: {{link}}\nOr paste this code into Import course: {{code}}",
     "qrLabel": "QR code for the link",
-    "qrHint": "Students scan it with Matko on their phone: Import, then the camera.",
+    "qrHint": "Students scan it with Znamo on their phone: Import, then the camera.",
     "showLarge": "Show large",
-    "largeTitle": "Scan with Matko on a phone",
-    "largeDescription": "On the phone, open Matko, tap Import and point the camera at the code.",
+    "largeTitle": "Scan with Znamo on a phone",
+    "largeDescription": "On the phone, open Znamo, tap Import and point the camera at the code.",
     "done": "Done"
   },
   "peers": {
@@ -2376,14 +2376,14 @@
       "subtitle": "A course, program or channel",
       "close": "Close",
       "scanCaption": "Point the camera at your teacher's QR code",
-      "cameraAsk": "Matko needs the camera to scan a QR code.",
+      "cameraAsk": "Znamo needs the camera to scan a QR code.",
       "cameraAllow": "Allow the camera",
-      "cameraOff": "The camera is off for Matko. Turn it on in Settings, or paste the code below.",
+      "cameraOff": "The camera is off for Znamo. Turn it on in Settings, or paste the code below.",
       "openSettings": "Open Settings",
-      "notMatkoQr": "That QR code isn't a Matko course.",
+      "notMatkoQr": "That QR code isn't a Znamo course.",
       "codeLabel": "Or paste a course code",
       "codePlaceholder": "Paste the code or link",
-      "codeInvalid": "This isn't a Matko code or link. Check that you copied all of it.",
+      "codeInvalid": "This isn't a Znamo code or link. Check that you copied all of it.",
       "find": "Find",
       "finding": "Finding the course among those sharing it…",
       "kindCourse": "Course",
@@ -2399,8 +2399,8 @@
       "sharing": "Sharing it now: {{count}}",
       "tooBig": "This course is too big to download.",
       "large": "This is a large download ({{size}}). Make sure that's what you expected.",
-      "nobodyOnline": "Nobody sharing this code is online right now. Try again when your teacher's Matko is open.",
-      "notMatko": "This code isn't a Matko course, program or channel.",
+      "nobodyOnline": "Nobody sharing this code is online right now. Try again when your teacher's Znamo is open.",
+      "notMatko": "This code isn't a Znamo course, program or channel.",
       "programNotYet": "This is a program. Programs can't be imported on the phone yet, only courses.",
       "lookupFailed": "Couldn't look it up: {{message}}",
       "tryAgain": "Try again",
@@ -2437,12 +2437,12 @@
       "progress": "Question {{number}} of {{total}}",
       "progressLabel": "Test progress",
       "noneOnPhone": "This test can't be taken on the phone yet",
-      "noneOnPhoneDescription": "Its questions need things the phone can't show yet. Take it in Matko on a computer.",
+      "noneOnPhoneDescription": "Its questions need things the phone can't show yet. Take it in Znamo on a computer.",
       "start": "Start",
       "questions": "Questions: {{count}}",
       "practiceAbout": "Practice: you'll see after each answer whether it's right.",
       "gradedAbout": "Graded: you'll see your score at the end.",
-      "skipped": "Questions the phone can't show yet: {{count}}. They're left out here; take them in Matko on a computer.",
+      "skipped": "Questions the phone can't show yet: {{count}}. They're left out here; take them in Znamo on a computer.",
       "check": "Check",
       "checkAgain": "Check again",
       "showAnswer": "Show the answer",
@@ -2485,7 +2485,7 @@
     "title": "My seeders",
     "description": "Computers you run that keep what you publish online while this computer is off: a Raspberry Pi, a home server, an Umbrel. Pair one once; every Publish then keeps the course on it too.",
     "add": "Add a seeder",
-    "addDescription": "On the seeder's page, open Teachers and choose “Pair a teacher’s Matko” (or run node seeder/cli.mjs pair on it), then paste the code here. It's good once, for an hour.",
+    "addDescription": "On the seeder's page, open Teachers and choose “Pair a teacher’s Znamo” (or run node seeder/cli.mjs pair on it), then paste the code here. It's good once, for an hour.",
     "codeLabel": "Pairing code",
     "nameLabel": "Name",
     "namePlaceholder": "Home server",

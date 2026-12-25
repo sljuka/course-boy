@@ -19,7 +19,7 @@ import { type FoundCourse as Found, importCourse, PeekError, peekCode } from "@/
 import { space } from "@/theme/theme";
 
 // Import, like the desktop's (SLJ-153): a code (scanned, pasted, or from a
-// tapped matko://import/<code> link, `initialCode`) is first looked up among
+// tapped znamo://import/<code> link, `initialCode`) is first looked up among
 // those sharing it, and the course is shown; nothing downloads until the
 // student taps Import. Finding reads only the course's small files.
 //
@@ -39,7 +39,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
   const [pasted, setPasted] = useState("");
   const [caption, setCaption] = useState<string>(t("mobile.import.scanCaption"));
   const [error, setError] = useState<string | null>(null);
-  // The last QR code that wasn't a Matko code: the camera reports it many
+  // The last QR code that wasn't a Znamo code: the camera reports it many
   // times a second while it's in view, so it's only looked at once.
   const lastRejected = useRef<string | null>(null);
   // Only the latest lookup may change the screen (Scan again while finding).

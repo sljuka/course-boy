@@ -64,23 +64,23 @@ describe('agents (MCP)', () => {
     saved = await connection(page)
     expect(saved.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/mcp$/)
     expect(await page.locator('[data-testid="settings-agents-command"]').inputValue()).toBe(
-      `claude mcp add --transport http matko ${saved.url} --header "Authorization: Bearer ${saved.token}"`,
+      `claude mcp add --transport http znamo ${saved.url} --header "Authorization: Bearer ${saved.token}"`,
     )
 
     // The message to paste to an agent carries the same command.
     expect(await page.locator('[data-testid="settings-agents-message-claude-code"]').inputValue()).toContain(
-      `claude mcp add --transport http matko ${saved.url} --header "Authorization: Bearer ${saved.token}"`,
+      `claude mcp add --transport http znamo ${saved.url} --header "Authorization: Bearer ${saved.token}"`,
     )
 
     // Another app's tab: Codex's settings entry, and a message that names its file.
     await page.locator('[data-testid="settings-agents-client-codex"]').click()
     expect(await page.locator('[data-testid="settings-agents-entry-codex"]').inputValue()).toBe(
-      `[mcp_servers.matko]\nurl = "${saved.url}"\nhttp_headers = { "Authorization" = "Bearer ${saved.token}" }`,
+      `[mcp_servers.znamo]\nurl = "${saved.url}"\nhttp_headers = { "Authorization" = "Bearer ${saved.token}" }`,
     )
     expect(await page.locator('[data-testid="settings-agents-message-codex"]').inputValue()).toContain('~/.codex/config.toml')
     await page.locator('[data-testid="settings-agents-client-claude-desktop"]').click()
     expect(await page.locator('[data-testid="settings-agents-message-claude-desktop"]').count()).toBe(0)
-    expect(JSON.parse(await page.locator('[data-testid="settings-agents-entry-claude-desktop"]').inputValue()).mcpServers.matko.command).toBe('npx')
+    expect(JSON.parse(await page.locator('[data-testid="settings-agents-entry-claude-desktop"]').inputValue()).mcpServers.znamo.command).toBe('npx')
     await page.locator('[data-testid="settings-agents-client-claude-code"]').click()
 
     // My courses open while the agent works.
@@ -91,7 +91,7 @@ describe('agents (MCP)', () => {
 
     // Told to welcome the teacher, with a welcome in the app's language.
     expect(client.getInstructions()).toContain('call get_started')
-    expect((await call(client, 'get_started')).welcome).toMatch(/^I'm connected to Matko\./)
+    expect((await call(client, 'get_started')).welcome).toMatch(/^I'm connected to Znamo\./)
     await page.evaluate(() => window.preferences.set({ locale: 'sr' }))
     expect(await call(client, 'get_started')).toMatchObject({ language: 'sr', yourCourses: [] })
     await page.evaluate(() => window.preferences.set({ locale: 'en' }))

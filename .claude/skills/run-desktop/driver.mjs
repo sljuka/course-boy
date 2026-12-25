@@ -1,4 +1,4 @@
-// Interactive REPL for driving the Matko Electron app.
+// Interactive REPL for driving the Znamo Electron app.
 //
 // Shares its launch and DOM-interaction helpers with the CI suite (e2e/launch.mjs), so
 // what you observe here is what the assertions see.

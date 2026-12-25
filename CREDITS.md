@@ -1,6 +1,6 @@
 # Credits
 
-Matko's code is licensed under the GNU Affero General Public License v3 or later
+Znamo's code is licensed under the GNU Affero General Public License v3 or later
 ([LICENSE](LICENSE)). This file lists what the app ships that comes from
 elsewhere or was made differently, with its source and licence. Libraries
 installed from npm carry their own licences in their packages.
@@ -25,7 +25,7 @@ a fixed commit, so anyone can check or regenerate them.
 ## Images
 
 The course characters (`src/assets/course-boy*.png`, `course-girl*.png`,
-`course-bot*.png`, `course-monster*.png`) and Matko's icon
+`course-bot*.png`, `course-monster*.png`) and Znamo's icon
 (`mobile/assets/`, and the desktop window's `public/icon.png` and
-`public/favicon.png`, made from it) were generated with ChatGPT (OpenAI). They're part of Matko
+`public/favicon.png`, made from it) were generated with ChatGPT (OpenAI). They're part of Znamo
 and shared under the same licence as the rest of it.

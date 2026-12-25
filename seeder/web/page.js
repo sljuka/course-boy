@@ -30,7 +30,7 @@ export async function getJson(path) {
 export async function post(path, body = {}) {
   const response = await fetch(path, {
     body: JSON.stringify(body),
-    headers: { 'Content-Type': 'application/json', 'X-Matko-Seeder': '1' },
+    headers: { 'Content-Type': 'application/json', 'X-Znamo-Seeder': '1' },
     method: 'POST',
   })
   return handle(response, await response.json().catch(() => ({})))

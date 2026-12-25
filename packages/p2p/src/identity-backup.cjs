@@ -102,14 +102,14 @@ function readIdentityBackup(text) {
   try {
     file = JSON.parse(text)
   } catch {
-    throw new IdentityBackupError('INVALID_FILE', 'This is not a Matko identity backup')
+    throw new IdentityBackupError('INVALID_FILE', 'This is not a Znamo identity backup')
   }
 
   if (!file || file.format !== FORMAT) {
-    throw new IdentityBackupError('INVALID_FILE', 'This is not a Matko identity backup')
+    throw new IdentityBackupError('INVALID_FILE', 'This is not a Znamo identity backup')
   }
   if (file.formatVersion !== FORMAT_VERSION) {
-    throw new IdentityBackupError('UNSUPPORTED_VERSION', 'This backup was made by a newer version of Matko')
+    throw new IdentityBackupError('UNSUPPORTED_VERSION', 'This backup was made by a newer version of Znamo')
   }
 
   const kdf = file.kdf || {}

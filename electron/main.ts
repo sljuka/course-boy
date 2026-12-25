@@ -172,7 +172,7 @@ import { isLocale, type Locale } from '../src/lib/i18n'
 import { createPublishers, isPublisherId, type KnownPublisher, type PublishersState } from './publishers'
 import { resolveAssetInside } from './asset-path'
 import {
-  APP_LINK_SCHEME,
+  APP_LINK_SCHEMES,
   createAppLinkQueue,
   findAppLinkInArgv,
   registerAppImageScheme,
@@ -206,7 +206,7 @@ initProfiles(process.argv)
 // side by side) still each get their own.
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
 
-// `matko://` links (SLJ-8, SLJ-60), waiting for the window to take them
+// `znamo://` links (SLJ-8, SLJ-60), waiting for the window to take them
 // (electron/app-link-intake.ts). One that launched the app is the first.
 const appLinks = createAppLinkQueue(() => {
   for (const window of BrowserWindow.getAllWindows()) window.webContents.send('window:app-links-waiting')
@@ -559,7 +559,7 @@ function openProfileServices(dataDir: string) {
     chooseFile: async () => {
       const window = BrowserWindow.getFocusedWindow()
       const options = {
-        filters: [{ extensions: ['matko-identity'], name: 'Matko identity file' }],
+        filters: [{ extensions: ['matko-identity'], name: 'Znamo identity file' }],
         properties: ['openFile' as const],
       }
       // Read at call time (not destructured), so e2e tests can stub it.
@@ -1008,7 +1008,7 @@ ipcMain.handle(
       }
     }
 
-    // SLJ-129: the answer to "Keep sharing while Matko is closed?" (or the
+    // SLJ-129: the answer to "Keep sharing while Znamo is closed?" (or the
     // Settings switch), and opening at login.
     if (typeof preferences.openAtLogin === 'boolean') {
       profile.preferencesStore.set('openAtLogin', preferences.openAtLogin)
@@ -1943,7 +1943,7 @@ ipcMain.handle('sharing:import-course', async (_event, input: ImportCourseInput)
 // What a code is, before importing it (SLJ-153): found among the people
 // sharing it, from its manifest and listing, so the student sees what they're
 // about to download. Never imports, never throws for a code that isn't
-// Matko's or nobody shares right now: those are answers too.
+// Znamo's or nobody shares right now: those are answers too.
 ipcMain.handle('sharing:find-code', async (_event, code: unknown): Promise<FoundCode> => {
   if (typeof code !== 'string' || !/^[a-z0-9]{52,64}$/i.test(code.trim())) return { status: 'not-matko' }
   try {
@@ -1969,7 +1969,7 @@ const PROGRAM_ASSET_HOST_PREFIX = 'program-'
 // video's first frame into a canvas to print it (use-video-print-frames.ts),
 // and with the newer Chromium (seen moving Electron 30 → 44) a
 // `matko-asset://` video counts as another origin, so without this the canvas
-// is "tainted" and can't be read. Only Matko's own window can reach this
+// is "tainted" and can't be read. Only Znamo's own window can reach this
 // scheme, and it shows every asset anyway.
 const ASSET_CORS_HEADERS = { 'Access-Control-Allow-Origin': '*' } as const
 
@@ -2222,7 +2222,7 @@ function forwardCloseTabShortcut(window: BrowserWindow): void {
   })
 }
 
-// The `matko://` links waiting for the window (SLJ-8, SLJ-60), handed over once.
+// The `znamo://` links waiting for the window (SLJ-8, SLJ-60), handed over once.
 ipcMain.handle('window:take-app-links', () => appLinks.take())
 
 ipcMain.handle('window:close', (event) => {
@@ -2277,7 +2277,7 @@ app.whenReady().then(() => {
   startProfile()
 })
 
-// Makes `matko://` links open this app (SLJ-8), in packaged builds only: in
+// Makes `znamo://` links open this app (SLJ-8), in packaged builds only: in
 // development it would point the system at the development copy of
 // Electron. The installers register it too (electron-builder `protocols`);
 // this covers a moved app, and the Linux AppImage, which is never installed.
@@ -2287,7 +2287,7 @@ function registerAppLinkScheme(): void {
     if (process.env.APPIMAGE) void registerAppImageScheme(process.env.APPIMAGE)
     return
   }
-  app.setAsDefaultProtocolClient(APP_LINK_SCHEME)
+  for (const scheme of APP_LINK_SCHEMES) app.setAsDefaultProtocolClient(scheme)
 }
 
 // The open profile's background work: its P2P worker (on its own p2p/ store)

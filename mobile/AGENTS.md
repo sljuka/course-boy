@@ -65,7 +65,7 @@ Same rules as the desktop (docs/working-conventions.md), in React Native:
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - This app's routes: `(tabs)/` holds Learn (`index`), Programs and Channels; `import` (opened by
   the Import button on every tab; scans a QR code with expo-camera, or takes a pasted code) and
-  `import/[code]` (a tapped `matko://import/<code>` link, the code filled in, never imported by
+  `import/[code]` (a tapped `znamo://import/<code>` link, the code filled in, never imported by
   itself), `course/[courseId]`, `course/[courseId]/[sectionId]/[lessonId]` and
   `course/[courseId]/test/[sectionId]/[testId]` (a lesson's or a section's test) sit on
   the root stack. Every screen draws its own header, so the navigators' headers are off.

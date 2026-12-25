@@ -72,7 +72,7 @@ describe("isProgramManifest", () => {
     expect(isProgramManifest({ ...program(), id: "not an id" })).toBe(false)
   })
 
-  it("tells a program from a newer Matko apart from a damaged one", () => {
+  it("tells a program from a newer Znamo apart from a damaged one", () => {
     expect(isProgramManifest({ ...program(), formatVersion: 2 })).toBe(false)
     expect(isNewerProgramFormat({ ...program(), formatVersion: 2 })).toBe(true)
     expect(isNewerProgramFormat({ formatVersion: "2" })).toBe(false)

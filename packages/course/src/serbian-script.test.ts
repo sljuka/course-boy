@@ -27,8 +27,8 @@ describe("transliterateSerbianText", () => {
 
   it("leaves foreign words (q, w, x, y) and the course's keep-as-is words alone", () => {
     expect(transliterateSerbianText("Python i Excel", "sr")).toBe("Python и Excel");
-    expect(transliterateSerbianText("Matko i Linux", "sr", { keepAsIs: ["matko"] })).toBe(
-      "Matko и Linux",
+    expect(transliterateSerbianText("Znamo i Linux", "sr", { keepAsIs: ["znamo"] })).toBe(
+      "Znamo и Linux",
     );
   });
 

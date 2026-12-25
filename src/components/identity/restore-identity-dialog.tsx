@@ -25,7 +25,7 @@ import { useAppState } from "@/lib/use-app-state";
 type ChosenFile = { createdAt: string; fileName: string };
 
 // Restores the publishing identity on a new computer (SLJ-54, SLJ-55): pick a
-// copy of the identity file and enter its password. Matko then looks for the
+// copy of the identity file and enter its password. Znamo then looks for the
 // courses published with it among the people who have them, which can take
 // minutes, so the dialog closes and My courses shows the search (its
 // Restoring group, SLJ-66).

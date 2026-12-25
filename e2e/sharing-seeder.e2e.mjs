@@ -139,7 +139,7 @@ describe('the headless seeder (SLJ-144)', () => {
     code = IdEncoding.normalize((await waitForSharing(teacher, ids.courseId, (info) => info.status === 'shared')).code)
 
     // A share link is taken as well as a code; added before the seeder runs.
-    expect(cli('add', `matko://import/${code}`)).toMatch(/^Added /)
+    expect(cli('add', `znamo://import/${code}`)).toMatch(/^Added /)
     expect(cli('status')).toMatch(/Not running[\s\S]*waiting to start/)
 
     startSeeder()
@@ -278,7 +278,7 @@ describe('a program on the seeder keeps the courses it lists (SLJ-194)', () => {
   const webChange = (action, code, headers = {}) =>
     fetch(`${web}/api/${action}`, {
       body: JSON.stringify({ code }),
-      headers: { 'Content-Type': 'application/json', 'X-Matko-Seeder': '1', ...headers },
+      headers: { 'Content-Type': 'application/json', 'X-Znamo-Seeder': '1', ...headers },
       method: 'POST',
     })
   const dumpSeederLog = () => onTestFailed(() => console.log(`seeder log:\n${seederLog.join('')}`))
@@ -337,9 +337,9 @@ describe('a program on the seeder keeps the courses it lists (SLJ-194)', () => {
     seeder.stdout.on('data', (chunk) => seederLog.push(chunk.toString()))
     seeder.stderr.on('data', (chunk) => seederLog.push(chunk.toString()))
     await expect.poll(() => seederLog.join(''), { interval: 250, timeout: 30_000 }).toContain(`web page on http://127.0.0.1:${WEB_PORT}/`)
-    expect(await (await fetch(`${web}/`)).text()).toContain('Matko seeder')
+    expect(await (await fetch(`${web}/`)).text()).toContain('Znamo seeder')
     // The page first says what the code is, found among those sharing it.
-    expect(await (await webChange('look', `matko://import/${programCode}`)).json()).toMatchObject({
+    expect(await (await webChange('look', `znamo://import/${programCode}`)).json()).toMatchObject({
       already: false,
       code: programCode,
       courseCount: 1,
@@ -347,7 +347,7 @@ describe('a program on the seeder keeps the courses it lists (SLJ-194)', () => {
       status: 'found',
       title: 'E2E Seeded Program',
     })
-    expect(await (await webChange('add', `matko://import/${programCode}`)).json()).toEqual({ allowed: false, changed: true, code: programCode })
+    expect(await (await webChange('add', `znamo://import/${programCode}`)).json()).toEqual({ allowed: false, changed: true, code: programCode })
 
     await expect.poll(() => keptFor(programCode)?.state, { interval: 250, timeout: 60_000 }).toBe('kept')
     await expect.poll(() => keptFor(first.code)?.state, { interval: 250, timeout: 60_000 }).toBe('kept')

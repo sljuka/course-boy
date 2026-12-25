@@ -10,11 +10,11 @@ import { AGENT_CLIENTS, type AgentClient, type AgentConnection, agentSetup } fro
 import { useMcpStatusQuery, useRegenerateMcpTokenMutation, useSetMcpEnabledMutation } from "@/lib/mcp-queries";
 
 // Settings → Agents (SLJ-68): let an agent on this computer (Claude Code,
-// Claude Desktop, …) make courses and programs through Matko's MCP server.
+// Claude Desktop, …) make courses and programs through Znamo's MCP server.
 // Off until turned on; then the address, the access code, and a tab per agent
 // app with how to set it up (src/lib/agent-setup.ts). An app that can set
 // itself up also gets a message to paste to it instead: it does the setup and,
-// once restarted, shows the teacher Matko's welcome (`get_started`).
+// once restarted, shows the teacher Znamo's welcome (`get_started`).
 
 const CLIENT_KEYS: Record<AgentClient, "claudeCode" | "codex" | "claudeDesktop" | "cursor" | "vsCode"> = {
   "claude-code": "claudeCode",

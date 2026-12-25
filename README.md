@@ -1,16 +1,16 @@
-# Matko
+# Znamo
 
-**Matko is a local-first course making, sharing and taking app, built in a way so that learning can never be offline**
+**Znamo is a local-first course making, sharing and taking app, built in a way so that learning can never be offline**
 
-Matko is designed to work without a cloud account or a central course-hosting service: course files live on your device, and teachers can share them directly with students over a peer-to-peer network, pen drives or on paper.
+Znamo is designed to work without a cloud account or a central course-hosting service: course files live on your device, and teachers can share them directly with students over a peer-to-peer network, pen drives or on paper.
 
-Matko gives teachers a practical way to create and share learning materials while giving students a simple way to use them, online or offline. It aims to make knowledge easier to create, carry, print, and pass from person to person, with control kept in the hands of the people who teach and learn.
+Znamo gives teachers a practical way to create and share learning materials while giving students a simple way to use them, online or offline. It aims to make knowledge easier to create, carry, print, and pass from person to person, with control kept in the hands of the people who teach and learn.
 
 ## Local first
 
 Course content is made from Markdown files for written material, JSON for structured course data, and assets like videos, images and files. These files define a course's sections, lessons, and tests. Keeping the content in readable, ordinary formats makes courses easier to inspect, preserve, and move between devices. Courses don't contain any code, to avoid XSS attacks.
 
-Matko is a desktop app for macOS, Windows and Linux, with an early Android app for students. It is not intended to run in a browser: Matko's peer-to-peer networking uses the [Bare](https://github.com/holepunchto/bare) runtime, which needs UDP sockets that browsers don't expose.
+Znamo is a desktop app for macOS, Windows and Linux, with an early Android app for students. It is not intended to run in a browser: Znamo's peer-to-peer networking uses the [Bare](https://github.com/holepunchto/bare) runtime, which needs UDP sockets that browsers don't expose.
 
 ## Open course standard
 
@@ -29,7 +29,7 @@ Tests are made up of exercises. The exercise types today:
 - **Numbers:** `numeric template` (a story with variables and a formula) and `column arithmetic` (written addition and subtraction, digit by digit, with carries).
 - **Words:** `multiple choice`, `missing words` (fill in the blank), `word types` (marking words by type, e.g. nouns and verbs), `punctuation` (putting the marks back into a sentence), `rewrite` (the student writes a sentence, checked against the answers the teacher gives), `put in order`, `match pairs` and `sort into groups`.
 - **Pictures and sound:** `find in picture`, and `listen and choose` (the student hears a word and picks the matching picture or text).
-- **Diagrams:** `region picker`, `region marker` and `region label`, good for geography: countries, continents, marking regions on a map. The diagrams behind these are SVG files; Matko ships maps of Europe and Africa drawn from [Natural Earth](https://www.naturalearthdata.com/), and a teacher can upload their own.
+- **Diagrams:** `region picker`, `region marker` and `region label`, good for geography: countries, continents, marking regions on a map. The diagrams behind these are SVG files; Znamo ships maps of Europe and Africa drawn from [Natural Earth](https://www.naturalearthdata.com/), and a teacher can upload their own.
 
 Text in exercises can be read aloud with the computer's voices.
 
@@ -39,7 +39,7 @@ Exercise types — and potentially other parts of the app — are planned to be 
 
 ## Print-friendly
 
-The same lesson and test that render on screen also have a print layout, so paper is a first-class way to take a course — not an afterthought. No device and no network are required to use a printed course; a teacher can author on Matko and hand out paper without either side needing the app again.
+The same lesson and test that render on screen also have a print layout, so paper is a first-class way to take a course — not an afterthought. No device and no network are required to use a printed course; a teacher can author on Znamo and hand out paper without either side needing the app again.
 
 ## Ownership & control
 
@@ -47,7 +47,7 @@ A course's publishing key doesn't have to belong to one person. A course can hav
 
 ## AI agents for teachers
 
-Course authoring is exposed as MCP tools, so a teacher can build a course from Claude, or any other MCP client on the same computer, not only Matko's own editor: courses, sections, lessons, tests and programs. It's off until the teacher turns it on in Settings → Agents, listens on the computer only, with a token, and covers authoring only: an agent can't publish, share, remove anything or touch the publishing identity.
+Course authoring is exposed as MCP tools, so a teacher can build a course from Claude, or any other MCP client on the same computer, not only Znamo's own editor: courses, sections, lessons, tests and programs. It's off until the teacher turns it on in Settings → Agents, listens on the computer only, with a token, and covers authoring only: an agent can't publish, share, remove anything or touch the publishing identity.
 
 The plan (roadmap) is for an agent to read a lesson's content and suggest exercises to pair with it, and to recommend how to structure a new course — how many sections, what exercise types fit the subject — instead of a teacher starting from a blank editor every time.
 
@@ -88,7 +88,7 @@ A course is edited as a draft, and a teacher explicitly cuts a version (using se
 
 ## Mobile & desktop
 
-Matko runs as a desktop app (Electron), with the full authoring and peer-to-peer experience. An early Android app (`mobile/`, React Native with Expo) lets students import a course by scanning the teacher's QR code and read it; it runs the same peer-to-peer worker through Bare Kit, and shares courses while it's open. Browser isn't a good fit: the peer-to-peer layer uses UDP sockets, which browsers don't expose.
+Znamo runs as a desktop app (Electron), with the full authoring and peer-to-peer experience. An early Android app (`mobile/`, React Native with Expo) lets students import a course by scanning the teacher's QR code and read it; it runs the same peer-to-peer worker through Bare Kit, and shares courses while it's open. Browser isn't a good fit: the peer-to-peer layer uses UDP sockets, which browsers don't expose.
 
 ## Easy onboarding for non-technical teachers
 
@@ -96,11 +96,11 @@ Getting started only takes a nickname. A teacher who just wants to write a cours
 
 Setting up a sharing identity is a separate, dedicated onboarding step of its own — it only shows up once a teacher is ready to publish a course over the peer-to-peer network, not before. Peer-to-peer work runs in a separate native worker, and sharing is always an explicit choice; the keypair behind it is a teacher's persistent sharing identity, so it should be protected — it can't simply be replaced without changing that identity.
 
-Matko is an evolving project, so none of this should be read as a claim that every part of the app or network has undergone an independent security audit.
+Znamo is an evolving project, so none of this should be read as a claim that every part of the app or network has undergone an independent security audit.
 
 ## Current implementation
 
-Matko is built with Electron, Vite, React, and TypeScript; the phone app with React Native. Course packages are stored as files on disk. The peer-to-peer layer uses Bare, Hyperswarm, Corestore, Hyperdrive, blind-pairing and hyper-multisig, in one worker (`packages/p2p`) shared by the desktop app, the phone and the seeder. The course format's types and logic are a package of their own too (`packages/course`), and so are the words in English and Serbian, Latin and Cyrillic (`packages/locales`).
+Znamo is built with Electron, Vite, React, and TypeScript; the phone app with React Native. Course packages are stored as files on disk. The peer-to-peer layer uses Bare, Hyperswarm, Corestore, Hyperdrive, blind-pairing and hyper-multisig, in one worker (`packages/p2p`) shared by the desktop app, the phone and the seeder. The course format's types and logic are a package of their own too (`packages/course`), and so are the words in English and Serbian, Latin and Cyrillic (`packages/locales`).
 
 The app supports course authoring, printing, versions, publishing, peer-to-peer sharing and importing with updates, programs, channels, boards, several maintainers per course, the headless seeder, and authoring by agents over MCP. See [CLAUDE.md](CLAUDE.md) and the [project docs](docs/) for architecture and implementation details.
 
@@ -130,4 +130,4 @@ npm run build        # production build
 
 ## License
 
-Matko is licensed under [AGPL-3.0-or-later](LICENSE). The maps, fonts and images it ships, and where they come from, are listed in [CREDITS.md](CREDITS.md).
+Znamo is licensed under [AGPL-3.0-or-later](LICENSE). The maps, fonts and images it ships, and where they come from, are listed in [CREDITS.md](CREDITS.md).

@@ -8,7 +8,7 @@
 // from a drive onto disk goes into a `NoSymlinkLocaldrive`, which refuses
 // symlinks as they come (no gap between a check and the write).
 //
-// Matko never puts a symlink in a drive (a published drive is mirrored from
+// Znamo never puts a symlink in a drive (a published drive is mirrored from
 // the teacher's own regular files), so a drive with one isn't a course. The
 // hardlinks main makes for unchanged files between versions are ordinary
 // files to `lstat` and pass.

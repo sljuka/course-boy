@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The headless seeder's command line (SLJ-144): keeps Matko courses, programs
+// The headless seeder's command line (SLJ-144): keeps Znamo courses, programs
 // and channels online on a computer without a display (a home server, a
 // Raspberry Pi, a small VPS), so students can import and update them while
 // the teacher's computer is off. See seeder/README.md.
@@ -16,12 +16,12 @@ import { DEFAULT_MIN_FREE, parseSize } from './space.mjs'
 const USAGE = `Usage: node seeder/cli.mjs <command> [--data <dir>]
 
   run              Keep every code on the list online (runs until stopped)
-  add <code|link>  Add a course, program or channel by its code or matko:// link
+  add <code|link>  Add a course, program or channel by its code or znamo:// link
   remove <code>    Stop keeping it
   list             The codes on the list
   status           What the running seeder keeps now
 
-  pair             A one-time code to pair a teacher's Matko with this seeder
+  pair             A one-time code to pair a teacher's Znamo with this seeder
                    (good for an hour; needs the seeder to have run once)
   teachers         The paired teachers (their Publisher IDs)
   unpair <id>      Forget a teacher; what only they asked for goes
@@ -147,7 +147,7 @@ function requireName(input) {
 
 function requireCode(input) {
   const code = codeFromInput(input)
-  if (!code) throw new Error(`"${input ?? ''}" is not a Matko code or matko://import link.`)
+  if (!code) throw new Error(`"${input ?? ''}" is not a Znamo code or znamo://import link.`)
   return code
 }
 
@@ -233,7 +233,7 @@ async function main(argv) {
     case 'pair': {
       const code = newPairingCode(dataDir)
       if (!code) throw new Error('Run the seeder once first (node seeder/cli.mjs run): the code names its key.')
-      console.log(`In Matko: Settings → My seeders → Add a seeder, and paste:\n\n${code}\n\nGood once, for an hour.`)
+      console.log(`In Znamo: Settings → My seeders → Add a seeder, and paste:\n\n${code}\n\nGood once, for an hour.`)
       return 0
     }
     case 'teachers': {

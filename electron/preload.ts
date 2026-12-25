@@ -239,7 +239,7 @@ contextBridge.exposeInMainWorld('channels', {
 })
 
 // Keep sharing in the background (SLJ-129): whether this system can (a menu
-// bar icon), and main asking "Keep sharing while Matko is closed?" when the
+// bar icon), and main asking "Keep sharing while Znamo is closed?" when the
 // window is closed. The answer goes through preferences.set. Returns a
 // function that stops listening.
 contextBridge.exposeInMainWorld('background', {
@@ -267,7 +267,7 @@ contextBridge.exposeInMainWorld('appWindow', {
       ipcRenderer.removeListener('window:close-tab', listener)
     }
   },
-  // `matko://` links for the app to open (SLJ-8, SLJ-60): clicked in the
+  // `znamo://` links for the app to open (SLJ-8, SLJ-60): clicked in the
   // window, in another app, or the one that launched it. Main keeps them
   // until taken, and says when one is waiting.
   takeAppLinks() {
@@ -557,7 +557,7 @@ contextBridge.exposeInMainWorld('sharing', {
     return ipcRenderer.invoke('sharing:finish-on-version', courseId) as Promise<void>
   },
   // What a code is, before importing it (SLJ-153): found, nobody online, or
-  // not Matko's.
+  // not Znamo's.
   findCode(code: string) {
     return ipcRenderer.invoke('sharing:find-code', code) as Promise<FoundCode>
   },

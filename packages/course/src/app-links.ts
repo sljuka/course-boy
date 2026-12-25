@@ -1,23 +1,36 @@
 // Links to course content that stay valid when the app's own routes change
 // (SLJ-60): written into lessons, copied with "Copy link", resolved here.
 //
-//   matko://course/<courseId>                     a course's page
-//   matko://course/<courseId>/lesson/<lessonId>   a lesson in that course
-//   matko://lesson/<lessonId>                     a lesson in the course it's
+//   znamo://course/<courseId>                     a course's page
+//   znamo://course/<courseId>/lesson/<lessonId>   a lesson in that course
+//   znamo://lesson/<lessonId>                     a lesson in the course it's
 //                                                 written in
-//   matko://program/<programId>                   a program's page
-//   matko://channel/<programId>                   a channel's page
-//   matko://import/<code>                         Import with the code filled
+//   znamo://program/<programId>                   a program's page
+//   znamo://channel/<programId>                   a channel's page
+//   znamo://import/<code>                         Import with the code filled
 //                                                 in (SLJ-8); never imports
 //                                                 by itself
 //
-// The scheme matches APP_LINK_SCHEME in electron/window-security.ts and
-// electron/app-link-intake.ts: main hands every such link to the window,
-// whether clicked in it (SLJ-60) or in another app (SLJ-8).
+// Main hands every such link to the window, whether clicked in it (SLJ-60)
+// or in another app (SLJ-8): electron/window-security.ts and
+// electron/app-link-intake.ts use the schemes below.
 
 import { isValidCourseId } from "./course-id";
 
-export const APP_LINK_SCHEME = "matko:";
+// Every scheme the app opens (SLJ-265). The first is the current name's, the
+// one new links are written with. A later rename puts its own scheme first
+// and keeps the earlier ones here, so links already in lessons, messages and
+// QR codes keep opening the app.
+export const APP_LINK_SCHEMES = ["znamo"] as const;
+
+export const APP_LINK_SCHEME = `${APP_LINK_SCHEMES[0]}:`;
+
+// The `<scheme>://` a link starts with, if it's one of ours.
+function appLinkPrefix(href: string): string | null {
+  const lower = href.trim().toLowerCase();
+  const scheme = APP_LINK_SCHEMES.find((name) => lower.startsWith(`${name}://`));
+  return scheme ? `${scheme}://` : null;
+}
 
 export type AppLink =
   | { courseId: string; kind: "course" }
@@ -38,7 +51,7 @@ export function isShareCode(code: string): boolean {
 }
 
 // The code in what a student pasted into Import: a code, or a share link
-// (`matko://import/<code>`, SLJ-8). Null for anything else, a link to a
+// (`znamo://import/<code>`, SLJ-8). Null for anything else, a link to a
 // lesson included: that isn't a code.
 export function shareCodeFromText(text: string): string | null {
   const trimmed = text.trim();
@@ -49,12 +62,13 @@ export function shareCodeFromText(text: string): string | null {
 }
 
 export function isAppLink(href: string): boolean {
-  return href.trim().toLowerCase().startsWith(`${APP_LINK_SCHEME}//`);
+  return appLinkPrefix(href) !== null;
 }
 
 export function parseAppLink(href: string): AppLink | null {
-  if (!isAppLink(href)) return null;
-  const path = href.trim().slice(`${APP_LINK_SCHEME}//`.length).replace(/[?#].*$/, "").replace(/\/+$/, "");
+  const prefix = appLinkPrefix(href);
+  if (!prefix) return null;
+  const path = href.trim().slice(prefix.length).replace(/[?#].*$/, "").replace(/\/+$/, "");
   const parts = path.split("/").map((part) => {
     try {
       return decodeURIComponent(part);

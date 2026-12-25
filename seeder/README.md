@@ -1,6 +1,6 @@
-# Matko seeder
+# Znamo seeder
 
-Keeps Matko courses, programs and channels online on a computer that's always on, such
+Keeps Znamo courses, programs and channels online on a computer that's always on, such
 as a home server, a Raspberry Pi or a small VPS. Students can then import and update them
 while the teacher's computer is off (SLJ-144).
 
@@ -14,7 +14,7 @@ can't publish, sign or change anything, only serve what's already published.
 From the repository, with Node 22 or later and `npm install` done:
 
 ```sh
-node seeder/cli.mjs add <code>          # a code, as Share shows it, or a matko://import/… link
+node seeder/cli.mjs add <code>          # a code, as Share shows it, or a znamo://import/… link
 node seeder/cli.mjs run                 # keeps everything on the list online, until stopped
 node seeder/cli.mjs status              # what the running seeder keeps
 node seeder/cli.mjs list                # the codes on the list
@@ -30,12 +30,12 @@ and every course they show on it stays online (SLJ-194). Those aren't on the lis
 themselves; `status` shows them under what they're kept for, and removing the channel
 or program drops them, unless they're on the list on their own too.
 
-### Teachers' Matko (pairing, SLJ-188)
+### Teachers' Znamo (pairing, SLJ-188)
 
-A teacher can pair their Matko with the seeder once; from then on every Publish of a
-course, program or channel also keeps it here, and their Matko shows "Kept online by"
+A teacher can pair their Znamo with the seeder once; from then on every Publish of a
+course, program or channel also keeps it here, and their Znamo shows "Kept online by"
 it. The admin makes a one-time pairing code (good for an hour) on the page's **Teachers**
-section, or here, and the teacher pastes it in Matko → Settings → My seeders:
+section, or here, and the teacher pastes it in Znamo → Settings → My seeders:
 
 ```sh
 node seeder/cli.mjs pair             # a pairing code (the seeder must have run once)
@@ -49,11 +49,11 @@ node seeder/cli.mjs allow <code>     # let a removed code be added again
   command line) or paired teachers. It's kept while anyone still does. A teacher can only
   drop their own; `list` and the page say who asked.
 - **Removing** a code a teacher asked for (on the page or with `remove`) also marks it
-  **removed**, so their next Publish doesn't add it back; their Matko is told. Adding it
+  **removed**, so their next Publish doesn't add it back; their Znamo is told. Adding it
   by hand, or `allow`, lets it back. A code only added here is just removed.
-- **A teacher can leave** by removing the seeder in their Matko: what only they asked
+- **A teacher can leave** by removing the seeder in their Znamo: what only they asked
   for goes. The admin can unpair any teacher too.
-- Requests from Matko are signed with the teacher's publishing identity and checked
+- Requests from Znamo are signed with the teacher's publishing identity and checked
   here; the seeder never holds an identity. Any number of teachers can pair with one
   seeder (a school's). They share its disk, and its admin can read every course on it.
 
@@ -201,7 +201,7 @@ the runtime dependencies (`npm ci --omit=dev --ignore-scripts`), and a unit like
 ```ini
 # /etc/systemd/system/matko-seeder.service
 [Unit]
-Description=Matko seeder
+Description=Znamo seeder
 Wants=network-online.target
 After=network-online.target
 

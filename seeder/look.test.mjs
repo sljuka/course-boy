@@ -47,7 +47,7 @@ describe('looking a code up (seeder/look.mjs)', () => {
     expect(describePeek({ kind: 'course', manifest: null })).toMatchObject({ title: null })
   })
 
-  it("says when nobody sharing it is online, or it isn't Matko's", async () => {
+  it("says when nobody sharing it is online, or it isn't Znamo's", async () => {
     const failing = (error) => ({ request: async () => Promise.reject(Object.assign(new Error('x'), error)) })
     expect(await lookUp(failing({ code: 'NOT_FOUND', fromWorker: true }), 'code')).toEqual({ status: 'nobody-online' })
     expect(await lookUp(failing({ code: 'NOT_MATKO', fromWorker: true }), 'code')).toEqual({ status: 'not-matko' })

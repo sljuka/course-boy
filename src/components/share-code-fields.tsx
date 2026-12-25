@@ -56,7 +56,7 @@ function CopyRow({ label, multiline = false, testId, value }: { label: string; m
   );
 }
 
-// The link as a QR code, for students to scan with Matko on a phone (SLJ-20),
+// The link as a QR code, for students to scan with Znamo on a phone (SLJ-20),
 // and the same code shown large, to scan from across a classroom when the
 // teacher's screen is on a projector.
 function ShareQrCode({ link }: { link: string }) {
@@ -92,9 +92,9 @@ function ShareQrCode({ link }: { link: string }) {
 }
 
 // What a teacher hands out for a course or program (SLJ-8): a QR code of the
-// link for phones, its code, a `matko://import/…` link that opens Import with
+// link for phones, its code, a `znamo://import/…` link that opens Import with
 // it filled in, and a message with both, since many chat apps don't make a
-// `matko://` link clickable. `testId`: the code field's (course-code,
+// `znamo://` link clickable. `testId`: the code field's (course-code,
 // program-code).
 export function ShareCodeFields({ code, codeLabel, testId }: { code: string; codeLabel: string; testId: string }) {
   const { t } = useTranslation();

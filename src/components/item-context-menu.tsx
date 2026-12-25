@@ -19,7 +19,7 @@ export type ItemContextAction = {
 };
 
 // An item in a list (a program, an approval) on right-click (SLJ-12): Open
-// in new tab, Copy link when it has a `matko://` link (SLJ-60), then what
+// in new tab, Copy link when it has a `znamo://` link (SLJ-60), then what
 // fits the item (`actions`). `children` is the row; courses have their own,
 // `CourseContextMenu`.
 export function ItemContextMenu({

@@ -58,7 +58,7 @@ import { getCourseDetails, listCourses } from "./course-registry";
 import { agentWelcomeText } from "./main-texts";
 import { createProgram, listPrograms, readProgram, updateProgram } from "./program-paths";
 
-// The tools Matko offers an agent over MCP (SLJ-68): making courses and
+// The tools Znamo offers an agent over MCP (SLJ-68): making courses and
 // programs on the open profile, through the same functions as the app's own
 // IPC handlers, so their checks and safe writes apply unchanged.
 //
@@ -70,7 +70,7 @@ import { createProgram, listPrograms, readProgram, updateProgram } from "./progr
 // questions; the conversions to the stored formats are below.
 
 export type McpToolDeps = {
-  // The language the teacher uses Matko in: get_started's welcome is in it.
+  // The language the teacher uses Znamo in: get_started's welcome is in it.
   locale(): Locale;
   // A course's entry for a program (its code once published, and its titles).
   ownCourseEntry(courseId: string): Promise<ProgramCourse>;
@@ -81,8 +81,8 @@ export type McpToolDeps = {
 // Sent to the agent when it connects (MCP's server instructions), so its
 // first reply can show the teacher what they can do together.
 export const MCP_INSTRUCTIONS = [
-  "Matko is the app this teacher makes courses in; these tools create and edit their courses, lessons, tests and programs.",
-  "When the teacher first talks to you in a conversation, or asks what you can do with Matko, call get_started, pass its welcome on in your own words and in its language, and ask how they'd like you to help.",
+  "Znamo is the app this teacher makes courses in; these tools create and edit their courses, lessons, tests and programs.",
+  "When the teacher first talks to you in a conversation, or asks what you can do with Znamo, call get_started, pass its welcome on in your own words and in its language, and ask how they'd like you to help.",
   "The teacher is in charge of their courses: prefer organising, suggesting and bringing in their own material in their own words, and write lessons or questions only when they ask you to.",
   "Before you create or change anything in a course, say what you're about to do and wait for the teacher's go-ahead.",
   "Publishing, sharing and removing anything are done by the teacher in the app, never by you.",

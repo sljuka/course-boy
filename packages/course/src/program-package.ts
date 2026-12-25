@@ -245,7 +245,7 @@ export function isProgramManifest(value: unknown): value is ProgramManifest {
   );
 }
 
-// A program written with a newer Matko: told apart from a damaged file, so
+// A program written with a newer Znamo: told apart from a damaged file, so
 // the app can say "needs a newer version".
 export function isNewerProgramFormat(value: unknown): boolean {
   const version = (value as { formatVersion?: unknown } | null)?.formatVersion;

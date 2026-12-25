@@ -1,4 +1,4 @@
-// How each agent app is set up to reach Matko's MCP server (SLJ-68, SLJ-246):
+// How each agent app is set up to reach Znamo's MCP server (SLJ-68, SLJ-246):
 // Settings → Agents shows one tab per app, with what to run or where to put
 // it. Each takes the address and the access code its own way:
 //
@@ -40,14 +40,14 @@ export function agentSetup(client: AgentClient, { token, url }: AgentConnection)
       return {
         kind: "command",
         selfSetup: true,
-        text: `claude mcp add --transport http matko ${url} --header "Authorization: ${authorization}"`,
+        text: `claude mcp add --transport http znamo ${url} --header "Authorization: ${authorization}"`,
       };
     case "codex":
       return {
         kind: "settings",
         selfSetup: true,
         text: [
-          "[mcp_servers.matko]",
+          "[mcp_servers.znamo]",
           `url = ${tomlString(url)}`,
           `http_headers = { "Authorization" = ${tomlString(authorization)} }`,
         ].join("\n"),
@@ -58,7 +58,7 @@ export function agentSetup(client: AgentClient, { token, url }: AgentConnection)
         selfSetup: false,
         text: json({
           mcpServers: {
-            matko: {
+            znamo: {
               args: ["-y", "mcp-remote", url, "--header", "Authorization:${MATKO_AUTHORIZATION}"],
               command: "npx",
               env: { MATKO_AUTHORIZATION: authorization },
@@ -70,13 +70,13 @@ export function agentSetup(client: AgentClient, { token, url }: AgentConnection)
       return {
         kind: "settings",
         selfSetup: false,
-        text: json({ mcpServers: { matko: { headers: { Authorization: authorization }, url } } }),
+        text: json({ mcpServers: { znamo: { headers: { Authorization: authorization }, url } } }),
       };
     case "vs-code":
       return {
         kind: "settings",
         selfSetup: false,
-        text: json({ servers: { matko: { headers: { Authorization: authorization }, type: "http", url } } }),
+        text: json({ servers: { znamo: { headers: { Authorization: authorization }, type: "http", url } } }),
       };
   }
 }

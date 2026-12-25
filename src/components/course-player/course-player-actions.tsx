@@ -14,7 +14,7 @@ export const CoursePlayerActions = ({
   testCodeControl,
   timelineToggle,
 }: {
-  // A `matko://` link to what's open (SLJ-60), for its Copy link button.
+  // A `znamo://` link to what's open (SLJ-60), for its Copy link button.
   copyLink?: string;
   // The mnemonics on/off switch, where the content shows mnemonics.
   mnemonicsToggle?: React.ReactNode;

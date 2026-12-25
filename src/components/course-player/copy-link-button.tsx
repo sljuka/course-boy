@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { PlayerIconButton } from "@/components/course-player/player-icon-button";
 
-// Copies a `matko://` link to what's open (SLJ-60), to paste into a lesson
+// Copies a `znamo://` link to what's open (SLJ-60), to paste into a lesson
 // or send to someone who has the course. A check mark says it worked.
 export function CopyLinkButton({ link }: { link: string }) {
   const { t } = useTranslation();

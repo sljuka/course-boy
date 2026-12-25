@@ -42,7 +42,7 @@ function programDirectory(programId: string): string {
 
 export class NewerProgramFormatError extends Error {
   constructor() {
-    super("This program was made with a newer version of Matko");
+    super("This program was made with a newer version of Znamo");
   }
 }
 
@@ -76,7 +76,7 @@ export async function readImportedProgramPublisherName(programId: string): Promi
 }
 
 // Every readable program, in the reader's language, newest change first. A
-// damaged folder (or one from a newer Matko) is left out rather than failing
+// damaged folder (or one from a newer Znamo) is left out rather than failing
 // the whole list.
 // `newCourseIds`: an imported program's courses the student hasn't seen yet
 // (program-sharing.ts).

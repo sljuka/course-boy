@@ -18,13 +18,13 @@ const COURSE = "thys2vej6my5mpxt";
 // SLJ-60: links to course content, written into lessons and copied.
 describe("parseAppLink", () => {
   it("reads the three kinds of link", () => {
-    expect(parseAppLink(`matko://course/${COURSE}`)).toEqual({ courseId: COURSE, kind: "course" });
-    expect(parseAppLink(`matko://course/${COURSE}/lesson/lesson-01-welcome`)).toEqual({
+    expect(parseAppLink(`znamo://course/${COURSE}`)).toEqual({ courseId: COURSE, kind: "course" });
+    expect(parseAppLink(`znamo://course/${COURSE}/lesson/lesson-01-welcome`)).toEqual({
       courseId: COURSE,
       kind: "lesson",
       lessonId: "lesson-01-welcome",
     });
-    expect(parseAppLink("matko://lesson/lesson-01-welcome")).toEqual({
+    expect(parseAppLink("znamo://lesson/lesson-01-welcome")).toEqual({
       courseId: null,
       kind: "lesson",
       lessonId: "lesson-01-welcome",
@@ -36,16 +36,16 @@ describe("parseAppLink", () => {
     expect(parseAppLink(courseAppLink(COURSE))).toMatchObject({ courseId: COURSE, kind: "course" });
     expect(parseAppLink(thisCourseLessonAppLink("lesson-02"))).toEqual({ courseId: null, kind: "lesson", lessonId: "lesson-02" });
     expect(parseAppLink("https://example.com")).toBeNull();
-    expect(parseAppLink("matko://course/not-a-course-id")).toBeNull();
-    expect(parseAppLink(`matko://course/${COURSE}/lesson/../../etc`)).toBeNull();
-    expect(parseAppLink("matko://import/abc")).toBeNull();
+    expect(parseAppLink("znamo://course/not-a-course-id")).toBeNull();
+    expect(parseAppLink(`znamo://course/${COURSE}/lesson/../../etc`)).toBeNull();
+    expect(parseAppLink("znamo://import/abc")).toBeNull();
     const code = "ybndrfg8ejkmcpqxot1uwisza345h769".repeat(2).slice(0, 52);
     expect(parseAppLink(importAppLink(code))).toEqual({ code, kind: "import" });
-    expect(parseAppLink(`matko://import/${code.toUpperCase()}`)).toEqual({ code, kind: "import" });
-    expect(parseAppLink(`matko://import/${"ab".repeat(32)}`)).toEqual({ code: "ab".repeat(32), kind: "import" });
+    expect(parseAppLink(`znamo://import/${code.toUpperCase()}`)).toEqual({ code, kind: "import" });
+    expect(parseAppLink(`znamo://import/${"ab".repeat(32)}`)).toEqual({ code: "ab".repeat(32), kind: "import" });
     expect(parseAppLink(programAppLink(COURSE))).toEqual({ kind: "program", programId: COURSE });
     expect(parseAppLink(programAppLink(COURSE, "channel"))).toEqual({ kind: "channel", programId: COURSE });
-    expect(parseAppLink("matko://program/nope")).toBeNull();
+    expect(parseAppLink("znamo://program/nope")).toBeNull();
   });
 });
 
@@ -98,9 +98,9 @@ describe("newestAppLink", () => {
   it("takes the newest link and skips what isn't one", () => {
     expect(
       newestAppLink([
-        { newTab: false, url: "matko://lesson/lesson-01" },
-        { newTab: true, url: `matko://import/${code}` },
-        { newTab: false, url: "matko://import/not-a-code" },
+        { newTab: false, url: "znamo://lesson/lesson-01" },
+        { newTab: true, url: `znamo://import/${code}` },
+        { newTab: false, url: "znamo://import/not-a-code" },
         { newTab: false, url: "https://example.com" },
       ]),
     ).toEqual({ link: { code, kind: "import" }, newTab: true });
@@ -108,7 +108,7 @@ describe("newestAppLink", () => {
 
   it("is null for none, or none valid", () => {
     expect(newestAppLink([])).toBeNull();
-    expect(newestAppLink([{ newTab: false, url: "matko://wipe/everything" }])).toBeNull();
+    expect(newestAppLink([{ newTab: false, url: "znamo://wipe/everything" }])).toBeNull();
   });
 });
 
@@ -119,15 +119,15 @@ describe("shareCodeFromText", () => {
   it("takes a code, or the code in a share link", () => {
     expect(shareCodeFromText(code)).toBe(code);
     expect(shareCodeFromText(`  ${code.toUpperCase()}\n`)).toBe(code);
-    expect(shareCodeFromText(`matko://import/${code}`)).toBe(code);
-    expect(shareCodeFromText(` MATKO://import/${code} `)).toBe(code);
+    expect(shareCodeFromText(`znamo://import/${code}`)).toBe(code);
+    expect(shareCodeFromText(` ZNAMO://import/${code} `)).toBe(code);
   });
 
   it("is null for anything else", () => {
     expect(shareCodeFromText("")).toBeNull();
     expect(shareCodeFromText("not a code")).toBeNull();
-    expect(shareCodeFromText("matko://lesson/lesson-01")).toBeNull();
-    expect(shareCodeFromText("matko://import/short")).toBeNull();
+    expect(shareCodeFromText("znamo://lesson/lesson-01")).toBeNull();
+    expect(shareCodeFromText("znamo://import/short")).toBeNull();
     expect(shareCodeFromText(`https://example.com/${code}`)).toBeNull();
   });
 });

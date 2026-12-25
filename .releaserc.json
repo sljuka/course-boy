@@ -17,7 +17,7 @@
       "@semantic-release/github",
       {
         "draftRelease": true,
-        "releaseNameTemplate": "Matko v${nextRelease.version}",
+        "releaseNameTemplate": "Znamo v${nextRelease.version}",
         "successComment": false,
         "failComment": false,
         "releasedLabels": false

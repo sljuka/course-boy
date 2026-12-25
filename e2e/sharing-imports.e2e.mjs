@@ -79,7 +79,7 @@ describe('imports that wait', () => {
     await finishOnboarding(student, 'student')
     const openUrl = (url) => apps.linkStudent.app.evaluate(({ app }, url) => app.emit('open-url', { preventDefault() {} }, url), url)
 
-    await openUrl(`matko://import/${code}`)
+    await openUrl(`znamo://import/${code}`)
     await student.locator('[data-testid="import-from-link"]').waitFor({ timeout: 20_000 })
     // A link's code waits for Find: nothing found, nothing to import yet.
     await student.locator('[data-testid="import-find"]').waitFor()
@@ -104,7 +104,7 @@ describe('imports that wait', () => {
 
     // A code nobody shares: it says so, and can still be imported.
     const unknownCode = 'ybndrfg8ejkmcpqxot1uwisza345h769ybndrfg8ejkmcpqxot1u'
-    await openUrl(`matko://import/${unknownCode}`)
+    await openUrl(`znamo://import/${unknownCode}`)
     await expect.poll(() => student.locator('[data-testid="import-course-code"]').inputValue()).toBe(unknownCode)
     await student.locator('[data-testid="import-find"]').click()
     await student.locator('[data-testid="found-code-nobody-online"]').waitFor({ timeout: 40_000 })
@@ -121,7 +121,7 @@ describe('imports that wait', () => {
     await student.locator('[data-testid="home-import-course"], button:has-text("Import course")').first().click()
     // A pasted share link (its code is used) is found on its own: over the
     // limit, it says so, and there's nothing to import.
-    await student.locator('[data-testid="import-course-code"]').fill(`matko://import/${code}`)
+    await student.locator('[data-testid="import-course-code"]').fill(`znamo://import/${code}`)
     const overLimit = student.locator('[data-testid="found-code-over-limit"]')
     await overLimit.waitFor({ timeout: 60_000 })
     expect(await overLimit.innerText()).toContain('This course has too many files to download')
