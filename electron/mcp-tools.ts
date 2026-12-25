@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { COURSE_FONT_USES, fontNameFromFilename, type CourseFontUse, type CourseStyle } from "@matko/course/course-style";
+import { COURSE_FONT_USES, fontNameFromFilename, type CourseFontUse, type CourseStyle } from "@znamo/course/course-style";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -10,29 +10,29 @@ import type {
   CourseTest,
   SharedTestDefinition,
   SharedTestExerciseDefinition,
-} from "@matko/course/course-package";
-import { resolveAssetFilename } from "@matko/course/course-asset-id";
-import { isValidCourseId } from "@matko/course/course-id";
+} from "@znamo/course/course-package";
+import { resolveAssetFilename } from "@znamo/course/course-asset-id";
+import { isValidCourseId } from "@znamo/course/course-id";
 import {
   DEFAULT_PUNCTUATION_MARKS,
   joinPunctuationSentence,
   normalizeMarks,
   parsePunctuationText,
-} from "@matko/course/punctuation";
+} from "@znamo/course/punctuation";
 import { regionPickerSvgPresets } from "../src/lib/region-picker-svg-presets";
-import { type CourseTagDefinition, createCourseTagDefinition, courseTagColorOptions } from "@matko/course/course-tags";
-import { isExerciseCount } from "@matko/course/course-exercise-pool";
-import type { CourseExerciseMedia } from "@matko/course/exercise-media";
-import { canSatisfy as canSatisfyColumnRules, MAX_COLUMN_OPERAND, MAX_COLUMN_OPERANDS, MIN_COLUMN_OPERANDS } from "@matko/course/exercise-kinds/column-arithmetic";
-import { SPEECH_LANGUAGES } from "@matko/course/exercise-speech";
-import { isValidWordTypeColor, MAX_WORD_TYPE_ICON_LENGTH } from "@matko/course/exercise-kinds/word-types";
-import { DEFAULT_EXERCISE_POINTS, MAX_EXERCISE_POINTS, MIN_EXERCISE_POINTS } from "@matko/course/grade-bands";
+import { type CourseTagDefinition, createCourseTagDefinition, courseTagColorOptions } from "@znamo/course/course-tags";
+import { isExerciseCount } from "@znamo/course/course-exercise-pool";
+import type { CourseExerciseMedia } from "@znamo/course/exercise-media";
+import { canSatisfy as canSatisfyColumnRules, MAX_COLUMN_OPERAND, MAX_COLUMN_OPERANDS, MIN_COLUMN_OPERANDS } from "@znamo/course/exercise-kinds/column-arithmetic";
+import { SPEECH_LANGUAGES } from "@znamo/course/exercise-speech";
+import { isValidWordTypeColor, MAX_WORD_TYPE_ICON_LENGTH } from "@znamo/course/exercise-kinds/word-types";
+import { DEFAULT_EXERCISE_POINTS, MAX_EXERCISE_POINTS, MIN_EXERCISE_POINTS } from "@znamo/course/grade-bands";
 import { isLocale, type Locale } from "../src/lib/i18n";
 import { TIMELINE_ICON_NAMES } from "../src/lib/timeline-icon-set";
-import { BLOCK_MARKER_PATTERN, blockMarker } from "@matko/course/lesson-block-markers";
-import { extractMissingWordVariableNames, missingWordTextFromSegments } from "@matko/course/missing-word-markup";
-import { extractWordTypeSymbols } from "@matko/course/word-type-markup";
-import type { ProgramCourse, ProgramTheme } from "@matko/course/program-package";
+import { BLOCK_MARKER_PATTERN, blockMarker } from "@znamo/course/lesson-block-markers";
+import { extractMissingWordVariableNames, missingWordTextFromSegments } from "@znamo/course/missing-word-markup";
+import { extractWordTypeSymbols } from "@znamo/course/word-type-markup";
+import type { ProgramCourse, ProgramTheme } from "@znamo/course/program-package";
 import {
   createLocalCourseDraft,
   createLocalCourseLesson,

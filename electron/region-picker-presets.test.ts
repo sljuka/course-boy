@@ -7,7 +7,7 @@ import { regionPickerSvgPresets } from "../src/lib/region-picker-svg-presets";
 import { readSvgPresetShapeIds } from "./course-paths";
 
 vi.mock("electron", () => ({
-  app: { getName: () => "matko", getPath: () => "" },
+  app: { getName: () => "znamo", getPath: () => "" },
   dialog: { showOpenDialog: vi.fn() },
 }));
 

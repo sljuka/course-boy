@@ -2,7 +2,7 @@ import type {
   RegionLabelCourseExercise,
   SharedRegionLabelTestExerciseDefinition,
 } from "../course-package";
-import { matkoAssetUrl } from "../course-assets";
+import { znamoAssetUrl } from "../course-assets";
 import type { ExerciseInstance } from "../course-player-utils";
 import { isLocale } from "../locale";
 
@@ -142,7 +142,7 @@ function resolveForPlayer(
       labelOffset: region.labelOffset,
       matchCase: region.matchCase,
     })),
-    svgAssetUrl: matkoAssetUrl(context.courseId, shared.svgAssetFilename),
+    svgAssetUrl: znamoAssetUrl(context.courseId, shared.svgAssetFilename),
     tags: shared.tags,
     viewBox: shared.viewBox,
   };

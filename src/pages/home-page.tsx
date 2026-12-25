@@ -11,7 +11,7 @@ import { ViewOptionsMenu } from "@/components/my-courses/view-options-menu";
 import { Page } from "@/components/page/page";
 import { Button, ButtonLabel } from "@/components/ui/button";
 import { CardDescription, CardTitle } from "@/components/ui/card";
-import { isShareCode } from "@matko/course/app-links";
+import { isShareCode } from "@znamo/course/app-links";
 import { useHomeView } from "@/lib/course-list-view-queries";
 
 export const HomePage = () => {

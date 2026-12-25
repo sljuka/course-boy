@@ -1,6 +1,6 @@
 // What a window showed when a test failed: a screenshot, its route, the
 // visible text and the console errors since launch, saved under
-// /tmp/matko-e2e-failures/<file>/ and printed with the failure. A test that
+// /tmp/znamo-e2e-failures/<file>/ and printed with the failure. A test that
 // fails only now and then (under load, say) can't be rerun until it fails
 // again, so the state at the moment it failed is what explains it.
 //
@@ -11,7 +11,7 @@ import { afterEach } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 
-export const FAILURES_DIR = '/tmp/matko-e2e-failures'
+export const FAILURES_DIR = '/tmp/znamo-e2e-failures'
 
 const safeName = (text) => text.replace(/[^a-zA-Z0-9-]+/g, '-').replace(/^-|-$/g, '').slice(0, 80)
 

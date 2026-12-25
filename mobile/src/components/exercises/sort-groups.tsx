@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { decodeSortGroupsAnswer, encodeSortGroupsAnswer } from "@matko/course/exercise-kinds/sort-groups";
+import { decodeSortGroupsAnswer, encodeSortGroupsAnswer } from "@znamo/course/exercise-kinds/sort-groups";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

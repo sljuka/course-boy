@@ -431,8 +431,8 @@ async function start() {
   // (a program's curator adding someone else's course, SLJ-32). From a drive
   // already open here when there is one: a second drive on the same key never
   // opens.
-  function notMatko() {
-    return Object.assign(new Error('NOT_MATKO: This code is not a Znamo course, program or channel'), { code: 'NOT_MATKO' })
+  function notZnamo() {
+    return Object.assign(new Error('NOT_ZNAMO: This code is not a Znamo course, program or channel'), { code: 'NOT_ZNAMO' })
   }
 
   function parseJson(buffer) {
@@ -507,10 +507,10 @@ async function start() {
       // program.json instead, SLJ-32): anything else isn't Znamo's.
       const courseBuffer = await read('/course.json')
       const programBuffer = courseBuffer ? null : await read('/program.json').catch(() => null)
-      if (!courseBuffer && !programBuffer) throw notMatko()
+      if (!courseBuffer && !programBuffer) throw notZnamo()
       const kind = courseBuffer ? 'course' : 'program'
       const manifest = parseJson(courseBuffer ?? programBuffer)
-      if (!manifest || !isValidCourseId(manifest.id)) throw notMatko()
+      if (!manifest || !isValidCourseId(manifest.id)) throw notZnamo()
       const sourceBuffer = await read(SOURCE_FILE_KEY).catch(() => null)
       const source = sourceBuffer ? parseJson(sourceBuffer) : null
       const remaining = Math.max(deadline - Date.now(), 5_000)
@@ -1948,7 +1948,7 @@ async function start() {
         req.reply(JSON.stringify(await peekCourse(driveKey, { withContents })))
       } catch (error) {
         const notFound = error.code === 'NOT_FOUND' || error.message === 'NOT_FOUND'
-        const code = notFound ? 'NOT_FOUND' : error.code === 'NOT_MATKO' ? 'NOT_MATKO' : 'ERROR'
+        const code = notFound ? 'NOT_FOUND' : error.code === 'NOT_ZNAMO' ? 'NOT_ZNAMO' : 'ERROR'
         req.reply(JSON.stringify({ code, error: error.message }))
       }
       return

@@ -1,10 +1,10 @@
-import type { CourseExercise, CourseTest } from "@matko/course/course-package";
-import { buildExerciseInstance, buildTestExerciseSequence, type ExerciseInstance } from "@matko/course/course-player-utils";
-import { getExerciseKindRuntime } from "@matko/course/exercise-kinds/registry";
-import { exercisePoints, gradeBandColor, resolveGradeBands, scorePercent, type GradeBand, type GradeBandColor } from "@matko/course/grade-bands";
+import type { CourseExercise, CourseTest } from "@znamo/course/course-package";
+import { buildExerciseInstance, buildTestExerciseSequence, type ExerciseInstance } from "@znamo/course/course-player-utils";
+import { getExerciseKindRuntime } from "@znamo/course/exercise-kinds/registry";
+import { exercisePoints, gradeBandColor, resolveGradeBands, scorePercent, type GradeBand, type GradeBandColor } from "@znamo/course/grade-bands";
 
 // A test on the phone: which questions, their draws, and checking answers,
-// all through @matko/course, the code the desktop runs a test with, so a
+// all through @znamo/course, the code the desktop runs a test with, so a
 // question is right or wrong on both alike. What's only the phone's: which
 // kinds it can show yet (`PHONE_KINDS`); the others are left out of the run.
 

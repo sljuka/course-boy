@@ -1,7 +1,7 @@
 // A course id is opaque and random: 16 characters of lowercase base32
 // (RFC 4648 alphabet: a–z, 2–7), i.e. 80 random bits. It is the course's
 // folder name under `courses/`, the namespace its share drive key is derived
-// from, and part of `matko-asset://` URLs — so it must never change after
+// from, and part of `znamo-asset://` URLs — so it must never change after
 // creation and never collide, including across different teachers' courses on
 // one student's machine. The title lives only in course.json and can change
 // freely. See docs/contracts.md §5.

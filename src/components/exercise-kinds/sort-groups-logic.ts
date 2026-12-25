@@ -1,8 +1,8 @@
 import type { SolutionValidationResult, SortGroupsTestExercise } from "@/components/test-editor-prototype-types";
 import { filterValidLocaleEntries } from "@/components/exercise-kinds/types";
-import type { SharedSortGroupsTestExerciseDefinition } from "@matko/course/course-package";
-import { MAX_CARDS, MAX_GROUPS, MIN_CARDS, MIN_GROUPS } from "@matko/course/exercise-kinds/sort-groups";
-import { isValidExerciseSpeech, type SpeechLanguage } from "@matko/course/exercise-speech";
+import type { SharedSortGroupsTestExerciseDefinition } from "@znamo/course/course-package";
+import { MAX_CARDS, MAX_GROUPS, MIN_CARDS, MIN_GROUPS } from "@znamo/course/exercise-kinds/sort-groups";
+import { isValidExerciseSpeech, type SpeechLanguage } from "@znamo/course/exercise-speech";
 import type { Locale } from "@/lib/i18n";
 
 // Sort into groups (SLJ-178) in the editor: group names and card texts per

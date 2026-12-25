@@ -1,20 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { exerciseSpeechLanguage } from "@matko/course/exercise-speech";
+import { exerciseSpeechLanguage } from "@znamo/course/exercise-speech";
 
 import { ExerciseMediaView } from "@/components/course-player/exercise-media-view";
-import { getExerciseMedia } from "@matko/course/exercise-media";
+import { getExerciseMedia } from "@znamo/course/exercise-media";
 import { ExerciseSolution } from "@/components/test-player/exercise-solution";
 import { ExercisePromptHeader } from "@/components/course-player/exercise-prompt-header";
 import { InlineMarkdown } from "@/components/course-player/inline-markdown";
 import { Button } from "@/components/ui/button";
 import { getExerciseKindEditor } from "@/components/exercise-kinds/registry";
-import type { CourseExercise } from "@matko/course/course-package";
-import { exercisePoints } from "@matko/course/grade-bands";
+import type { CourseExercise } from "@znamo/course/course-package";
+import { exercisePoints } from "@znamo/course/grade-bands";
 import {
   getExercisePromptSource,
   interpolateTemplate,
   type ExerciseInstance,
-} from "@matko/course/course-player-utils";
+} from "@znamo/course/course-player-utils";
 import type {
   CoursePrintAnswerStyle,
   CoursePrintExerciseHintStyle,

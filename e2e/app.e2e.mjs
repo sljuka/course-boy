@@ -25,7 +25,7 @@ import {
 } from './launch.mjs'
 import { recordFailures } from './failures.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-vitest'
+const USER_DATA = '/tmp/znamo-e2e-vitest'
 // Where the app keeps its data: the e2e profile's folder (SLJ-57).
 const DATA_DIR = profileDataDir(USER_DATA)
 const NICKNAME = 'Quacky McDuck'
@@ -466,7 +466,7 @@ describe('course assets', () => {
   const pngBase64 =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
 
-  it('serves an uploaded image through the matko-asset:// protocol', async () => {
+  it('serves an uploaded image through the znamo-asset:// protocol', async () => {
     const section = await harness.page.evaluate(
       (id) => window.courses.createSection({ courseId: id, title: 'E2E Section' }),
       probeCourseId,
@@ -504,7 +504,7 @@ describe('course assets', () => {
           const img = new Image()
           img.onload = () => resolve({ ok: true, width: img.naturalWidth })
           img.onerror = () => resolve({ ok: false, width: 0 })
-          img.src = `matko-asset://${id}/${encodeURIComponent(filename)}`
+          img.src = `znamo-asset://${id}/${encodeURIComponent(filename)}`
         }),
       { id: probeCourseId, filename: assetFilename },
     )
@@ -525,7 +525,7 @@ describe('course assets', () => {
 
     const result = await harness.page.evaluate(
       (id) =>
-        fetch(`matko-asset://${id}/clip.mov`, { headers: { Range: 'bytes=2-5' } }).then(async (response) => ({
+        fetch(`znamo-asset://${id}/clip.mov`, { headers: { Range: 'bytes=2-5' } }).then(async (response) => ({
           body: await response.text(),
           contentRange: response.headers.get('Content-Range'),
           status: response.status,
@@ -540,7 +540,7 @@ describe('course assets', () => {
   it('returns a 404 response for a missing asset', async () => {
     const status = await harness.page.evaluate(
       (id) =>
-        fetch(`matko-asset://${id}/does-not-exist.png`).then((response) => response.status),
+        fetch(`znamo-asset://${id}/does-not-exist.png`).then((response) => response.status),
       probeCourseId,
     )
     expect(status).toBe(404)
@@ -1636,7 +1636,7 @@ describe('sound effects', () => {
         testId,
       })
       window.__sounds = []
-      window.addEventListener('matko:sound-effect', (event) => window.__sounds.push(event.detail.effect))
+      window.addEventListener('znamo:sound-effect', (event) => window.__sounds.push(event.detail.effect))
       return { courseId, testId }
     })
     const sounds = () => page.evaluate(() => window.__sounds)
@@ -3242,7 +3242,7 @@ describe('window lockdown', () => {
     const { page } = harness
     await page.bringToFront()
 
-    expect(await page.evaluate(() => navigator.clipboard.writeText('matko').then(() => 'ok', (error) => String(error)))).toBe(
+    expect(await page.evaluate(() => navigator.clipboard.writeText('znamo').then(() => 'ok', (error) => String(error)))).toBe(
       'ok',
     )
     expect(await page.evaluate(() => Notification.requestPermission())).toBe('denied')
@@ -3444,7 +3444,7 @@ describe('exercise media', () => {
     }, ids)
     const image = page.locator('[data-testid="exercise-media"] img[alt="Three red apples"]').first()
     await image.waitFor({ timeout: 15_000 })
-    expect(await image.getAttribute('src')).toBe(`matko-asset://${ids.courseId}/${imageFile}`)
+    expect(await image.getAttribute('src')).toBe(`znamo-asset://${ids.courseId}/${imageFile}`)
     expect(await page.evaluate(() => document.querySelector('[data-testid="exercise-media"] img').naturalWidth)).toBe(1)
 
     // The decorative video, on the next exercise: paper mode shows them all

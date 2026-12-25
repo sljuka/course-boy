@@ -19,8 +19,8 @@ import type {
   CourseLesson,
   UpdateCourseLessonMetadataInput,
   UpdateLessonContentInput,
-} from "@matko/course/course-package";
-import { buildDraftLessonPreviewPath } from "@matko/course/course-utils";
+} from "@znamo/course/course-package";
+import { buildDraftLessonPreviewPath } from "@znamo/course/course-utils";
 import type { Locale } from "@/lib/i18n";
 import { blocksToMarkdown } from "@/lib/lesson-content-markdown";
 import {

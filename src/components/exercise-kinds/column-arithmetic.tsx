@@ -12,9 +12,9 @@ import type {
   ColumnArithmeticOperation,
   CourseExerciseSolutionSpace,
   SharedColumnArithmeticTestExerciseDefinition,
-} from "@matko/course/course-package";
-import type { ExerciseInstance } from "@matko/course/course-player-utils";
-import { columnCount, decodeColumnAnswer, digitsOf, encodeColumnAnswer } from "@matko/course/exercise-kinds/column-arithmetic";
+} from "@znamo/course/course-package";
+import type { ExerciseInstance } from "@znamo/course/course-player-utils";
+import { columnCount, decodeColumnAnswer, digitsOf, encodeColumnAnswer } from "@znamo/course/exercise-kinds/column-arithmetic";
 
 const SIGNS: Record<ColumnArithmeticOperation, string> = { add: "+", subtract: "−" };
 

@@ -6,11 +6,11 @@ import type { ExerciseResult } from "@/components/test-player/use-test-player-st
 import { AnswerMark } from "@/components/ui/answer-mark";
 import { Button } from "@/components/ui/button";
 import { CardDescription, CardTitle } from "@/components/ui/card";
-import type { CourseExercise } from "@matko/course/course-package";
-import { getExercisePromptSource, type ExerciseInstance } from "@matko/course/course-player-utils";
+import type { CourseExercise } from "@znamo/course/course-package";
+import { getExercisePromptSource, type ExerciseInstance } from "@znamo/course/course-player-utils";
 import { getExerciseKindEditor } from "@/components/exercise-kinds/registry";
-import { getExerciseKindRuntime } from "@matko/course/exercise-kinds/registry";
-import { exercisePoints } from "@matko/course/grade-bands";
+import { getExerciseKindRuntime } from "@znamo/course/exercise-kinds/registry";
+import { exercisePoints } from "@znamo/course/grade-bands";
 import { useEnterKey } from "@/lib/use-enter-key";
 
 type Status = "partial" | "right" | "wrong";

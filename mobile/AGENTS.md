@@ -70,9 +70,9 @@ Same rules as the desktop (docs/working-conventions.md), in React Native:
   `course/[courseId]/test/[sectionId]/[testId]` (a lesson's or a section's test) sit on
   the root stack. Every screen draws its own header, so the navigators' headers are off.
 - Data comes from `src/lib`: `worker.ts` (the desktop's P2P worker through Bare Kit, started once
-  in the root layout) and `courses.ts` (imported courses read through @matko/course's
+  in the root layout) and `courses.ts` (imported courses read through @znamo/course's
   shared course reader, over `course-files.ts`, the phone's CourseFiles). Tests run through
-  `test-run.ts`: @matko/course picks the questions and checks the answers, as on the desktop;
+  `test-run.ts`: @znamo/course picks the questions and checks the answers, as on the desktop;
   `phoneCanShow` lists the question kinds the phone has an input for
   (`src/components/exercises/`), and the rest are left out of a run and counted on its start
   screen.
@@ -80,11 +80,11 @@ Same rules as the desktop (docs/working-conventions.md), in React Native:
 ## Shared packages (SLJ-187)
 
 The phone uses the repo's shared packages **by path**, not as an npm workspace member: mobile/
-keeps its own install and lockfile. tsconfig `paths` map `@matko/course/*`, `@matko/locales`
-and `@matko/p2p/*` to `../packages/*/src`, and `metro.config.js` watches those folders. Use
+keeps its own install and lockfile. tsconfig `paths` map `@znamo/course/*`, `@znamo/locales`
+and `@znamo/p2p/*` to `../packages/*/src`, and `metro.config.js` watches those folders. Use
 them rather than copying desktop logic: course types, reading and ordering, share codes and
-links (`@matko/course/app-links`), a code's look-up (`@matko/course/found-code`), the worker's
-command numbers (`@matko/p2p/protocol.json`) and the words (`@matko/locales`). What the phone
+links (`@znamo/course/app-links`), a code's look-up (`@znamo/course/found-code`), the worker's
+command numbers (`@znamo/p2p/protocol.json`) and the words (`@znamo/locales`). What the phone
 imports from them must stay free of Node, DOM and React and of runtime dependencies; if a
 package ever needs one, the phone has to join the workspace properly first.
 - Docs: https://docs.expo.dev/router/introduction.md

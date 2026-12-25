@@ -55,7 +55,7 @@ describe('the seeder list (seeder/kept-list.mjs)', () => {
 describe('who asked for a code (seeder/kept-list.mjs)', () => {
   it('counts a list from before as added here, and keeps a code while anyone asks for it', async () => {
     const { HERE, addCode, dropAllAsks, dropAsk, readKeptList } = await import('./kept-list.mjs')
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-kept-asked-'))
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-kept-asked-'))
     try {
       const code = 'ybndrfg8ejkmcpqxot1uwisza345h769ybndrfg8ejkmcpqxot1u'
       fs.writeFileSync(path.join(dir, 'kept.json'), JSON.stringify({ codes: [{ addedAt: '2026-11-10T10:00:00.000Z', code }] }))

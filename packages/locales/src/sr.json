@@ -324,7 +324,7 @@
       "large": "Ovo je veliko preuzimanje ({{size}}). Proverite da li ste to očekivali.",
       "newPublisher": "Do sada niste uvezli ništa od ovog izdavača. Ime može biti bilo kakvo: proverite ID izdavača sa onim ko vam je dao kod.",
       "nobodyOnline": "Trenutno niko ko deli ovaj kod nije na mreži, pa ne može da se proveri. I dalje možete da ga uvezete: preuzeće se kad se vrate.",
-      "notMatko": "Ovaj kod nije Znamo kurs, program ni kanal."
+      "notZnamo": "Ovaj kod nije Znamo kurs, program ni kanal."
     }
   },
   "courseItems": {
@@ -997,7 +997,7 @@
       "COURSE_TOO_BIG": "Ovaj kurs je prevelik za preuzimanje (preko 20 GB). Možda nije pravi kurs.",
       "TOO_MANY_FILES": "Ovaj kurs ima previše fajlova za preuzimanje (preko 50.000). Možda nije pravi kurs.",
       "NOT_ENOUGH_SPACE": "Na ovom računaru nema dovoljno slobodnog prostora za ovaj kurs. Oslobodite malo prostora i pokušajte ponovo.",
-      "NOT_MATKO": "Ovaj kod nije Znamo kurs, program ni kanal."
+      "NOT_ZNAMO": "Ovaj kod nije Znamo kurs, program ni kanal."
     }
   },
   "home": {
@@ -2383,7 +2383,7 @@
       "cameraAllow": "Dozvoli kameru",
       "cameraOff": "Kamera je isključena za Znamo. Uključi je u Podešavanjima ili nalepi kod ispod.",
       "openSettings": "Otvori Podešavanja",
-      "notMatkoQr": "Taj QR kod nije Znamo kurs.",
+      "notZnamoQr": "Taj QR kod nije Znamo kurs.",
       "codeLabel": "Ili nalepi kod kursa",
       "codePlaceholder": "Nalepi kod ili link",
       "codeInvalid": "Ovo nije Znamo kod ili link. Proveri da si kopirao sve.",
@@ -2403,7 +2403,7 @@
       "tooBig": "Ovaj kurs je prevelik za preuzimanje.",
       "large": "Ovo je veliko preuzimanje ({{size}}). Proveri da li si to očekivao.",
       "nobodyOnline": "Niko ko deli ovaj kod trenutno nije na mreži. Pokušaj ponovo kad nastavnikov Znamo bude otvoren.",
-      "notMatko": "Ovaj kod nije Znamo kurs, program ili kanal.",
+      "notZnamo": "Ovaj kod nije Znamo kurs, program ili kanal.",
       "programNotYet": "Ovo je program. Programi još ne mogu da se uvezu na telefonu, samo kursevi.",
       "lookupFailed": "Nije moglo da se pronađe: {{message}}",
       "tryAgain": "Pokušaj ponovo",

@@ -1,6 +1,6 @@
-import type { SharedMissingWordTestExerciseDefinition } from "@matko/course/course-package";
+import type { SharedMissingWordTestExerciseDefinition } from "@znamo/course/course-package";
 import type { Locale } from "@/lib/i18n";
-import { extractMissingWordVariableNames } from "@matko/course/missing-word-markup";
+import { extractMissingWordVariableNames } from "@znamo/course/missing-word-markup";
 
 import type {
   MissingWordExerciseLocaleContent,

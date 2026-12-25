@@ -25,6 +25,8 @@
 
 const sodium = require('sodium-native')
 
+// A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+// because changing it would break what's already shared.
 const MESSAGE_CONTEXT = Buffer.from('matko-board-message/1')
 const MODERATION_CONTEXT = Buffer.from('matko-board-moderation/1')
 

@@ -14,7 +14,7 @@ async function openBoardStore(options) {
 }
 
 // SLJ-149: a board's messages on one device, within its limit.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-board-store-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-board-store-'))
 const stores = []
 // Every store's writes finish before its folder goes.
 afterAll(async () => {

@@ -50,8 +50,8 @@ describe('looking a code up (seeder/look.mjs)', () => {
   it("says when nobody sharing it is online, or it isn't Znamo's", async () => {
     const failing = (error) => ({ request: async () => Promise.reject(Object.assign(new Error('x'), error)) })
     expect(await lookUp(failing({ code: 'NOT_FOUND', fromWorker: true }), 'code')).toEqual({ status: 'nobody-online' })
-    expect(await lookUp(failing({ code: 'NOT_MATKO', fromWorker: true }), 'code')).toEqual({ status: 'not-matko' })
-    expect(await lookUp(failing({ code: 'ERROR', fromWorker: true }), 'code')).toEqual({ status: 'not-matko' })
+    expect(await lookUp(failing({ code: 'NOT_ZNAMO', fromWorker: true }), 'code')).toEqual({ status: 'not-znamo' })
+    expect(await lookUp(failing({ code: 'ERROR', fromWorker: true }), 'code')).toEqual({ status: 'not-znamo' })
     await expect(lookUp(failing({}), 'code')).rejects.toThrow('x')
   })
 

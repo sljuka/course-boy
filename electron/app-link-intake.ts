@@ -23,7 +23,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-import { APP_LINK_SCHEMES } from '@matko/course/app-links'
+import { APP_LINK_SCHEMES } from '@znamo/course/app-links'
 
 // Every scheme the app opens, the current name's first (SLJ-265; see
 // packages/course/src/app-links.ts): each is registered with the system.

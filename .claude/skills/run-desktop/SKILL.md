@@ -30,7 +30,7 @@ if `dist-electron/main.js` is missing.
 node .claude/skills/run-desktop/driver.mjs
 ```
 
-Launch always uses an isolated `--user-data-dir` (`/tmp/matko-driver-userdata`), so it
+Launch always uses an isolated `--user-data-dir` (`/tmp/znamo-driver-userdata`), so it
 never touches a real course library. `launch` wipes it for a clean first-run; `launch keep`
 preserves it to resume a previous session. It opens the e2e profile
 (`profiles/e2e-0000000000000000/`, SLJ-57), where the app keeps its courses and stores;
@@ -41,16 +41,16 @@ preserves it to resume a previous session. It opens the e2e profile
 `timeout(1)` does not exist on macOS — use a polling helper:
 
 ```sh
-tmux kill-session -t matko 2>/dev/null; tmux new-session -d -s matko -x 200 -y 50
-step() { tmux clear-history -t matko; tmux send-keys -t matko "$1" Enter
+tmux kill-session -t znamo 2>/dev/null; tmux new-session -d -s znamo -x 200 -y 50
+step() { tmux clear-history -t znamo; tmux send-keys -t znamo "$1" Enter
          local n=0; while [ $n -lt 200 ]; do sleep 0.3
-           tmux capture-pane -t matko -p | grep -qE "$2" && return 0; n=$((n+1)); done
+           tmux capture-pane -t znamo -p | grep -qE "$2" && return 0; n=$((n+1)); done
          echo "TIMEOUT on: $1"; return 1; }
 
-step 'node .claude/skills/run-desktop/driver.mjs' 'matko driver'
+step 'node .claude/skills/run-desktop/driver.mjs' 'znamo driver'
 step 'launch' 'launched:'
 step 'ui' 'interactive'
-tmux capture-pane -t matko -p -S -40
+tmux capture-pane -t znamo -p -S -40
 ```
 
 `clear-history` before each command matters: without it the wait pattern matches stale

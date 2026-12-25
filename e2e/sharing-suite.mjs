@@ -22,7 +22,7 @@ const TESTNET_NODES = 5
 
 // A file's apps and network. `names` maps each app instance to its folder.
 export function sharingSuite(area, names) {
-  const ROOT = `/tmp/matko-e2e-sharing-${area}`
+  const ROOT = `/tmp/znamo-e2e-sharing-${area}`
   const dirs = Object.fromEntries(Object.entries(names).map(([name, folder]) => [name, path.join(ROOT, folder)]))
   // Where each instance keeps its data: its e2e profile's folder (SLJ-57).
   const data = Object.fromEntries(Object.entries(dirs).map(([name, dir]) => [name, profileDataDir(dir)]))

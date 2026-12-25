@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { resolveAssetInside } from './asset-path'
 
 // SLJ-150: assets are served only from inside their folder.
-const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'matko-asset-path-')))
+const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-asset-path-')))
 const assets = path.join(root, 'course', 'assets')
 const secret = path.join(root, 'secret.png')
 

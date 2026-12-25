@@ -13,7 +13,7 @@ import path from 'node:path'
 import { recordFailures } from './failures.mjs'
 import { bodyText, launchApp, waitFor, waitForText } from './launch.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-profiles'
+const USER_DATA = '/tmp/znamo-e2e-profiles'
 let harness = null
 recordFailures(import.meta.filename, () => ({ app: harness }))
 

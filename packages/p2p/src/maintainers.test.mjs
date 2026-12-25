@@ -57,7 +57,7 @@ async function until(check, timeout = 20_000) {
 }
 
 beforeAll(async () => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-maintainers-'))
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-maintainers-'))
   testnet = await createTestnet(3)
 })
 

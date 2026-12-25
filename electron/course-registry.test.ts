@@ -105,7 +105,7 @@ describe("course distribution (derived from the folder layout, not course.json)"
   }
 
   beforeEach(async () => {
-    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "matko-distribution-"));
+    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-distribution-"));
   });
 
   afterEach(async () => {

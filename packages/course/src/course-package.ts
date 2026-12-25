@@ -170,7 +170,7 @@ export type ListenChooseCourseExercise = {
   tags: string[];
   // Each option's text: shown when it has no picture, else its alt text.
   options: string[];
-  // Each option's picture as a `matko-asset://` URL, or null for a text option.
+  // Each option's picture as a `znamo-asset://` URL, or null for a text option.
   optionImageUrls: (string | null)[];
   correctOptionIndexes: number[];
   selectionMode: "single" | "multiple";
@@ -316,7 +316,7 @@ export type RegionPickerCourseExercise = {
   id: string;
   prompt: string;
   tags: string[];
-  // Fully resolved `matko-asset://<courseId>/<filename>` URL (or, for the
+  // Fully resolved `znamo-asset://<courseId>/<filename>` URL (or, for the
   // "Add exercise" wizard's hardcoded example, a `data:image/svg+xml,...`
   // URL) — built once in `resolveForPlayer` so nothing downstream needs the
   // course id.

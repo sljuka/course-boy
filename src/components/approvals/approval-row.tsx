@@ -6,7 +6,7 @@ import { ItemContextMenu } from "@/components/item-context-menu";
 import { ListRow, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { formatShortDate } from "@/lib/format-date";
-import type { ApprovalItem } from "@matko/course/maintainers";
+import type { ApprovalItem } from "@znamo/course/maintainers";
 import { usePublisherName } from "@/lib/publishers-queries";
 import { useAppState } from "@/lib/use-app-state";
 import { useNewTabLink } from "@/lib/use-new-tab-link";

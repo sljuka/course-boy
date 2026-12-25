@@ -5,7 +5,7 @@ import { CardDescription, CardTitle } from "@/components/ui/card";
 import { ListRow, ListRowMeta } from "@/components/ui/list-row";
 import { Progress } from "@/components/ui/progress";
 import { Stat, StatGroup, StatHint, StatLabel, StatValue } from "@/components/ui/stat";
-import { ACTIVITY_BANDS, type ActivitySummary } from "@matko/course/course-activity";
+import { ACTIVITY_BANDS, type ActivitySummary } from "@znamo/course/course-activity";
 
 // A course's Activity tab (SLJ-168), on the teacher's editor: about how many
 // students imported, started and finished it, how far they got through each

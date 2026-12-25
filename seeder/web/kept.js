@@ -234,8 +234,8 @@ async function lookFromForm(event) {
     say('already')
     return
   }
-  if (body.status === 'not-matko') {
-    say('notMatko', true)
+  if (body.status === 'not-znamo') {
+    say('notZnamo', true)
     return
   }
   say('')

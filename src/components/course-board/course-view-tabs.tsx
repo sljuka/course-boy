@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { CourseBoard } from "@matko/course/course-board";
+import type { CourseBoard } from "@znamo/course/course-board";
 import type { CourseView } from "@/lib/course-view";
 
 // "Course | Board | Activity" at the start of a course's action bar: on the

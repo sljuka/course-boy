@@ -7,8 +7,8 @@ import type {
   CourseChangeLocation,
   CourseChangelogEntry,
   DraftChangedItems,
-} from "@matko/course/course-package";
-import { resolveLessonIdForTest } from "@matko/course/course-test-id";
+} from "@znamo/course/course-package";
+import { resolveLessonIdForTest } from "@znamo/course/course-test-id";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
 
 // What changed between a course's draft and a cut version, for release notes

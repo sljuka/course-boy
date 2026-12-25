@@ -29,11 +29,11 @@ import { LessonLinkDialog, type PickedLessonLink } from "@/components/editor-pro
 import { createLessonLinkSlashMenuItem } from "@/components/editor-prototype/lesson-link-slash-item";
 import { mnemonicDecorationsExtension, refreshMnemonicDecorations } from "@/components/editor-prototype/mnemonic-decorations";
 import { LocalesTabs } from "@/components/locales-tabs";
-import type { CourseAssetKind } from "@matko/course/course-asset-id";
-import { matkoAssetUrl } from "@matko/course/course-assets";
+import type { CourseAssetKind } from "@znamo/course/course-asset-id";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import { useCourseDetailsQuery, useUploadCourseAssetBytesMutation } from "@/lib/course-queries";
 import type { Locale } from "@/lib/i18n";
-import { parseMnemonics } from "@matko/course/mnemonics";
+import { parseMnemonics } from "@znamo/course/mnemonics";
 import { useAppState } from "@/lib/use-app-state";
 import { blockNoteLinkOptions } from "@/components/editor-prototype/blocknote-links";
 
@@ -91,7 +91,7 @@ function DocumentBlockNoteEditor({
         kind: assetKindForFile(file),
       });
 
-      return matkoAssetUrl(courseId, result.path);
+      return znamoAssetUrl(courseId, result.path);
     },
     [courseId, uploadAssetBytes],
   );

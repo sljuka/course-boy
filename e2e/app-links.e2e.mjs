@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { APP_DIR, E2E_PROFILE_ID, electronBinary, launchApp } from './launch.mjs'
 import { recordFailures } from './failures.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-app-links'
+const USER_DATA = '/tmp/znamo-e2e-app-links'
 const code = (seed) => seed.repeat(52).slice(0, 52)
 const LAUNCH_CODE = code('ybndrfg8ejkmcpqxot1uwisza345h769')
 const SECOND_CODE = code('pqxot1uwisza345h769ybndrfg8ejkmc')

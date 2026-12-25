@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CourseStyle } from "@matko/course/course-style";
+import type { CourseStyle } from "@znamo/course/course-style";
 import { useIsMutating } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -23,7 +23,7 @@ import { PagePanel } from "@/components/ui/page-panel";
 import { EditorStatusBar } from "@/components/ui/editor-status-bar";
 import { PanelCard, PanelCardGroup } from "@/components/ui/panel-card";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import type { CourseTagDefinition } from "@matko/course/course-tags";
+import type { CourseTagDefinition } from "@znamo/course/course-tags";
 import { courseContentSaveMutationKey, useCourseDetailsQuery } from "@/lib/course-queries";
 import { editorNodeHref, findEditorNodeTitle, parseEditorNode } from "@/lib/editor-node";
 import type {
@@ -31,8 +31,8 @@ import type {
   CourseSectionPreview,
   CourseVersionBadge,
   LocalizedCourseMetadata,
-} from "@matko/course/course-package";
-import type { GradeBand } from "@matko/course/grade-bands";
+} from "@znamo/course/course-package";
+import type { GradeBand } from "@znamo/course/grade-bands";
 import type { EntityAutosaveStatus } from "@/lib/use-entity-autosave";
 import { useAppState } from "@/lib/use-app-state";
 import { useSidePanelPreference } from "@/lib/explorer-panel-queries";
@@ -43,7 +43,7 @@ import { CourseViewTabs } from "@/components/course-board/course-view-tabs";
 import { useCourseBoardQuery } from "@/lib/board-queries";
 import { useCourseActivityQuery } from "@/lib/activity-queries";
 import { CourseViewContext, courseViewFromState, type CourseView } from "@/lib/course-view";
-import { boardIfOn } from "@matko/course/course-board";
+import { boardIfOn } from "@znamo/course/course-board";
 import { PageSidePanelsContext, type PageSidePanels } from "@/lib/use-page-side-panel";
 import { SerbianScriptContext } from "@/lib/use-serbian-script";
 import type { Locale } from "@/lib/i18n";

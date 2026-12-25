@@ -10,7 +10,7 @@ import { createBoards } from './board-sync.cjs'
 // SLJ-149: boards between devices over Protomux. A teacher and two students;
 // the second student is connected only to the first, so whatever reaches
 // them went through a classmate.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-board-sync-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-board-sync-'))
 const streams = []
 const allBoards = []
 // Every board's writes finish before its folder goes.

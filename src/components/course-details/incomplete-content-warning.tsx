@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { describeCourseGap } from "@/components/draft-details/describe-course-gap";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import type { CourseItemGap } from "@matko/course/course-gaps";
-import type { CourseSectionPreview } from "@matko/course/course-package";
+import type { CourseItemGap } from "@znamo/course/course-gaps";
+import type { CourseSectionPreview } from "@znamo/course/course-package";
 import { useCourseDetailsQuery } from "@/lib/course-queries";
 import { useAppState } from "@/lib/use-app-state";
 

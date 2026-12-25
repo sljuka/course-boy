@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
-import type { CourseExercise, CourseTest } from "@matko/course/course-package";
-import type { ExerciseInstance } from "@matko/course/course-player-utils";
-import { getExerciseKindRuntime } from "@matko/course/exercise-kinds/registry";
+import type { CourseExercise, CourseTest } from "@znamo/course/course-package";
+import type { ExerciseInstance } from "@znamo/course/course-player-utils";
+import { getExerciseKindRuntime } from "@znamo/course/exercise-kinds/registry";
 import {
   buildTestAttempt,
   createTestSeed,

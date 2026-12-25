@@ -1,8 +1,8 @@
 import type { ListenChooseTestExercise, SolutionValidationResult } from "@/components/test-editor-prototype-types";
 import { filterValidLocaleEntries } from "@/components/exercise-kinds/types";
-import type { SharedListenChooseTestExerciseDefinition } from "@matko/course/course-package";
-import { normalizeMultipleChoiceCorrectOptions } from "@matko/course/exercise-kinds/multiple-choice";
-import { isValidExerciseSpeech, type SpeechLanguage } from "@matko/course/exercise-speech";
+import type { SharedListenChooseTestExerciseDefinition } from "@znamo/course/course-package";
+import { normalizeMultipleChoiceCorrectOptions } from "@znamo/course/exercise-kinds/multiple-choice";
+import { isValidExerciseSpeech, type SpeechLanguage } from "@znamo/course/exercise-speech";
 import type { Locale } from "@/lib/i18n";
 
 // Listen and choose (SLJ-175) in the editor: what's said (one text, in the

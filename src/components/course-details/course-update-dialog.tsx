@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import type { CourseUpdateInfo } from "@matko/course/sharing";
+import type { CourseUpdateInfo } from "@znamo/course/sharing";
 import { VersionNotes } from "./version-notes";
 
 // What an update brings: the release notes of every version the student would

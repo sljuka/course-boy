@@ -35,6 +35,8 @@ const replies = require('./seeder-replies.cjs')
 
 const { KINDS, VERSION, codeToHex } = replies
 
+// A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+// because changing it would break what's already shared.
 const REQUEST_CONTEXT = Buffer.from('matko-seeder-request/1')
 // The request types version 1 knows.
 const REQUEST_TYPES = ['pair', 'keep', 'drop', 'status', 'unpair']

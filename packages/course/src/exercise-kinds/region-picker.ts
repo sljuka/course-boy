@@ -2,7 +2,7 @@ import type {
   RegionPickerCourseExercise,
   SharedRegionPickerTestExerciseDefinition,
 } from "../course-package";
-import { matkoAssetUrl } from "../course-assets";
+import { znamoAssetUrl } from "../course-assets";
 import type { ExerciseInstance } from "../course-player-utils";
 import { isLocale } from "../locale";
 
@@ -91,7 +91,7 @@ function resolveForPlayer(
     kind: "region-picker",
     markerColor: shared.markerColor ?? DEFAULT_REGION_PICKER_MARKER_COLOR,
     prompt: context.prompt,
-    svgAssetUrl: matkoAssetUrl(context.courseId, shared.svgAssetFilename),
+    svgAssetUrl: znamoAssetUrl(context.courseId, shared.svgAssetFilename),
     tags: shared.tags,
     viewBox: shared.viewBox,
   };

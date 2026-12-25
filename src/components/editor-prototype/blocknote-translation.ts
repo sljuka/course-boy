@@ -6,7 +6,7 @@ import type {
   EditorPrototypeBlock,
   ImageBlock,
 } from "@/components/editor-prototype/editor-prototype-types";
-import { matkoAssetUrl } from "@matko/course/course-assets";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import { parseTimelineBar, parseTimelineMarker, serializeTimelineBar, serializeTimelineMarker } from "@/lib/lesson-timeline";
 import { blockNoteLinkOptions, repairAppLinks } from "@/components/editor-prototype/blocknote-links";
 
@@ -39,7 +39,7 @@ type DocumentEditorPartialBlock = PartialBlock<
 // `@blocknote/server-util` package.
 const conversionEditor = BlockNoteEditor.create({ links: blockNoteLinkOptions, schema: documentEditorSchema });
 
-// The reverse of `matkoAssetUrl` — extracts the bare course-asset filename
+// The reverse of `znamoAssetUrl` — extracts the bare course-asset filename
 // back out of the URL BlockNote's own image/video/audio blocks display and
 // store. Falls back to the raw value for anything that isn't one of our own
 // asset URLs (e.g. a URL pasted directly into BlockNote's image block,
@@ -49,7 +49,7 @@ function assetPathFromUrl(url: string): string {
   try {
     const parsed = new URL(url);
 
-    if (parsed.protocol !== "matko-asset:") {
+    if (parsed.protocol !== "znamo-asset:") {
       return url;
     }
 
@@ -94,20 +94,20 @@ export function editorPrototypeBlocksToBlockNote(
             caption: block.caption,
             name: block.alt,
             side: block.side ?? "full",
-            url: matkoAssetUrl(courseId, block.path),
+            url: znamoAssetUrl(courseId, block.path),
           },
         });
         break;
       case "video":
         result.push({
           type: "video",
-          props: { caption: block.caption, url: matkoAssetUrl(courseId, block.path) },
+          props: { caption: block.caption, url: znamoAssetUrl(courseId, block.path) },
         });
         break;
       case "audio":
         result.push({
           type: "audio",
-          props: { caption: block.caption, url: matkoAssetUrl(courseId, block.path) },
+          props: { caption: block.caption, url: znamoAssetUrl(courseId, block.path) },
         });
         break;
       case "exercise":

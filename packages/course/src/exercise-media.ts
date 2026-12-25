@@ -1,4 +1,4 @@
-import { matkoAssetUrl } from "./course-assets";
+import { znamoAssetUrl } from "./course-assets";
 import { resolveAssetFilename } from "./course-asset-id";
 import type { CourseExercise, ExerciseKind } from "./course-package";
 import type { Locale } from "./locale";
@@ -99,7 +99,7 @@ export function resolveExerciseMediaForPlayer(
         .map((locale) => exercise.locales[locale]?.mediaAlt?.trim())
         .find((value) => value && value.length > 0);
 
-  return { alt, decorative, kind: media.kind, url: matkoAssetUrl(courseId, media.assetFilename) };
+  return { alt, decorative, kind: media.kind, url: znamoAssetUrl(courseId, media.assetFilename) };
 }
 
 export function getExerciseMedia(exercise: CourseExercise): CourseExerciseMedia | undefined {

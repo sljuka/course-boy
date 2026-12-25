@@ -13,7 +13,7 @@ import { createMcpService, type McpService, type McpSettings } from "./mcp-serve
 let userDataDir = "";
 
 vi.mock("electron", () => ({
-  app: { getName: () => "matko", getPath: () => userDataDir },
+  app: { getName: () => "znamo", getPath: () => userDataDir },
   dialog: { showOpenDialog: vi.fn() },
 }));
 
@@ -23,7 +23,7 @@ let settings: McpSettings;
 let service: McpService;
 
 beforeEach(async () => {
-  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-mcp-server-"));
+  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-mcp-server-"));
   // Port 0: the OS picks a free one, so tests never fight over the default.
   settings = { enabled: false, port: 0, token: null };
   service = createMcpService({

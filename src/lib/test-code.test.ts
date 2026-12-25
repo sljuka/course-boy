@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { CourseExercise, CourseTest } from "@matko/course/course-package";
-import { createSeededRandom } from "@matko/course/random";
+import type { CourseExercise, CourseTest } from "@znamo/course/course-package";
+import { createSeededRandom } from "@znamo/course/random";
 import { buildTestAttempt, fingerprintTest, formatTestCode, parseTestCode } from "@/lib/test-code";
 
 // One exercise of every kind that draws something, all tagged so the test's

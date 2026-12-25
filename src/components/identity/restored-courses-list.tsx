@@ -6,7 +6,7 @@ import { FieldDescription } from "@/components/ui/field";
 import { ListRow, ListRowMeta } from "@/components/ui/list-row";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusIcon } from "@/components/ui/status-icon";
-import type { IdentityRestoreStatus } from "@matko/course/publisher-identity";
+import type { IdentityRestoreStatus } from "@znamo/course/publisher-identity";
 import { useSearchRestoredCoursesMutation } from "@/lib/publisher-identity-queries";
 
 // The courses and programs (SLJ-32) a restored publishing identity found again

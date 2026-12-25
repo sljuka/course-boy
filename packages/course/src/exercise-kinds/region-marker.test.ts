@@ -143,7 +143,7 @@ describe("region-marker resolveForPlayer", () => {
       },
     );
 
-    expect(resolved.svgAssetUrl).toBe("matko-asset://my-course/europe-abc123.svg");
+    expect(resolved.svgAssetUrl).toBe("znamo-asset://my-course/europe-abc123.svg");
     expect(resolved.regions).toEqual([{ color: "#bbf7d0", id: "Hungary", label: "Hungary" }]);
   });
 });
@@ -157,7 +157,7 @@ describe("region-marker grade", () => {
       { color: "#bbf7d0", id: "Hungary", label: "Hungary" },
       { color: "#fecaca", id: "Norway", label: "Norway" },
     ],
-    svgAssetUrl: "matko-asset://course/map.svg",
+    svgAssetUrl: "znamo-asset://course/map.svg",
     tags: [],
   };
   const instance = { kind: "region-marker" as const };

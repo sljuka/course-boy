@@ -1,6 +1,6 @@
-import type { SharedPunctuationTestExerciseDefinition } from "@matko/course/course-package";
+import type { SharedPunctuationTestExerciseDefinition } from "@znamo/course/course-package";
 import type { Locale } from "@/lib/i18n";
-import { DEFAULT_PUNCTUATION_MARKS, normalizeMarks, parsePunctuationText } from "@matko/course/punctuation";
+import { DEFAULT_PUNCTUATION_MARKS, normalizeMarks, parsePunctuationText } from "@znamo/course/punctuation";
 
 import type {
   PunctuationExerciseLocaleContent,

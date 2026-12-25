@@ -5,11 +5,11 @@ import { useNavigate } from "react-router-dom";
 import { RetakeCourseDialog } from "@/components/course-progress/retake-course-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { firstStepNotDone } from "@matko/course/course-entry";
+import { firstStepNotDone } from "@znamo/course/course-entry";
 import { recordReachedEnd, useCourseProgressQuery } from "@/lib/course-progress-queries";
-import { summarizeCourseProgress } from "@matko/course/course-progress";
+import { summarizeCourseProgress } from "@znamo/course/course-progress";
 import { useCourseDetailsQuery } from "@/lib/course-queries";
-import { buildLessonPath, buildLessonTestPath, getEntryStep } from "@matko/course/course-utils";
+import { buildLessonPath, buildLessonTestPath, getEntryStep } from "@znamo/course/course-utils";
 import { useAppState } from "@/lib/use-app-state";
 
 // What the student sees after moving on from the course's last step

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { useCoursesQuery } from "@/lib/course-queries";
 import { useCourseProgressQuery } from "@/lib/course-progress-queries";
-import { summarizeProgramProgress } from "@matko/course/course-progress";
+import { summarizeProgramProgress } from "@znamo/course/course-progress";
 import { useAppState } from "@/lib/use-app-state";
 
 // The same as a course's (HomeCourseRow): ready to take, started, finished.

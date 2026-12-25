@@ -9,7 +9,7 @@ import {
   orderIds,
   sectionDirectoryPattern,
   sectionTestFilePattern,
-} from "@matko/course/course-order";
+} from "@znamo/course/course-order";
 import type {
   ApplyCourseSvgPresetInput,
   CourseChangelogEntry,
@@ -49,19 +49,19 @@ import type {
   UploadCourseAssetInput,
   UploadCourseAssetResult,
   UnusedDraftAsset,
-} from "@matko/course/course-package";
-import { parseCourseStyle } from "@matko/course/course-style";
+} from "@znamo/course/course-package";
+import { parseCourseStyle } from "@znamo/course/course-style";
 import {
   assetExtensionsByKind,
   assetMimeTypesByExtension,
   createAssetFilename,
   extractAssetExtension,
   findAssetFilenameByContentHash,
-} from "@matko/course/course-asset-id";
+} from "@znamo/course/course-asset-id";
 import { regionPickerSvgPresets } from "../src/lib/region-picker-svg-presets";
 import { assertCoursePackageIsPublishable, resolvePackageDirectoryCandidates } from "./course-registry";
-import { isDraftSharedTestDefinition, isLocalizedSectionMetadata } from "@matko/course/course-package-guards";
-import { resolveTestIdForLesson } from "@matko/course/course-test-id";
+import { isDraftSharedTestDefinition, isLocalizedSectionMetadata } from "@znamo/course/course-package-guards";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
 import { isLocale, locales, type Locale } from "../src/lib/i18n";
 import {
   compareCourseVersions,
@@ -70,23 +70,23 @@ import {
   nextCourseVersion,
   parseCourseVersion,
   type CourseVersionReleaseType,
-} from "@matko/course/course-versioning";
-import { createCourseId, isValidCourseId } from "@matko/course/course-id";
-import { slugifyCourseName } from "@matko/course/course-slug";
+} from "@znamo/course/course-versioning";
+import { createCourseId, isValidCourseId } from "@znamo/course/course-id";
+import { slugifyCourseName } from "@znamo/course/course-slug";
 import { computeChangedItemIds, computeCourseChanges, findMissingAssets, readChangelog } from "./course-changes";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
-import { transliterateSerbianLatinToCyrillic } from "@matko/course/serbian-transliteration";
+import { transliterateSerbianLatinToCyrillic } from "@znamo/course/serbian-transliteration";
 import {
   isSerbianScriptSetting,
   otherSerbianLocale,
   syncSerbianLocales,
   transliterateSerbianMarkdown,
   type SerbianScriptSetting,
-} from "@matko/course/serbian-script";
+} from "@znamo/course/serbian-script";
 import { getProfileDataDir } from "./profile-context";
-import { publishersFromSource, type CoursePublisher } from "@matko/course/publishers";
-import { parseMnemonics } from "@matko/course/mnemonics";
-import { isGradeBands, sortGradeBands } from "@matko/course/grade-bands";
+import { publishersFromSource, type CoursePublisher } from "@znamo/course/publishers";
+import { parseMnemonics } from "@znamo/course/mnemonics";
+import { isGradeBands, sortGradeBands } from "@znamo/course/grade-bands";
 
 // The bundled "Getting Started with Znamo" course. Its id follows the same
 // random format as every other course (see packages/course/src/course-id.ts); it was

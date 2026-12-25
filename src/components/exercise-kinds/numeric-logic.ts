@@ -3,11 +3,11 @@ import {
   evaluateFormulaAst,
   parseFormula,
   FormulaError,
-} from "@matko/course/formula-dsl";
+} from "@znamo/course/formula-dsl";
 import type {
   CourseExerciseVariable,
   SharedNumericTestExerciseDefinition,
-} from "@matko/course/course-package";
+} from "@znamo/course/course-package";
 import type { Locale } from "@/lib/i18n";
 
 import type {
@@ -24,8 +24,8 @@ import {
   findInvalidPlaceholders,
   findPlaceholderFormulas,
   findTemplateVariables,
-} from "@matko/course/template-variables";
-import { earlierSolutionName, solveInOrder } from "@matko/course/exercise-kinds/numeric";
+} from "@znamo/course/template-variables";
+import { earlierSolutionName, solveInOrder } from "@znamo/course/exercise-kinds/numeric";
 
 function createId(prefix: string) {
   return `${prefix}_${Math.random().toString(36).slice(2, 8)}`;

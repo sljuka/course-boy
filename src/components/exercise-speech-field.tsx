@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { TestExercise } from "@/components/test-editor-prototype-types";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SPEECH_LANGUAGES, type SpeechLanguage } from "@matko/course/exercise-speech";
+import { SPEECH_LANGUAGES, type SpeechLanguage } from "@znamo/course/exercise-speech";
 
 const OFF = "off";
 

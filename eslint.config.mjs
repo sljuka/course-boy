@@ -278,14 +278,14 @@ export default [
     },
   },
   {
-    // @matko/course and @matko/locales are shared by the desktop app, the phone app and the
+    // @znamo/course and @znamo/locales are shared by the desktop app, the phone app and the
     // seeder (SLJ-187), so it runs anywhere: no Node, Electron, React or DOM,
     // and nothing from the desktop app (`@/…`). An app adapts the package to
     // its platform, never the other way round.
     files: ["packages/course/**/*.{ts,tsx}", "packages/locales/**/*.{ts,tsx}"],
-    plugins: { matko: { rules: { "no-import-extensions": noImportExtensions } } },
+    plugins: { znamo: { rules: { "no-import-extensions": noImportExtensions } } },
     rules: {
-      "matko/no-import-extensions": "error",
+      "znamo/no-import-extensions": "error",
       "no-restricted-imports": [
         "error",
         {
@@ -293,7 +293,7 @@ export default [
             {
               group: ["@/*", "node:*", "electron", "electron/*", "react", "react-*", "react/*", "i18next", "react-i18next", "@tanstack/*"],
               message:
-                "@matko/course runs in every Znamo app (desktop, phone, seeder): it can't import the desktop app, Node, Electron, React or i18next. Keep platform code in the app and pass what the package needs in.",
+                "@znamo/course runs in every Znamo app (desktop, phone, seeder): it can't import the desktop app, Node, Electron, React or i18next. Keep platform code in the app and pass what the package needs in.",
             },
           ],
         },
@@ -302,7 +302,7 @@ export default [
         "error",
         ...["window", "document", "navigator", "localStorage", "sessionStorage", "process", "require", "Buffer"].map((name) => ({
           name,
-          message: "@matko/course runs in every Znamo app: no browser, Node or Electron globals. Pass what the package needs in.",
+          message: "@znamo/course runs in every Znamo app: no browser, Node or Electron globals. Pass what the package needs in.",
         })),
       ],
     },

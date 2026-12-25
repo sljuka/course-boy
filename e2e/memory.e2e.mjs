@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { launchApp, profileDataDir } from './launch.mjs'
 import { recordFailures } from './failures.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-memory'
+const USER_DATA = '/tmp/znamo-e2e-memory'
 const WARM_UP_ROUNDS = 2
 // More with ZNAMO_MEMORY_ROUNDS, to look for a slow leak.
 const ROUNDS = Number(process.env.ZNAMO_MEMORY_ROUNDS ?? 6)

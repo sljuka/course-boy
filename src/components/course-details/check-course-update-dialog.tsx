@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import type { CourseUpdateCheck } from "@matko/course/sharing";
+import type { CourseUpdateCheck } from "@znamo/course/sharing";
 import { useCheckCourseUpdateMutation } from "@/lib/sharing-queries";
 
 // "Check for updates" on an imported course (SLJ-184): asks as soon as it

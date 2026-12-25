@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import type { CoursePublisher } from "@matko/course/publishers";
+import type { CoursePublisher } from "@znamo/course/publishers";
 import { usePublisherDisplay } from "@/lib/publishers-queries";
 
 // Who made something, the same way everywhere: "Ana (4y9dgb89…)" with a name
