@@ -1,6 +1,6 @@
-# What Matko Is
+# What Znamo Is
 
-Matko is a desktop app for browsing, taking, creating, and sharing structured learning courses.
+Znamo is a desktop app for browsing, taking, creating, and sharing structured learning courses.
 
 The app is organized around a few core ideas:
 

@@ -432,7 +432,7 @@ async function start() {
   // already open here when there is one: a second drive on the same key never
   // opens.
   function notMatko() {
-    return Object.assign(new Error('NOT_MATKO: This code is not a Matko course, program or channel'), { code: 'NOT_MATKO' })
+    return Object.assign(new Error('NOT_MATKO: This code is not a Znamo course, program or channel'), { code: 'NOT_MATKO' })
   }
 
   function parseJson(buffer) {
@@ -504,7 +504,7 @@ async function start() {
 
       const read = (key) => withTimeout(drive.get(key), Math.max(deadline - Date.now(), 1_000), 'NOT_FOUND')
       // A course's code, or a program's or channel's (their drive has
-      // program.json instead, SLJ-32): anything else isn't Matko's.
+      // program.json instead, SLJ-32): anything else isn't Znamo's.
       const courseBuffer = await read('/course.json')
       const programBuffer = courseBuffer ? null : await read('/program.json').catch(() => null)
       if (!courseBuffer && !programBuffer) throw notMatko()
@@ -1127,7 +1127,7 @@ async function start() {
       publisherId = await readVerifiedSource(stagingPath, driveKey)
       const manifest = JSON.parse(await fsp.readFile(path.join(stagingPath, 'program.json'), 'utf8'))
       if (typeof manifest.formatVersion !== 'number' || manifest.formatVersion > 1) {
-        const error = new Error('This program was made with a newer version of Matko')
+        const error = new Error('This program was made with a newer version of Znamo')
         error.code = 'NEWER_FORMAT'
         throw error
       }

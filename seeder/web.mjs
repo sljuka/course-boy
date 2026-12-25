@@ -17,7 +17,7 @@
 //   (the Umbrel app: its owner opens it right after installing, as with
 //   Jellyfin). Anyone else is told to make it with `cli.mjs add-user`, so a
 //   seeder on a server can't be claimed by whoever finds it first.
-// - Every POST is JSON with an `X-Matko-Seeder` header and, when the browser
+// - Every POST is JSON with an `X-Znamo-Seeder` header and, when the browser
 //   sends one, an Origin matching the page: another site can't make a
 //   visitor's browser send it (no simple-request CSRF). The session cookie is
 //   SameSite=Strict and HttpOnly.
@@ -110,7 +110,7 @@ async function readJson(req) {
 
 // A change must come from the page itself.
 function isFromPage(req) {
-  if (req.headers['x-matko-seeder'] !== '1') return false
+  if (req.headers['x-znamo-seeder'] !== '1') return false
   if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) return false
   const origin = req.headers.origin
   if (!origin) return true
@@ -386,7 +386,7 @@ export function startWebServer({
         return
       }
 
-      // The admin's (SLJ-188): a pairing code for a teacher's Matko,
+      // The admin's (SLJ-188): a pairing code for a teacher's Znamo,
       // unpairing a teacher, and allowing a removed code again.
       if (req.method === 'POST' && ['/api/pair', '/api/unpair', '/api/allow'].includes(url.pathname)) {
         if (!isFromPage(req)) {

@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
 // Keep sharing in the background (SLJ-129): the open profile's answer (unset
-// before it was asked) and whether Matko opens at login.
+// before it was asked) and whether Znamo opens at login.
 type BackgroundPreferences = { keepSharing: boolean | null; openAtLogin: boolean };
 
 const queryKey = ["preferences", "background"];

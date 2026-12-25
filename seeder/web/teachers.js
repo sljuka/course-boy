@@ -1,7 +1,7 @@
 // The admin's Teachers section on the seeder's page (SLJ-188): the teachers
-// whose Matko is paired with this seeder, a one-time pairing code for another,
+// whose Znamo is paired with this seeder, a one-time pairing code for another,
 // unpairing, and the codes removed while a teacher had asked for them, which
-// their Matko can't add again until allowed. Drawn from /api/state (kept.js
+// their Znamo can't add again until allowed. Drawn from /api/state (kept.js
 // passes each report on).
 import { element, post, say } from './page.js'
 import { shortCode, t, when } from './text.js'

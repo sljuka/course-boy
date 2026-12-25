@@ -17,6 +17,6 @@ describe("toPrintFileTitle", () => {
   });
 
   it("falls back to the app's name", () => {
-    expect(toPrintFileTitle("  ", "")).toBe("Matko");
+    expect(toPrintFileTitle("  ", "")).toBe("Znamo");
   });
 });

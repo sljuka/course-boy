@@ -1,9 +1,9 @@
 ---
 name: run-desktop
-description: Build, run and drive the Matko Electron desktop app. Use when asked to start the app, screenshot it, click through a flow, or confirm a change works in the real app rather than only in unit tests.
+description: Build, run and drive the Znamo Electron desktop app. Use when asked to start the app, screenshot it, click through a flow, or confirm a change works in the real app rather than only in unit tests.
 ---
 
-Matko is an Electron desktop app. Drive it through the Playwright REPL at
+Znamo is an Electron desktop app. Drive it through the Playwright REPL at
 `.claude/skills/run-desktop/driver.mjs`, which shares its launch and interaction helpers
 with the CI suite in `e2e/` — what you see in the REPL is what the assertions see.
 

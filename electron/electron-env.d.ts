@@ -166,7 +166,7 @@ interface Window {
   appWindow: {
     close: () => Promise<void>
     onCloseTabRequest: (callback: () => void) => () => void
-    // `matko://` links for the app to open (SLJ-8, SLJ-60), kept by main
+    // `znamo://` links for the app to open (SLJ-8, SLJ-60), kept by main
     // until taken; `onAppLinksWaiting` says one arrived.
     takeAppLinks: () => Promise<{ newTab: boolean; url: string }[]>
     onAppLinksWaiting: (callback: () => void) => () => void

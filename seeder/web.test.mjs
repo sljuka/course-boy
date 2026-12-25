@@ -29,7 +29,7 @@ async function start(options = {}) {
 const change = (base, action, body, headers = {}) =>
   fetch(`${base}/api/${action}`, {
     body: JSON.stringify(body),
-    headers: { 'Content-Type': 'application/json', 'X-Matko-Seeder': '1', ...headers },
+    headers: { 'Content-Type': 'application/json', 'X-Znamo-Seeder': '1', ...headers },
     method: 'POST',
   })
 
@@ -77,7 +77,7 @@ describe('the seeder web page (seeder/web.mjs)', () => {
 
   it('adds and removes a code or link, and refuses anything else', async () => {
     const { base, dataDir } = await start()
-    expect(await (await change(base, 'add', { code: `matko://import/${code}` })).json()).toEqual({ allowed: false, changed: true, code })
+    expect(await (await change(base, 'add', { code: `znamo://import/${code}` })).json()).toEqual({ allowed: false, changed: true, code })
     expect(await (await change(base, 'add', { code })).json()).toEqual({ allowed: false, changed: false, code })
     expect(readKeptList(dataDir).map((entry) => entry.code)).toEqual([code])
     expect((await change(base, 'add', { code: 'not a code' })).status).toBe(400)
@@ -88,7 +88,7 @@ describe('the seeder web page (seeder/web.mjs)', () => {
   it("won't change anything for another site, or without the page's header", async () => {
     const { base, dataDir } = await start()
     expect((await change(base, 'add', { code }, { Origin: 'https://evil.example' })).status).toBe(403)
-    expect((await change(base, 'add', { code }, { 'X-Matko-Seeder': '' })).status).toBe(403)
+    expect((await change(base, 'add', { code }, { 'X-Znamo-Seeder': '' })).status).toBe(403)
     // A form post (no JSON, no header) is what another site could send.
     const form = await fetch(`${base}/api/add`, { body: `code=${code}`, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, method: 'POST' })
     expect(form.status).toBe(403)
@@ -102,7 +102,7 @@ describe('the seeder web page (seeder/web.mjs)', () => {
       return { kind: 'course', status: 'found', title: 'A course' }
     }
     const { base, dataDir } = await start({ lookup })
-    expect(await (await change(base, 'look', { code: `matko://import/${code}` })).json()).toEqual({
+    expect(await (await change(base, 'look', { code: `znamo://import/${code}` })).json()).toEqual({
       already: false,
       code,
       kind: 'course',
@@ -248,7 +248,7 @@ describe('accounts on the seeder web page (SLJ-194)', () => {
     createAccount(dataDir, { name: 'Ana', password: 'correct horse' })
     expect((await change(base, 'login', { name: 'Ana', password: 'correct horse' }, { Origin: 'https://evil.example' })).status).toBe(403)
     const cookie = cookieOf(await change(base, 'login', { name: 'Ana', password: 'correct horse' }))
-    expect((await change(base, 'accounts/add', { name: 'Eve', password: 'correct horse' }, { Cookie: cookie, 'X-Matko-Seeder': '' })).status).toBe(403)
+    expect((await change(base, 'accounts/add', { name: 'Eve', password: 'correct horse' }, { Cookie: cookie, 'X-Znamo-Seeder': '' })).status).toBe(403)
   })
 
   // SLJ-188: paired teachers, removed codes, and moving the admin role.

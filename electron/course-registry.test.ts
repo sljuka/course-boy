@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getCourseDetails, listCourses } from "./course-registry";
 
 const coursesRoot = path.resolve(process.cwd(), "courses");
-// The bundled "Getting Started with Matko" course (see bundledSeedCourseIds).
+// The bundled "Getting Started with Znamo" course (see bundledSeedCourseIds).
 const BUNDLED_COURSE_ID = "thys2vej6my5mpxt";
 
 describe("listCourses", () => {
@@ -18,11 +18,11 @@ describe("listCourses", () => {
     );
 
     expect(courses).toHaveLength(1);
-    expect(gettingStartedCourse?.lessonPreviews[0]?.title).toBe("What Matko Is");
+    expect(gettingStartedCourse?.lessonPreviews[0]?.title).toBe("What Znamo Is");
     expect(gettingStartedCourse?.previewItems[0]).toMatchObject({
-      id: "lesson-01-what-is-matko",
+      id: "lesson-01-what-is-znamo",
       kind: "lesson",
-      title: "What Matko Is",
+      title: "What Znamo Is",
     });
     expect(gettingStartedCourse?.previewItems).toHaveLength(6);
     // Bundled (no draft/ to diverge from a cut) — always its own version,
@@ -64,9 +64,9 @@ describe("getCourseDetails", () => {
 
     expect(course?.sections[0]?.title).toBe("Welcome");
     expect(course?.sections[0]?.description).toBe(
-      "What Matko is, who it is for, and how the app is organized.",
+      "What Znamo is, who it is for, and how the app is organized.",
     );
-    expect(course?.sections[0]?.lessons[0]?.body).toContain("# What Matko Is");
+    expect(course?.sections[0]?.lessons[0]?.body).toContain("# What Znamo Is");
     expect(course?.sections[0]?.lessons[0]?.test).toBeNull();
   });
 });

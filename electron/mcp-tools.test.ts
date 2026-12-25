@@ -696,7 +696,7 @@ describe("the tools", () => {
     const started = await call<{ language: string; welcome: string; yourCourses: { id: string; title: string }[] }>("get_started");
 
     expect(started.language).toBe("sr");
-    expect(started.welcome).toMatch(/^Povezan sam sa Matkom\./);
+    expect(started.welcome).toMatch(/^Povezan sam sa aplikacijom Znamo\./);
     expect(started.welcome).toContain("Kako mogu da ti pomognem sa kursevima?");
     expect(started.welcome).toContain("- Predložim vrste zadataka");
     expect(started.yourCourses).toEqual([{ id: courseId, title: "Arithmetic" }]);

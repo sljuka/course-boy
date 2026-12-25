@@ -804,7 +804,7 @@ function ExplorerRow({
   isEditing?: boolean;
   isExpanded?: boolean;
   isSelected?: boolean;
-  // A `matko://` link to it (SLJ-60), for right-click → Copy link: the
+  // A `znamo://` link to it (SLJ-60), for right-click → Copy link: the
   // course and its lessons.
   copyLink?: string;
   // The course's "Copy code" (the root only), after Copy link.

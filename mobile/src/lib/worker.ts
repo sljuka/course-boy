@@ -6,6 +6,7 @@ import RPC from "bare-rpc";
 // (npm run bundle:worker).
 import bundle from "../../worker/worker.bundle.mjs";
 
+import { shareCodeFromText } from "@matko/course/app-links";
 import { foundCodeFromPeek } from "@matko/course/found-code";
 import protocol from "@matko/p2p/protocol.json";
 import type { FoundCode } from "@matko/course/sharing";
@@ -48,10 +49,10 @@ export function startWorker(): void {
   worker();
 }
 
-// Finds a course among peers by its code (or matko://import/<code> link),
+// Finds a course among peers by its code (or znamo://import/<code> link),
 // downloads it into courses/ and returns its id.
 export async function importCourse(code: string): Promise<string> {
-  const driveKey = code.trim().replace(/^matko:\/\/import\//, "");
+  const driveKey = shareCodeFromText(code) ?? code.trim();
   const root = documentPath();
   const result = await sendCommand<{ courseId: string }>(CMD_IMPORT_COURSE, {
     coursesRoot: `${root}/courses`,
@@ -71,7 +72,7 @@ export async function importCourse(code: string): Promise<string> {
 export type FoundCourse = Extract<FoundCode, { status: "found" }> & { peers: number | null };
 
 // Why a code couldn't be looked up: nobody sharing it is online, it isn't
-// Matko's, or something else went wrong.
+// Znamo's, or something else went wrong.
 export class PeekError extends Error {
   constructor(
     readonly code: "NOT_FOUND" | "NOT_MATKO" | "ERROR",
@@ -87,7 +88,7 @@ export async function peekCode(code: string): Promise<FoundCourse> {
   const result = JSON.parse((await request.reply("utf-8")) || "{}");
   if (result.error) throw new PeekError(result.code ?? "ERROR", result.error);
   const found = foundCodeFromPeek(result);
-  if (found.status !== "found") throw new PeekError("NOT_MATKO", "Not a Matko code");
+  if (found.status !== "found") throw new PeekError("NOT_MATKO", "Not a Znamo code");
   // How many this phone reached who have it (SLJ-127).
   const peers = typeof result.peers === "number" && Number.isInteger(result.peers) && result.peers >= 0 ? result.peers : null;
   return { ...found, peers };

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Matko is a **course sharing app** — an Electron desktop app for authoring, taking and
+Znamo is a **course sharing app** — an Electron desktop app for authoring, taking and
 sharing courses — not just a local course player. Courses live on disk today; the
 architecture is being taken peer-to-peer. Written to be maintained by outside
 contributors after open sourcing, so favour clarity and explicitness over cleverness.
@@ -37,7 +37,7 @@ starting outside the repo, and Electron's fuses (below). Run it when you touch
 
 Release builds have Electron's **fuses** set (`electronFuses` in `electron-builder.json5`,
 SLJ-152): the packaged program ignores `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS` and
-`--inspect`, so nothing can run its own code as Matko through them. Development is
+`--inspect`, so nothing can run its own code as Znamo through them. Development is
 unaffected. Playwright normally drives Electron through `--inspect`, so the packaged
 check connects over Chromium's DevTools port instead (`launchApp({ packagedExecutable })`),
 with a `page` but no `app`. Since Electron 43 its program isn't downloaded at
@@ -350,7 +350,7 @@ Not blockers, but do not mistake them for patterns to copy:
   ever shows the app, outside links open in the system browser, new windows and
   `<webview>` are refused, and permissions are denied except clipboard write and
   fullscreen, so a hostile link can't load an outside page with the preload's bridges
-  (`matko://` links to course content, SLJ-60, are handed to the app; contract 9 in
+  (`znamo://` links to course content, SLJ-60, are handed to the app; contract 9 in
   docs/contracts.md). And the built window has a Content-Security-Policy (SLJ-154,
   `contentSecurityPolicy` in `vite.config.ts`): scripts only from the app's own files
   and index.html's inline theme script by its hash, no `eval`; styles may be inline;

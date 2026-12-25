@@ -9,14 +9,14 @@ describe("agent setup", () => {
     expect(agentSetup("claude-code", connection)).toEqual({
       kind: "command",
       selfSetup: true,
-      text: 'claude mcp add --transport http matko http://127.0.0.1:47820/mcp --header "Authorization: Bearer abc_123-XYZ"',
+      text: 'claude mcp add --transport http znamo http://127.0.0.1:47820/mcp --header "Authorization: Bearer abc_123-XYZ"',
     });
   });
 
   it("gives Codex an entry for its config.toml", () => {
     expect(agentSetup("codex", connection).text).toBe(
       [
-        "[mcp_servers.matko]",
+        "[mcp_servers.znamo]",
         'url = "http://127.0.0.1:47820/mcp"',
         'http_headers = { "Authorization" = "Bearer abc_123-XYZ" }',
       ].join("\n"),
@@ -24,9 +24,9 @@ describe("agent setup", () => {
   });
 
   it("bridges Claude Desktop with mcp-remote, the header through env", () => {
-    const { matko } = JSON.parse(agentSetup("claude-desktop", connection).text).mcpServers;
+    const { znamo } = JSON.parse(agentSetup("claude-desktop", connection).text).mcpServers;
 
-    expect(matko).toEqual({
+    expect(znamo).toEqual({
       args: ["-y", "mcp-remote", connection.url, "--header", "Authorization:${MATKO_AUTHORIZATION}"],
       command: "npx",
       env: { MATKO_AUTHORIZATION: "Bearer abc_123-XYZ" },
@@ -35,10 +35,10 @@ describe("agent setup", () => {
 
   it("gives Cursor and VS Code their own mcp.json shapes", () => {
     expect(JSON.parse(agentSetup("cursor", connection).text)).toEqual({
-      mcpServers: { matko: { headers: { Authorization: "Bearer abc_123-XYZ" }, url: connection.url } },
+      mcpServers: { znamo: { headers: { Authorization: "Bearer abc_123-XYZ" }, url: connection.url } },
     });
     expect(JSON.parse(agentSetup("vs-code", connection).text)).toEqual({
-      servers: { matko: { headers: { Authorization: "Bearer abc_123-XYZ" }, type: "http", url: connection.url } },
+      servers: { znamo: { headers: { Authorization: "Bearer abc_123-XYZ" }, type: "http", url: connection.url } },
     });
   });
 

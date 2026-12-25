@@ -1,6 +1,6 @@
 # Course Package Basics
 
-A Matko course package is a structured directory.
+A Znamo course package is a structured directory.
 
 At the top level, `course.json` describes the course. Each `section-xx-*` directory contains a `section.json`, one or more `lesson-xx-*.json` files, optional `test-xx-*.json` files, and localized markdown lesson bodies.
 

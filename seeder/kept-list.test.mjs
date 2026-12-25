@@ -16,12 +16,12 @@ describe('the seeder list (seeder/kept-list.mjs)', () => {
   it('takes a code or an import link, as the app shows them, and nothing else', () => {
     expect(codeFromInput(code)).toBe(code)
     expect(codeFromInput(`  ${code.toUpperCase()}  `)).toBe(code)
-    expect(codeFromInput(`matko://import/${code}`)).toBe(code)
-    expect(codeFromInput(`matko://import/${code}/`)).toBe(code)
+    expect(codeFromInput(`znamo://import/${code}`)).toBe(code)
+    expect(codeFromInput(`znamo://import/${code}/`)).toBe(code)
     // The same key as hex comes back as the code the app shows.
     const hex = Buffer.from(IdEncoding.decode(code)).toString('hex')
     expect(codeFromInput(hex)).toBe(code)
-    expect(codeFromInput(`matko://course/${code}`)).toBeNull()
+    expect(codeFromInput(`znamo://course/${code}`)).toBeNull()
     expect(codeFromInput('not a code')).toBeNull()
     expect(codeFromInput('')).toBeNull()
   })

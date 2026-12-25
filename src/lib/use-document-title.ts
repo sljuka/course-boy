@@ -3,7 +3,7 @@ import { useEffect } from "react";
 // The window's title, which the print dialog uses as each page's header and
 // as the suggested file name when saving as PDF. Without one it showed the
 // page's default.
-export const appTitle = "Matko";
+export const appTitle = "Znamo";
 
 // "Sabiranje do 100" + "K7Q2-AB12" → "SabiranjeDo100-K7Q2-AB12": the title
 // in Pascal case, so the saved file's name has no spaces, then the test's

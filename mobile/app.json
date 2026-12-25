@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Matko",
-    "slug": "matko",
+    "name": "Znamo",
+    "slug": "znamo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.matko.mobile"
+      "bundleIdentifier": "app.znamo.mobile"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.matko.mobile"
+      "package": "app.znamo.mobile"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -36,12 +36,12 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Matko uses the camera to scan the QR code of a course your teacher shares.",
+          "cameraPermission": "Znamo uses the camera to scan the QR code of a course your teacher shares.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
       ]
     ],
-    "scheme": "matko"
+    "scheme": "znamo"
   }
 }

@@ -14,7 +14,7 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { useBackgroundPreferences } from "@/lib/background-queries";
 
-// "Keep sharing while Matko is closed?" (SLJ-129): asked once, when the window
+// "Keep sharing while Znamo is closed?" (SLJ-129): asked once, when the window
 // is first closed while there's something to share. Main asks; the answer is
 // saved as a preference, and main then hides the window or quits. Closing
 // this dialog without answering keeps the window open.

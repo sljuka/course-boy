@@ -3,17 +3,17 @@ id: matko-seeder
 storage:
   dataRoot: data
 category: networking
-name: Matko seeder
+name: Znamo seeder
 version: "VERSION"
-tagline: Keep Matko courses online while their teacher's computer is off
+tagline: Keep Znamo courses online while their teacher's computer is off
 description: >-
-  Matko is an open app for making, taking and sharing courses, shared directly between
+  Znamo is an open app for making, taking and sharing courses, shared directly between
   teachers' and students' computers.
 
 
   This seeder keeps courses, programs and channels online on your Umbrel, so students can
   import them and get new versions even when the teacher's computer is off. Paste a code
-  or matko:// link on its page; a channel or program also keeps every course it lists,
+  or znamo:// link on its page; a channel or program also keeps every course it lists,
   including ones added later.
 
 
@@ -23,7 +23,7 @@ description: >-
   It can read the courses it keeps, so add only courses you're happy for whoever runs
   this box to see. It never publishes anything and holds no publishing identity.
 releaseNotes: ""
-developer: Matko
+developer: Znamo
 website: https://github.com/sljuka/course-boy
 dependencies: []
 repo: https://github.com/sljuka/course-boy
@@ -35,5 +35,5 @@ path: ""
 # (docker-compose.yml).
 defaultUsername: ""
 defaultPassword: ""
-submitter: Matko
+submitter: Znamo
 submission: https://github.com/sljuka/course-boy

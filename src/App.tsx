@@ -168,7 +168,7 @@ const AppFrame = () => {
   );
 };
 
-// `matko://` links clicked in lessons (SLJ-60), with a profile open.
+// `znamo://` links clicked in lessons (SLJ-60), with a profile open.
 const AppLinkOpener = () => {
   useAppLinks();
   return null;

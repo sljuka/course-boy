@@ -1,6 +1,6 @@
 # Security policy
 
-Matko holds things people care about: the courses teachers write, their students'
+Znamo holds things people care about: the courses teachers write, their students'
 progress, and each teacher's publishing identity, the password-locked file that proves a
 course comes from them. It also opens connections to other people's computers. If you
 find a way to break any of that, please tell us privately first so we can fix it before
@@ -22,14 +22,14 @@ Helpful things to include:
   same network, access to the computer, …);
 - the steps to reproduce it, or a proof of concept, such as a course folder or a short
   script;
-- the version of Matko and your operating system;
+- the version of Znamo and your operating system;
 - whether you'd like to be credited, and under what name.
 
 You don't need a complete write-up: a short, clear report is welcome.
 
 ## What happens next
 
-Matko is maintained by a small team, so these are targets rather than guarantees:
+Znamo is maintained by a small team, so these are targets rather than guarantees:
 
 - **Within 7 days:** we confirm we've received your report.
 - **Within 14 days:** we tell you whether we can reproduce it and how serious we think it is.
@@ -44,7 +44,7 @@ There's no bug bounty: we can't pay for reports, but we're grateful for them.
 
 ## Supported versions
 
-Matko is before 1.0 and released often. Only the **latest release** receives security
+Znamo is before 1.0 and released often. Only the **latest release** receives security
 fixes. Students' and teachers' copies are offered updates from the app, so please check
 that a problem still exists in the latest release before reporting it.
 
@@ -73,12 +73,12 @@ Everything in this repository, including:
 ## What's not in scope
 
 - **Builds aren't code-signed yet.** This is known, and your operating system will warn
-  you when you install Matko. Reports that only say this aren't needed.
-- **Problems in the libraries Matko uses** (Electron, Bare, Hypercore, Hyperswarm and
-  others), unless Matko uses them in a way that makes things worse. Please report those
-  to the library's own project; tell us too if Matko is affected.
+  you when you install Znamo. Reports that only say this aren't needed.
+- **Problems in the libraries Znamo uses** (Electron, Bare, Hypercore, Hyperswarm and
+  others), unless Znamo uses them in a way that makes things worse. Please report those
+  to the library's own project; tell us too if Znamo is affected.
 - **Attacks that need full control of the computer already**, such as malware running as
-  the same user. Matko can't protect against its own user account being taken over.
+  the same user. Znamo can't protect against its own user account being taken over.
 - **Denial of service by flooding the peer-to-peer network** or a seeder with traffic.
 - **Social engineering**, such as persuading a teacher to share their identity file and
   password.

@@ -279,7 +279,7 @@
     "codeLabel": "Kod kursa",
     "statusSharing": "Kurs se postavlja na mrežu…",
     "statusShared": "Na mreži",
-    "statusWaiting": "Čeka se povezivanje. Matko nastavlja da pokušava u pozadini.",
+    "statusWaiting": "Čeka se povezivanje. Znamo nastavlja da pokušava u pozadini.",
     "notPublished": "Objavite verziju da bi učenici mogli da preuzmu ovaj kurs.",
     "done": "Gotovo",
     "shareCourse": "Podeli kurs",
@@ -289,7 +289,7 @@
   "importCourse": {
     "codeLabel": "Kod ili link",
     "codePlaceholder": "Nalepi kod ili link",
-    "description": "Nalepite kod ili link kursa, programa ili kanala koji ste dobili od nastavnika ili druga iz razreda. Matko će ga pronaći i pokazati šta je pre nego što ga uvezete.",
+    "description": "Nalepite kod ili link kursa, programa ili kanala koji ste dobili od nastavnika ili druga iz razreda. Znamo će ga pronaći i pokazati šta je pre nego što ga uvezete.",
     "errorTitle": "Uvoz nije uspeo",
     "importing": "Uvoženje...",
     "openButton": "Uvezi kurs",
@@ -298,7 +298,7 @@
     "find": {
       "button": "Pronađi",
       "finding": "Traži se…",
-      "invalid": "Ovo nije Matko kod ni link. Proverite da li ste kopirali ceo.",
+      "invalid": "Ovo nije Znamo kod ni link. Proverite da li ste kopirali ceo.",
       "kind": {
         "course": "Kurs",
         "program": "Program",
@@ -324,7 +324,7 @@
       "large": "Ovo je veliko preuzimanje ({{size}}). Proverite da li ste to očekivali.",
       "newPublisher": "Do sada niste uvezli ništa od ovog izdavača. Ime može biti bilo kakvo: proverite ID izdavača sa onim ko vam je dao kod.",
       "nobodyOnline": "Trenutno niko ko deli ovaj kod nije na mreži, pa ne može da se proveri. I dalje možete da ga uvezete: preuzeće se kad se vrate.",
-      "notMatko": "Ovaj kod nije Matko kurs, program ni kanal."
+      "notMatko": "Ovaj kod nije Znamo kurs, program ni kanal."
     }
   },
   "courseItems": {
@@ -437,7 +437,7 @@
   "coursesSubtitle": "Odaberi kurs za nastavak. Vremenom će ovde biti dodato još kurseva.",
   "coursesTitle": "Izaberi kurs",
   "inDevelopment": {
-    "description": "Ovaj deo Matka se još razvija. Nastavnički radni prostor još nije spreman, ali je ruta postavljena i uskoro će biti dostupna.",
+    "description": "Ovaj deo aplikacije Znamo se još razvija. Nastavnički radni prostor još nije spreman, ali je ruta postavljena i uskoro će biti dostupna.",
     "title": "U izradi"
   },
   "language": {
@@ -463,7 +463,7 @@
     "courseBot": "Course bot",
     "courseMonster": "Course monster"
   },
-  "roleSubtitle": "Izaberi putanju koja najbolje odgovara načinu na koji želiš sada da koristiš Matko.",
+  "roleSubtitle": "Izaberi putanju koja najbolje odgovara načinu na koji želiš sada da koristiš Znamo.",
   "roleTitle": "Zdravo {{name}}, da li si učenik ili nastavnik?",
   "roles": {
     "student": "Učenik",
@@ -649,7 +649,7 @@
     "showSummaryHelp": "Samo u testu sa ocenom: posle rezultata učenik može da otvori pregled svojih odgovora, sa tačnim odgovorima. Ako je isključeno, pregleda nema.",
     "solutionFormulaEarlier": "Može da koristi rezultat rešenja iznad: {{names}}."
   },
-  "welcomeSubtitle": "Matko je otvorena platforma za kreiranje i pohađanje kurseva. Testovi i dokumenti od kojih su kursevi sastavljeni prilagođeni su za štampanje. Fokus je na tome da učenje i podučavanje budu prijatno iskustvo.",
+  "welcomeSubtitle": "Znamo je otvorena platforma za kreiranje i pohađanje kurseva. Testovi i dokumenti od kojih su kursevi sastavljeni prilagođeni su za štampanje. Fokus je na tome da učenje i podučavanje budu prijatno iskustvo.",
   "welcomeTitle": "Dobrodošli!",
   "titleBar": {
     "tabs": "Otvoreni tabovi",
@@ -691,13 +691,13 @@
     },
     "role": {
       "title": "Uloga",
-      "description": "Menja šta ti Matko prikazuje. Možeš je promeniti u bilo kom trenutku.",
+      "description": "Menja šta ti Znamo prikazuje. Možeš je promeniti u bilo kom trenutku.",
       "studentDescription": "Prati kurseve koji su podeljeni sa tobom.",
       "teacherDescription": "Pravi, uređuj, štampaj i deli svoje kurseve, a možeš i da pratiš kurseve."
     },
     "home": {
-      "showBundledCourses": "Prikaži uvodni kurs o Matku",
-      "showBundledCoursesDescription": "Kratak vodič kroz Matka, na početnoj strani. Skriven kurs ostaje na ovom uređaju, pa ga ovde možeš vratiti kad god želiš."
+      "showBundledCourses": "Prikaži uvodni kurs o aplikaciji Znamo",
+      "showBundledCoursesDescription": "Kratak vodič kroz Znamo, na početnoj strani. Skriven kurs ostaje na ovom uređaju, pa ga ovde možeš vratiti kad god želiš."
     },
     "interface": {
       "title": "Izgled",
@@ -786,7 +786,7 @@
   },
   "serbianScript": {
     "title": "Srpska pisma",
-    "description": "Piši srpski jednom, a Matko pravi drugo pismo pri svakom čuvanju.",
+    "description": "Piši srpski jednom, a Znamo pravi drugo pismo pri svakom čuvanju.",
     "sourceLatin": "Pišem latinicom, ćirilica se pravi sama",
     "sourceLatinDescription": "Menjaš tekst na latinici; tekst na ćirilici se pravi od njega.",
     "sourceCyrillic": "Pišem ćirilicom, latinica se pravi sama",
@@ -794,7 +794,7 @@
     "separately": "Pišem oba pisma posebno",
     "separatelyDescription": "Sam pišeš i tekst na latinici i tekst na ćirilici.",
     "keepAsIsLabel": "Reči koje ostaju kako su napisane",
-    "keepAsIsPlaceholder": "Matko, GeoGebra",
+    "keepAsIsPlaceholder": "Znamo, GeoGebra",
     "keepAsIsDescription": "Imena ili strane reči koje ne menjaju pismo, odvojene zarezima. Reči sa q, w, x ili y uvek ostaju iste.",
     "confirmLatinTitle": "Napraviti ćirilicu od latinice?",
     "confirmLatinDescription": "Sav tekst na ćirilici u ovom kursu biće zamenjen tekstom napravljenim od latinice. Ono što je posebno napisano ćirilicom biće izgubljeno.",
@@ -810,11 +810,11 @@
     "editCyrillic": "Uredi ćirilicu"
   },
   "lessonContent": {
-    "unsupportedNoticeTitle": "Deo ove lekcije zahteva noviju verziju Matka",
-    "unsupportedNoticeDescription": "Ova lekcija koristi mogućnosti koje tvoja verzija još ne podržava, pa neki sadržaj možda nedostaje. Ažuriraj Matko da vidiš celu lekciju.",
+    "unsupportedNoticeTitle": "Deo ove lekcije zahteva noviju verziju aplikacije Znamo",
+    "unsupportedNoticeDescription": "Ova lekcija koristi mogućnosti koje tvoja verzija još ne podržava, pa neki sadržaj možda nedostaje. Ažuriraj Znamo da vidiš celu lekciju.",
     "dismissUnsupportedNotice": "Zatvori",
-    "unsupportedBlockTitle": "Sadržaj iz novije verzije Matka",
-    "unsupportedBlockDescription": "Ovaj blok ne može da se prikaže ni izmeni u tvojoj verziji. Pri čuvanju ostaje nepromenjen. Za izmenu ažuriraj Matko."
+    "unsupportedBlockTitle": "Sadržaj iz novije verzije aplikacije Znamo",
+    "unsupportedBlockDescription": "Ovaj blok ne može da se prikaže ni izmeni u tvojoj verziji. Pri čuvanju ostaje nepromenjen. Za izmenu ažuriraj Znamo."
   },
   "imagePlacement": {
     "full": "Cela širina",
@@ -959,7 +959,7 @@
       "updateDescription": "Imate verziju {{installed}}. Ažurirajte je na stranici kursa.",
       "showUpdate": "Prikaži ažuriranje",
       "nobodyOnlineTitle": "Niko ko deli ovaj kurs nije na mreži",
-      "nobodyOnlineDescription": "Pokušajte ponovo kad nastavnik ili neko iz razreda ima otvoren Matko. Imate verziju {{version}}.",
+      "nobodyOnlineDescription": "Pokušajte ponovo kad nastavnik ili neko iz razreda ima otvoren Znamo. Imate verziju {{version}}.",
       "errorTitle": "Provera nije uspela",
       "errorFailed": "Nešto nije u redu pri proveri. Pokušajte ponovo malo kasnije.",
       "errorNotFollowed": "Ovaj uređaj ne prati ovaj kurs radi ažuriranja.",
@@ -988,7 +988,7 @@
   "transfer": {
     "finding": "Traži se kurs…",
     "retrying": "Veza je prekinuta, pokušavam ponovo…",
-    "nobodyOnline": "Trenutno niko ko deli ovaj kurs nije na mreži. Preuzimanje počinje čim nastavnik ili neko iz razreda ko ima kurs otvori Matko.",
+    "nobodyOnline": "Trenutno niko ko deli ovaj kurs nije na mreži. Preuzimanje počinje čim nastavnik ili neko iz razreda ko ima kurs otvori Znamo.",
     "downloading": "Preuzeto {{done}} od {{total}}",
     "speed": "{{speed}}/s",
     "cancel": "Otkaži",
@@ -997,7 +997,7 @@
       "COURSE_TOO_BIG": "Ovaj kurs je prevelik za preuzimanje (preko 20 GB). Možda nije pravi kurs.",
       "TOO_MANY_FILES": "Ovaj kurs ima previše fajlova za preuzimanje (preko 50.000). Možda nije pravi kurs.",
       "NOT_ENOUGH_SPACE": "Na ovom računaru nema dovoljno slobodnog prostora za ovaj kurs. Oslobodite malo prostora i pokušajte ponovo.",
-      "NOT_MATKO": "Ovaj kod nije Matko kurs, program ni kanal."
+      "NOT_MATKO": "Ovaj kod nije Znamo kurs, program ni kanal."
     }
   },
   "home": {
@@ -1073,7 +1073,7 @@
     "signingTitle": "Potpisivanje",
     "signingText": "Svaki kurs koji objaviš dobija tvoj digitalni potpis, kao pismo koje potpišeš. On govori aplikacijama tvojih učenika da ažuriranje zaista dolazi od tebe, pa niko drugi ne može da objavljuje u tvoje ime.",
     "fileTitle": "Tvoja datoteka identiteta",
-    "fileText": "Tvoj digitalni potpis pravi se tvojim identitetom izdavača: tajnom koju Matko čuva u datoteci, zaključanoj lozinkom koju izabereš. Ta datoteka je i tvoja rezervna kopija. Kopiraj je na sigurno mesto: s njom i lozinkom možeš da nastaviš da objavljuješ sa novog računara.",
+    "fileText": "Tvoj digitalni potpis pravi se tvojim identitetom izdavača: tajnom koju Znamo čuva u datoteci, zaključanoj lozinkom koju izabereš. Ta datoteka je i tvoja rezervna kopija. Kopiraj je na sigurno mesto: s njom i lozinkom možeš da nastaviš da objavljuješ sa novog računara.",
     "lead": "Počnimo od lozinke.",
     "next": "Izaberi lozinku",
     "passwordTitle": "Izaberi lozinku",
@@ -1090,7 +1090,7 @@
     "settingsTitle": "Identitet izdavača",
     "notSetUp": "Potreban je samo za objavljivanje kurseva na mreži. Pravljenje, štampanje ili deljenje datoteka kursa sa tvog računara radi i bez njega.",
     "setUpButton": "Podesi svoj identitet izdavača",
-    "settingsDescription": "Matko potpisuje svaki kurs koji objaviš tvojim identitetom izdavača, da bi učenici znali da ažuriranja zaista dolaze od tebe. Zaključan je tvojom lozinkom, koju Matko traži kad se ovaj profil otvori. Lozinka štiti objavljivanje u tvoje ime, ne i datoteke kurseva: one ostaju obične datoteke na ovom računaru.",
+    "settingsDescription": "Znamo potpisuje svaki kurs koji objaviš tvojim identitetom izdavača, da bi učenici znali da ažuriranja zaista dolaze od tebe. Zaključan je tvojom lozinkom, koju Znamo traži kad se ovaj profil otvori. Lozinka štiti objavljivanje u tvoje ime, ne i datoteke kurseva: one ostaju obične datoteke na ovom računaru.",
     "fileNote": "Tvoja datoteka identiteta je i tvoja rezervna kopija. Kopiraj je na sigurno mesto: s njom i lozinkom možeš da nastaviš da objavljuješ sa novog računara.",
     "openFile": "Otvori datoteku identiteta",
     "tipsTitle": "Kako da je čuvaš",
@@ -1117,7 +1117,7 @@
   },
   "identityRestore": {
     "title": "Vrati svoj identitet izdavača",
-    "description": "Imaš kurseve objavljene u Matku na drugom računaru? Izaberi kopiju datoteke identiteta sa tog računara i unesi njenu lozinku. Matko zatim traži tvoje kurseve kod onih koji ih imaju, na primer kod tvojih učenika.",
+    "description": "Imaš kurseve objavljene u aplikaciji Znamo na drugom računaru? Izaberi kopiju datoteke identiteta sa tog računara i unesi njenu lozinku. Znamo zatim traži tvoje kurseve kod onih koji ih imaju, na primer kod tvojih učenika.",
     "chooseFile": "Izaberi datoteku identiteta…",
     "chooseOtherFile": "Izaberi drugu datoteku…",
     "fileSummary": "{{fileName}}, napravljena {{date}}",
@@ -1131,17 +1131,17 @@
     "foundMore": "Nedostaje kurs ili program? Vraća se samo dok je na mreži neko ko ga ima.",
     "lookAgain": "Traži ponovo",
     "settingsButton": "Vrati iz datoteke…",
-    "settingsHint": "Imaš kurseve objavljene u Matku na drugom računaru? Vrati svoj identitet izdavača iz kopije njegove datoteke i nastavi da ih ažuriraš odavde.",
+    "settingsHint": "Imaš kurseve objavljene u aplikaciji Znamo na drugom računaru? Vrati svoj identitet izdavača iz kopije njegove datoteke i nastavi da ih ažuriraš odavde.",
     "comingBack": "Ponovo pronađeni kursevi",
     "errors": {
-      "invalidFile": "Ovo nije Matko datoteka identiteta ili je oštećena.",
-      "unsupportedVersion": "Ovu datoteku je napravila novija verzija Matka. Ažuriraj Matko i pokušaj ponovo.",
+      "invalidFile": "Ovo nije Znamo datoteka identiteta ili je oštećena.",
+      "unsupportedVersion": "Ovu datoteku je napravila novija verzija aplikacije Znamo. Ažuriraj Znamo i pokušaj ponovo.",
       "wrongPassword": "Pogrešna lozinka.",
       "alreadyPublishing": "Ovaj profil već objavljuje kurseve sa svojim identitetom izdavača. Za vraćanje drugog identiteta napravi novi profil i vrati ga tamo.",
       "noFile": "Prvo izaberi datoteku identiteta."
     },
     "restoringTitle": "Vraćanje tvojih kurseva",
-    "restoringDescription": "Matko traži tvoje kurseve kod onih koji ih imaju; pojavljuju se ovde kako se pronalaze, a ti možeš da nastaviš sa radom. Vraća se samo objavljena verzija svakog kursa: ranije verzije i izmene koje nisu objavljene ostale su na drugom računaru."
+    "restoringDescription": "Znamo traži tvoje kurseve kod onih koji ih imaju; pojavljuju se ovde kako se pronalaze, a ti možeš da nastaviš sa radom. Vraća se samo objavljena verzija svakog kursa: ranije verzije i izmene koje nisu objavljene ostale su na drugom računaru."
   },
   "removeProfile": {
     "open": "Ukloni profil",
@@ -1193,7 +1193,7 @@
     "altVideoHint": "Šta se vidi u videu, za učenike koji ne mogu da ga pogledaju.",
     "image": "Slika",
     "enlarge": "Uvećaj sliku",
-    "printVideo": "Video: pogledajte ga u Matku",
+    "printVideo": "Video: pogledajte ga u aplikaciji Znamo",
     "printDecorative": "Ukrasne slike i video snimci"
   },
   "courseProgress": {
@@ -1481,25 +1481,25 @@
     "summary": "Trenutno dostupno: {{available}} od {{total}} kurseva"
   },
   "background": {
-    "askTitle": "Nastaviti deljenje dok je Matko zatvoren?",
-    "askBody": "Matko drži dostupnim kurseve koje praviš i uvoziš, pa drugi mogu da ih dobiju od tebe i kad nastavnik nije na mreži. Kursevi koje uvoziš nastavljaju da se preuzimaju u pozadini. Troši malo baterije i interneta. Ovo možeš da promeniš bilo kada u Podešavanja → Deljenje.",
-    "askOpenAtLogin": "Pokreni Matka i kad se prijavim na računar, u traci menija",
-    "askQuit": "Zatvori Matka",
+    "askTitle": "Nastaviti deljenje dok je Znamo zatvoren?",
+    "askBody": "Znamo drži dostupnim kurseve koje praviš i uvoziš, pa drugi mogu da ih dobiju od tebe i kad nastavnik nije na mreži. Kursevi koje uvoziš nastavljaju da se preuzimaju u pozadini. Troši malo baterije i interneta. Ovo možeš da promeniš bilo kada u Podešavanja → Deljenje.",
+    "askOpenAtLogin": "Pokreni Znamo i kad se prijavim na računar, u traci menija",
+    "askQuit": "Zatvori Znamo",
     "askKeep": "Nastavi deljenje",
-    "trayOpen": "Otvori Matka",
-    "trayQuit": "Zatvori Matka",
+    "trayOpen": "Otvori Znamo",
+    "trayQuit": "Zatvori Znamo",
     "trayStatus": "Deljeni kursevi: {{count}}",
-    "trayTooltip": "Matko deli u pozadini",
+    "trayTooltip": "Znamo deli u pozadini",
     "settingKeep": "Nastavi deljenje kad je prozor zatvoren",
-    "settingKeepHint": "Kursevi koje praviš i uvoziš ostaju dostupni drugima dok Matko radi u traci menija.",
+    "settingKeepHint": "Kursevi koje praviš i uvoziš ostaju dostupni drugima dok Znamo radi u traci menija.",
     "settingOpenAtLogin": "Pokreni pri prijavljivanju",
-    "settingOpenAtLoginHint": "Pokreće Matka u traci menija kad se prijaviš, bez prozora."
+    "settingOpenAtLoginHint": "Pokreće Znamo u traci menija kad se prijaviš, bez prozora."
   },
   "agents": {
     "title": "Agenti",
     "description": "AI agenti na ovom računaru, poput Claude Code-a, koji prave kurseve sa tobom.",
     "enable": "Dozvoli agentima da prave kurseve i programe",
-    "enableHint": "Dok je Matko otvoren, agent može da pravi i menja tvoje kurseve, lekcije, testove i programe i da čuva nove verzije. Ne može ništa da objavi, podeli ili obriše, niti da koristi tvoj identitet za objavljivanje. Mogu da se povežu samo programi na ovom računaru, uz pristupni kod ispod.",
+    "enableHint": "Dok je Znamo otvoren, agent može da pravi i menja tvoje kurseve, lekcije, testove i programe i da čuva nove verzije. Ne može ništa da objavi, podeli ili obriše, niti da koristi tvoj identitet za objavljivanje. Mogu da se povežu samo programi na ovom računaru, uz pristupni kod ispod.",
     "notRunning": "Agenti trenutno ne mogu da se povežu: {{error}}",
     "address": "Adresa",
     "accessCode": "Pristupni kod",
@@ -1507,7 +1507,7 @@
     "newAccessCodeHint": "Agenti koji koriste trenutni kod neće moći da se povežu dok se ne podese sa novim.",
     "newAccessCodeAction": "Novi kod",
     "pasteToAgent": "Ili nalepi ovo u {{client}} i on će se sam podesiti",
-    "pasteToAgentMessage": "Poveži se sa Matkom, aplikacijom u kojoj pravim kurseve, tako što ćeš pokrenuti ovu komandu: {{setup}} — zatim mi reci da te ponovo pokrenem da bi se veza učitala. Posle ponovnog pokretanja, pozovi Matkov alat get_started i pitaj me kako možeš da pomogneš.",
+    "pasteToAgentMessage": "Poveži se sa aplikacijom Znamo, u kojoj pravim kurseve, tako što ćeš pokrenuti ovu komandu: {{setup}} — zatim mi reci da te ponovo pokrenem da bi se veza učitala. Posle ponovnog pokretanja, pozovi alat get_started aplikacije Znamo i pitaj me kako možeš da pomogneš.",
     "setupTitle": "Podesi aplikaciju za agenta",
     "clientsLabel": "Aplikacija za agenta",
     "clients": {
@@ -1522,23 +1522,23 @@
       "codex": "Dodaj ovo u Codex-ov fajl sa podešavanjima, ~/.codex/config.toml, pa ponovo pokreni Codex.",
       "claudeDesktop": "U Claude Desktop-u otvori Settings → Developer → Edit Config, dodaj ovo u fajl i ponovo pokreni Claude Desktop. Potreban mu je Node.js na ovom računaru.",
       "cursor": "Dodaj ovo u ~/.cursor/mcp.json (Cursor Settings → MCP), pa ponovo učitaj Cursor.",
-      "vsCode": "U VS Code-u pokreni „MCP: Open User Configuration” iz Command Palette, dodaj ovo i pokreni server matko."
+      "vsCode": "U VS Code-u pokreni „MCP: Open User Configuration” iz Command Palette, dodaj ovo i pokreni server znamo."
     },
     "commandLabel": "Komanda",
     "settingsLabel": "Unos za podešavanja",
-    "otherServers": "Ako fajl već navodi druge servere, stavi unos matko pored njih.",
+    "otherServers": "Ako fajl već navodi druge servere, stavi unos znamo pored njih.",
     "afterSetup": "Zatim započni novi razgovor i pozdravi agenta: pitaće te kako može da pomogne.",
-    "pasteToAgentSettings": "Poveži se sa Matkom, aplikacijom u kojoj pravim kurseve, tako što ćeš ovo dodati u {{file}} (pored servera koji su već tamo):\n\n{{setup}}\n\nZatim mi reci da te ponovo pokrenem da bi se veza učitala. Posle ponovnog pokretanja, pozovi Matkov alat get_started i pitaj me kako možeš da pomogneš."
+    "pasteToAgentSettings": "Poveži se sa aplikacijom Znamo, u kojoj pravim kurseve, tako što ćeš ovo dodati u {{file}} (pored servera koji su već tamo):\n\n{{setup}}\n\nZatim mi reci da te ponovo pokrenem da bi se veza učitala. Posle ponovnog pokretanja, pozovi alat get_started aplikacije Znamo i pitaj me kako možeš da pomogneš."
   },
   "agentWelcome": {
-    "connected": "Povezan sam sa Matkom. Kako mogu da ti pomognem sa kursevima? Na primer, mogu da:",
+    "connected": "Povezan sam sa aplikacijom Znamo. Kako mogu da ti pomognem sa kursevima? Na primer, mogu da:",
     "organize": "Pomognem da kurs organizuješ u delove, lekcije i testove, ako još nemaš plan.",
-    "exerciseTypes": "Predložim vrste zadataka za test, od onih koje Matko ima: višestruki izbor, brojevi, popunjavanje praznina, spajanje parova, ređanje, razvrstavanje u grupe, mape, pismeno računanje i još toga.",
-    "ownMaterial": "Unesem tvoj materijal u Matko, na primer beleške, poglavlje iz udžbenika ili stari test, tvojim rečima.",
+    "exerciseTypes": "Predložim vrste zadataka za test, od onih koje Znamo ima: višestruki izbor, brojevi, popunjavanje praznina, spajanje parova, ređanje, razvrstavanje u grupe, mape, pismeno računanje i još toga.",
+    "ownMaterial": "Unesem tvoj materijal u Znamo, na primer beleške, poglavlje iz udžbenika ili stari test, tvojim rečima.",
     "review": "Pregledam kurs koji praviš i ukažem na ono što nedostaje, na primer lekciju bez testa.",
     "programs": "Složim kurseve u program, redom kojim ih učenici prelaze.",
     "youDecide": "Ti odlučuješ koliko radim: mogu da predlažem dok ti pišeš, ili da napravim nacrt koji ćeš menjati. Pre nego što bilo šta promenim u kursu, reći ću ti šta menjam.",
-    "inApp": "Objavljivanje, deljenje sa učenicima i brisanje ostaju tebi, u Matku.",
+    "inApp": "Objavljivanje, deljenje sa učenicima i brisanje ostaju tebi, u aplikaciji Znamo.",
     "examplesTitle": "Možeš da pitaš:",
     "example1": "„Pomozi mi da rasporedim delove i lekcije za kurs prirode i društva za 4. razred.”",
     "example2": "„Koje vrste zadataka bi odgovarale testu o merenju vremena?”",
@@ -1621,12 +1621,12 @@
     "copy": "Kopiraj: {{what}}",
     "link": "Link",
     "message": "Poruka za slanje",
-    "messageText": "Otvori u Matku: {{link}}\nIli nalepi ovaj kod u Uvezi kurs: {{code}}",
+    "messageText": "Otvori u aplikaciji Znamo: {{link}}\nIli nalepi ovaj kod u Uvezi kurs: {{code}}",
     "qrLabel": "QR kod za link",
-    "qrHint": "Učenici ga skeniraju Matkom na telefonu: Uvezi, pa kamera.",
+    "qrHint": "Učenici ga skeniraju aplikacijom Znamo na telefonu: Uvezi, pa kamera.",
     "showLarge": "Prikaži veliko",
-    "largeTitle": "Skeniraj Matkom na telefonu",
-    "largeDescription": "Na telefonu otvori Matko, dodirni Uvezi i usmeri kameru na kod.",
+    "largeTitle": "Skeniraj aplikacijom Znamo na telefonu",
+    "largeDescription": "Na telefonu otvori Znamo, dodirni Uvezi i usmeri kameru na kod.",
     "done": "Gotovo"
   },
   "peers": {
@@ -2379,14 +2379,14 @@
       "subtitle": "Kurs, program ili kanal",
       "close": "Zatvori",
       "scanCaption": "Usmeri kameru na nastavnikov QR kod",
-      "cameraAsk": "Matku je potrebna kamera da skenira QR kod.",
+      "cameraAsk": "Aplikaciji Znamo je potrebna kamera da skenira QR kod.",
       "cameraAllow": "Dozvoli kameru",
-      "cameraOff": "Kamera je isključena za Matko. Uključi je u Podešavanjima ili nalepi kod ispod.",
+      "cameraOff": "Kamera je isključena za Znamo. Uključi je u Podešavanjima ili nalepi kod ispod.",
       "openSettings": "Otvori Podešavanja",
-      "notMatkoQr": "Taj QR kod nije Matko kurs.",
+      "notMatkoQr": "Taj QR kod nije Znamo kurs.",
       "codeLabel": "Ili nalepi kod kursa",
       "codePlaceholder": "Nalepi kod ili link",
-      "codeInvalid": "Ovo nije Matko kod ili link. Proveri da si kopirao sve.",
+      "codeInvalid": "Ovo nije Znamo kod ili link. Proveri da si kopirao sve.",
       "find": "Pronađi",
       "finding": "Tražim kurs kod onih koji ga dele…",
       "kindCourse": "Kurs",
@@ -2402,8 +2402,8 @@
       "sharing": "Trenutno ga dele: {{count}}",
       "tooBig": "Ovaj kurs je prevelik za preuzimanje.",
       "large": "Ovo je veliko preuzimanje ({{size}}). Proveri da li si to očekivao.",
-      "nobodyOnline": "Niko ko deli ovaj kod trenutno nije na mreži. Pokušaj ponovo kad nastavnikov Matko bude otvoren.",
-      "notMatko": "Ovaj kod nije Matko kurs, program ili kanal.",
+      "nobodyOnline": "Niko ko deli ovaj kod trenutno nije na mreži. Pokušaj ponovo kad nastavnikov Znamo bude otvoren.",
+      "notMatko": "Ovaj kod nije Znamo kurs, program ili kanal.",
       "programNotYet": "Ovo je program. Programi još ne mogu da se uvezu na telefonu, samo kursevi.",
       "lookupFailed": "Nije moglo da se pronađe: {{message}}",
       "tryAgain": "Pokušaj ponovo",
@@ -2440,12 +2440,12 @@
       "progress": "Pitanje {{number}} od {{total}}",
       "progressLabel": "Napredak kroz test",
       "noneOnPhone": "Ovaj test još ne može da se radi na telefonu",
-      "noneOnPhoneDescription": "Njegova pitanja traže nešto što telefon još ne može da prikaže. Uradi ga u Matku na računaru.",
+      "noneOnPhoneDescription": "Njegova pitanja traže nešto što telefon još ne može da prikaže. Uradi ga u aplikaciji Znamo na računaru.",
       "start": "Počni",
       "questions": "Pitanja: {{count}}",
       "practiceAbout": "Vežba: posle svakog odgovora videćeš da li je tačan.",
       "gradedAbout": "Ocenjuje se: rezultat ćeš videti na kraju.",
-      "skipped": "Pitanja koja telefon još ne može da prikaže: {{count}}. Ovde su izostavljena; uradi ih u Matku na računaru.",
+      "skipped": "Pitanja koja telefon još ne može da prikaže: {{count}}. Ovde su izostavljena; uradi ih u aplikaciji Znamo na računaru.",
       "check": "Proveri",
       "checkAgain": "Proveri ponovo",
       "showAnswer": "Prikaži odgovor",
@@ -2488,7 +2488,7 @@
     "title": "Moji uređaji za čuvanje",
     "description": "Računari koje ti držiš i koji drže na mreži ono što objaviš dok je ovaj računar isključen: Raspberry Pi, kućni server, Umbrel. Poveži ga jednom; posle svakog objavljivanja i on čuva kurs.",
     "add": "Dodaj uređaj za čuvanje",
-    "addDescription": "Na stranici uređaja otvori Nastavnici i izaberi „Poveži Matko nastavnika” (ili na njemu pokreni node seeder/cli.mjs pair), pa ovde nalepi kod. Važi jednom, sat vremena.",
+    "addDescription": "Na stranici uređaja otvori Nastavnici i izaberi „Poveži Znamo nastavnika” (ili na njemu pokreni node seeder/cli.mjs pair), pa ovde nalepi kod. Važi jednom, sat vremena.",
     "codeLabel": "Kod za povezivanje",
     "nameLabel": "Ime",
     "namePlaceholder": "Kućni server",

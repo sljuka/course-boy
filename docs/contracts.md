@@ -1022,12 +1022,17 @@ and **only the page's `PageBody` scrolls** — the window never does. Rules that
   the address changes from outside (another tab on the same editor, Back/Forward),
   since the editor stays mounted across those. That's what lets an explorer node open
   in a new tab, and a tab come back to the node it showed.
-- **Links to course content** (SLJ-60, SLJ-8): `matko://course/<course>`,
-  `matko://course/<course>/lesson/<lesson>`, `matko://lesson/<lesson>` (the course the
-  lesson is written in), `matko://program/<program>`, `matko://channel/<program>` and
-  `matko://import/<code>` (Import on Home with the code filled in, never importing by
-  itself), parsed and resolved in `packages/course/src/app-links.ts`. These places must agree,
-  and nothing checks it:
+- **Links to course content** (SLJ-60, SLJ-8): `znamo://course/<course>`,
+  `znamo://course/<course>/lesson/<lesson>`, `znamo://lesson/<lesson>` (the course the
+  lesson is written in), `znamo://program/<program>`, `znamo://channel/<program>` and
+  `znamo://import/<code>` (Import on Home with the code filled in, never importing by
+  itself), parsed and resolved in `packages/course/src/app-links.ts`. The schemes are a
+  list there (`APP_LINK_SCHEMES`, SLJ-265): the first is the current name's and the one
+  new links are written with, and every one of them opens the app. A rename puts its
+  scheme first and keeps the old ones, so links already in lessons, messages and QR
+  codes keep working; electron-builder's `protocols`, `mobile/app.json`'s `scheme` and
+  `seeder/kept-list.mjs` (plain JavaScript, so it repeats the list) need the same list.
+  These places must agree, and nothing checks it:
   - **Main keeps every link in one queue** (`electron/app-link-intake.ts`) until the
     window takes it (`window:take-app-links`, told by `window:app-links-waiting`;
     `window.appWindow.takeAppLinks` / `onAppLinksWaiting`): clicked in the window, the
@@ -1039,8 +1044,8 @@ and **only the page's `PageBody` scrolls** — the window never does. Rules that
     link: never `--profile=…` or anything else, so a link can't choose the profile.
   - **The window lock** (`electron/window-security.ts`) classifies the scheme as
     `app-link` and adds every such link the window navigates to or opens to that
-    queue, never handing it to the system. It and the intake repeat the scheme name,
-    since main imports no runtime code from `src/`.
+    queue, never handing it to the system. It and the intake take the schemes from
+    `@matko/course/app-links`.
   - **The system knows the scheme from** electron-builder's `protocols` (macOS
     Info.plist, the Windows installer, the deb/rpm desktop entry) and, in packaged
     builds only, from main at startup (`registerAppLinkScheme`: Windows and macOS, and
@@ -1051,16 +1056,16 @@ and **only the page's `PageBody` scrolls** — the window never does. Rules that
   - **Every BlockNote editor that shows a lesson** passes `blockNoteLinkOptions`
     (`editor-prototype/blocknote-links.ts`): the player, the lesson editor and the
     Markdown conversion. BlockNote's default drops any link that isn't http(s),
-    mailto and the like, so an editor without it silently strips `matko://` links.
-    The same file adds `matko` to BlockNote's `VALID_LINK_PROTOCOLS`: without it,
+    mailto and the like, so an editor without it silently strips `znamo://` links.
+    The same file adds the app's schemes to BlockNote's `VALID_LINK_PROTOCOLS`: without it,
     BlockNote's link field (⌘K, the link button, editing a link) turns a
-    `matko://` link into `https://matko://…`, which opens the browser. Links already
+    `znamo://` link into `https://znamo://…`, which opens the browser. Links already
     broken that way are mended when a lesson is read (`repairAppLinks`). After a
     BlockNote upgrade, check that its link field still reads that list
     (`blocknote-links.test.ts` checks the list, the e2e picker test the field).
     The lesson editor writes them with "Link to a lesson" (`/` menu and formatting
     toolbar, `editor-prototype/lesson-link-dialog.tsx`): a lesson of the same course as
-    `matko://lesson/<lesson>`, another course's with its course.
+    `znamo://lesson/<lesson>`, another course's with its course.
   - **`useAppLinks`** (mounted in `App.tsx` with the tabs) takes them and opens only the
     newest of those that arrived together (`newestAppLink`), dropping a course lookup a
     newer link overtook (SLJ-151). An import link only fills in Import; its code is
@@ -1132,7 +1137,7 @@ has its own publisher identity, and switching back finds both again.
 
 ## 11. Agents (MCP) reach courses through the same functions as the window
 
-Matko runs an MCP server for agents on the same computer (SLJ-68,
+Znamo runs an MCP server for agents on the same computer (SLJ-68,
 [electron/mcp-server.ts](../electron/mcp-server.ts:1), tools in
 [electron/mcp-tools.ts](../electron/mcp-tools.ts:1)). It is a second way into main,
 besides IPC, and the same rules hold:

@@ -285,7 +285,7 @@ describe('onboarding', () => {
 
     // Later tests in this file expect to land on Home.
     await clickText(harness.page, 'Home')
-    await waitForText(harness.page, 'Getting Started with Matko')
+    await waitForText(harness.page, 'Getting Started with Znamo')
   })
 
   it('persists the answers through electron-store', async () => {
@@ -403,9 +403,9 @@ describe('courses over IPC', () => {
   })
 
   it('renders that course in the UI, not just over IPC', async () => {
-    await waitForText(harness.page, 'Getting Started with Matko')
+    await waitForText(harness.page, 'Getting Started with Znamo')
     const text = await bodyText(harness.page)
-    expect(text).toContain('Getting Started with Matko')
+    expect(text).toContain('Getting Started with Znamo')
   })
 
   it('creates a draft and writes the package to disk', async () => {
@@ -1791,7 +1791,7 @@ describe('Enter after a wrong answer', () => {
   })
 })
 
-// SLJ-60: `matko://` links in a lesson open course content in the app: a
+// SLJ-60: `znamo://` links in a lesson open course content in the app: a
 // lesson of the same course, one of another course, or a page saying a
 // course isn't on this device. ⌘-click opens a new tab; Copy link copies one.
 describe('links to course content', () => {
@@ -1820,10 +1820,10 @@ describe('links to course content', () => {
       const main = await course('E2E Links', ['Linking lesson', 'Linked lesson'])
       const { programId } = await window.programs.create({ locale: 'en', title: 'E2E Links Program' })
       const paragraphs = [
-        `[Next lesson](matko://lesson/${main.lessonIds[1]})`,
-        `[Other course](matko://course/${other.courseId}/lesson/${other.lessonIds[0]})`,
-        `[Missing course](matko://course/${missingCourseId})`,
-        `[A program](matko://program/${programId})`,
+        `[Next lesson](znamo://lesson/${main.lessonIds[1]})`,
+        `[Other course](znamo://course/${other.courseId}/lesson/${other.lessonIds[0]})`,
+        `[Missing course](znamo://course/${missingCourseId})`,
+        `[A program](znamo://program/${programId})`,
       ]
       await window.courses.updateLessonContent({
         courseId: main.courseId,
@@ -1848,7 +1848,7 @@ describe('links to course content', () => {
 
     // Copy link in the player: the lesson open now.
     await page.locator('[data-testid="player-copy-link"]').click()
-    await expect.poll(clipboard).toBe(`matko://course/${ids.main.courseId}/lesson/${ids.main.lessonIds[1]}`)
+    await expect.poll(clipboard).toBe(`znamo://course/${ids.main.courseId}/lesson/${ids.main.lessonIds[1]}`)
 
     // Another course's lesson.
     await openLinkingLesson()
@@ -1885,7 +1885,7 @@ describe('links to course content', () => {
     const listedCourseId = (await firstCourse.getAttribute('href')).split('/').at(-1)
     await firstCourse.click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Copy link' }).click()
-    await expect.poll(clipboard).toBe(`matko://course/${listedCourseId}`)
+    await expect.poll(clipboard).toBe(`znamo://course/${listedCourseId}`)
 
     // Copy link in the editor's explorer.
     await page.evaluate((id) => {
@@ -1893,7 +1893,7 @@ describe('links to course content', () => {
     }, ids.main.courseId)
     await page.getByText('Linked lesson', { exact: true }).first().click({ button: 'right', timeout: 15_000 })
     await page.getByRole('menuitem', { name: 'Copy link' }).click()
-    await expect.poll(clipboard).toBe(`matko://course/${ids.main.courseId}/lesson/${ids.main.lessonIds[1]}`)
+    await expect.poll(clipboard).toBe(`znamo://course/${ids.main.courseId}/lesson/${ids.main.lessonIds[1]}`)
   })
 
   // "Link to a lesson" in the editor: from the `/` menu it writes a lesson's
@@ -1923,7 +1923,7 @@ describe('links to course content', () => {
         courseId: main.courseId,
         lessonId: main.lessonId,
         // A link BlockNote's link field once broke (`https://` in front).
-        locales: { en: { body: `[matko-block]: <> (markdown)\n[Broken](https://matko://lesson/${targetId})\n\nStart here` } },
+        locales: { en: { body: `[matko-block]: <> (markdown)\n[Broken](https://znamo://lesson/${targetId})\n\nStart here` } },
         sectionId: main.sectionId,
       })
       return { main, other, targetId }
@@ -1942,7 +1942,7 @@ describe('links to course content', () => {
     const editor = page.locator('.bn-editor')
     await editor.getByText('Start here').click({ timeout: 15_000 })
     // The broken link is mended when the lesson is read.
-    await editor.locator(`a[href="matko://lesson/${ids.targetId}"]`, { hasText: 'Broken' }).waitFor()
+    await editor.locator(`a[href="znamo://lesson/${ids.targetId}"]`, { hasText: 'Broken' }).waitFor()
     await page.keyboard.press('End')
 
     // `/` menu: the lesson's title as a link at the cursor.
@@ -1954,7 +1954,7 @@ describe('links to course content', () => {
     await page.locator('[data-testid="lesson-link-search"]').fill('Target')
     await page.locator('[data-testid="lesson-link-option"]', { hasText: 'Target lesson' }).click()
     await dialog.waitFor({ state: 'hidden' })
-    await editor.locator(`a[href="matko://lesson/${ids.targetId}"]`, { hasText: 'Target lesson' }).waitFor()
+    await editor.locator(`a[href="znamo://lesson/${ids.targetId}"]`, { hasText: 'Target lesson' }).waitFor()
 
     // Toolbar: the selected word becomes a link to another course's lesson.
     await page.keyboard.press('End')
@@ -1968,11 +1968,11 @@ describe('links to course content', () => {
     await page.locator('[data-testid="lesson-link-option"]', { hasText: 'Faraway lesson' }).click()
     await dialog.waitFor({ state: 'hidden' })
     await editor
-      .locator(`a[href="matko://course/${ids.other.courseId}/lesson/${ids.other.lessonId}"]`, { hasText: /^far$/ })
+      .locator(`a[href="znamo://course/${ids.other.courseId}/lesson/${ids.other.lessonId}"]`, { hasText: /^far$/ })
       .waitFor()
 
     // BlockNote's own link field (its link button; ⌘K opens the same) keeps a
-    // typed `matko://` link as it is. Typed once the cursor is back in the
+    // typed `znamo://` link as it is. Typed once the cursor is back in the
     // editor: it takes focus back when the picker has finished closing.
     await page.waitForFunction(() => document.activeElement?.classList.contains('bn-editor'))
     await page.keyboard.press('End')
@@ -1981,18 +1981,18 @@ describe('links to course content', () => {
     await page.locator('[data-test="createLink"]').click()
     const linkField = page.locator('.bn-form-popover input').first()
     await linkField.waitFor()
-    await linkField.fill(`matko://lesson/${ids.targetId}`)
+    await linkField.fill(`znamo://lesson/${ids.targetId}`)
     await page.keyboard.press('Enter')
-    await editor.locator(`a[href="matko://lesson/${ids.targetId}"]`, { hasText: /^typed$/ }).waitFor()
+    await editor.locator(`a[href="znamo://lesson/${ids.targetId}"]`, { hasText: /^typed$/ }).waitFor()
 
     // Both saved with the lesson.
     await expect
       .poll(savedBody, { timeout: 15_000 })
-      .toContain(`[Target lesson](matko://lesson/${ids.targetId})`)
-    expect(await savedBody()).toContain(`[far](matko://course/${ids.other.courseId}/lesson/${ids.other.lessonId})`)
-    await expect.poll(savedBody, { timeout: 15_000 }).toContain(`[typed](matko://lesson/${ids.targetId})`)
-    expect(await savedBody()).toContain(`[Broken](matko://lesson/${ids.targetId})`)
-    expect(await savedBody()).not.toContain('https://matko://')
+      .toContain(`[Target lesson](znamo://lesson/${ids.targetId})`)
+    expect(await savedBody()).toContain(`[far](znamo://course/${ids.other.courseId}/lesson/${ids.other.lessonId})`)
+    await expect.poll(savedBody, { timeout: 15_000 }).toContain(`[typed](znamo://lesson/${ids.targetId})`)
+    expect(await savedBody()).toContain(`[Broken](znamo://lesson/${ids.targetId})`)
+    expect(await savedBody()).not.toContain('https://znamo://')
   })
 })
 
@@ -2237,7 +2237,7 @@ describe('test code', () => {
     expect(await readCode()).toBe(firstCode)
 
     await page.getByRole('button', { exact: true, name: 'Close course' }).click()
-    await expect.poll(() => page.title()).toBe('Matko')
+    await expect.poll(() => page.title()).toBe('Znamo')
   })
 })
 
@@ -2593,7 +2593,7 @@ describe('lessons from a newer app version', () => {
       const editor = document.querySelector('.bn-editor')
       return editor?.getAttribute('contenteditable') === 'true' && editor.innerText.includes('Text after the unknown block.')
     })
-    expect(await bodyText(page)).toContain('Content from a newer version of Matko')
+    expect(await bodyText(page)).toContain('Content from a newer version of Znamo')
 
     // Type at the end of the lesson's last paragraph so autosave writes it
     // back to disk. Clicked in that paragraph, as a person would: the middle
@@ -2616,7 +2616,7 @@ describe('lessons from a newer app version', () => {
     await waitFor(page, () => document.querySelector('[data-testid="unsupported-content-notice"]') !== null)
 
     const text = await bodyText(page)
-    expect(text).toContain('Part of this lesson needs a newer version of Matko')
+    expect(text).toContain('Part of this lesson needs a newer version of Znamo')
     expect(text).toContain('Text after the unknown block. Edited.')
     expect(text).not.toContain('Battle of Hastings')
 
@@ -2818,7 +2818,7 @@ describe('tabs', () => {
     await bundledLink.click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Hide course' }).waitFor()
     await page.getByRole('menuitem', { name: 'Open in new tab' }).click()
-    await expect.poll(async () => (await titles()).at(-1)).toBe('Getting Started with Matko')
+    await expect.poll(async () => (await titles()).at(-1)).toBe('Getting Started with Znamo')
     await hashIs(`#/courses/${BUNDLED_COURSE_ID}`)
 
     // A breadcrumb that links somewhere: right-click → Open in new tab.
@@ -2900,10 +2900,10 @@ describe('show Getting Started course', () => {
       await page.evaluate((id) => {
         location.hash = `#/courses/${id}`
       }, BUNDLED_COURSE_ID)
-      await page.getByRole('button', { name: 'Course actions for Getting Started with Matko' }).click()
+      await page.getByRole('button', { name: 'Course actions for Getting Started with Znamo' }).click()
       await page.getByRole('menuitem', { name: 'Hide course' }).click()
       await waitForUrl(page, '#/')
-      expect(await homeShows('Getting Started with Matko')).toBe(false)
+      expect(await homeShows('Getting Started with Znamo')).toBe(false)
       expect((await page.evaluate(() => window.preferences.get())).showBundledCourses).toBe(false)
       // Not deleted: still in the course list.
       const ids = (await page.evaluate(() => window.courses.list('en'))).map((c) => c.id)
@@ -2915,7 +2915,7 @@ describe('show Getting Started course', () => {
       })
       await page.locator('label[for="settings-show-bundled-courses"]').click()
       await expect.poll(async () => (await page.evaluate(() => window.preferences.get())).showBundledCourses).toBe(true)
-      expect(await homeShows('Getting Started with Matko')).toBe(true)
+      expect(await homeShows('Getting Started with Znamo')).toBe(true)
     } finally {
       await page.evaluate(() => window.preferences.set({ showBundledCourses: true }))
     }

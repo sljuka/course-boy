@@ -23,8 +23,8 @@ type LessonOption = { id: string; sectionTitle: string; title: string };
 
 // "Link to a lesson" in the lesson editor (SLJ-60): pick a lesson of this
 // course or of another course on this device, instead of typing its
-// `matko://` link. A lesson of this course gets a link without the course
-// (`matko://lesson/<id>`), so it opens wherever the course is. Titles are in
+// `znamo://` link. A lesson of this course gets a link without the course
+// (`znamo://lesson/<id>`), so it opens wherever the course is. Titles are in
 // `locale`, the language being written. `open` false: closed.
 export function LessonLinkDialog({
   courseId,

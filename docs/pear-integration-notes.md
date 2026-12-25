@@ -8,7 +8,7 @@
 > the roadmap entry below for the real guest-side replication bug that live testing
 > caught (not a flaky-network issue, as first suspected). Everything else here is
 > verified fact about the upstream stack we intend to adopt, recorded so the research is
-> not repeated, not yet a contract about Matko.
+> not repeated, not yet a contract about Znamo.
 >
 > Verified 2026-08-17, re-verified 2026-08-21 (upstream commit `5b419fff`), against
 > [holepunchto/hello-pear-electron](https://github.com/holepunchto/hello-pear-electron)
@@ -19,7 +19,7 @@
 
 ## Decision on record
 
-Matko will use Pear for **both** course-content sharing and app distribution
+Znamo will use Pear for **both** course-content sharing and app distribution
 (peer-to-peer OTA updates). Decided 2026-08-17.
 
 ## Pear does not replace Electron
@@ -102,7 +102,7 @@ without asking first. See the roadmap below for how Phase 0 sidesteps this.
   (`spawn ENOTDIR` from inside the archive). `npm run check:packaged` guards it, and
   forge would need the same settings.
 - Build-output paths move; see contract 6 in [contracts.md](contracts.md:1).
-- Upstream is CommonJS (`"type": "commonjs"`); Matko is ESM (`"type": "module"`). Our own
+- Upstream is CommonJS (`"type": "commonjs"`); Znamo is ESM (`"type": "module"`). Our own
   code can stay ESM — the worker runs under Bare either way — but the template's
   `require()`-style snippets need translating.
 
@@ -182,7 +182,7 @@ only publishers ever touch, not an onboarding step every user sees.
      `dist-electron/main.js` instead of being inlined.
    - **A worker script's file extension matters under `"type": "module"`.** Bare's module
      loader mirrors Node's own ESM/CJS file-type resolution — a plain `.js` file under a
-     package.json with `"type": "module"` (Matko's is) gets loaded as ESM, where
+     package.json with `"type": "module"` (Znamo's is) gets loaded as ESM, where
      `require` isn't defined, even though the script itself is written as CommonJS. Fails
      as `Uncaught ReferenceError: require is not defined` inside Bare, not at spawn time.
      Fix: `.cjs` extension, the same convention this repo already uses.
@@ -1365,7 +1365,7 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   2. Edit and publish it there as usual.
   3. `snapshot <profile folder>`: copies the published version into `courses/<id>/` with the
      `source.json` its drive holds (the profile's Publisher name included, so students see
-     "Matko (8du7ye9o…)" from the start), and its code into `bundled.json`. Commit; the next app
+     "Znamo (8du7ye9o…)" from the start), and its code into `bundled.json`. Commit; the next app
      release ships it.
   Both refuse a profile whose identity isn't the one in `bundled.json`.
 - **Seeding:** a fresh install has the snapshot as files, not drive blocks, so it passes the
@@ -1467,18 +1467,18 @@ students who followed it can seed the new drive from their old copy (`copyProlog
 
 ### Keep sharing in the background (SLJ-129, 2026-10-13)
 
-- **Why:** a course can only be downloaded while someone who has it is running Matko, and
+- **Why:** a course can only be downloaded while someone who has it is running Znamo, and
   closing the window used to quit everything.
 - **Asked once, the same for everyone:** the first time the window is closed while the
   profile has something to share (published or imported courses, or an import waiting),
   main stops the close and asks the window (`background:ask-keep-sharing`): "Keep sharing
-  while Matko is closed?", with an unticked "Also start Matko when I log in". The answer
+  while Znamo is closed?", with an unticked "Also start Znamo when I log in". The answer
   is saved in the profile's preferences (`keepSharingInBackground`, `openAtLogin`); later
   closes follow it. Dismissing the dialog keeps the window open.
 - **Kept running:** the window hides (and the Dock icon on macOS); a menu bar / tray icon
   (a target, drawn at runtime, a template image on macOS) shows how many courses are
-  shared, with Open Matko and Quit Matko. Quitting (its Quit, Cmd+Q, or answering "Quit
-  Matko") stops everything. Opening Matko again (the Dock, a second launch) shows the window.
+  shared, with Open Znamo and Quit Znamo. Quitting (its Quit, Cmd+Q, or answering "Quit
+  Znamo") stops everything. Opening Znamo again (the Dock, a second launch) shows the window.
 - **Open at login:** off by default; starts hidden with `--hidden` (macOS:
   `wasOpenedAtLogin`), just the tray. Set with `app.setLoginItemSettings`.
 - **Settings → Sharing:** "Keep sharing when the window is closed" and "Open at login".
@@ -1625,7 +1625,7 @@ computer is off. It never holds the publishing identity: it only serves.
   `remove` reached the running seeder.
 - **Its e2e test (step 5), `e2e/sharing-seeder.e2e.mjs`:** a real `seeder/cli.mjs run`
   process next to real app instances on the file's testnet (`bootstrap()` from
-  `sharingSuite`). The teacher publishes and the code is added (as a `matko://import/`
+  `sharingSuite`). The teacher publishes and the code is added (as a `znamo://import/`
   link); the teacher quits and a new student imports from the seeder alone; the student
   quits, the teacher publishes again and the seeder fetches it on its own; the teacher
   quits and the student, started again, is offered the version and applies it, from the

@@ -1,6 +1,6 @@
 # The seeder on Umbrel (SLJ-194)
 
-An Umbrel community app store with one app, the Matko seeder. umbrelOS runs it on the
+An Umbrel community app store with one app, the Znamo seeder. umbrelOS runs it on the
 host's network, with its data in the app's data folder, and opens its web page from the
 dashboard; on first open, its owner creates the admin account there.
 
@@ -29,7 +29,7 @@ pin-image.sh                  points the app at a released image, pinned by dige
 
 In umbrelOS, add the store repository's GitHub URL as a community app store (in the App
 Store; Umbrel's docs show it in a video rather than naming the menu, so it may move
-between versions), then install "Matko seeder" from it.
+between versions), then install "Znamo seeder" from it.
 
 ## Choices, and what to check on a real Umbrel
 

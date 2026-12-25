@@ -18,7 +18,7 @@ export const HomePage = () => {
   const { t } = useTranslation();
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [view, setView] = useHomeView();
-  // `/?import=<code>`: a `matko://import/…` link (SLJ-8) opens Import with
+  // `/?import=<code>`: a `znamo://import/…` link (SLJ-8) opens Import with
   // the code filled in. Taken out of the address, so Back doesn't reopen it.
   const [searchParams, setSearchParams] = useSearchParams();
   const [linkedCode, setLinkedCode] = useState<string | null>(null);
