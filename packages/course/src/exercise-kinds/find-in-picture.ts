@@ -1,4 +1,4 @@
-import { matkoAssetUrl } from "../course-assets";
+import { znamoAssetUrl } from "../course-assets";
 import { resolveAssetFilename } from "../course-asset-id";
 import type { FindInPictureCourseExercise, PictureArea, SharedFindInPictureTestExerciseDefinition } from "../course-package";
 import type { ExerciseInstance } from "../course-player-utils";
@@ -65,7 +65,7 @@ function resolveForPlayer(
     hint: context.hint,
     id: context.id,
     imageAlt: content?.imageAlt ?? "",
-    imageUrl: matkoAssetUrl(context.courseId, shared.imageAssetFilename),
+    imageUrl: znamoAssetUrl(context.courseId, shared.imageAssetFilename),
     kind: "find-in-picture",
     prompt: context.prompt,
     tags: shared.tags,

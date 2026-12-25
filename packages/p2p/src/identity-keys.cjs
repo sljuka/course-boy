@@ -60,9 +60,13 @@ function deriveKeyPair(identity, namespace, name) {
 // shape as a course id. The course keeps its own (local) id; this one only
 // names its place online.
 const PUBLIC_ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567'
+// A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+// because changing it would break what's already shared.
 const PUBLIC_ID_CONTEXT = Buffer.from('matko-public-course-id')
 // Programs (SLJ-32) count separately, under their own context, so a
 // program's public id never equals a course's.
+// A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+// because changing it would break what's already shared.
 const PUBLIC_PROGRAM_ID_CONTEXT = Buffer.from('matko-public-program-id')
 
 function publicCourseId(identity, index) {

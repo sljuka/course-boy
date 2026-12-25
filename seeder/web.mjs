@@ -55,7 +55,7 @@ const FILES = {
   '/page.js': ['page.js', 'text/javascript; charset=utf-8'],
   '/text.js': ['text.js', 'text/javascript; charset=utf-8'],
 }
-const COOKIE = 'matko_seeder_session'
+const COOKIE = 'znamo_seeder_session'
 // Sign-in attempts: after this many wrong ones from one address, it waits.
 const MAX_FAILURES = 5
 const LOCKOUT_MS = 60_000

@@ -1,4 +1,4 @@
-import { matkoAssetUrl } from "../course-assets";
+import { znamoAssetUrl } from "../course-assets";
 import { resolveAssetFilename } from "../course-asset-id";
 import type { SharedSortGroupsTestExerciseDefinition, SortGroupsCourseExercise } from "../course-package";
 import type { ExerciseInstance } from "../course-player-utils";
@@ -68,7 +68,7 @@ function resolveForPlayer(shared: SharedSortGroupsTestExerciseDefinition, contex
     cardGroups: shared.cardGroups,
     cardImageUrls: cards.map((_card, index) => {
       const image = shared.cardImages?.[index];
-      return image ? matkoAssetUrl(context.courseId, image) : null;
+      return image ? znamoAssetUrl(context.courseId, image) : null;
     }),
     cards,
     groups: content?.groups ?? [],

@@ -9,7 +9,7 @@ import { keepCurrentVersion, manifestOf, missingFiles } from './drive-keeping.cj
 
 // SLJ-144: a seeder keeps a full copy of a drive's current version, so it can
 // serve students alone once the teacher is offline.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-drive-keeping-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-drive-keeping-'))
 const stores = []
 
 function makeStore(name) {

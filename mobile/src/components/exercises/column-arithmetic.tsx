@@ -8,7 +8,7 @@ import {
   decodeColumnAnswer,
   digitsOf,
   encodeColumnAnswer,
-} from "@matko/course/exercise-kinds/column-arithmetic";
+} from "@znamo/course/exercise-kinds/column-arithmetic";
 
 import { ColumnBox, type ColumnBoxHandle, ColumnCell, ColumnRule } from "@/components/ui/column-sum";
 import { Text } from "@/components/ui/text";

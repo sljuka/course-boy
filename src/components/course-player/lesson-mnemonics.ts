@@ -1,5 +1,5 @@
-import type { CourseMnemonic, MnemonicSegment } from "@matko/course/mnemonics";
-import { createMnemonicMatcher } from "@matko/course/mnemonics";
+import type { CourseMnemonic, MnemonicSegment } from "@znamo/course/mnemonics";
+import { createMnemonicMatcher } from "@znamo/course/mnemonics";
 
 // Adds course mnemonics (SLJ-37) to a lesson's BlockNote blocks just before
 // they're shown: every matching term in the text becomes a `mnemonic` inline

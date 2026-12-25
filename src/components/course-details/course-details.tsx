@@ -29,8 +29,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useCourseBoardQuery } from "@/lib/board-queries";
 import { useCourseProgressQuery } from "@/lib/course-progress-queries";
 import { courseViewFromState, type CourseView } from "@/lib/course-view";
-import { courseEntryState, firstStepNotDone } from "@matko/course/course-entry";
-import { boardIfOn } from "@matko/course/course-board";
+import { courseEntryState, firstStepNotDone } from "@znamo/course/course-entry";
+import { boardIfOn } from "@znamo/course/course-board";
 import { useCourseDetailsQuery } from "@/lib/course-queries";
 import { useCourseSharingQuery } from "@/lib/sharing-queries";
 import { CourseInfoSidePanel } from "@/components/course-details/course-info-panel";
@@ -42,8 +42,8 @@ import {
   buildLessonPath,
   buildLessonTestPath,
   getEntryStep,
-} from "@matko/course/course-utils";
-import { truncateSummary } from "@matko/course/section-summary";
+} from "@znamo/course/course-utils";
+import { truncateSummary } from "@znamo/course/section-summary";
 import { useAppState } from "@/lib/use-app-state";
 
 export const CourseDetails = ({ courseId }: { courseId: string }) => {

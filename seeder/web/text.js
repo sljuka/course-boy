@@ -51,7 +51,7 @@ export const TEXT = {
     lookButton: 'Look it up',
     nobodyOnline: 'Nobody sharing this code is online right now, so it can’t be checked. If you keep it, the seeder starts once someone is.',
     notLookedUp: 'The seeder can’t look codes up right now.',
-    notMatko: 'That code isn’t a Znamo course, program or channel.',
+    notZnamo: 'That code isn’t a Znamo course, program or channel.',
     overLimits: 'over the download limits',
     size: '{size} in {files} files',
     disk: '{free} free of {total}',
@@ -161,7 +161,7 @@ export const TEXT = {
     lookButton: 'Proveri',
     nobodyOnline: 'Niko ko deli ovaj kod trenutno nije na mreži, pa ne može da se proveri. Ako ga sačuvaš, seeder počinje čim se neko pojavi.',
     notLookedUp: 'Seeder trenutno ne može da proveri kodove.',
-    notMatko: 'Taj kod nije Znamo kurs, program ni kanal.',
+    notZnamo: 'Taj kod nije Znamo kurs, program ni kanal.',
     overLimits: 'preko ograničenja za preuzimanje',
     size: '{size} u {files} datoteka',
     disk: '{free} slobodno od {total}',
@@ -267,7 +267,7 @@ TEXT['sr-Cyrl'] = cyrillicText(TEXT.sr)
 
 function storedLanguage() {
   try {
-    return localStorage.getItem('matko-seeder-language')
+    return localStorage.getItem('znamo-seeder-language')
   } catch {
     return null
   }
@@ -296,7 +296,7 @@ export const currentLanguage = () => language
 export function setLanguage(next) {
   language = next
   try {
-    localStorage.setItem('matko-seeder-language', language)
+    localStorage.setItem('znamo-seeder-language', language)
   } catch {
     // remembered for this visit only
   }

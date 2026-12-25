@@ -61,6 +61,8 @@ function assertMajority(signers, quorum) {
 // keeps a later one from landing on an earlier one's key when the same
 // maintainers and rule come back.
 function namespaceFor(publicId, generation = 0) {
+  // A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+  // because changing it would break what's already shared.
   return generation > 0 ? `matko-shared-course-${publicId}-g${generation}` : `matko-shared-course-${publicId}`
 }
 

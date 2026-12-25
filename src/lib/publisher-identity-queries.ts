@@ -7,7 +7,7 @@ import type {
   RestoreIdentityResult,
   SetUpIdentityResult,
   UnlockIdentityResult,
-} from "@matko/course/publisher-identity";
+} from "@znamo/course/publisher-identity";
 import { queryClient } from "@/lib/query-client";
 
 export const identityStatusKey = ["sharing", "identity-status"] as const;

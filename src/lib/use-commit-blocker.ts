@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { getCommitBlocker } from "@matko/course/course-commit-readiness";
+import { getCommitBlocker } from "@znamo/course/course-commit-readiness";
 import { useCourseDetailsQuery } from "@/lib/course-queries";
 import { useAppState } from "@/lib/use-app-state";
 

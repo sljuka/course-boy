@@ -20,7 +20,7 @@ const { ROOT, apps, close, data, identityFilePath, launch } = sharingSuite('rest
 // identity), and a version published from it reaches the student as a normal
 // update.
 describe('restoring the publisher identity on a new computer', () => {
-  const backupPath = path.join(ROOT, 'old-computer.matko-identity')
+  const backupPath = path.join(ROOT, 'old-computer.znamo-identity')
   let ids
   let code
   let publisherId
@@ -91,7 +91,7 @@ describe('restoring the publisher identity on a new computer', () => {
     // The search ends after 3 numbers in a row aren't found (20 in the app),
     // so the case stays short. Each number still gets the app's own 30 s:
     // with 20 s the course was sometimes not found in time.
-    const page = await launch('newComputer', { extraEnv: { MATKO_RESTORE_GAP_LIMIT: '3' } })
+    const page = await launch('newComputer', { extraEnv: { ZNAMO_RESTORE_GAP_LIMIT: '3' } })
     await apps.newComputer.app.evaluate(({ dialog }, filePath) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
     }, backupPath)
@@ -101,7 +101,7 @@ describe('restoring the publisher identity on a new computer', () => {
     })
     await page.click('[data-testid="open-restore-identity"]')
     await page.click('[data-testid="choose-identity-backup"]')
-    await waitForText(page, 'old-computer.matko-identity, made on')
+    await waitForText(page, 'old-computer.znamo-identity, made on')
     const dialog = page.locator('[data-testid="restore-identity-dialog"]')
 
     await dialog.getByLabel('Password', { exact: true }).fill('wrong password')

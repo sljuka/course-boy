@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/c
 import { useEnterKey } from "@/lib/use-enter-key";
 import { StreakCounter } from "@/components/ui/streak-counter";
 import { CelebratedCard } from "@/components/test-player/graded-test-result";
-import { spreeLevel } from "@matko/course/course-progress";
-import { celebrationColor, type GradeBand, scorePercent } from "@matko/course/grade-bands";
+import { spreeLevel } from "@znamo/course/course-progress";
+import { celebrationColor, type GradeBand, scorePercent } from "@znamo/course/grade-bands";
 
 export type PracticeTestResultValue = {
   cheerKey: string;

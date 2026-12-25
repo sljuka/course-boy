@@ -18,14 +18,14 @@ import { Page } from "@/components/page/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardDescription } from "@/components/ui/card";
-import type { CourseLesson } from "@matko/course/course-package";
+import type { CourseLesson } from "@znamo/course/course-package";
 import { defaultLessonPrintOptions } from "@/lib/print-options";
-import { buildLessonTestPath, isIntroStepId } from "@matko/course/course-utils";
+import { buildLessonTestPath, isIntroStepId } from "@znamo/course/course-utils";
 import { recordStepDone } from "@/lib/course-progress-queries";
-import { buildCourseExercisePool } from "@matko/course/course-exercise-pool";
+import { buildCourseExercisePool } from "@znamo/course/course-exercise-pool";
 import { usePrintDensity } from "@/lib/use-print-density";
 import { lessonTimelineBar, lessonTimelineMarkers } from "@/lib/lesson-content-markdown";
-import { lessonAppLink } from "@matko/course/app-links";
+import { lessonAppLink } from "@znamo/course/app-links";
 import { toPrintFileTitle, useDocumentTitle } from "@/lib/use-document-title";
 
 // `CoursePlayerReadyState.activeStep` is a `{item: CourseLesson, kind: "lesson"} |

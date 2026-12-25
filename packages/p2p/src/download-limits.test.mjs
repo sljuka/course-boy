@@ -8,7 +8,7 @@ import Localdrive from 'localdrive'
 import { DOWNLOAD_LIMITS, assertFreeSpace, planDownload } from './download-limits.cjs'
 
 // SLJ-153: a download is planned within limits before anything is written.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-download-limits-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-download-limits-'))
 const stores = []
 
 async function driveWith(name, files) {

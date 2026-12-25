@@ -1,4 +1,4 @@
-import { matkoAssetUrl } from "../course-assets";
+import { znamoAssetUrl } from "../course-assets";
 import { resolveAssetFilename } from "../course-asset-id";
 import type {
   ListenChooseCourseExercise,
@@ -76,7 +76,7 @@ function resolveForPlayer(
     kind: "listen-choose",
     optionImageUrls: options.map((_option, index) => {
       const image = shared.optionImages?.[index];
-      return image ? matkoAssetUrl(context.courseId, image) : null;
+      return image ? znamoAssetUrl(context.courseId, image) : null;
     }),
     options,
     prompt: context.prompt,

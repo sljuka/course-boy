@@ -44,9 +44,9 @@ import {
   ExplorerDeleteDialog,
   type PendingExplorerDelete,
 } from "@/components/course-structure-prototype/explorer-delete-dialog";
-import type { CourseSectionPreview } from "@matko/course/course-package";
-import { resolveTestIdForLesson } from "@matko/course/course-test-id";
-import { courseAppLink, lessonAppLink } from "@matko/course/app-links";
+import type { CourseSectionPreview } from "@znamo/course/course-package";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
+import { courseAppLink, lessonAppLink } from "@znamo/course/app-links";
 import { editorNodeHref } from "@/lib/editor-node";
 import { useOptionalAppTabs } from "@/lib/use-app-tabs";
 import { useNewTabLink } from "@/lib/use-new-tab-link";
@@ -59,7 +59,7 @@ import { describeCourseGap } from "@/components/draft-details/describe-course-ga
 import { IndicatorDot } from "@/components/ui/indicator-dot";
 import { ExplorerItemTitle } from "@/components/ui/explorer-item-title";
 import { useDraftChangedItemsQuery } from "@/lib/course-queries";
-import type { CourseItemGap } from "@matko/course/course-gaps";
+import type { CourseItemGap } from "@znamo/course/course-gaps";
 
 type DocumentNode = {
   gaps: CourseItemGap[];

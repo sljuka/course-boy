@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'hypercore-crypto'
 import IdEncoding from 'hypercore-id-encoding'
-import messages from '@matko/p2p/seeder-messages.cjs'
+import messages from '@znamo/p2p/seeder-messages.cjs'
 import { addCode, readKeptList } from '../seeder/kept-list.mjs'
 import { newPairingToken } from '../seeder/pairing.mjs'
 import { adminRemove } from '../seeder/admin.mjs'
@@ -14,7 +14,7 @@ import { createSeeders } from './seeders.ts'
 // SLJ-188 (.mjs, not .ts: it drives the seeder's own JavaScript): the app's side of "My seeders", talking to the seeder's real
 // request handling (seeder/requests.mjs) through a fake worker: frames go
 // straight across, signed with a real key, as the worker would.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-seeders-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-seeders-'))
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 let folders = 0
 

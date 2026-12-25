@@ -76,6 +76,6 @@ describe('isRetryableDownloadError', () => {
   it('retries connection trouble, not answers', () => {
     expect(isRetryableDownloadError(failure('REQUEST_TIMEOUT'))).toBe(true)
     expect(isRetryableDownloadError(failure(undefined, 'Nobody sharing this course is online'))).toBe(true)
-    expect(isRetryableDownloadError(failure('NOT_MATKO'))).toBe(false)
+    expect(isRetryableDownloadError(failure('NOT_ZNAMO'))).toBe(false)
   })
 })

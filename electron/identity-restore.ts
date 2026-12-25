@@ -1,6 +1,6 @@
 // Restoring the publisher identity on a new computer (SLJ-54, SLJ-55).
 //
-// 1. The teacher picks a copy of their identity file (`.matko-identity`): the
+// 1. The teacher picks a copy of their identity file (`.znamo-identity`): the
 //    worker checks it and says whose identity it holds and when it was made.
 // 2. With the password, the worker opens it and it becomes this profile's
 //    identity file (publisher-identity.ts). Refused when this profile already
@@ -29,7 +29,7 @@ import type {
   ChooseIdentityFileResult,
   IdentityRestoreStatus,
   RestoreIdentityResult,
-} from '@matko/course/publisher-identity'
+} from '@znamo/course/publisher-identity'
 
 type FoundEntry = { id: string; publicIndex: number; title: string }
 

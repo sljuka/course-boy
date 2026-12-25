@@ -1,6 +1,6 @@
 import { VALID_LINK_PROTOCOLS } from "@blocknote/core/extensions";
 
-import { APP_LINK_SCHEMES, isAppLink } from "@matko/course/app-links";
+import { APP_LINK_SCHEMES, isAppLink } from "@znamo/course/app-links";
 
 // BlockNote's link field (the link button, ⌘K, and editing a link from its
 // toolbar) puts `https://` in front of any link whose protocol isn't in this

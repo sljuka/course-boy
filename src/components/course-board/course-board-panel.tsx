@@ -22,9 +22,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
-import { boardDisplayName } from "@matko/course/board-names";
+import { boardDisplayName } from "@znamo/course/board-names";
 import { readOlderBoardMessages, useMarkBoardReadMutation, useModerateBoardMutation } from "@/lib/board-queries";
-import type { BoardMessage as BoardMessageData, BoardModerationChanges, CourseBoard } from "@matko/course/course-board";
+import type { BoardMessage as BoardMessageData, BoardModerationChanges, CourseBoard } from "@znamo/course/course-board";
 import type { Locale } from "@/lib/i18n";
 import { useAppState } from "@/lib/use-app-state";
 

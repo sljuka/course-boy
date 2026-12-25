@@ -1,16 +1,16 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
-import { locales, type Locale } from '@matko/course/locale'
-import { translations } from '@matko/locales'
+import { locales, type Locale } from '@znamo/course/locale'
+import { translations } from '@znamo/locales'
 
-// The words, shared with the other apps (@matko/locales, SLJ-187).
+// The words, shared with the other apps (@znamo/locales, SLJ-187).
 const resources = Object.fromEntries(
   locales.map((locale) => [locale, { translation: translations[locale] }]),
 ) as Record<Locale, { translation: (typeof translations)[Locale] }>
 
-// The language list is shared with the other apps (@matko/course, SLJ-187).
-export { isLocale, locales, type Locale } from '@matko/course/locale'
+// The language list is shared with the other apps (@znamo/course, SLJ-187).
+export { isLocale, locales, type Locale } from '@znamo/course/locale'
 
 export function detectLocale(): Locale {
   if (typeof navigator === 'undefined') {

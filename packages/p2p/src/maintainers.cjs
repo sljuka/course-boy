@@ -48,6 +48,8 @@ const JOIN_ATTEMPTS = 6
 // How long an invite code works.
 const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000
 // What a joining maintainer signs: who they are, for which invite and course.
+// A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+// because changing it would break what's already shared.
 const JOIN_SIGNATURE_CONTEXT = Buffer.from('matko-maintainer-join')
 
 class MaintainersError extends Error {

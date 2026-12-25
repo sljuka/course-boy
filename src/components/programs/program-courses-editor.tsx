@@ -9,11 +9,11 @@ import { CardDescription } from "@/components/ui/card";
 import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
 import { ListRow, ListRowActions, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { CourseSummary } from "@matko/course/course-package";
+import type { CourseSummary } from "@znamo/course/course-package";
 import { useCoursesQuery } from "@/lib/course-queries";
 import type { Locale } from "@/lib/i18n";
 import { getLocaleFlag } from "@/lib/locale-flags";
-import { localizeProgram, type ProgramCourse, type ProgramCourseSnapshot } from "@matko/course/program-package";
+import { localizeProgram, type ProgramCourse, type ProgramCourseSnapshot } from "@znamo/course/program-package";
 
 // The program's courses, in order (SLJ-32): add one of your own courses, or
 // anyone's by its code (looked up online), move it up or down, or take it out.

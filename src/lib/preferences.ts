@@ -3,7 +3,7 @@ import type { CourseListView } from '@/lib/course-list-view'
 import type { ExplorerPanelPreference } from '@/lib/explorer-panel'
 import type { RecentlyViewedEntry } from '@/lib/recently-viewed'
 import type { SoundVolume } from '@/lib/sound-effects'
-import type { SpeechLanguage } from '@matko/course/exercise-speech'
+import type { SpeechLanguage } from '@znamo/course/exercise-speech'
 import type { TabsState } from '@/lib/tabs'
 
 export type Category =

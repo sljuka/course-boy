@@ -11,7 +11,7 @@ import { addCode, readKeptList } from './kept-list.mjs'
 import { isRemoved, readPairing } from './pairing.mjs'
 
 // SLJ-188: what the seeder's admin does, from its page or command line.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-seeder-admin-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-seeder-admin-'))
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 let folders = 0
 function setup() {

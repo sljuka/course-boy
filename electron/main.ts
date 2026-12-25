@@ -7,7 +7,7 @@ import path from 'node:path'
 import Store from 'electron-store'
 import { createMcpService, type McpSettings } from './mcp-server'
 import type { McpStatus } from '../src/lib/mcp'
-import { isSpeechLanguage, type SpeechLanguage } from '@matko/course/exercise-speech'
+import { isSpeechLanguage, type SpeechLanguage } from '@znamo/course/exercise-speech'
 import {
   cancelTransfer,
   checkUpdate,
@@ -43,13 +43,13 @@ import {
   stopBareWorker,
   stopSharing,
 } from './bare-worker'
-import { codeToHex } from '@matko/p2p/seeder-replies.cjs'
+import { codeToHex } from '@znamo/p2p/seeder-replies.cjs'
 import { createSeeders, type SeedersState, type SignedRequest } from './seeders'
-import type { BoardCursor } from '@matko/course/course-board'
+import type { BoardCursor } from '@znamo/course/course-board'
 import { createCourseBoards, DEFAULT_BOARD_SETTINGS, type CourseBoards, type CourseBoardsState } from './course-boards'
 import { createCourseProgress } from './course-progress'
 import { createCourseActivity, DEFAULT_ACTIVITY_SETTINGS, type ActivityState, type CourseActivityService } from './course-activity'
-import { summarizeCourseProgress } from '@matko/course/course-progress'
+import { summarizeCourseProgress } from '@znamo/course/course-progress'
 import {
   applyProgramUpdate,
   createProgram,
@@ -65,14 +65,14 @@ import {
   uploadProgramImage,
 } from './program-paths'
 import { createProgramSharing, type ProgramSharingState } from './program-sharing'
-import { isProgramManifest, localizeProgram, programCourseFromManifest, type PeekCourseResult, type ProgramManifest } from '@matko/course/program-package'
+import { isProgramManifest, localizeProgram, programCourseFromManifest, type PeekCourseResult, type ProgramManifest } from '@znamo/course/program-package'
 import { createCourseSharing, type CourseSharing, type CourseSharingState } from './course-sharing'
 import { createChannels, describeForStudent, type ChannelsService } from './channels'
 import { createBackground, isBackgroundSupported, isStartingHidden, setOpenAtLogin } from './background'
 import { backgroundText } from './main-texts'
-import type { ChannelForCourse } from '@matko/course/channels'
-import { normalizePublisherName } from '@matko/course/publishers'
-import type { CourseProgressState, RecordTestResultInput } from '@matko/course/course-progress'
+import type { ChannelForCourse } from '@znamo/course/channels'
+import { normalizePublisherName } from '@znamo/course/publishers'
+import type { CourseProgressState, RecordTestResultInput } from '@znamo/course/course-progress'
 import { createIdentityRestoreService, type IdentityRestoreState } from './identity-restore'
 import { createMaintainers, type MaintainersState } from './maintainers'
 import { createPublisherIdentity, IDENTITY_FILE_NAME } from './publisher-identity'
@@ -126,8 +126,8 @@ import {
   uploadCourseAssetFromBytes,
   uploadLocalCourseAsset,
 } from './course-paths'
-import { assetMimeTypesByExtension, resolveAssetFilename } from '@matko/course/course-asset-id'
-import { createCourseId, isValidCourseId } from '@matko/course/course-id'
+import { assetMimeTypesByExtension, resolveAssetFilename } from '@znamo/course/course-asset-id'
+import { createCourseId, isValidCourseId } from '@znamo/course/course-id'
 import { DEFAULT_HOME_VIEW, parseCourseListView, type CourseListView } from '../src/lib/course-list-view'
 import { parseExplorerPanelPreference, type ExplorerPanelPreference } from '../src/lib/explorer-panel'
 import { parseRecentlyViewedEntries, type RecentlyViewedEntry } from '../src/lib/recently-viewed'
@@ -158,7 +158,7 @@ import type {
   RemoveSectionIntroInput,
   UploadCourseAssetBytesInput,
   UploadCourseAssetInput,
-} from '@matko/course/course-package'
+} from '@znamo/course/course-package'
 import type {
   ChooseIdentityFileResult,
   IdentityRestoreStatus,
@@ -166,7 +166,7 @@ import type {
   RestoreIdentityResult,
   SetUpIdentityResult,
   UnlockIdentityResult,
-} from '@matko/course/publisher-identity'
+} from '@znamo/course/publisher-identity'
 import type { ProfileRemovalSummary, ProfilesState, RemoveProfileResult } from '../src/lib/profiles'
 import { isLocale, type Locale } from '../src/lib/i18n'
 import { createPublishers, isPublisherId, type KnownPublisher, type PublishersState } from './publishers'
@@ -186,8 +186,8 @@ import type {
   ImportCourseInput,
   ImportCourseResult,
   RunningImport,
-} from '@matko/course/sharing'
-import { foundCodeFromPeek } from '@matko/course/found-code'
+} from '@znamo/course/sharing'
+import { foundCodeFromPeek } from '@znamo/course/found-code'
 
 // First: choose the profile and move Chromium's own data into the data
 // folder's browser/ (SLJ-57, profile-context.ts), before anything reads paths.
@@ -240,7 +240,7 @@ protocol.registerSchemesAsPrivileged([
       standard: true,
       supportFetchAPI: true,
     },
-    scheme: 'matko-asset',
+    scheme: 'znamo-asset',
   },
 ])
 
@@ -559,7 +559,7 @@ function openProfileServices(dataDir: string) {
     chooseFile: async () => {
       const window = BrowserWindow.getFocusedWindow()
       const options = {
-        filters: [{ extensions: ['matko-identity'], name: 'Znamo identity file' }],
+        filters: [{ extensions: ['znamo-identity'], name: 'Znamo identity file' }],
         properties: ['openFile' as const],
       }
       // Read at call time (not destructured), so e2e tests can stub it.
@@ -593,9 +593,9 @@ function openProfileServices(dataDir: string) {
       return landed
     },
     // Test-only: a shorter wait per course number (e2e/sharing-restore.e2e.mjs). Unset in the app.
-    lookupTimeoutMs: Number(process.env.MATKO_RESTORE_LOOKUP_MS) || undefined,
+    lookupTimeoutMs: Number(process.env.ZNAMO_RESTORE_LOOKUP_MS) || undefined,
     // Test-only too: fewer misses before the search ends. Unset in the app.
-    gapLimit: Number(process.env.MATKO_RESTORE_GAP_LIMIT) || undefined,
+    gapLimit: Number(process.env.ZNAMO_RESTORE_GAP_LIMIT) || undefined,
     onCourseFound: ({ courseId, driveKey, publicId, publicIndex }) => {
       courseSharingStore.set('published', {
         ...courseSharingStore.get('published'),
@@ -752,7 +752,7 @@ function openProfileServices(dataDir: string) {
     store: { read: () => courseBoardsStore.store, write: (state) => (courseBoardsStore.store = state) },
   })
   const boardsOpened = courseBoards
-  const activityDelay = Number(process.env.MATKO_ACTIVITY_DELAY_MS)
+  const activityDelay = Number(process.env.ZNAMO_ACTIVITY_DELAY_MS)
   courseActivity = createCourseActivity({
     board: (courseId) => boardsOpened.boardFor(courseId),
     course: async (courseId) => {
@@ -841,7 +841,7 @@ function openProfileServices(dataDir: string) {
     },
     // Test-only: ask seeders for their status more often than every minute
     // (e2e/sharing-my-seeders.e2e.mjs). Unset in the app.
-    statusEveryMs: Number(process.env.MATKO_SEEDER_STATUS_MS) || undefined,
+    statusEveryMs: Number(process.env.ZNAMO_SEEDER_STATUS_MS) || undefined,
     store: { read: () => seedersStore.store, write: (state) => (seedersStore.store = state) },
     worker: {
       connect: whileOpen(seederConnect),
@@ -1945,13 +1945,13 @@ ipcMain.handle('sharing:import-course', async (_event, input: ImportCourseInput)
 // about to download. Never imports, never throws for a code that isn't
 // Znamo's or nobody shares right now: those are answers too.
 ipcMain.handle('sharing:find-code', async (_event, code: unknown): Promise<FoundCode> => {
-  if (typeof code !== 'string' || !/^[a-z0-9]{52,64}$/i.test(code.trim())) return { status: 'not-matko' }
+  if (typeof code !== 'string' || !/^[a-z0-9]{52,64}$/i.test(code.trim())) return { status: 'not-znamo' }
   try {
     return foundCodeFromPeek(await peekCourse(code.trim(), { withContents: true }))
   } catch (error) {
     const errorCode = (error as { code?: string }).code
     if (errorCode === 'NOT_FOUND') return { status: 'nobody-online' }
-    if (errorCode === 'NOT_MATKO' || (error as { fromWorker?: boolean }).fromWorker) return { status: 'not-matko' }
+    if (errorCode === 'NOT_ZNAMO' || (error as { fromWorker?: boolean }).fromWorker) return { status: 'not-znamo' }
     throw error
   }
 })
@@ -1960,7 +1960,7 @@ ipcMain.handle('sharing:find-code', async (_event, code: unknown): Promise<Found
 // ones a restart picked up again aren't in the window's own list.
 ipcMain.handle('sharing:list-imports', (): RunningImport[] => profile.courseSharingStore.get('imports') ?? [])
 
-// A program's logo or banner (SLJ-32): `matko-asset://program-<id>/<file>`.
+// A program's logo or banner (SLJ-32): `znamo-asset://program-<id>/<file>`.
 // "program-" can't begin a course id (16 base32 characters), so the two never
 // clash.
 const PROGRAM_ASSET_HOST_PREFIX = 'program-'
@@ -1968,7 +1968,7 @@ const PROGRAM_ASSET_HOST_PREFIX = 'program-'
 // Every asset answer allows any origin: the window (a `file://` page) reads a
 // video's first frame into a canvas to print it (use-video-print-frames.ts),
 // and with the newer Chromium (seen moving Electron 30 → 44) a
-// `matko-asset://` video counts as another origin, so without this the canvas
+// `znamo-asset://` video counts as another origin, so without this the canvas
 // is "tainted" and can't be read. Only Znamo's own window can reach this
 // scheme, and it shows every asset anyway.
 const ASSET_CORS_HEADERS = { 'Access-Control-Allow-Origin': '*' } as const
@@ -2270,7 +2270,7 @@ app.whenReady().then(() => {
     return
   }
 
-  protocol.handle('matko-asset', handleCourseAssetRequest)
+  protocol.handle('znamo-asset', handleCourseAssetRequest)
   lockDownSession(session.defaultSession)
   registerAppLinkScheme()
   createWindow()

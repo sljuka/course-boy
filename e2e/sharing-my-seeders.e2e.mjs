@@ -29,7 +29,7 @@ const { ROOT, bootstrap, close, launch } = sharingSuite('my-seeders', { student:
 const CLI = path.join(import.meta.dirname, '..', 'seeder', 'cli.mjs')
 const SEEDER_DATA = path.join(ROOT, 'seeder')
 // The app asks its seeders for their status every second, not every minute.
-const APP_ENV = { MATKO_SEEDER_STATUS_MS: '1000' }
+const APP_ENV = { ZNAMO_SEEDER_STATUS_MS: '1000' }
 
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(SEEDER_DATA, file), 'utf8'))
 const keptCodes = () => keptList().map((entry) => entry.code)
@@ -51,7 +51,7 @@ describe('my seeders (SLJ-188)', () => {
   const cli = (...args) =>
     execFileSync('node', [CLI, ...args, '--data', SEEDER_DATA], {
       encoding: 'utf8',
-      env: { ...process.env, MATKO_DHT_BOOTSTRAP: bootstrap() },
+      env: { ...process.env, ZNAMO_DHT_BOOTSTRAP: bootstrap() },
     }).trim()
 
   // What the running seeder reports for the course, once `predicate` holds.
@@ -105,7 +105,7 @@ describe('my seeders (SLJ-188)', () => {
 
   it("pairs the teacher's app with a running seeder, which then keeps what was already published", async () => {
     dumpSeederLog()
-    seeder = spawn('node', [CLI, 'run', '--data', SEEDER_DATA], { env: { ...process.env, MATKO_DHT_BOOTSTRAP: bootstrap() } })
+    seeder = spawn('node', [CLI, 'run', '--data', SEEDER_DATA], { env: { ...process.env, ZNAMO_DHT_BOOTSTRAP: bootstrap() } })
     seeder.stdout.on('data', (chunk) => seederLog.push(chunk.toString()))
     seeder.stderr.on('data', (chunk) => seederLog.push(chunk.toString()))
     // It serves its key once running: what the pairing code names.

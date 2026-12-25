@@ -5,9 +5,9 @@ import { appImageDesktopEntry, createAppLinkQueue, findAppLinkInArgv, isAcceptab
 // SLJ-8: links reaching the app from outside it.
 describe('findAppLinkInArgv', () => {
   it('finds the link among a launch’s arguments, wherever it is', () => {
-    expect(findAppLinkInArgv(['/opt/Znamo/matko', '--no-sandbox', 'znamo://import/abc'])).toBe('znamo://import/abc')
+    expect(findAppLinkInArgv(['/opt/Znamo/znamo', '--no-sandbox', 'znamo://import/abc'])).toBe('znamo://import/abc')
     expect(findAppLinkInArgv(['C:\\Znamo\\Znamo.exe', 'ZNAMO://import/abc'])).toBe('ZNAMO://import/abc')
-    expect(findAppLinkInArgv(['/opt/Znamo/matko', '--user-data-dir=/tmp/x', '.'])).toBeNull()
+    expect(findAppLinkInArgv(['/opt/Znamo/znamo', '--user-data-dir=/tmp/x', '.'])).toBeNull()
   })
 
   // SLJ-151: a crafted link can't carry anything along, and nothing else in

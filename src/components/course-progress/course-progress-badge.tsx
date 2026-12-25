@@ -1,6 +1,6 @@
 import { useCourseProgressLabel } from "@/components/course-progress/course-progress-label";
 import { Badge } from "@/components/ui/badge";
-import { type CourseProgress, summarizeCourseProgress } from "@matko/course/course-progress";
+import { type CourseProgress, summarizeCourseProgress } from "@znamo/course/course-progress";
 
 // On a course's page (SLJ-50): "3 of 8 done", or "Finished"; nothing before
 // the student starts it. Counted over the course's lessons and tests as they

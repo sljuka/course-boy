@@ -52,14 +52,14 @@ export function describePeek(peeked) {
 
 // Asks the running worker what `code` is: { status: 'found', … } (above),
 // { status: 'nobody-online' } when nobody sharing it answered in time, or
-// { status: 'not-matko' } for a drive that isn't a course, program or
+// { status: 'not-znamo' } for a drive that isn't a course, program or
 // channel. Other failures (the worker stopped) throw.
 export async function lookUp(worker, code) {
   try {
     return describePeek(await worker.request(CMD.PEEK_COURSE, { driveKey: code, withContents: true }))
   } catch (error) {
     if (error.code === 'NOT_FOUND') return { status: 'nobody-online' }
-    if (error.code === 'NOT_MATKO' || error.fromWorker) return { status: 'not-matko' }
+    if (error.code === 'NOT_ZNAMO' || error.fromWorker) return { status: 'not-znamo' }
     throw error
   }
 }

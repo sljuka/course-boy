@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { resolveTestIdForLesson } from "@matko/course/course-test-id";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
 
 import { computeChangedItemIds, computeCourseChanges, findMissingAssets } from "./course-changes";
 import {
@@ -28,14 +28,14 @@ import {
 let userDataDir = "";
 
 vi.mock("electron", () => ({
-  app: { getName: () => "matko", getPath: () => userDataDir },
+  app: { getName: () => "znamo", getPath: () => userDataDir },
   dialog: { showOpenDialog: vi.fn() },
 }));
 
 process.env.APP_ROOT = process.cwd();
 
 beforeEach(async () => {
-  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-course-changes-"));
+  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-course-changes-"));
 });
 
 afterEach(async () => {
@@ -322,7 +322,7 @@ describe("section intro changes (SLJ-45)", () => {
     const writeIntro = (body: string) =>
       updateLocalCourseSectionIntro({ courseId: course.courseId, locales: { en: { body } }, sectionId: course.sectionId });
 
-    await writeIntro("[matko-block]: <> (markdown)\nWelcome.");
+    await writeIntro("[znamo-block]: <> (markdown)\nWelcome.");
     expect(await course.changes()).toEqual([{ kind: "added", section: "Basics", target: "section-intro" }]);
 
     // Committed, then edited.
@@ -330,7 +330,7 @@ describe("section intro changes (SLJ-45)", () => {
     const courseRoot = path.join(await ensureLocalCoursesRoot(), course.courseId);
     const changesSince = (version: string) =>
       computeCourseChanges(path.join(courseRoot, "draft"), path.join(courseRoot, "versions", version));
-    await writeIntro("[matko-block]: <> (markdown)\nWelcome back.");
+    await writeIntro("[znamo-block]: <> (markdown)\nWelcome back.");
     expect(await changesSince("0.3")).toEqual([{ kind: "edited", section: "Basics", target: "section-intro" }]);
 
     await removeLocalCourseSectionIntro({ courseId: course.courseId, sectionId: course.sectionId });
@@ -510,7 +510,7 @@ describe("computeChangedItemIds (SLJ-157)", () => {
 
     await updateLocalCourseSectionIntro({
       courseId: course.courseId,
-      locales: { en: { body: "[matko-block]: <> (markdown)\nWelcome." } },
+      locales: { en: { body: "[znamo-block]: <> (markdown)\nWelcome." } },
       sectionId: course.sectionId,
     });
     expect((await course.changedIds()).sectionIds).toEqual([course.sectionId]);

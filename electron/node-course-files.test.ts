@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterAll } from "vitest";
 
-import { courseReaderContract } from "@matko/course/course-reader.contract";
+import { courseReaderContract } from "@znamo/course/course-reader.contract";
 
 import { nodeCourseFiles } from "./node-course-files";
 
@@ -15,7 +15,7 @@ afterAll(async () => {
 });
 
 courseReaderContract("Node's fs", async (contents) => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "matko-course-files-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-course-files-"));
   folders.push(root);
 
   for (const [relativePath, text] of Object.entries(contents)) {

@@ -6,11 +6,11 @@ import type {
   CourseTest,
   MultipleChoiceCourseExercise,
   SharedMultipleChoiceTestExerciseDefinition,
-} from "@matko/course/course-package";
+} from "@znamo/course/course-package";
 import {
   decodeMultipleChoiceSelection,
   encodeMultipleChoiceSelection,
-} from "@matko/course/exercise-kinds/multiple-choice";
+} from "@znamo/course/exercise-kinds/multiple-choice";
 
 import { MultipleChoiceExerciseFields } from "@/components/multiple-choice-exercise-fields";
 import { InlineMarkdown } from "@/components/course-player/inline-markdown";
@@ -20,7 +20,7 @@ import { CardDescription } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ReadAloudButton } from "@/components/read-aloud-button";
-import { exerciseSpeechLanguage } from "@matko/course/exercise-speech";
+import { exerciseSpeechLanguage } from "@znamo/course/exercise-speech";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useTestPlayerState } from "@/components/test-player/use-test-player-state";
 import type { MultipleChoiceTestExercise } from "@/components/test-editor-prototype-types";

@@ -1,4 +1,4 @@
-// The publisher identity backup file (SLJ-42 / SLJ-53): `*.matko-identity`.
+// The publisher identity backup file (SLJ-42 / SLJ-53): `*.znamo-identity`.
 //
 // The identity is the worker's Corestore primary key: every published
 // course's code is derived from it, so losing it means never updating those
@@ -17,7 +17,7 @@
 
 const sodium = require('sodium-native')
 
-const FORMAT = 'matko-identity'
+const FORMAT = 'znamo-identity'
 const FORMAT_VERSION = 1
 const KDF_ALGORITHM = 'argon2id13'
 const CIPHER_ALGORITHM = 'xsalsa20poly1305'

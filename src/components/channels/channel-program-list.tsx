@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CardTitle } from "@/components/ui/card";
 import { ListRow, ListRowActions, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
 import { Spinner } from "@/components/ui/spinner";
-import { localizeProgram, type ChannelProgram } from "@matko/course/program-package";
+import { localizeProgram, type ChannelProgram } from "@znamo/course/program-package";
 import { useProgramsQuery } from "@/lib/program-queries";
 import type { PendingImport } from "@/lib/sharing-queries";
 import { useAppState } from "@/lib/use-app-state";

@@ -12,7 +12,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { recordFailures } from './failures.mjs'
 import { launchApp, waitForText } from './launch.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-agents'
+const USER_DATA = '/tmp/znamo-e2e-agents'
 let harness = null
 recordFailures(import.meta.filename, () => ({ app: harness }))
 

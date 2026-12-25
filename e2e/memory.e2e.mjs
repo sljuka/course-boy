@@ -13,10 +13,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { launchApp, profileDataDir } from './launch.mjs'
 import { recordFailures } from './failures.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-memory'
+const USER_DATA = '/tmp/znamo-e2e-memory'
 const WARM_UP_ROUNDS = 2
-// More with MATKO_MEMORY_ROUNDS, to look for a slow leak.
-const ROUNDS = Number(process.env.MATKO_MEMORY_ROUNDS ?? 6)
+// More with ZNAMO_MEMORY_ROUNDS, to look for a slow leak.
+const ROUNDS = Number(process.env.ZNAMO_MEMORY_ROUNDS ?? 6)
 // What more rounds may add, after warm-up: caches settle within it, a leak
 // (a screen's elements or listeners kept after leaving it) doesn't.
 // A run without leaks grows about 1.7 MB (V8 optimising code as it gets used).
@@ -64,7 +64,7 @@ function png(width, height, [r, g, b]) {
   ])
 }
 
-const block = (type, data) => `[matko-block]: <> (${type})\n${typeof data === 'string' ? data : JSON.stringify(data)}`
+const block = (type, data) => `[znamo-block]: <> (${type})\n${typeof data === 'string' ? data : JSON.stringify(data)}`
 const paragraph = 'A paragraph about this part of the story. '.repeat(12)
 
 function lessonBody(n) {
@@ -80,10 +80,10 @@ function lessonBody(n) {
   ].join('\n\n')
 }
 
-// With MATKO_MEMORY_SNAPSHOTS=<folder>, heap snapshots from before and after
+// With ZNAMO_MEMORY_SNAPSHOTS=<folder>, heap snapshots from before and after
 // the rounds are saved there, to open in DevTools (Memory → Load) and compare.
 async function saveSnapshot(name) {
-  const folder = process.env.MATKO_MEMORY_SNAPSHOTS
+  const folder = process.env.ZNAMO_MEMORY_SNAPSHOTS
   if (!folder) return
   fs.mkdirSync(folder, { recursive: true })
   const file = fs.openSync(path.join(folder, `${name}.heapsnapshot`), 'w')

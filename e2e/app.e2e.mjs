@@ -25,7 +25,7 @@ import {
 } from './launch.mjs'
 import { recordFailures } from './failures.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-vitest'
+const USER_DATA = '/tmp/znamo-e2e-vitest'
 // Where the app keeps its data: the e2e profile's folder (SLJ-57).
 const DATA_DIR = profileDataDir(USER_DATA)
 const NICKNAME = 'Quacky McDuck'
@@ -466,7 +466,7 @@ describe('course assets', () => {
   const pngBase64 =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
 
-  it('serves an uploaded image through the matko-asset:// protocol', async () => {
+  it('serves an uploaded image through the znamo-asset:// protocol', async () => {
     const section = await harness.page.evaluate(
       (id) => window.courses.createSection({ courseId: id, title: 'E2E Section' }),
       probeCourseId,
@@ -483,7 +483,7 @@ describe('course assets', () => {
     fs.mkdirSync(assetsDir, { recursive: true })
     fs.writeFileSync(path.join(assetsDir, assetFilename), Buffer.from(pngBase64, 'base64'))
 
-    const body = `[matko-block]: <> (image)\n![Alt text](${assetFilename} "Caption")`
+    const body = `[znamo-block]: <> (image)\n![Alt text](${assetFilename} "Caption")`
 
     await harness.page.evaluate(
       ({ id, sectionId, lessonId, body }) =>
@@ -504,7 +504,7 @@ describe('course assets', () => {
           const img = new Image()
           img.onload = () => resolve({ ok: true, width: img.naturalWidth })
           img.onerror = () => resolve({ ok: false, width: 0 })
-          img.src = `matko-asset://${id}/${encodeURIComponent(filename)}`
+          img.src = `znamo-asset://${id}/${encodeURIComponent(filename)}`
         }),
       { id: probeCourseId, filename: assetFilename },
     )
@@ -525,7 +525,7 @@ describe('course assets', () => {
 
     const result = await harness.page.evaluate(
       (id) =>
-        fetch(`matko-asset://${id}/clip.mov`, { headers: { Range: 'bytes=2-5' } }).then(async (response) => ({
+        fetch(`znamo-asset://${id}/clip.mov`, { headers: { Range: 'bytes=2-5' } }).then(async (response) => ({
           body: await response.text(),
           contentRange: response.headers.get('Content-Range'),
           status: response.status,
@@ -540,7 +540,7 @@ describe('course assets', () => {
   it('returns a 404 response for a missing asset', async () => {
     const status = await harness.page.evaluate(
       (id) =>
-        fetch(`matko-asset://${id}/does-not-exist.png`).then((response) => response.status),
+        fetch(`znamo-asset://${id}/does-not-exist.png`).then((response) => response.status),
       probeCourseId,
     )
     expect(status).toBe(404)
@@ -1636,7 +1636,7 @@ describe('sound effects', () => {
         testId,
       })
       window.__sounds = []
-      window.addEventListener('matko:sound-effect', (event) => window.__sounds.push(event.detail.effect))
+      window.addEventListener('znamo:sound-effect', (event) => window.__sounds.push(event.detail.effect))
       return { courseId, testId }
     })
     const sounds = () => page.evaluate(() => window.__sounds)
@@ -1828,7 +1828,7 @@ describe('links to course content', () => {
       await window.courses.updateLessonContent({
         courseId: main.courseId,
         lessonId: main.lessonIds[0],
-        locales: { en: { body: `[matko-block]: <> (markdown)\n${paragraphs.join('\n\n')}` } },
+        locales: { en: { body: `[znamo-block]: <> (markdown)\n${paragraphs.join('\n\n')}` } },
         sectionId: main.sectionId,
       })
       return { main, other, programId }
@@ -1923,7 +1923,7 @@ describe('links to course content', () => {
         courseId: main.courseId,
         lessonId: main.lessonId,
         // A link BlockNote's link field once broke (`https://` in front).
-        locales: { en: { body: `[matko-block]: <> (markdown)\n[Broken](https://znamo://lesson/${targetId})\n\nStart here` } },
+        locales: { en: { body: `[znamo-block]: <> (markdown)\n[Broken](https://znamo://lesson/${targetId})\n\nStart here` } },
         sectionId: main.sectionId,
       })
       return { main, other, targetId }
@@ -2401,7 +2401,7 @@ describe('section summary and intro', () => {
       await window.courses.updateLessonContent({
         courseId,
         lessonId,
-        locales: { en: { body: '[matko-block]: <> (markdown)\nLesson one text.' } },
+        locales: { en: { body: '[znamo-block]: <> (markdown)\nLesson one text.' } },
         sectionId,
       })
       return { courseId, lessonId, sectionId }
@@ -2468,7 +2468,7 @@ describe('section summary and intro', () => {
 describe('course mnemonics', () => {
   it('a teacher adds one in the course form, and a student sees it in the lesson and can hide it', async () => {
     const { page } = harness
-    const body = '[matko-block]: <> (markdown)\nJohn Newbery wrote books. Later John Newbery sold them. John Newbery again.'
+    const body = '[znamo-block]: <> (markdown)\nJohn Newbery wrote books. Later John Newbery sold them. John Newbery again.'
     const ids = await page.evaluate(async (body) => {
       const { courseId } = await window.courses.createDraft({
         defaultLocale: 'en',
@@ -2550,11 +2550,11 @@ describe('course mnemonics', () => {
 // version doesn't know. The rest of the lesson must still show, the student is
 // told something is missing, and saving in the editor keeps the block as is.
 describe('lessons from a newer app version', () => {
-  const unknownBlock = '[matko-block]: <> (timeline-milestone)\n{"label":"1066","caption":"Battle of Hastings"}'
+  const unknownBlock = '[znamo-block]: <> (timeline-milestone)\n{"label":"1066","caption":"Battle of Hastings"}'
   const body = [
-    '[matko-block]: <> (heading)\n## Newer lesson',
+    '[znamo-block]: <> (heading)\n## Newer lesson',
     unknownBlock,
-    '[matko-block]: <> (markdown)\nText after the unknown block.',
+    '[znamo-block]: <> (markdown)\nText after the unknown block.',
   ].join('\n\n')
   let ids
 
@@ -3242,7 +3242,7 @@ describe('window lockdown', () => {
     const { page } = harness
     await page.bringToFront()
 
-    expect(await page.evaluate(() => navigator.clipboard.writeText('matko').then(() => 'ok', (error) => String(error)))).toBe(
+    expect(await page.evaluate(() => navigator.clipboard.writeText('znamo').then(() => 'ok', (error) => String(error)))).toBe(
       'ok',
     )
     expect(await page.evaluate(() => Notification.requestPermission())).toBe('denied')
@@ -3314,7 +3314,7 @@ describe('videos in print', () => {
       await window.courses.updateLessonContent({
         courseId,
         lessonId,
-        locales: { en: { body: `[matko-block]: <> (video)\n[The clip](${asset.path})` } },
+        locales: { en: { body: `[znamo-block]: <> (video)\n[The clip](${asset.path})` } },
         sectionId,
       })
       return { courseId, lessonId }
@@ -3444,7 +3444,7 @@ describe('exercise media', () => {
     }, ids)
     const image = page.locator('[data-testid="exercise-media"] img[alt="Three red apples"]').first()
     await image.waitFor({ timeout: 15_000 })
-    expect(await image.getAttribute('src')).toBe(`matko-asset://${ids.courseId}/${imageFile}`)
+    expect(await image.getAttribute('src')).toBe(`znamo-asset://${ids.courseId}/${imageFile}`)
     expect(await page.evaluate(() => document.querySelector('[data-testid="exercise-media"] img').naturalWidth)).toBe(1)
 
     // The decorative video, on the next exercise: paper mode shows them all
@@ -3913,7 +3913,7 @@ describe('course index', () => {
         await window.courses.updateLessonContent({
           courseId,
           lessonId,
-          locales: { en: { body: `[matko-block]: <> (markdown)\n${title} text.` } },
+          locales: { en: { body: `[znamo-block]: <> (markdown)\n${title} text.` } },
           sectionId,
         })
         return lessonId
@@ -4062,8 +4062,8 @@ describe('lesson timeline', () => {
   it('follows the reading and jumps to a point', async () => {
     const { page } = harness
     const paragraphs = Array.from({ length: 12 }, (_, index) => `Paragraph ${index + 1} of the story.`).join('\n\n')
-    const point = (marker) => `[matko-block]: <> (timeline)\n${JSON.stringify(marker)}`
-    const text = (body) => `[matko-block]: <> (markdown)\n${body}`
+    const point = (marker) => `[znamo-block]: <> (timeline)\n${JSON.stringify(marker)}`
+    const text = (body) => `[znamo-block]: <> (markdown)\n${body}`
     const ids = await page.evaluate(async (body) => {
       const { courseId } = await window.courses.createDraft({
         defaultLocale: 'en',
@@ -4151,7 +4151,7 @@ describe('lesson timeline', () => {
   // SLJ-253: the course's timeline, every lesson's dated events on one bar.
   it('shows the course timeline from its lessons, and opens an event\'s lesson', async () => {
     const { page } = harness
-    const block = (type, data) => `[matko-block]: <> (${type})\n${JSON.stringify(data)}`
+    const block = (type, data) => `[znamo-block]: <> (${type})\n${JSON.stringify(data)}`
     const ids = await page.evaluate(async ([first, second]) => {
       const { courseId } = await window.courses.createDraft({
         defaultLocale: 'en',
@@ -4196,8 +4196,8 @@ describe('lesson timeline', () => {
   // SLJ-260: the bar as steps in the lesson's order, without a time scale.
   it('shows events as steps without years, and warns by year when some have none', async () => {
     const { page } = harness
-    const block = (type, data) => `[matko-block]: <> (${type})\n${JSON.stringify(data)}`
-    const text = (body) => `[matko-block]: <> (markdown)\n${body}`
+    const block = (type, data) => `[znamo-block]: <> (${type})\n${JSON.stringify(data)}`
+    const text = (body) => `[znamo-block]: <> (markdown)\n${body}`
     const ids = await page.evaluate(async (body) => {
       const { courseId } = await window.courses.createDraft({
         defaultLocale: 'en',
@@ -4250,7 +4250,7 @@ describe('lesson timeline', () => {
   // the course already uses, and an icon from the whole set.
   it("gives an event a type from the course's and an icon from the set", async () => {
     const { page } = harness
-    const point = (marker) => `[matko-block]: <> (timeline)\n${JSON.stringify(marker)}`
+    const point = (marker) => `[znamo-block]: <> (timeline)\n${JSON.stringify(marker)}`
     const ids = await page.evaluate(async ({ first, second }) => {
       const { courseId } = await window.courses.createDraft({
         defaultLocale: 'en',

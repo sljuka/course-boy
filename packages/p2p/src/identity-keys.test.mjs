@@ -19,7 +19,7 @@ import { isValidCourseId } from './course-id.cjs'
 // derivation, with the identity as the store's seed. Ours must match it.
 describe('identity keys', () => {
   it('derives the same course and creator keys as Corestore', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-identity-keys-'))
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-identity-keys-'))
     const identity = crypto.randomBytes(32)
     const store = new Corestore(dir, { primaryKey: identity, unsafe: true })
 
@@ -69,7 +69,7 @@ describe('program codes (SLJ-32)', () => {
 
   // SLJ-11: a maintainer's key for a shared course, and one per proposal.
   it('derives maintainer and proposal keys like Corestore, distinct per course and proposal', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-identity-keys-'))
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-identity-keys-'))
     const identity = crypto.randomBytes(32)
     const store = new Corestore(dir, { primaryKey: identity, unsafe: true })
 

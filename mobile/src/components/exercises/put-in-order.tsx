@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { decodePutInOrderAnswer, encodePutInOrderAnswer } from "@matko/course/exercise-kinds/put-in-order";
+import { decodePutInOrderAnswer, encodePutInOrderAnswer } from "@znamo/course/exercise-kinds/put-in-order";
 
 import { Button } from "@/components/ui/button";
 import { ChoiceCard } from "@/components/ui/choice-card";

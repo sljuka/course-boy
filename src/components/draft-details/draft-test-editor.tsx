@@ -13,8 +13,8 @@ import {
   toSharedTestDefinition,
 } from "@/components/test-editor-prototype-persistence";
 import type { TestEditorState } from "@/components/test-editor-prototype-types";
-import type { GradeBand } from "@matko/course/grade-bands";
-import { listCourseTests } from "@matko/course/course-exercise-pool";
+import type { GradeBand } from "@znamo/course/grade-bands";
+import { listCourseTests } from "@znamo/course/course-exercise-pool";
 import {
   Field,
   FieldDescription,
@@ -33,11 +33,11 @@ import type {
   SaveSectionTestInput,
   SharedTestDefinition,
   UpdateCourseSectionTestMetadataInput,
-} from "@matko/course/course-package";
+} from "@znamo/course/course-package";
 import {
   normalizeCourseTagLabel,
   type CourseTagDefinition,
-} from "@matko/course/course-tags";
+} from "@znamo/course/course-tags";
 import type { Locale } from "@/lib/i18n";
 import {
   useLessonTestDraftQuery,
@@ -46,7 +46,7 @@ import {
   useSectionTestDraftQuery,
   useUpdateSectionTestMetadataMutation,
 } from "@/lib/course-queries";
-import { resolveLessonIdForTest } from "@matko/course/course-test-id";
+import { resolveLessonIdForTest } from "@znamo/course/course-test-id";
 import {
   type EntityAutosaveStatus,
   useEntityAutosave,

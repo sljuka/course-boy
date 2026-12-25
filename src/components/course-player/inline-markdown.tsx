@@ -1,7 +1,7 @@
 import { Fragment, useContext, useMemo } from "react";
 
 import { MnemonicInline } from "@/components/course-player/mnemonic-inline";
-import { createMnemonicMatcher, type MnemonicSegment } from "@matko/course/mnemonics";
+import { createMnemonicMatcher, type MnemonicSegment } from "@znamo/course/mnemonics";
 import { PromptMnemonicsContext } from "@/lib/prompt-mnemonics-context";
 
 export const InlineMarkdown = ({ source }: { source: string }) => {

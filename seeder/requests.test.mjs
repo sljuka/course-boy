@@ -11,7 +11,7 @@ import { handleFrame } from './requests.mjs'
 
 // SLJ-188: what the seeder does with each request from a teacher's app.
 const { createRequest, dropRequest, keepRequest, pairRequest, parseResult, parseStatus } = messages
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-seeder-requests-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-seeder-requests-'))
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 
 let folders = 0

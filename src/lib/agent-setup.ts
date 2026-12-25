@@ -59,9 +59,9 @@ export function agentSetup(client: AgentClient, { token, url }: AgentConnection)
         text: json({
           mcpServers: {
             znamo: {
-              args: ["-y", "mcp-remote", url, "--header", "Authorization:${MATKO_AUTHORIZATION}"],
+              args: ["-y", "mcp-remote", url, "--header", "Authorization:${ZNAMO_AUTHORIZATION}"],
               command: "npx",
-              env: { MATKO_AUTHORIZATION: authorization },
+              env: { ZNAMO_AUTHORIZATION: authorization },
             },
           },
         }),

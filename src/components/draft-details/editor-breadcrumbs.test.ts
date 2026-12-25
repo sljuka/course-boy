@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { courseRootId } from "@/components/course-structure-prototype/course-structure-prototype-types";
-import type { CourseSectionPreview } from "@matko/course/course-package";
+import type { CourseSectionPreview } from "@znamo/course/course-package";
 
 import { buildEditorBreadcrumbs } from "./editor-breadcrumbs";
 

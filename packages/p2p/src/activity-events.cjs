@@ -21,6 +21,8 @@
 
 const sodium = require('sodium-native')
 
+// A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+// because changing it would break what's already shared.
 const EVENT_CONTEXT = Buffer.from('matko-activity-event/1')
 
 const DAY_MS = 24 * 60 * 60_000

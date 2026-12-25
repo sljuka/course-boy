@@ -17,13 +17,13 @@ import { FontSample } from "@/components/ui/font-sample";
 import { Input } from "@/components/ui/input";
 import { useUploadCourseAssetBytesMutation } from "@/lib/course-queries";
 import { courseFontStack, useCourseFontFace } from "@/lib/use-course-style";
-import { assetExtensionsByKind } from "@matko/course/course-asset-id";
+import { assetExtensionsByKind } from "@znamo/course/course-asset-id";
 import {
   COURSE_FONT_USES,
   fontNameFromFilename,
   type CourseFontUse,
   type CourseStyle,
-} from "@matko/course/course-style";
+} from "@znamo/course/course-style";
 
 // Headings, period names and the first letter at first: a display font seldom
 // reads well as all of a lesson's text, so that one is the teacher's choice.

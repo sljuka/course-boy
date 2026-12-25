@@ -34,34 +34,34 @@ const USAGE = `Usage: node seeder/cli.mjs <command> [--data <dir>]
   remove-user <name>     Remove one (never the admin)
   make-admin <name>      Make another account the admin instead
 
---data <dir>  Where the seeder keeps everything (default: $MATKO_SEED_DATA,
-              or ~/.matko-seed). One running seeder per folder.
+--data <dir>  Where the seeder keeps everything (default: $ZNAMO_SEED_DATA,
+              or ~/.znamo-seed). One running seeder per folder.
 --web <port>  With run: also serve a web page to add, list and remove
-              (default: $MATKO_SEED_WEB_PORT; none if unset). It listens on
-              $MATKO_SEED_WEB_HOST (default 127.0.0.1). Once an account
+              (default: $ZNAMO_SEED_WEB_PORT; none if unset). It listens on
+              $ZNAMO_SEED_WEB_HOST (default 127.0.0.1). Once an account
               exists, it asks to sign in. Before that, on a network, the first
               account (the admin) is made on the page from this computer, or
-              from anywhere with MATKO_SEED_WEB_SETUP=open (Umbrel), else with
-              add-user. MATKO_SEED_WEB_OPEN=1: no accounts, behind a proxy
+              from anywhere with ZNAMO_SEED_WEB_SETUP=open (Umbrel), else with
+              add-user. ZNAMO_SEED_WEB_OPEN=1: no accounts, behind a proxy
               that already checks who it is.
 
 Space (with run): a new code waits while the store is over
-$MATKO_SEED_MAX_SIZE (e.g. 40GB; no limit if unset) or the disk has less
-than $MATKO_SEED_MIN_FREE free (default 1GB). What's kept stays online.`
+$ZNAMO_SEED_MAX_SIZE (e.g. 40GB; no limit if unset) or the disk has less
+than $ZNAMO_SEED_MIN_FREE free (default 1GB). What's kept stays online.`
 
 // A status this old is from a seeder that isn't running any more.
 const STALE_MS = 30_000
 
 function parse(argv) {
   const args = [...argv]
-  let dataDir = process.env.MATKO_SEED_DATA || path.join(os.homedir(), '.matko-seed')
+  let dataDir = process.env.ZNAMO_SEED_DATA || path.join(os.homedir(), '.znamo-seed')
   const index = args.indexOf('--data')
   if (index !== -1) {
     dataDir = args[index + 1]
     if (!dataDir) throw new Error('--data needs a folder')
     args.splice(index, 2)
   }
-  let webPort = process.env.MATKO_SEED_WEB_PORT || null
+  let webPort = process.env.ZNAMO_SEED_WEB_PORT || null
   const webIndex = args.indexOf('--web')
   if (webIndex !== -1) {
     webPort = args[webIndex + 1]
@@ -73,10 +73,10 @@ function parse(argv) {
     const port = Number.parseInt(webPort, 10)
     if (!Number.isInteger(port) || port < 0 || port > 65_535) throw new Error(`"${webPort}" is not a port`)
     web = {
-      host: process.env.MATKO_SEED_WEB_HOST || '127.0.0.1',
-      open: process.env.MATKO_SEED_WEB_OPEN === '1',
+      host: process.env.ZNAMO_SEED_WEB_HOST || '127.0.0.1',
+      open: process.env.ZNAMO_SEED_WEB_OPEN === '1',
       port,
-      setupOpen: process.env.MATKO_SEED_WEB_SETUP === 'open',
+      setupOpen: process.env.ZNAMO_SEED_WEB_SETUP === 'open',
     }
   }
   return { args, dataDir: path.resolve(dataDir), web, ...spaceLimits() }
@@ -90,7 +90,7 @@ function spaceLimits() {
     if (bytes === null) throw new Error(`${name}="${text}" is not a size, like 40GB or 500MB`)
     return bytes
   }
-  return { maxStore: size('MATKO_SEED_MAX_SIZE', null), minFree: size('MATKO_SEED_MIN_FREE', DEFAULT_MIN_FREE) }
+  return { maxStore: size('ZNAMO_SEED_MAX_SIZE', null), minFree: size('ZNAMO_SEED_MIN_FREE', DEFAULT_MIN_FREE) }
 }
 
 // A password from a hidden prompt, or from stdin when it isn't a terminal

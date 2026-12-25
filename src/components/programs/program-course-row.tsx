@@ -13,11 +13,11 @@ import { Card, CardDescription, CardHeader, CardLink, CardTitle } from "@/compon
 import { CoverStepNumber } from "@/components/ui/cover-banner";
 import { ListRow, ListRowActions, ListRowLink, ListRowMeta } from "@/components/ui/list-row";
 import type { CourseListView } from "@/lib/course-list-view";
-import type { CourseSummary } from "@matko/course/course-package";
-import { summarizeCourseProgress } from "@matko/course/course-progress";
+import type { CourseSummary } from "@znamo/course/course-package";
+import { summarizeCourseProgress } from "@znamo/course/course-progress";
 import { useCourseProgressQuery } from "@/lib/course-progress-queries";
 import { useNewTabLink } from "@/lib/use-new-tab-link";
-import { localizeProgram, type ProgramCourse } from "@matko/course/program-package";
+import { localizeProgram, type ProgramCourse } from "@znamo/course/program-package";
 import type { PendingImport } from "@/lib/sharing-queries";
 import { useAppState } from "@/lib/use-app-state";
 

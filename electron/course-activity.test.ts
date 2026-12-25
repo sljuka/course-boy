@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { type ActivityState, createCourseActivity } from './course-activity'
-import type { CourseProgressState } from '@matko/course/course-progress'
+import type { CourseProgressState } from '@znamo/course/course-progress'
 
 // SLJ-168: a student's events worked out from progress, sent once each after
 // a delay, and the teacher's totals.

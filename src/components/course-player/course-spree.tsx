@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { StreakCounter } from "@/components/ui/streak-counter";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { spreeLevel } from "@matko/course/course-progress";
+import { spreeLevel } from "@znamo/course/course-progress";
 
 // The course's spree (SLJ-134) in the interactive test player's corner: a
 // lightning bolt that lights up and glows brighter the longer it runs, with

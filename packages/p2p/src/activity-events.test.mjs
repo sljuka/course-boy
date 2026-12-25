@@ -55,7 +55,7 @@ describe('activity events', () => {
 })
 
 describe('activity store', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-activity-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-activity-'))
 
   it('passes events on until they are too old, once per key', async () => {
     const folder = path.join(root, 'relay')

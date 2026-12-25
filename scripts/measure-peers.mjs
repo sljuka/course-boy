@@ -19,7 +19,7 @@
 // the last wave. Each process holds `--per-process` students. Every swarm has
 // the worker's connection limit (packages/p2p/src/connection-limit.cjs), `--max` to try
 // another. Prints a table
-// and writes the samples to /tmp/matko-measure-peers-<students>.json.
+// and writes the samples to /tmp/znamo-measure-peers-<students>.json.
 
 import { fork } from 'node:child_process'
 import fs from 'node:fs'
@@ -29,9 +29,9 @@ import Corestore from 'corestore'
 import Hyperdrive from 'hyperdrive'
 import createTestnet from 'hyperdht/testnet.js'
 import Hyperswarm from 'hyperswarm'
-import connectionLimit from '@matko/p2p/connection-limit.cjs'
+import connectionLimit from '@znamo/p2p/connection-limit.cjs'
 
-const ROOT = '/tmp/matko-measure-peers'
+const ROOT = '/tmp/znamo-measure-peers'
 const SAMPLE_MS = 3_000
 const WAVE_MS = 15_000
 
@@ -174,7 +174,7 @@ async function runTeacher({ hold, max, perProcess, students }) {
   sample()
 
   // Outside ROOT, which is removed below.
-  const file = `/tmp/matko-measure-peers-${students}.json`
+  const file = `/tmp/znamo-measure-peers-${students}.json`
   fs.writeFileSync(file, JSON.stringify(samples, null, 2))
   console.log(`Samples: ${file}`)
 

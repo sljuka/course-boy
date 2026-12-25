@@ -57,7 +57,7 @@ creates a *draft* GitHub Release, to which the builds attach the installers. Don
 versions or push tags by hand. The headless seeder's Docker image (`seeder/Dockerfile`,
 SLJ-194) is built natively per architecture (amd64, arm64) on every push, with the
 seeder's e2e run against the container, and a release pushes it to GHCR
-(`ghcr.io/<owner>/matko-seeder:<version>` and `:latest`): the one publishing step that
+(`ghcr.io/<owner>/znamo-seeder:<version>` and `:latest`): the one publishing step that
 isn't a draft. "Run workflow" only builds (its files are downloads on the
 run for 7 days). Linux ships as an AppImage, a deb and an rpm (Fedora). Builds are
 unsigned for now (SLJ-34).
@@ -85,21 +85,21 @@ bundles (all renderer libraries, and main-process ones like `electron-store`) is
 - **Automated:** `e2e/app.e2e.mjs` via `npm run check:e2e`. Sharing between app
   instances is `e2e/sharing-*.e2e.mjs`, one file per area (restarts and updates,
   restore, password, programs, maintainers, boards, activity, the seeder): teachers and students as separate
-  instances, each file on its own local DHT testnet (`MATKO_DHT_BOOTSTRAP`, set up by
+  instances, each file on its own local DHT testnet (`ZNAMO_DHT_BOOTSTRAP`, set up by
   `e2e/sharing-suite.mjs`), never the public network. Run just the file for the area you
   touched, e.g. `npx vitest run --config vitest.config.e2e.mjs e2e/sharing-programs.e2e.mjs`.
 
 `e2e/memory.e2e.mjs` goes round the course page, its timeline, lessons, the editor and
 Home many times and fails if the window keeps memory, page elements or listeners; it
-prints what it measured. For a closer look: `MATKO_MEMORY_ROUNDS=20` (more rounds) and
-`MATKO_MEMORY_SNAPSHOTS=<folder>` (heap snapshots from before and after, to compare in
+prints what it measured. For a closer look: `ZNAMO_MEMORY_ROUNDS=20` (more rounds) and
+`ZNAMO_MEMORY_SNAPSHOTS=<folder>` (heap snapshots from before and after, to compare in
 DevTools → Memory).
 
 Both share `e2e/launch.mjs`, so the REPL and the assertions behave identically. Prefer
 adding a case to the e2e suite over one-off manual checking.
 
 When an e2e test fails, `e2e/failures.mjs` saves what each open window showed (screenshot,
-route, visible text, console errors) under `/tmp/matko-e2e-failures/<file>/` and prints the
+route, visible text, console errors) under `/tmp/znamo-e2e-failures/<file>/` and prints the
 path: read it before rerunning, especially for a failure that comes and goes. A test app
 keeps the display awake while it runs, but on macOS the full-screen test still fails if the
 display was already off when the run started.
@@ -132,7 +132,7 @@ display was already off when the run started.
   its page with the same code, unless it was shared only with chosen students (`gated`).
   The first Publish sets up the **publishing identity** (one password, one file; SLJ-55):
   a wizard creates it, locked with the teacher's password in
-  `publisher-identity.matko-identity` in the profile, which is also the backup (Settings →
+  `publisher-identity.znamo-identity` in the profile, which is also the backup (Settings →
   Publishing → "Open identity file"). The profile asks for the password when it opens;
   unlocked, the identity goes to the worker in memory only, and the worker's store holds
   no secret. Each course's code comes from a public id derived from the identity and its
@@ -181,6 +181,10 @@ display was already off when the run started.
   courses and apply them from the course page (SLJ-39); imported courses keep previous versions as `versions/<v>/` +
   `release.json`, and the student can go back (SLJ-40). No `pear-runtime`, no OTA
   updates of the app itself.
+
+The app was called **Matko** until SLJ-265: the sharing network's names still say `matko-…`
+(course codes depend on them) and never change, not even in a later rename. See contract 14
+in docs/contracts.md. Links are a list of schemes for the same reason (`APP_LINK_SCHEMES`).
 
 ## Words in the UI
 
@@ -238,12 +242,12 @@ profile.
   assumptions — the package format is the future sharing unit.
 - **Writes must be safe:** write to a temp file, validate, replace atomically. Never
   partially overwrite a draft in place.
-- **Shared course logic lives in `packages/course` (`@matko/course`, SLJ-187).** The
+- **Shared course logic lives in `packages/course` (`@znamo/course`, SLJ-187).** The
   repo is an npm workspace (`packages/*`). The course package types, ordering, progress,
   versioning, lesson block markers, exercise kinds, sharing codes and the language list
-  are imported as `@matko/course/<file>` by the desktop app, the main process, the phone
+  are imported as `@znamo/course/<file>` by the desktop app, the main process, the phone
   app and (later) the seeder. The phone (`mobile/`) isn't a workspace member: it keeps its
-  own install and uses `@matko/course`, `@matko/locales` and `@matko/p2p` by path (tsconfig
+  own install and uses `@znamo/course`, `@znamo/locales` and `@znamo/p2p` by path (tsconfig
   `paths` plus `watchFolders` in `mobile/metro.config.js`; SLJ-187 step 5). It runs anywhere: no Node, Electron, React, DOM or `@/`
   imports, and relative imports without their file extension, which
   Metro on the phone needs (both enforced in `eslint.config.mjs`; `npx eslint --fix` drops
@@ -252,14 +256,14 @@ profile.
   (list a folder, read a text file), which each app implements for its own file system
   (`electron/node-course-files.ts`); `course-reader.contract.ts` is the test every
   implementation must pass.
-- **The Bare worker lives in `packages/p2p` (`@matko/p2p`, SLJ-187).** Its files
+- **The Bare worker lives in `packages/p2p` (`@znamo/p2p`, SLJ-187).** Its files
   (`packages/p2p/src/`: `main.cjs`, the sharing modules, `protocol.json`,
   `worker-client.mjs`) run in Bare on the desktop, in the seeder and, bundled by bare-pack,
   on the phone. The packaged app ships the folder as files (`electron-builder.json5`
   `files`), and the seeder's image copies it, so its runtime imports stay in the root
-  `dependencies`. Electron, e2e and scripts import it as `@matko/p2p/<file>`; the seeder
+  `dependencies`. Electron, e2e and scripts import it as `@znamo/p2p/<file>`; the seeder
   by relative path, since its image has no workspace links.
-- **The words live in `packages/locales` (`@matko/locales`, SLJ-187)**: one JSON file per
+- **The words live in `packages/locales` (`@znamo/locales`, SLJ-187)**: one JSON file per
   language (`en.json` is the source), shared by the apps, with `check:i18n` beside them.
   The apps stay where they are (the desktop at the root, `mobile/`, `seeder/`): moving
   them into `apps/` was considered in SLJ-187 and skipped as not worth the packaging risk.
@@ -354,7 +358,7 @@ Not blockers, but do not mistake them for patterns to copy:
   docs/contracts.md). And the built window has a Content-Security-Policy (SLJ-154,
   `contentSecurityPolicy` in `vite.config.ts`): scripts only from the app's own files
   and index.html's inline theme script by its hash, no `eval`; styles may be inline;
-  course media over `matko-asset:`. It's added at build time only (Vite's dev server
+  course media over `znamo-asset:`. It's added at build time only (Vite's dev server
   needs inline scripts), so Electron's CSP warning still shows in `npm run dev`. A new
   resource type or origin needs a line in that policy: `e2e/app.e2e.mjs` fails on any
   refusal.

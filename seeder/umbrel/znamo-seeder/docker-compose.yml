@@ -3,7 +3,7 @@ version: "3.7"
 services:
   seeder:
     # Filled in by pin-image.sh from the released multi-arch image.
-    image: ghcr.io/sljuka/matko-seeder:VERSION@sha256:DIGEST
+    image: ghcr.io/sljuka/znamo-seeder:VERSION@sha256:DIGEST
     # The host's network, not Umbrel's bridge (SLJ-194): behind the bridge, a
     # teacher's app on the same home network couldn't be reached from the
     # seeder (checked on a real Umbrel). Host-network apps can't use Umbrel's
@@ -14,11 +14,11 @@ services:
     init: true
     restart: on-failure
     environment:
-      MATKO_SEED_DATA: /data
-      MATKO_SEED_WEB_PORT: 8380
-      MATKO_SEED_WEB_HOST: 0.0.0.0
+      ZNAMO_SEED_DATA: /data
+      ZNAMO_SEED_WEB_PORT: 8380
+      ZNAMO_SEED_WEB_HOST: 0.0.0.0
       # The first visitor makes the admin account, as with Jellyfin: the
       # owner, who opens it right after installing.
-      MATKO_SEED_WEB_SETUP: open
+      ZNAMO_SEED_WEB_SETUP: open
     volumes:
       - ${APP_DATA_DIR}/data/seeder:/data

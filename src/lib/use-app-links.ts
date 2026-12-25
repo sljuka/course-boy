@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { type AppLink, appLinkPath, courseIdOfPath, newestAppLink } from "@matko/course/app-links";
+import { type AppLink, appLinkPath, courseIdOfPath, newestAppLink } from "@znamo/course/app-links";
 import { useOptionalAppTabs } from "@/lib/use-app-tabs";
 
 // Opens the `znamo://` links main keeps for the window (SLJ-8, SLJ-60):

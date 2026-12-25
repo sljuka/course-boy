@@ -1,6 +1,6 @@
-import type { CourseTest, SharedTestDefinition } from "@matko/course/course-package";
-import { isSharedTestDefinition } from "@matko/course/course-package-guards";
-import type { GradeBand } from "@matko/course/grade-bands";
+import type { CourseTest, SharedTestDefinition } from "@znamo/course/course-package";
+import { isSharedTestDefinition } from "@znamo/course/course-package-guards";
+import type { GradeBand } from "@znamo/course/grade-bands";
 import {
   type CoursePackage,
   findCoursePackage,
@@ -11,16 +11,16 @@ import {
   readSectionDefinitions,
   readSectionTestDefinition,
   requestedLocales,
-} from "@matko/course/course-reader";
-import { joinPath } from "@matko/course/course-files";
-import { resolveLessonIdForTest, resolveTestIdForLesson } from "@matko/course/course-test-id";
-import { resolveSharedTestForPlayer } from "@matko/course/exercise-kinds/registry";
-import type { Locale } from "@matko/course/locale";
+} from "@znamo/course/course-reader";
+import { joinPath } from "@znamo/course/course-files";
+import { resolveLessonIdForTest, resolveTestIdForLesson } from "@znamo/course/course-test-id";
+import { resolveSharedTestForPlayer } from "@znamo/course/exercise-kinds/registry";
+import type { Locale } from "@znamo/course/locale";
 
 import { phoneCourseFiles as files } from "./course-files";
 import { documentPath } from "./paths";
 
-// The courses on the phone, read by @matko/course's reader (SLJ-187), the same
+// The courses on the phone, read by @znamo/course's reader (SLJ-187), the same
 // code the desktop reads them with: which folder holds an imported course
 // (release.json → versions/<v>/), its sections and lessons in their order,
 // and texts in the student's language, else the course's own. Read-only: the

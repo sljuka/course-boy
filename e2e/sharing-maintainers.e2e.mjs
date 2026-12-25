@@ -30,7 +30,7 @@ describe('a course maintained by two teachers', () => {
     await finishOnboarding(ana, 'teacher')
     await setUpIdentity(ana)
     await ana.evaluate(() => window.preferences.set({ publisherName: 'Ana E2E' }))
-    fs.copyFileSync(identityFilePath('coOwner'), path.join(ROOT, 'co-owner.matko-identity'))
+    fs.copyFileSync(identityFilePath('coOwner'), path.join(ROOT, 'co-owner.znamo-identity'))
     ids = await ana.evaluate(async () => {
       const { courseId } = await window.courses.createDraft({
         defaultLocale: 'en',
@@ -53,7 +53,7 @@ describe('a course maintained by two teachers', () => {
     await finishOnboarding(marko, 'teacher')
     await setUpIdentity(marko)
     await marko.evaluate(() => window.preferences.set({ publisherName: 'Marko E2E' }))
-    fs.copyFileSync(identityFilePath('coMaintainer'), path.join(ROOT, 'co-maintainer.matko-identity'))
+    fs.copyFileSync(identityFilePath('coMaintainer'), path.join(ROOT, 'co-maintainer.znamo-identity'))
 
     // Ana invites from the course editor's Maintainers panel.
     await ana.evaluate((id) => {
@@ -274,7 +274,7 @@ describe('a course maintained by two teachers', () => {
 
   // A teacher's new computer: the identity restored from a copy of its file.
   async function restoreOn(name, backupFile) {
-    const page = await launch(name, { extraEnv: { MATKO_RESTORE_GAP_LIMIT: '3' } })
+    const page = await launch(name, { extraEnv: { ZNAMO_RESTORE_GAP_LIMIT: '3' } })
     await apps[name].app.evaluate(({ dialog }, filePath) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
     }, path.join(ROOT, backupFile))
@@ -286,7 +286,7 @@ describe('a course maintained by two teachers', () => {
 
   it("Ana's new computer finds the course, follows it to the shared course, and takes it up as owner", async () => {
     await close('coOwner')
-    const ana = await restoreOn('coOwnerNew', 'co-owner.matko-identity')
+    const ana = await restoreOn('coOwnerNew', 'co-owner.znamo-identity')
     await expect
       // Finding the course, following its notice and downloading the shared
       // course each wait for peers: this takes a while.
@@ -301,7 +301,7 @@ describe('a course maintained by two teachers', () => {
   it("Marko's new computer joins again with a fresh invite from Ana, and gets the course", async () => {
     await close('coMaintainer')
     const ana = apps.coOwnerNew.page
-    const marko = await restoreOn('coMaintainerNew', 'co-maintainer.matko-identity')
+    const marko = await restoreOn('coMaintainerNew', 'co-maintainer.znamo-identity')
     const markoPublisherId = await marko.evaluate(() => window.sharing.getCreatorKey())
     const { code } = await ana.evaluate((input) => window.maintainers.invite(input), {
       courseId: ids.courseId,

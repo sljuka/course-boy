@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { parseCourseStyle } from "@matko/course/course-style";
+import { parseCourseStyle } from "@znamo/course/course-style";
 import type {
   CourseTest,
   CourseDistribution,
@@ -19,15 +19,15 @@ import type {
   LessonPreview,
   LocalizedCourseMetadata,
   SharedTestDefinition,
-} from "@matko/course/course-package";
-import { resolveTestIdForLesson } from "@matko/course/course-test-id";
+} from "@znamo/course/course-package";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
 import type { Locale } from "../src/lib/i18n";
-import { publishersFromSource, type CoursePublisher } from "@matko/course/publishers";
+import { publishersFromSource, type CoursePublisher } from "@znamo/course/publishers";
 import {
   compareCourseVersions,
   parseCourseVersion,
   type CourseVersionReleaseType,
-} from "@matko/course/course-versioning";
+} from "@znamo/course/course-versioning";
 import {
   findMostRecentSnapshot,
   readVersionFileHashes,
@@ -37,9 +37,9 @@ import {
 } from "./course-paths";
 import { readChangelog } from "./course-changes";
 import { createReferencedFilesFilter, getCourseAssetUsage } from "./course-asset-usage";
-import { isValidCourseId } from "@matko/course/course-id";
-import { resolveSharedTestForPlayer } from "@matko/course/exercise-kinds/registry";
-import { promptGaps, titleGaps, writtenLocales } from "@matko/course/course-gaps";
+import { isValidCourseId } from "@znamo/course/course-id";
+import { resolveSharedTestForPlayer } from "@znamo/course/exercise-kinds/registry";
+import { promptGaps, titleGaps, writtenLocales } from "@znamo/course/course-gaps";
 import {
   isCourseVersionReleaseType,
   isRawCourseManifest,
@@ -48,7 +48,7 @@ import {
   type SharedLessonDefinition,
   type SharedSectionDefinition,
   type StoredSectionTestDefinition,
-} from "@matko/course/course-package-guards";
+} from "@znamo/course/course-package-guards";
 import {
   listCoursePackages,
   packageDirectoryCandidates,
@@ -61,7 +61,7 @@ import {
   readSectionTestDefinition,
   readTestDefinition,
   requestedLocales as localesToRead,
-} from "@matko/course/course-reader";
+} from "@znamo/course/course-reader";
 import { nodeCourseFiles } from "./node-course-files";
 
 type CourseRecord = {

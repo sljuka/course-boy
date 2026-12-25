@@ -1,4 +1,4 @@
-import type { ExerciseKind } from "@matko/course/course-package";
+import type { ExerciseKind } from "@znamo/course/course-package";
 
 import { columnArithmeticExerciseEditor } from "@/components/exercise-kinds/column-arithmetic";
 import { findInPictureExerciseEditor } from "@/components/exercise-kinds/find-in-picture";

@@ -1,13 +1,13 @@
 import { ipcRenderer, contextBridge } from 'electron'
-import type { ChannelForCourse } from '@matko/course/channels'
-import type { BoardCursor, BoardMessage, BoardModerationChanges, BoardSettings, CourseBoard } from '@matko/course/course-board'
-import type { ActivitySettings, ActivitySummary, CourseActivity } from '@matko/course/course-activity'
-import type { CourseProgressState, CourseSpree, RecordTestResultInput } from '@matko/course/course-progress'
-import type { ApprovalsList, MaintainersInfo, ProposalReview } from '@matko/course/maintainers'
+import type { ChannelForCourse } from '@znamo/course/channels'
+import type { BoardCursor, BoardMessage, BoardModerationChanges, BoardSettings, CourseBoard } from '@znamo/course/course-board'
+import type { ActivitySettings, ActivitySummary, CourseActivity } from '@znamo/course/course-activity'
+import type { CourseProgressState, CourseSpree, RecordTestResultInput } from '@znamo/course/course-progress'
+import type { ApprovalsList, MaintainersInfo, ProposalReview } from '@znamo/course/maintainers'
 import type { McpStatus } from '../src/lib/mcp'
 import type { KeptOnlineBy, SeederInfo } from '../src/lib/seeders'
-import type { PublisherEntry } from '@matko/course/publishers'
-import type { PeekCourseResult, ProgramManifest, ProgramSharingInfo, ProgramSummary } from '@matko/course/program-package'
+import type { PublisherEntry } from '@znamo/course/publishers'
+import type { PeekCourseResult, ProgramManifest, ProgramSharingInfo, ProgramSummary } from '@znamo/course/program-package'
 import type { ProfileRemovalSummary, ProfilesState, RemoveProfileResult } from '../src/lib/profiles'
 import type {
   ChooseIdentityFileResult,
@@ -16,7 +16,7 @@ import type {
   RestoreIdentityResult,
   SetUpIdentityResult,
   UnlockIdentityResult,
-} from '@matko/course/publisher-identity'
+} from '@znamo/course/publisher-identity'
 import type {
   ApplyCourseSvgPresetInput,
   ApplyCourseSvgPresetResult,
@@ -58,7 +58,7 @@ import type {
   UploadCourseAssetBytesResult,
   UploadCourseAssetInput,
   UploadCourseAssetResult,
-} from '@matko/course/course-package'
+} from '@znamo/course/course-package'
 import type { Locale } from '../src/lib/i18n'
 import type { UserPreferences } from '../src/lib/preferences'
 import type {
@@ -71,7 +71,7 @@ import type {
   ImportCourseResult,
   RunningImport,
   TransferInfo,
-} from '@matko/course/sharing'
+} from '@znamo/course/sharing'
 
 contextBridge.exposeInMainWorld('preferences', {
   get() {

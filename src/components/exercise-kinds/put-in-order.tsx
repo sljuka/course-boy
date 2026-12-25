@@ -13,9 +13,9 @@ import type { PutInOrderTestExercise } from "@/components/test-editor-prototype-
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard, ChoiceCardAnswerBox, ChoiceCardBadge, ChoiceCardGrid, ChoiceCardImage } from "@/components/ui/choice-card";
-import type { PutInOrderCourseExercise, SharedPutInOrderTestExerciseDefinition } from "@matko/course/course-package";
-import { decodePutInOrderAnswer, encodePutInOrderAnswer, isArrangedPutInOrderAnswer } from "@matko/course/exercise-kinds/put-in-order";
-import { exerciseSpeechLanguage } from "@matko/course/exercise-speech";
+import type { PutInOrderCourseExercise, SharedPutInOrderTestExerciseDefinition } from "@znamo/course/course-package";
+import { decodePutInOrderAnswer, encodePutInOrderAnswer, isArrangedPutInOrderAnswer } from "@znamo/course/exercise-kinds/put-in-order";
+import { exerciseSpeechLanguage } from "@znamo/course/exercise-speech";
 import { useReadAloud } from "@/lib/speech-preference";
 
 const LETTERS = "ABCDEFGHIJ";

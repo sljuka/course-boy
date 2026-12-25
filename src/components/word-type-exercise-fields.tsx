@@ -34,8 +34,8 @@ import {
   validate,
 } from "@/components/exercise-kinds/word-types-logic";
 import type { FieldsComponentProps } from "@/components/exercise-kinds/types";
-import { MAX_WORD_TYPE_ICON_LENGTH } from "@matko/course/exercise-kinds/word-types";
-import { extractMarkedWordTypeIds, parseWordTypeMarkup } from "@matko/course/word-type-markup";
+import { MAX_WORD_TYPE_ICON_LENGTH } from "@znamo/course/exercise-kinds/word-types";
+import { extractMarkedWordTypeIds, parseWordTypeMarkup } from "@znamo/course/word-type-markup";
 
 function WordTypeColorField({
   onChange,

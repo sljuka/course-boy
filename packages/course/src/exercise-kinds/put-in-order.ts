@@ -1,4 +1,4 @@
-import { matkoAssetUrl } from "../course-assets";
+import { znamoAssetUrl } from "../course-assets";
 import { resolveAssetFilename } from "../course-asset-id";
 import type { PutInOrderCourseExercise, SharedPutInOrderTestExerciseDefinition } from "../course-package";
 import type { ExerciseInstance } from "../course-player-utils";
@@ -53,7 +53,7 @@ function resolveForPlayer(shared: SharedPutInOrderTestExerciseDefinition, contex
     id: context.id,
     imageUrls: items.map((_item, index) => {
       const image = shared.images?.[index];
-      return image ? matkoAssetUrl(context.courseId, image) : null;
+      return image ? znamoAssetUrl(context.courseId, image) : null;
     }),
     items,
     kind: "put-in-order",

@@ -13,7 +13,7 @@
 // And a program's code alone (SLJ-194): the seeder keeps the courses the
 // program lists, also one added to it later, and drops them with it.
 //
-// With MATKO_SEEDER_IMAGE set (e.g. `matko-seeder:dev`, built from
+// With ZNAMO_SEEDER_IMAGE set (e.g. `znamo-seeder:dev`, built from
 // seeder/Dockerfile), the same scenario runs against that Docker image
 // instead (SLJ-194): `run` is a container on the host's network, the other
 // commands run in it (or in a throwaway one while it isn't running), and the
@@ -35,8 +35,8 @@ const { ROOT, bootstrap, close, data, launch } = sharingSuite('seeder', {
 
 const CLI = path.join(import.meta.dirname, '..', 'seeder', 'cli.mjs')
 const SEEDER_DATA = path.join(ROOT, 'seeder')
-const IMAGE = process.env.MATKO_SEEDER_IMAGE || null
-const CONTAINER = 'matko-seeder-e2e'
+const IMAGE = process.env.ZNAMO_SEEDER_IMAGE || null
+const CONTAINER = 'znamo-seeder-e2e'
 // The program scenario's seeder serves its web page here (SLJ-194).
 const WEB_PORT = 18_391
 
@@ -53,7 +53,7 @@ function seederCommand(args, { container = CONTAINER, dataDir = SEEDER_DATA, env
   return [
     'docker',
     [
-      'run', '--rm', '--network', 'host', ...user, '-v', `${dataDir}:/data`, '-e', `MATKO_DHT_BOOTSTRAP=${bootstrap()}`,
+      'run', '--rm', '--network', 'host', ...user, '-v', `${dataDir}:/data`, '-e', `ZNAMO_DHT_BOOTSTRAP=${bootstrap()}`,
       ...Object.entries(env).flatMap(([name, value]) => ['-e', `${name}=${value}`]),
       ...(args[0] === 'run' ? ['--name', container] : []), IMAGE, ...args,
     ],
@@ -74,7 +74,7 @@ describe('the headless seeder (SLJ-144)', () => {
     const [command, commandArgs] = seederCommand(args, { inRunning: Boolean(IMAGE && seeder && seeder.exitCode === null) })
     return execFileSync(command, commandArgs, {
       encoding: 'utf8',
-      env: { ...process.env, MATKO_DHT_BOOTSTRAP: bootstrap() },
+      env: { ...process.env, ZNAMO_DHT_BOOTSTRAP: bootstrap() },
     }).trim()
   }
 
@@ -101,7 +101,7 @@ describe('the headless seeder (SLJ-144)', () => {
   function startSeeder() {
     const [command, commandArgs] = seederCommand(['run'])
     seeder = spawn(command, commandArgs, {
-      env: { ...process.env, MATKO_DHT_BOOTSTRAP: bootstrap() },
+      env: { ...process.env, ZNAMO_DHT_BOOTSTRAP: bootstrap() },
     })
     seeder.stdout.on('data', (chunk) => seederLog.push(chunk.toString()))
     seeder.stderr.on('data', (chunk) => seederLog.push(chunk.toString()))
@@ -158,12 +158,12 @@ describe('the headless seeder (SLJ-144)', () => {
   // meets) doesn't start keeping a new code: it waits for space.
   it('without space, a new code waits instead of being fetched', async () => {
     const dataDir = path.join(ROOT, 'seeder-full')
-    const env = { MATKO_SEED_MIN_FREE: '1000TB' }
+    const env = { ZNAMO_SEED_MIN_FREE: '1000TB' }
     const container = `${CONTAINER}-full`
     const [addCommand, addArgs] = seederCommand(['add', code], { container, dataDir, env })
     execFileSync(addCommand, addArgs, { env: { ...process.env, ...env } })
     const [command, commandArgs] = seederCommand(['run'], { container, dataDir, env })
-    const full = spawn(command, commandArgs, { env: { ...process.env, ...env, MATKO_DHT_BOOTSTRAP: bootstrap() } })
+    const full = spawn(command, commandArgs, { env: { ...process.env, ...env, ZNAMO_DHT_BOOTSTRAP: bootstrap() } })
     const log = []
     full.stdout.on('data', (chunk) => log.push(chunk.toString()))
     onTestFailed(() => console.log(`full seeder log:\n${log.join('')}`))
@@ -264,7 +264,7 @@ describe('a program on the seeder keeps the courses it lists (SLJ-194)', () => {
 
   const cli = (...args) => {
     const [command, commandArgs] = seederCommand(args, { container, dataDir, inRunning: Boolean(IMAGE && seeder && seeder.exitCode === null) })
-    return execFileSync(command, commandArgs, { encoding: 'utf8', env: { ...process.env, MATKO_DHT_BOOTSTRAP: bootstrap() } }).trim()
+    return execFileSync(command, commandArgs, { encoding: 'utf8', env: { ...process.env, ZNAMO_DHT_BOOTSTRAP: bootstrap() } }).trim()
   }
   const status = () => {
     try {
@@ -333,7 +333,7 @@ describe('a program on the seeder keeps the courses it lists (SLJ-194)', () => {
 
     // With its web page (SLJ-194): the program is added there, not with `add`.
     const [command, commandArgs] = seederCommand(['run', '--web', String(WEB_PORT)], { container, dataDir })
-    seeder = spawn(command, commandArgs, { env: { ...process.env, MATKO_DHT_BOOTSTRAP: bootstrap() } })
+    seeder = spawn(command, commandArgs, { env: { ...process.env, ZNAMO_DHT_BOOTSTRAP: bootstrap() } })
     seeder.stdout.on('data', (chunk) => seederLog.push(chunk.toString()))
     seeder.stderr.on('data', (chunk) => seederLog.push(chunk.toString()))
     await expect.poll(() => seederLog.join(''), { interval: 250, timeout: 30_000 }).toContain(`web page on http://127.0.0.1:${WEB_PORT}/`)

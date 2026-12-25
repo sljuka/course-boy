@@ -11,7 +11,7 @@ import { startWorker } from './worker-client.mjs'
 // process and the headless seeder, and the RPC numbers both sides share.
 const here = path.dirname(fileURLToPath(import.meta.url))
 const repo = path.join(here, '../../..')
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-worker-client-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-worker-client-'))
 
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 

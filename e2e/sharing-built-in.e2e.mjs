@@ -24,7 +24,7 @@ const shipped = () => path.join(ROOT, 'shipped')
 function runScript(command, profileDir) {
   return execFileSync(process.execPath, [path.join(APP_DIR, 'scripts', 'built-in-course.mjs'), command, profileDir], {
     encoding: 'utf8',
-    env: { ...process.env, MATKO_BUNDLED_COURSES_DIR: shipped() },
+    env: { ...process.env, ZNAMO_BUNDLED_COURSES_DIR: shipped() },
   })
 }
 
@@ -41,7 +41,7 @@ describe('the built-in course, published', () => {
     await close('teacher')
 
     // The repo's courses/, with this teacher as the project's identity.
-    const { publisherId } = JSON.parse(fs.readFileSync(path.join(data.teacher, 'publisher-identity.matko-identity'), 'utf8'))
+    const { publisherId } = JSON.parse(fs.readFileSync(path.join(data.teacher, 'publisher-identity.znamo-identity'), 'utf8'))
     fs.cpSync(path.join(APP_DIR, 'courses'), shipped(), { recursive: true })
     fs.writeFileSync(
       path.join(shipped(), 'bundled.json'),
@@ -49,7 +49,7 @@ describe('the built-in course, published', () => {
     )
     expect(runScript('adopt', data.teacher)).toContain('is now this profile')
 
-    teacher = await launch('teacher', { fresh: false, extraEnv: { MATKO_BUNDLED_COURSES_DIR: shipped() } })
+    teacher = await launch('teacher', { fresh: false, extraEnv: { ZNAMO_BUNDLED_COURSES_DIR: shipped() } })
     await teacher.evaluate((password) => window.sharing.unlockIdentity(password), 'correct horse battery')
     expect(await listBuiltIn(teacher)).toMatchObject({ distribution: 'local', isBuiltIn: false })
     // The name its students see next to the Publisher ID.
@@ -82,7 +82,7 @@ describe('the built-in course, published', () => {
     await close('student')
 
     // The new app, shipping the published snapshot.
-    student = await launch('student', { fresh: false, extraEnv: { MATKO_BUNDLED_COURSES_DIR: shipped() } })
+    student = await launch('student', { fresh: false, extraEnv: { ZNAMO_BUNDLED_COURSES_DIR: shipped() } })
     expect(await listBuiltIn(student)).toMatchObject({ distribution: 'imported', isBuiltIn: true })
     expect(fs.readdirSync(path.join(data.student, 'courses', BUILT_IN_ID)).sort()).toEqual(['release.json', 'versions'])
     const info = await waitForSharing(student, BUILT_IN_ID, (info) => info.code === code)

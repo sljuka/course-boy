@@ -2,9 +2,9 @@
 // fills its disk with courses.
 //
 // Two limits, both checked before a new code starts being kept:
-// - `maxStore`: a cap on the seeder's own store (MATKO_SEED_MAX_SIZE, e.g.
+// - `maxStore`: a cap on the seeder's own store (ZNAMO_SEED_MAX_SIZE, e.g.
 //   "40GB"); none unless set.
-// - `minFree`: free disk space that must stay free (MATKO_SEED_MIN_FREE,
+// - `minFree`: free disk space that must stay free (ZNAMO_SEED_MIN_FREE,
 //   default 1 GB), for the box's other apps.
 //
 // When either is reached, a new code waits ("waiting for space") until there's

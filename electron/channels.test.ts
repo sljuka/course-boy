@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { ProgramCourse, ProgramManifest } from '@matko/course/program-package'
+import type { ProgramCourse, ProgramManifest } from '@znamo/course/program-package'
 import { createChannels, describeForStudent } from './channels'
 
 const CODE_A = 'a'.repeat(52)

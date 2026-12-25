@@ -7,7 +7,7 @@ import { readKeptList } from './kept-list.mjs'
 import { isLoopback, startWebServer } from './web.mjs'
 
 // SLJ-194: the seeder's web page and its small API.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-seeder-web-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-seeder-web-'))
 afterAll(() => fs.rmSync(root, { force: true, recursive: true }))
 
 const code = 'fwy8xnz8ejdswp6aukomadwpeitpspbgotbm3c8zk4mzsxrhyk1y'

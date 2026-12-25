@@ -2,7 +2,7 @@
 // app's own locale files, so they're translated and checked like the rest
 // (`npm run check:i18n`). `{{name}}` is filled from `values`.
 
-import { sourceLocale, translations } from '@matko/locales'
+import { sourceLocale, translations } from '@znamo/locales'
 import type { Locale } from '../src/lib/i18n'
 
 const locales = translations

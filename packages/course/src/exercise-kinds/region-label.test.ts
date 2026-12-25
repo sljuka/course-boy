@@ -155,7 +155,7 @@ describe("region-label resolveForPlayer", () => {
       },
     );
 
-    expect(resolved.svgAssetUrl).toBe("matko-asset://my-course/europe-abc123.svg");
+    expect(resolved.svgAssetUrl).toBe("znamo-asset://my-course/europe-abc123.svg");
     expect(resolved.regions).toEqual([
       { answers: ["Hungary", "Magyarorszag"], color: "#bbf7d0", id: "Hungary", matchCase: false },
       {
@@ -178,7 +178,7 @@ describe("region-label grade", () => {
       { answers: ["Hungary"], color: "#bbf7d0", id: "Hungary", matchCase: false },
       { answers: ["Norway"], color: "#fecaca", id: "Norway", matchCase: true },
     ],
-    svgAssetUrl: "matko-asset://course/map.svg",
+    svgAssetUrl: "znamo-asset://course/map.svg",
     tags: [],
   };
   const instance = { kind: "region-label" as const };

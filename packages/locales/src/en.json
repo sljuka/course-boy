@@ -324,7 +324,7 @@
       "large": "This is a large download ({{size}}). Make sure that's what you expected.",
       "newPublisher": "You haven't imported anything from this publisher before. A name can say anything: check the Publisher ID with whoever gave you the code.",
       "nobodyOnline": "Nobody sharing this code is online right now, so it couldn't be checked. You can still import it: it downloads when they're back.",
-      "notMatko": "This code isn't a Znamo course, program or channel."
+      "notZnamo": "This code isn't a Znamo course, program or channel."
     }
   },
   "courseItems": {
@@ -997,7 +997,7 @@
       "COURSE_TOO_BIG": "This course is too big to download (over 20 GB). It may not be a real course.",
       "TOO_MANY_FILES": "This course has too many files to download (over 50,000). It may not be a real course.",
       "NOT_ENOUGH_SPACE": "Not enough free space on this computer to download this course. Free up some space and try again.",
-      "NOT_MATKO": "This code isn't a Znamo course, program or channel."
+      "NOT_ZNAMO": "This code isn't a Znamo course, program or channel."
     }
   },
   "home": {
@@ -2380,7 +2380,7 @@
       "cameraAllow": "Allow the camera",
       "cameraOff": "The camera is off for Znamo. Turn it on in Settings, or paste the code below.",
       "openSettings": "Open Settings",
-      "notMatkoQr": "That QR code isn't a Znamo course.",
+      "notZnamoQr": "That QR code isn't a Znamo course.",
       "codeLabel": "Or paste a course code",
       "codePlaceholder": "Paste the code or link",
       "codeInvalid": "This isn't a Znamo code or link. Check that you copied all of it.",
@@ -2400,7 +2400,7 @@
       "tooBig": "This course is too big to download.",
       "large": "This is a large download ({{size}}). Make sure that's what you expected.",
       "nobodyOnline": "Nobody sharing this code is online right now. Try again when your teacher's Znamo is open.",
-      "notMatko": "This code isn't a Znamo course, program or channel.",
+      "notZnamo": "This code isn't a Znamo course, program or channel.",
       "programNotYet": "This is a program. Programs can't be imported on the phone yet, only courses.",
       "lookupFailed": "Couldn't look it up: {{message}}",
       "tryAgain": "Try again",

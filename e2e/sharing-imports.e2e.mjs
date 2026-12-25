@@ -114,9 +114,9 @@ describe('imports that wait', () => {
 
   // SLJ-153: a download over a limit is refused before anything of it is
   // written, and the student is told why in their own words. Here the limit
-  // is 2 files (test-only, MATKO_DOWNLOAD_LIMITS) and the course has more.
+  // is 2 files (test-only, ZNAMO_DOWNLOAD_LIMITS) and the course has more.
   it('refuses a course over the download limits, leaving nothing on disk', async () => {
-    const student = await launch('limitedStudent', { extraEnv: { MATKO_DOWNLOAD_LIMITS: JSON.stringify({ maxFiles: 2 }) } })
+    const student = await launch('limitedStudent', { extraEnv: { ZNAMO_DOWNLOAD_LIMITS: JSON.stringify({ maxFiles: 2 }) } })
     await finishOnboarding(student, 'student')
     await student.locator('[data-testid="home-import-course"], button:has-text("Import course")').first().click()
     // A pasted share link (its code is used) is found on its own: over the

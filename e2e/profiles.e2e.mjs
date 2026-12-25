@@ -13,7 +13,7 @@ import path from 'node:path'
 import { recordFailures } from './failures.mjs'
 import { bodyText, launchApp, waitFor, waitForText } from './launch.mjs'
 
-const USER_DATA = '/tmp/matko-e2e-profiles'
+const USER_DATA = '/tmp/znamo-e2e-profiles'
 let harness = null
 recordFailures(import.meta.filename, () => ({ app: harness }))
 
@@ -96,7 +96,7 @@ describe('profiles', () => {
     expect(await page.evaluate(() => window.sharing.setUpIdentity('correct horse battery'))).toEqual({ ok: true })
     anaCreatorKey = await page.evaluate(() => window.sharing.getCreatorKey())
     expect(anaCreatorKey).toMatch(/./)
-    expect(fs.existsSync(path.join(USER_DATA, 'profiles', ana, 'publisher-identity.matko-identity'))).toBe(true)
+    expect(fs.existsSync(path.join(USER_DATA, 'profiles', ana, 'publisher-identity.znamo-identity'))).toBe(true)
     expect(fs.existsSync(path.join(USER_DATA, 'profiles', ana, 'courses', anaCourseId))).toBe(true)
   })
 

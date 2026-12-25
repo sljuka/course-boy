@@ -1,4 +1,4 @@
-import { matkoAssetUrl } from "../course-assets";
+import { znamoAssetUrl } from "../course-assets";
 import { resolveAssetFilename } from "../course-asset-id";
 import type { MatchPairsCourseExercise, SharedMatchPairsTestExerciseDefinition } from "../course-package";
 import type { ExerciseInstance } from "../course-player-utils";
@@ -54,7 +54,7 @@ function resolveForPlayer(shared: SharedMatchPairsTestExerciseDefinition, contex
   const imageUrls = (images: (string | null)[] | undefined) =>
     left.map((_item, index) => {
       const image = images?.[index];
-      return image ? matkoAssetUrl(context.courseId, image) : null;
+      return image ? znamoAssetUrl(context.courseId, image) : null;
     });
 
   return {

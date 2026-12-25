@@ -1,4 +1,4 @@
-import type { SharedRegionMarkerTestExerciseDefinition } from "@matko/course/course-package";
+import type { SharedRegionMarkerTestExerciseDefinition } from "@znamo/course/course-package";
 import { pickUnusedLightColor } from "@/lib/color-options";
 import type { Locale } from "@/lib/i18n";
 

@@ -68,19 +68,19 @@ describe("Roman numerals", () => {
 describe("transliterateSerbianMarkdown", () => {
   it("copies a block type it doesn't know unchanged", () => {
     const markdown = [
-      "[matko-block]: <> (timeline-milestone)",
+      "[znamo-block]: <> (timeline-milestone)",
       '{"label":"Bitka kod Kosova"}',
       "",
-      "[matko-block]: <> (markdown)",
+      "[znamo-block]: <> (markdown)",
       "Tekst.",
     ].join("\n");
 
     expect(transliterateSerbianMarkdown(markdown, { source: "sr" })).toBe(
       [
-        "[matko-block]: <> (timeline-milestone)",
+        "[znamo-block]: <> (timeline-milestone)",
         '{"label":"Bitka kod Kosova"}',
         "",
-        "[matko-block]: <> (markdown)",
+        "[znamo-block]: <> (markdown)",
         "Текст.",
       ].join("\n"),
     );
@@ -89,13 +89,13 @@ describe("transliterateSerbianMarkdown", () => {
   // SLJ-35: a timeline point's text is converted, its picture's filename isn't.
   it("converts a timeline point's text and keeps its picture and years", () => {
     const markdown = [
-      "[matko-block]: <> (timeline)",
+      "[znamo-block]: <> (timeline)",
       '{"label":"Kosovska bitka","year":1389,"dateText":"14. vek","image":"lazar-0123456789abcdef.png","imageAlt":"Knez Lazar"}',
     ].join("\n");
 
     expect(transliterateSerbianMarkdown(markdown, { source: "sr" })).toBe(
       [
-        "[matko-block]: <> (timeline)",
+        "[znamo-block]: <> (timeline)",
         '{"label":"Косовска битка","year":1389,"dateText":"14. век","image":"lazar-0123456789abcdef.png","imageAlt":"Кнез Лазар"}',
       ].join("\n"),
     );
@@ -103,23 +103,23 @@ describe("transliterateSerbianMarkdown", () => {
 
   // SLJ-259: an event's type is converted, its icon's name isn't.
   it("converts a timeline point's type and keeps its icon", () => {
-    const markdown = ["[matko-block]: <> (timeline)", '{"label":"Rasa","year":1166,"type":"Veliki župan","icon":"flask-conical"}'].join("\n");
+    const markdown = ["[znamo-block]: <> (timeline)", '{"label":"Rasa","year":1166,"type":"Veliki župan","icon":"flask-conical"}'].join("\n");
 
     expect(transliterateSerbianMarkdown(markdown, { source: "sr" })).toBe(
-      ["[matko-block]: <> (timeline)", '{"label":"Раса","year":1166,"type":"Велики жупан","icon":"flask-conical"}'].join("\n"),
+      ["[znamo-block]: <> (timeline)", '{"label":"Раса","year":1166,"type":"Велики жупан","icon":"flask-conical"}'].join("\n"),
     );
   });
 
   // SLJ-252: the timeline settings' period names are converted, colors and years aren't.
   it("converts a timeline bar's period names and keeps its colors and years", () => {
     const markdown = [
-      "[matko-block]: <> (timeline-bar)",
+      "[znamo-block]: <> (timeline-bar)",
       '{"from":1100,"periods":[{"label":"Srpsko carstvo","year":1346,"endYear":1371,"color":"violet"}]}',
     ].join("\n");
 
     expect(transliterateSerbianMarkdown(markdown, { source: "sr" })).toBe(
       [
-        "[matko-block]: <> (timeline-bar)",
+        "[znamo-block]: <> (timeline-bar)",
         '{"from":1100,"periods":[{"label":"Српско царство","year":1346,"endYear":1371,"color":"violet"}]}',
       ].join("\n"),
     );
@@ -127,31 +127,31 @@ describe("transliterateSerbianMarkdown", () => {
 
   it("keeps block markers and fenced code, and converts the prose", () => {
     const markdown = [
-      "[matko-block]: <> (heading)",
+      "[znamo-block]: <> (heading)",
       "## Uvod",
       "",
-      "[matko-block]: <> (markdown)",
+      "[znamo-block]: <> (markdown)",
       "Tekst sa `kodom`.",
       "```",
       "const broj = 1",
       "```",
       "",
-      "[matko-block]: <> (image)",
+      "[znamo-block]: <> (image)",
       '![Dijagram](dijagram-0123456789abcdef.svg "Opis")',
     ].join("\n");
 
     expect(transliterateSerbianMarkdown(markdown, { source: "sr" })).toBe(
       [
-        "[matko-block]: <> (heading)",
+        "[znamo-block]: <> (heading)",
         "## Увод",
         "",
-        "[matko-block]: <> (markdown)",
+        "[znamo-block]: <> (markdown)",
         "Текст са `kodom`.",
         "```",
         "const broj = 1",
         "```",
         "",
-        "[matko-block]: <> (image)",
+        "[znamo-block]: <> (image)",
         '![Дијаграм](dijagram-0123456789abcdef.svg "Опис")',
       ].join("\n"),
     );
@@ -159,7 +159,7 @@ describe("transliterateSerbianMarkdown", () => {
 
   it("keeps Creative Commons licences as written, and still converts the word sa", () => {
     const setting = { keepAsIs: ["Pudelek", "Marcin", "Szala", "RunnerTrees", "Commons"], source: "sr" as const };
-    const credit = (text: string) => transliterateSerbianMarkdown(`[matko-block]: <> (markdown)\n${text}`, setting).split("\n")[1];
+    const credit = (text: string) => transliterateSerbianMarkdown(`[znamo-block]: <> (markdown)\n${text}`, setting).split("\n")[1];
 
     expect(credit("Foto: Pudelek (Marcin Szala), CC BY-SA 3.0 RS, Wikimedia Commons.")).toBe(
       "Фото: Pudelek (Marcin Szala), CC BY-SA 3.0 RS, Wikimedia Commons.",
@@ -172,8 +172,8 @@ describe("transliterateSerbianMarkdown", () => {
   it("transliterates a picture's whole caption, also with parentheses in it, and keeps its file", () => {
     const line = '![Kralj Mihailo na fresci](02-6437783f64f430b1.jpg "Kralj Mihailo, freska u Stonu (11. vek). Izvor: Wikimedia.")';
 
-    expect(transliterateSerbianMarkdown(`[matko-block]: <> (image)\n${line}`, { source: "sr" })).toBe(
-      '[matko-block]: <> (image)\n![Краљ Михаило на фресци](02-6437783f64f430b1.jpg "Краљ Михаило, фреска у Стону (11. век). Извор: Wikimedia.")',
+    expect(transliterateSerbianMarkdown(`[znamo-block]: <> (image)\n${line}`, { source: "sr" })).toBe(
+      '[znamo-block]: <> (image)\n![Краљ Михаило на фресци](02-6437783f64f430b1.jpg "Краљ Михаило, фреска у Стону (11. век). Извор: Wikimedia.")',
     );
     expect(transliterateSerbianText("[sajt](https://primer.rs/strana_(o_nama))", "sr")).toBe(
       "[сајт](https://primer.rs/strana_(o_nama))",
@@ -181,10 +181,10 @@ describe("transliterateSerbianMarkdown", () => {
   });
 
   it("keeps a picture's side line as written (SLJ-257)", () => {
-    const body = '[matko-block]: <> (image)\n![Stefan](stefan.jpg "Freska")\n{"side":"right"}';
+    const body = '[znamo-block]: <> (image)\n![Stefan](stefan.jpg "Freska")\n{"side":"right"}';
 
     expect(transliterateSerbianMarkdown(body, { source: "sr" })).toBe(
-      '[matko-block]: <> (image)\n![Стефан](stefan.jpg "Фреска")\n{"side":"right"}',
+      '[znamo-block]: <> (image)\n![Стефан](stefan.jpg "Фреска")\n{"side":"right"}',
     );
   });
 
@@ -196,7 +196,7 @@ describe("transliterateSerbianMarkdown", () => {
       selectionMode: "single",
       tags: ["osnove"],
     };
-    const markdown = `[matko-block]: <> (exercise)\n${JSON.stringify(exercise)}`;
+    const markdown = `[znamo-block]: <> (exercise)\n${JSON.stringify(exercise)}`;
     const [, json] = transliterateSerbianMarkdown(markdown, { source: "sr" }).split("\n");
 
     expect(JSON.parse(json)).toEqual({

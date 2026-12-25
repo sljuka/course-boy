@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { NumericTestExercise } from "@/components/test-editor-prototype-types";
 import { formatSampleVariables, validateFormula } from "@/components/exercise-kinds/numeric-logic";
-import { earlierSolutionName } from "@matko/course/exercise-kinds/numeric";
+import { earlierSolutionName } from "@znamo/course/exercise-kinds/numeric";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardDescription } from "@/components/ui/card";

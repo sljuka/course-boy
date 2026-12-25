@@ -15,7 +15,7 @@ import { readProgram } from "./program-paths";
 let userDataDir = "";
 
 vi.mock("electron", () => ({
-  app: { getName: () => "matko", getPath: () => userDataDir },
+  app: { getName: () => "znamo", getPath: () => userDataDir },
   dialog: { showOpenDialog: vi.fn() },
 }));
 
@@ -26,10 +26,10 @@ const changed = vi.fn();
 let locale: "en" | "sr" | "sr-Cyrl" = "en";
 
 beforeEach(async () => {
-  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-mcp-"));
+  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-mcp-"));
   changed.mockClear();
   locale = "en";
-  const server = new McpServer({ name: "matko", version: "test" });
+  const server = new McpServer({ name: "znamo", version: "test" });
   registerMcpTools(server, {
     changed,
     locale: () => locale,
@@ -60,12 +60,12 @@ describe("lesson text", () => {
   it("wraps plain Markdown in one block, and gives text-only lessons back as plain Markdown", () => {
     const body = lessonBodyFromMarkdown("# Addition\n\nTwo plus two.");
 
-    expect(body).toBe("[matko-block]: <> (markdown)\n# Addition\n\nTwo plus two.");
+    expect(body).toBe("[znamo-block]: <> (markdown)\n# Addition\n\nTwo plus two.");
     expect(lessonBodyToMarkdown(body)).toBe("# Addition\n\nTwo plus two.");
   });
 
   it("keeps a lesson with images as stored, markers and all", () => {
-    const body = "[matko-block]: <> (markdown)\nLook:\n[matko-block]: <> (image)\n![A cat](cat-1234.png)";
+    const body = "[znamo-block]: <> (markdown)\nLook:\n[znamo-block]: <> (image)\n![A cat](cat-1234.png)";
 
     expect(lessonBodyFromMarkdown(body)).toBe(body);
     expect(lessonBodyToMarkdown(body)).toBe(body);
@@ -144,7 +144,7 @@ describe("questions", () => {
           correctOptionIndexes: [0],
           id: "q1",
           kind: "multiple-choice",
-          media: { alt: "A cat and a box", decorative: false, kind: "image", url: "matko-asset://course/cat-behind-0123456789abcdef.png" },
+          media: { alt: "A cat and a box", decorative: false, kind: "image", url: "znamo-asset://course/cat-behind-0123456789abcdef.png" },
           options: ["behind", "on"],
           prompt: "Where is the cat?",
           selectionMode: "single",
@@ -192,7 +192,7 @@ describe("questions", () => {
           areas: [{ correct: true, height: 0.1, id: "a", shape: "rect", width: 0.1, x: 0.8, y: 0.1 }],
           id: "q1",
           imageAlt: "A classroom",
-          imageUrl: "matko-asset://course/classroom-0123456789abcdef.png",
+          imageUrl: "znamo-asset://course/classroom-0123456789abcdef.png",
           kind: "find-in-picture",
           prompt: "Find the clock.",
           tags: [],
@@ -273,7 +273,7 @@ describe("questions", () => {
       exercises: [
         {
           id: "q1",
-          imageUrls: ["matko-asset://course/dig-0123456789abcdef.svg", null],
+          imageUrls: ["znamo-asset://course/dig-0123456789abcdef.svg", null],
           items: ["dig", "seed"],
           kind: "put-in-order",
           listen: false,
@@ -478,7 +478,7 @@ describe("questions", () => {
           listenLeft: true,
           prompt: "Listen and match.",
           right: ["smiling face", "crying face"],
-          rightImageUrls: ["matko-asset://course/happy-0123456789abcdef.svg", null],
+          rightImageUrls: ["znamo-asset://course/happy-0123456789abcdef.svg", null],
           speech: { lang: "en" },
           tags: [],
         },
@@ -900,15 +900,15 @@ describe("the tools", () => {
     });
 
     expect(filename).toMatch(/^thor-[0-9a-f]+\.png$/);
-    expect(block).toBe(`[matko-block]: <> (image)\n![Thor with his hammer](${filename} "Max Koch, 'public domain'")`);
+    expect(block).toBe(`[znamo-block]: <> (image)\n![Thor with his hammer](${filename} "Max Koch, 'public domain'")`);
     const { lessonId } = await call<{ lessonId: string }>("create_lesson", {
-      content: `[matko-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
+      content: `[znamo-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
       courseId,
       sectionId,
       title: "Thursday",
     });
     expect(await call("read_lesson", { courseId, lessonId, sectionId })).toMatchObject({
-      content: `[matko-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
+      content: `[znamo-block]: <> (markdown)\nThursday is Thor's day.\n\n${block}`,
     });
   });
 
@@ -956,7 +956,7 @@ describe("the tools", () => {
 
     const details = await getCourseDetails(await ensureLocalCoursesRoot(), courseId, "en");
     expect(details).toMatchObject({ description: "All about it", title: "Final title" });
-    expect(details?.sections[0]).toMatchObject({ lessons: [{ body: "[matko-block]: <> (markdown)\nNew text.", id: lessonId, title: "Renamed" }], title: "Uno" });
+    expect(details?.sections[0]).toMatchObject({ lessons: [{ body: "[znamo-block]: <> (markdown)\nNew text.", id: lessonId, title: "Renamed" }], title: "Uno" });
   });
 
   it("add languages to a course, and have Serbian's Cyrillic made from its Latin", async () => {

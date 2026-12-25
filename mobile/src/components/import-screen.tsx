@@ -14,7 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { StackHeader } from "@/components/ui/screen-header";
 import { Text } from "@/components/ui/text";
 import { Viewfinder } from "@/components/ui/viewfinder";
-import { shareCodeFromText } from "@matko/course/app-links";
+import { shareCodeFromText } from "@znamo/course/app-links";
 import { type FoundCourse as Found, importCourse, PeekError, peekCode } from "@/lib/worker";
 import { space } from "@/theme/theme";
 
@@ -62,8 +62,8 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
       const message =
         failure instanceof PeekError && failure.code === "NOT_FOUND"
           ? t("mobile.import.nobodyOnline")
-          : failure instanceof PeekError && failure.code === "NOT_MATKO"
-            ? t("mobile.import.notMatko")
+          : failure instanceof PeekError && failure.code === "NOT_ZNAMO"
+            ? t("mobile.import.notZnamo")
             : t("mobile.import.lookupFailed", { message: (failure as Error).message });
       setStep({ kind: "problem", code, message });
     }
@@ -81,7 +81,7 @@ export function ImportScreen({ initialCode = "" }: { initialCode?: string }) {
     const code = shareCodeFromText(data);
     if (!code) {
       lastRejected.current = data;
-      setCaption(t("mobile.import.notMatkoQr"));
+      setCaption(t("mobile.import.notZnamoQr"));
       return;
     }
     void find(code);

@@ -18,16 +18,16 @@
 // framing and must sit directly on the raw duplex, not stacked under another framing
 // layer.
 import path from 'node:path'
-import protocol from '@matko/p2p/protocol.json'
-import { startWorker, type WorkerClient } from '@matko/p2p/worker-client.mjs'
+import protocol from '@znamo/p2p/protocol.json'
+import { startWorker, type WorkerClient } from '@znamo/p2p/worker-client.mjs'
 import { app } from 'electron'
 import { getProfileDataDir } from './profile-context'
 import { getPublishedCoursePackagePath } from './course-paths'
-import { isValidCourseId } from '@matko/course/course-id'
+import { isValidCourseId } from '@znamo/course/course-id'
 import type { RemoteCourseVersion } from './course-sharing'
-import type { TransferInfo } from '@matko/course/sharing'
-import type { ActivityPayload, ActivityWorkerTotals } from '@matko/course/course-activity'
-import type { BoardCursor, BoardModeration, BoardModerationChanges, BoardWorkerMessage, BoardWorkerPage } from '@matko/course/course-board'
+import type { TransferInfo } from '@znamo/course/sharing'
+import type { ActivityPayload, ActivityWorkerTotals } from '@znamo/course/course-activity'
+import type { BoardCursor, BoardModeration, BoardModerationChanges, BoardWorkerMessage, BoardWorkerPage } from '@znamo/course/course-board'
 
 // The worker's RPC numbers, shared with it and with the headless seeder.
 const CMD = protocol.commands
@@ -36,8 +36,8 @@ const EVENT = protocol.events
 declare global {
   // 'spawning' until the worker answers, then 'ready', or 'error: …'
   // (scripts/check-packaged.mjs reads it).
-  var __matkoWorkerStatus: string
-  var __matkoBareWorker: {
+  var __znamoWorkerStatus: string
+  var __znamoBareWorker: {
     createInvite: typeof createInvite
     cancelTransfer: typeof cancelTransfer
     checkUpdate: typeof checkUpdate
@@ -195,7 +195,7 @@ export async function seedProgram(programId: string, driveKey: string): Promise<
 // or a program's (channel's) manifest and who published it. `withContents`:
 // also what importing it would bring (size, files, a course's sections,
 // lessons and tests, or the download limit it crosses; SLJ-153), from its
-// listing. Throws code NOT_FOUND (nobody sharing it is online) or NOT_MATKO.
+// listing. Throws code NOT_FOUND (nobody sharing it is online) or NOT_ZNAMO.
 export type PeekedDriveContents = {
   bytes: number | null
   files: number | null
@@ -562,7 +562,7 @@ export async function redeemInvite(invite: string): Promise<{ courseId: string }
 // No renderer/IPC surface yet (Phase 6's "Share"/"Import" triggers) — this is the
 // verification hook the `run-desktop` driver's `main <expr>` command calls directly,
 // same idea as Phase 0/1's `globalThis.__*Phase*Status` values.
-globalThis.__matkoBareWorker = {
+globalThis.__znamoBareWorker = {
   cancelTransfer,
   checkUpdate,
   createInvite,
@@ -590,12 +590,12 @@ let quitHookInstalled = false
 export async function stopBareWorker(): Promise<void> {
   const running = worker
   worker = null
-  globalThis.__matkoWorkerStatus = 'stopped'
+  globalThis.__znamoWorkerStatus = 'stopped'
   await running?.stop()
 }
 
 export function spawnBareWorker(): void {
-  globalThis.__matkoWorkerStatus = 'spawning'
+  globalThis.__znamoWorkerStatus = 'spawning'
 
   try {
     const workerPath = path.join(process.env.APP_ROOT, 'packages/p2p/src/main.cjs')
@@ -603,10 +603,10 @@ export function spawnBareWorker(): void {
 
     // Test-only: point the worker's swarm at a local DHT testnet instead of the
     // public one (see e2e/sharing-suite.mjs). Unset in the app.
-    const bootstrap = process.env.MATKO_DHT_BOOTSTRAP ?? ''
+    const bootstrap = process.env.ZNAMO_DHT_BOOTSTRAP ?? ''
     // Test-only: smaller download limits (packages/p2p/src/download-limits.cjs), as
     // JSON, so an e2e test can cross them with a tiny course. Unset in the app.
-    const downloadLimits = process.env.MATKO_DOWNLOAD_LIMITS ?? ''
+    const downloadLimits = process.env.ZNAMO_DOWNLOAD_LIMITS ?? ''
 
     // Each event is JSON naming the drive or maintainer it's about.
     const parse = <T>(data: string): T | null => {
@@ -621,7 +621,7 @@ export function spawnBareWorker(): void {
     worker = startWorker({
       args: downloadLimits ? [storagePath, bootstrap, downloadLimits] : bootstrap ? [storagePath, bootstrap] : [storagePath],
       onError: (error) => {
-        globalThis.__matkoWorkerStatus = `error: ${error.message}`
+        globalThis.__znamoWorkerStatus = `error: ${error.message}`
         console.error('[bare-worker] failed to spawn:', error)
       },
       onEvent: (command, data) => {
@@ -660,10 +660,10 @@ export function spawnBareWorker(): void {
 
     getCreatorKey()
       .then(() => {
-        globalThis.__matkoWorkerStatus = 'ready'
+        globalThis.__znamoWorkerStatus = 'ready'
       })
       .catch((error: Error) => {
-        globalThis.__matkoWorkerStatus = `error: ${error.message}`
+        globalThis.__znamoWorkerStatus = `error: ${error.message}`
         console.error('[bare-worker] the worker did not answer:', error)
       })
 
@@ -674,7 +674,7 @@ export function spawnBareWorker(): void {
       })
     }
   } catch (error) {
-    globalThis.__matkoWorkerStatus = `sync error: ${(error as Error).message}`
+    globalThis.__znamoWorkerStatus = `sync error: ${(error as Error).message}`
     console.error('[bare-worker] synchronous failure:', error)
   }
 }

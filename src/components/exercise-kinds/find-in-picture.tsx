@@ -13,13 +13,13 @@ import { FindInPictureExerciseFields } from "@/components/find-in-picture-exerci
 import type { FindInPictureTestExercise } from "@/components/test-editor-prototype-types";
 import { Button } from "@/components/ui/button";
 import { PictureArea, PictureMiss, PictureStage, PictureStageImage } from "@/components/ui/picture-areas";
-import type { FindInPictureCourseExercise, SharedFindInPictureTestExerciseDefinition } from "@matko/course/course-package";
+import type { FindInPictureCourseExercise, SharedFindInPictureTestExerciseDefinition } from "@znamo/course/course-package";
 import {
   areaAt,
   decodeFindInPictureAnswer,
   encodeFindInPictureAnswer,
   type FindInPictureAnswer,
-} from "@matko/course/exercise-kinds/find-in-picture";
+} from "@znamo/course/exercise-kinds/find-in-picture";
 
 // How far (on screen) a tap may land from an area and still count for it:
 // about a fingertip, so a small clock in a big picture can be hit.

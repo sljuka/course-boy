@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/badge";
 import { GradeScoreBadge } from "@/components/ui/grade-score";
-import type { StepProgress } from "@matko/course/course-progress";
-import { DEFAULT_GRADE_BANDS, type GradeBand, gradeBandColor, scorePercent } from "@matko/course/grade-bands";
+import type { StepProgress } from "@znamo/course/course-progress";
+import { DEFAULT_GRADE_BANDS, type GradeBand, gradeBandColor, scorePercent } from "@znamo/course/grade-bands";
 
 // Under a lesson, test or section intro on the course page (SLJ-50): Done once
 // the student moved past it, and for a test its best result beside it. A
