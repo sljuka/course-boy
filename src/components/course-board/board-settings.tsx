@@ -6,8 +6,8 @@ import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useBoardSettingsQuery, useSetBoardSettingsMutation } from "@/lib/board-queries";
-import { DEFAULT_TEACHER_LIMIT_BYTES, MAX_BOARD_NAME_LENGTH } from "@matko/course/course-board";
-import { formatFileSize } from "@matko/course/format-file-size";
+import { DEFAULT_TEACHER_LIMIT_BYTES, MAX_BOARD_NAME_LENGTH } from "@znamo/course/course-board";
+import { formatFileSize } from "@znamo/course/format-file-size";
 import { useAppState } from "@/lib/use-app-state";
 
 const MB = 1024 * 1024;

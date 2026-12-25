@@ -18,9 +18,13 @@
 const Protomux = require('protomux')
 const sodium = require('sodium-native')
 
+// A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+// because changing it would break what's already shared.
 const PROTOCOL = 'matko-seeder/1'
 // A status lists at most 5000 items (seeder-messages.cjs), about 750 KB.
 const MAX_FRAME_BYTES = 1024 * 1024
+// A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+// because changing it would break what's already shared.
 const TOPIC_CONTEXT = Buffer.from('matko-seeder-topic/1')
 
 const json = {

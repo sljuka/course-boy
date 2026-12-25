@@ -22,7 +22,7 @@ describe("createCourseId", () => {
 describe("isValidCourseId", () => {
   it("rejects legacy slug ids, traversal and malformed values", () => {
     expect(isValidCourseId("polinomi")).toBe(false);
-    expect(isValidCourseId("matko-getting-started")).toBe(false);
+    expect(isValidCourseId("znamo-getting-started")).toBe(false);
     expect(isValidCourseId("../../aaaaaaaaaaaa")).toBe(false);
     expect(isValidCourseId("aaaaaaaaaaaaaaa")).toBe(false);
     expect(isValidCourseId("aaaaaaaaaaaaaaaaa")).toBe(false);

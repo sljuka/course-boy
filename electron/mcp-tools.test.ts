@@ -15,7 +15,7 @@ import { readProgram } from "./program-paths";
 let userDataDir = "";
 
 vi.mock("electron", () => ({
-  app: { getName: () => "matko", getPath: () => userDataDir },
+  app: { getName: () => "znamo", getPath: () => userDataDir },
   dialog: { showOpenDialog: vi.fn() },
 }));
 
@@ -26,10 +26,10 @@ const changed = vi.fn();
 let locale: "en" | "sr" | "sr-Cyrl" = "en";
 
 beforeEach(async () => {
-  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-mcp-"));
+  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-mcp-"));
   changed.mockClear();
   locale = "en";
-  const server = new McpServer({ name: "matko", version: "test" });
+  const server = new McpServer({ name: "znamo", version: "test" });
   registerMcpTools(server, {
     changed,
     locale: () => locale,
@@ -144,7 +144,7 @@ describe("questions", () => {
           correctOptionIndexes: [0],
           id: "q1",
           kind: "multiple-choice",
-          media: { alt: "A cat and a box", decorative: false, kind: "image", url: "matko-asset://course/cat-behind-0123456789abcdef.png" },
+          media: { alt: "A cat and a box", decorative: false, kind: "image", url: "znamo-asset://course/cat-behind-0123456789abcdef.png" },
           options: ["behind", "on"],
           prompt: "Where is the cat?",
           selectionMode: "single",
@@ -192,7 +192,7 @@ describe("questions", () => {
           areas: [{ correct: true, height: 0.1, id: "a", shape: "rect", width: 0.1, x: 0.8, y: 0.1 }],
           id: "q1",
           imageAlt: "A classroom",
-          imageUrl: "matko-asset://course/classroom-0123456789abcdef.png",
+          imageUrl: "znamo-asset://course/classroom-0123456789abcdef.png",
           kind: "find-in-picture",
           prompt: "Find the clock.",
           tags: [],
@@ -273,7 +273,7 @@ describe("questions", () => {
       exercises: [
         {
           id: "q1",
-          imageUrls: ["matko-asset://course/dig-0123456789abcdef.svg", null],
+          imageUrls: ["znamo-asset://course/dig-0123456789abcdef.svg", null],
           items: ["dig", "seed"],
           kind: "put-in-order",
           listen: false,
@@ -478,7 +478,7 @@ describe("questions", () => {
           listenLeft: true,
           prompt: "Listen and match.",
           right: ["smiling face", "crying face"],
-          rightImageUrls: ["matko-asset://course/happy-0123456789abcdef.svg", null],
+          rightImageUrls: ["znamo-asset://course/happy-0123456789abcdef.svg", null],
           speech: { lang: "en" },
           tags: [],
         },

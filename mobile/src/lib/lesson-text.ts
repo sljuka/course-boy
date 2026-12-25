@@ -1,4 +1,4 @@
-import { BLOCK_MARKER_PATTERN } from "@matko/course/lesson-block-markers";
+import { BLOCK_MARKER_PATTERN } from "@znamo/course/lesson-block-markers";
 
 // A lesson body (markdown with `[znamo-block]` markers, docs/contracts.md)
 // as plain blocks to show on the phone: headings, paragraphs and list items.

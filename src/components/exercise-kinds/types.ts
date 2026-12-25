@@ -1,8 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 
 import type { SolutionValidationResult, TestExercise } from "@/components/test-editor-prototype-types";
-import type { CourseExercise, ExerciseKind, SharedTestExerciseDefinition } from "@matko/course/course-package";
-import type { ExerciseInstance } from "@matko/course/course-player-utils";
+import type { CourseExercise, ExerciseKind, SharedTestExerciseDefinition } from "@znamo/course/course-package";
+import type { ExerciseInstance } from "@znamo/course/course-player-utils";
 import { isLocale, type Locale } from "@/lib/i18n";
 import type { CoursePrintAnswerStyle } from "@/lib/print-options";
 

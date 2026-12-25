@@ -2,7 +2,7 @@ import { View } from "react-native";
 import {
   decodeMultipleChoiceSelection,
   encodeMultipleChoiceSelection,
-} from "@matko/course/exercise-kinds/multiple-choice";
+} from "@znamo/course/exercise-kinds/multiple-choice";
 
 import { ChoiceCard } from "@/components/ui/choice-card";
 import { space } from "@/theme/theme";

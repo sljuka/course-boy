@@ -22,7 +22,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { RegionPickerCanvas } from "@/components/region-picker-canvas";
 import { useApplySvgPresetMutation, useUploadCourseAssetMutation } from "@/lib/course-queries";
-import { matkoAssetUrl } from "@matko/course/course-assets";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import { STRONG_COLOR_OPTIONS } from "@/lib/color-options";
 import { regionPickerSvgPresets } from "@/lib/region-picker-svg-presets";
 import type { RegionPickerTestExercise } from "@/components/test-editor-prototype-types";
@@ -214,7 +214,7 @@ export function RegionPickerExerciseFields({
               onViewBoxChange={handleViewBoxChange}
               selectedFillColor={exercise.markerColor}
               selectedShapeIds={exercise.correctShapeIds}
-              svgUrl={matkoAssetUrl(courseId, exercise.svgAssetFilename)}
+              svgUrl={znamoAssetUrl(courseId, exercise.svgAssetFilename)}
               viewBox={exercise.viewBox}
             />
             {outOfViewShapeIds.length > 0 && (

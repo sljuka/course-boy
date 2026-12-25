@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { LessonBlocks } from "@/components/course-player/lesson-blocks";
 import { Button } from "@/components/ui/button";
-import type { CourseLesson } from "@matko/course/course-package";
+import type { CourseLesson } from "@znamo/course/course-package";
 
 export const CourseLessonContent = ({
   activeLesson,

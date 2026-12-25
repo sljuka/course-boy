@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-import { slugifyCourseName } from "@matko/course/course-slug";
+import { slugifyCourseName } from "@znamo/course/course-slug";
 
 // Creating the ids of new sections, lessons and tests. What an id is, and how
 // the order is kept, is in packages/course/src/course-order.ts.

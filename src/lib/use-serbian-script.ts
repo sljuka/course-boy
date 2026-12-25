@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 import type { Locale } from "@/lib/i18n";
-import { otherSerbianLocale, type SerbianLocale, type SerbianScriptSetting } from "@matko/course/serbian-script";
+import { otherSerbianLocale, type SerbianLocale, type SerbianScriptSetting } from "@znamo/course/serbian-script";
 
 // The open course's Serbian script setting (SLJ-17), provided by the course
 // editor layout so every language tab bar (course, section, lesson, test,

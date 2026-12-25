@@ -8,7 +8,7 @@ import Hyperdrive from 'hyperdrive'
 import { NoSymlinkLocaldrive, assertNoSymlinksOnDisk, findSymlinkOnDisk } from './drive-safety.cjs'
 
 // SLJ-150: a drive's symlinks never reach the disk.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-drive-safety-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-drive-safety-'))
 const stores = []
 
 async function makeDrive(name, fill) {

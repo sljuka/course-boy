@@ -4,7 +4,7 @@ import {
   isCourseTagColor,
   normalizeCourseTagLabel,
   type CourseTagDefinition,
-} from "@matko/course/course-tags";
+} from "@znamo/course/course-tags";
 
 import type {
   BlueprintRule,

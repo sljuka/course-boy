@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { courseTagColors, type CourseTagColor } from "@matko/course/course-tags";
+import { courseTagColors, type CourseTagColor } from "@znamo/course/course-tags";
 
 import { Badge } from "@/components/ui/badge";
 import { cn, getContrastTextColor } from "@/lib/utils";
@@ -15,7 +15,7 @@ const tagVariants = cva("", {
       sky: "border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100",
       stone: "border-stone-200 bg-stone-100 text-stone-900 hover:bg-stone-200",
       teal: "border-teal-200 bg-teal-50 text-teal-900 hover:bg-teal-100",
-      // A look for every colour a course's tags can have (@matko/course).
+      // A look for every colour a course's tags can have (@znamo/course).
     } satisfies Record<CourseTagColor, string>,
     selected: {
       false: "",

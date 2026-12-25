@@ -25,7 +25,7 @@ const GAIN: Record<SoundVolume, number> = {
 
 // Fired on `window` for every sound played, so the e2e suite can tell which
 // sound played without real audio.
-export const SOUND_EFFECT_EVENT = "matko:sound-effect";
+export const SOUND_EFFECT_EVENT = "znamo:sound-effect";
 
 // A note: its pitch in semitones from A4 (440 Hz), when it starts and how
 // long it rings, in seconds, and how loud next to the others (1 when unset).

@@ -11,7 +11,7 @@
 // The URL rule is a pure function (`classifyUrl`), tested in
 // window-security.test.ts.
 
-import { APP_LINK_SCHEMES } from '@matko/course/app-links'
+import { APP_LINK_SCHEMES } from '@znamo/course/app-links'
 import { type BrowserWindow, type Session, shell } from 'electron'
 
 export type UrlKind = 'app' | 'app-link' | 'external' | 'blocked'

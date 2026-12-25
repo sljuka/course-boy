@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { resolveTestIdForLesson } from "@matko/course/course-test-id";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
 
 import { computeChangedItemIds, computeCourseChanges, findMissingAssets } from "./course-changes";
 import {
@@ -28,14 +28,14 @@ import {
 let userDataDir = "";
 
 vi.mock("electron", () => ({
-  app: { getName: () => "matko", getPath: () => userDataDir },
+  app: { getName: () => "znamo", getPath: () => userDataDir },
   dialog: { showOpenDialog: vi.fn() },
 }));
 
 process.env.APP_ROOT = process.cwd();
 
 beforeEach(async () => {
-  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-course-changes-"));
+  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-course-changes-"));
 });
 
 afterEach(async () => {

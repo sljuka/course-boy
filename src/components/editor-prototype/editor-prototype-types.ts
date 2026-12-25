@@ -1,4 +1,4 @@
-import type { KnownBlockType } from "@matko/course/lesson-block-markers";
+import type { KnownBlockType } from "@znamo/course/lesson-block-markers";
 
 import type { TestExercise } from "@/components/test-editor-prototype-types";
 import type { Locale } from "@/lib/i18n";
@@ -99,7 +99,7 @@ export type EditorPrototypeBlock =
 export type EditorPrototypeBlockType = EditorPrototypeBlock["type"];
 
 // The editor's blocks are exactly the ones the lesson format can store
-// (KNOWN_BLOCK_TYPES in @matko/course's lesson-block-markers), plus "unknown"
+// (KNOWN_BLOCK_TYPES in @znamo/course's lesson-block-markers), plus "unknown"
 // for a block from a newer version. A block type added on one side only makes
 // this `never` and fails to compile where it's used below.
 type SameTypes<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;

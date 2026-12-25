@@ -2,7 +2,7 @@ import { type CSSProperties, useEffect } from "react";
 
 import { useCourseDetailsQuery } from "@/lib/course-queries";
 import { useAppState } from "@/lib/use-app-state";
-import { courseFontFamily, type CourseFontUse, type CourseStyle } from "@matko/course/course-style";
+import { courseFontFamily, type CourseFontUse, type CourseStyle } from "@znamo/course/course-style";
 
 // How a course's lessons look (SLJ-258, `course.json` `style`): null for the
 // app's look. Shared by everything in a lesson through the course details.
@@ -37,7 +37,7 @@ export function useCourseFontFace(courseId: string, file: string | undefined) {
     if (!file) return;
     const face = new FontFace(
       courseFontFamily(courseId, file),
-      `url("matko-asset://${courseId}/${encodeURIComponent(file)}")`,
+      `url("znamo-asset://${courseId}/${encodeURIComponent(file)}")`,
       /variable/i.test(file) ? { display: "swap", weight: "100 900" } : { display: "swap" },
     );
     document.fonts.add(face);

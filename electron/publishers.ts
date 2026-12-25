@@ -22,7 +22,7 @@ import {
   type PublisherChannel,
   type PublisherEntry,
   type PublisherSource,
-} from '@matko/course/publishers'
+} from '@znamo/course/publishers'
 
 export type PublishersState = {
   // By publisher id: what the teacher added.

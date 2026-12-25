@@ -25,9 +25,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { matkoAssetUrl } from "@matko/course/course-assets";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import { useUploadCourseAssetMutation } from "@/lib/course-queries";
-import { SPEECH_LANGUAGES, type SpeechLanguage } from "@matko/course/exercise-speech";
+import { SPEECH_LANGUAGES, type SpeechLanguage } from "@znamo/course/exercise-speech";
 
 const MIN_OPTIONS = 2;
 
@@ -117,7 +117,7 @@ export function ListenChooseExerciseFields({
                 />
                 {image ? (
                   <div className="size-14 shrink-0">
-                    <ChoiceCardImage alt={text} src={matkoAssetUrl(courseId, image)} />
+                    <ChoiceCardImage alt={text} src={znamoAssetUrl(courseId, image)} />
                   </div>
                 ) : (
                   <Button

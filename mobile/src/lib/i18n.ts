@@ -1,9 +1,9 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { isLocale, type Locale } from "@matko/course/locale";
-import { sourceLocale, translations } from "@matko/locales";
+import { isLocale, type Locale } from "@znamo/course/locale";
+import { sourceLocale, translations } from "@znamo/locales";
 
-// The phone's words come from @matko/locales (SLJ-187), the same files as the
+// The phone's words come from @znamo/locales (SLJ-187), the same files as the
 // desktop's: its own strings under the "mobile" key, which only the phone
 // uses (docs/contracts.md, contract 3).
 //

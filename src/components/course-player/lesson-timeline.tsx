@@ -34,7 +34,7 @@ import {
   TimelineTrack,
 } from "@/components/ui/timeline";
 import { timelineIconComponent } from "@/components/course-player/timeline-icons";
-import { matkoAssetUrl } from "@matko/course/course-assets";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import {
   CLUSTER_WIDTH,
   layoutTimeline,
@@ -340,7 +340,7 @@ export function LessonTimeline({
                       {Icon ? (
                         <Icon aria-hidden="true" />
                       ) : (
-                        marker.image && <TimelinePointImage alt="" src={matkoAssetUrl(courseId, marker.image)} />
+                        marker.image && <TimelinePointImage alt="" src={znamoAssetUrl(courseId, marker.image)} />
                       )}
                     </TimelineClusterIcon>
                     {markerDateLabel(marker) && <TimelineClusterYear>{markerDateLabel(marker)}</TimelineClusterYear>}
@@ -404,7 +404,7 @@ export function LessonTimeline({
             >
               {marker.image ? (
                 <>
-                  <TimelinePointImage alt={marker.imageAlt ?? ""} src={matkoAssetUrl(courseId, marker.image)} />
+                  <TimelinePointImage alt={marker.imageAlt ?? ""} src={znamoAssetUrl(courseId, marker.image)} />
                   {Icon && (
                     <TimelinePointBadge data-testid="lesson-timeline-point-badge">
                       <Icon aria-hidden="true" />

@@ -50,13 +50,13 @@ drift risk, not a pattern to copy.
 ## 3. Locale key sets must match exactly
 
 - The words are in [packages/locales/src/](../packages/locales/src/index.ts:1)
-  (`@matko/locales`, SLJ-187), one JSON file per language, shared by every app.
+  (`@znamo/locales`, SLJ-187), one JSON file per language, shared by every app.
   `en.json` is the source of truth.
 - `sr.json` and `sr-Cyrl.json` must have the **identical** key set — no missing keys, no
   orphans.
 - The languages are the `locales` list in
   [packages/course/src/locale.ts](../packages/course/src/locale.ts:1), whose `Locale` type is
-  what `main.ts` and `preload.ts` accept. `translations` in `@matko/locales` is a
+  what `main.ts` and `preload.ts` accept. `translations` in `@znamo/locales` is a
   `Record<Locale, …>` typed by `en.json`, so a language without its file, or a file
   missing a key of `en.json`, doesn't compile.
 - `detectLocale()` in [src/lib/i18n.ts](../src/lib/i18n.ts:1) needs a matching branch per
@@ -278,7 +278,7 @@ validation, same `draft/assets/` destination, different entry point. Reads have 
 `resolvePackageDirectoryCandidates()` (the same draft-then-published fallback used for
 manifests) because the *player* can be viewing a published course while the *editor* only
 ever needs the draft. Blocks store the filename only — no `assets/` prefix — and the
-renderer never touches the filesystem directly; the `matko-asset://<courseId>/<filename>`
+renderer never touches the filesystem directly; the `znamo-asset://<courseId>/<filename>`
 protocol registered in `electron/main.ts` resolves and streams the file, rejecting any
 filename containing `/`, `\`, or `..` via `resolveAssetFilename()` in
 [packages/course/src/course-asset-id.ts](../packages/course/src/course-asset-id.ts:1) before it ever reaches the
@@ -288,7 +288,7 @@ inside that `assets/` folder (`resolveAssetInside` in
 Every answer carries `Access-Control-Allow-Origin: *`, and lesson videos load with
 `crossOrigin="anonymous"` (`use-video-print-frames.ts`): the window, a `file://` page,
 reads a video's first frame into a canvas to print it, and the newer Chromium treats a
-`matko-asset://` video as another origin. Without either side, the canvas is "tainted",
+`znamo-asset://` video as another origin. Without either side, the canvas is "tainted",
 the frame can't be read, and the video prints as an empty box.
 
 Asset filenames are **content-addressed**: `<slug-of-original-name>-<first 16 hex of the
@@ -422,12 +422,12 @@ changes that.
 80 random bits, created by `createCourseId` in
 [packages/course/src/course-id.ts](../packages/course/src/course-id.ts:1). The id is the course folder name,
 the namespace its share drive key is derived from (`course-${courseId}` in the Bare
-worker), and part of `matko-asset://` URLs, so it never changes after creation. The
+worker), and part of `znamo-asset://` URLs, so it never changes after creation. The
 title lives only in `course.json` and changes freely; `course.json`'s `slug` is a
 readable leftover of the title at creation, never used as an identifier. Every entry
 point checks `isValidCourseId` before an id reaches a path: the main-process path
 helpers (`resolveCourseRootPath` / `resolveCourseDirectoryPath` in `course-paths.ts`),
-the `matko-asset://` handler, version history, sharing, and the Bare worker's import
+the `znamo-asset://` handler, version history, sharing, and the Bare worker's import
 (`packages/p2p/src/course-id.cjs`, which mirrors the pattern — its test asserts the two agree).
 Ids used to be title slugs; on the first launch after the change,
 `removeLegacyIdCourses` deleted every course folder with a non-conforming name, once,
@@ -540,7 +540,7 @@ layout minus the draft. `release.json`'s `publishedVersion` is the version in us
 `packageDirectoryCandidates` in
 [packages/course/src/course-reader.ts](../packages/course/src/course-reader.ts:1) (the desktop's
 `resolvePackageDirectoryCandidates`) reads it (draft/ first,
-then that version, then the root), so every reader and the `matko-asset://` handler
+then that version, then the root), so every reader and the `znamo-asset://` handler
 follow it. The current version and the student's "Previous versions to keep" setting
 (`previousVersionsToKeep`, default 2, 0–10) are kept. The worker still lands an import
 root-only; `migrateImportedCourse` moves it right after, and at every start
@@ -646,8 +646,8 @@ block's own `font`) and `firstLetter`. Readers keep only what they understand
 (`parseCourseStyle` in `packages/course/src/course-style.ts`), so a value from a newer app
 or a hand edit drops that part instead of failing the course, and an older app ignores
 the field. The player loads the file as a web font under a family of its own per course
-and file (`matko-course-<id>-<file>`, `use-course-style.ts`), which is why the window's
-Content-Security-Policy allows `font-src matko-asset:`; Chromium checks a web font before
+and file (`znamo-course-<id>-<file>`, `use-course-style.ts`), which is why the window's
+Content-Security-Policy allows `font-src znamo-asset:`; Chromium checks a web font before
 using it and drops a broken one. Like any asset the file counts as used because its name
 appears in `course.json`. It's course content: changing it counts as a change since the
 last cut and reaches students with the next published version.
@@ -723,7 +723,7 @@ programs/<program-id>/assets/<file>    # its logo and banner, content-addressed 
   colors" (`useProgramThemes`, on by default) turns it off.
 - **No versions and no draft:** a program is its latest list. Writes are atomic
   (`writeFileAtomic`); `electron/program-paths.ts` is the only writer.
-- **Images** are served as `matko-asset://program-<id>/<file>` (a course id can't start
+- **Images** are served as `znamo-asset://program-<id>/<file>` (a course id can't start
   with `program-`). Unused ones are not removed on save (a just-picked image could be
   deleted before the program points at it); cleanup belongs to publishing, like a course's
   unused assets at a cut.
@@ -1045,7 +1045,7 @@ and **only the page's `PageBody` scrolls** — the window never does. Rules that
   - **The window lock** (`electron/window-security.ts`) classifies the scheme as
     `app-link` and adds every such link the window navigates to or opens to that
     queue, never handing it to the system. It and the intake take the schemes from
-    `@matko/course/app-links`.
+    `@znamo/course/app-links`.
   - **The system knows the scheme from** electron-builder's `protocols` (macOS
     Info.plist, the Windows installer, the deb/rpm desktop entry) and, in packaged
     builds only, from main at startup (`registerAppLinkScheme`: Windows and macOS, and
@@ -1250,7 +1250,7 @@ Adding a worker command touches:
 `packages/p2p/src/worker-client.test.mjs` checks that every `CMD.X` / `EVENT.X` in the worker and
 in `electron/bare-worker.ts` exists in `protocol.json`, and that no number is used twice.
 It also starts the real worker on a local testnet through the client. The phone app
-(`mobile/src/lib/worker.ts`) reads its command numbers from `@matko/p2p/protocol.json` too
+(`mobile/src/lib/worker.ts`) reads its command numbers from `@znamo/p2p/protocol.json` too
 (by path, SLJ-187 step 5).
 
 ## 13. A teacher's app and their seeders speak one versioned, signed protocol
@@ -1284,6 +1284,25 @@ times, so:
 `seeder-messages.test.mjs`, `seeder/requests.test.mjs` and `electron/seeders.test.mjs` cover the
 format, the seeder's answers and the app's queue; `e2e/sharing-my-seeders.e2e.mjs` the whole path
 between real apps and a real seeder.
+
+## 14. The sharing network's names keep the app's first name
+
+The app was called Matko until SLJ-265. Everything else was renamed to Znamo, but not the
+names the P2P code puts on the network, because those names are part of what is shared:
+
+- `matko-public-course-id` and `matko-public-program-id` (`identity-keys.cjs`): every course
+  and program code is derived through them, so renaming them changes every code and makes
+  "Restore from a file…" find nothing.
+- `matko-shared-course-<id>` (`shared-course.cjs`): the drive of a course with several
+  maintainers.
+- The Protomux protocols and signing contexts: `matko-board/1`, `matko-board-channel`,
+  `matko-board-message/1`, `matko-board-moderation/1`, `matko-activity-event/1`,
+  `matko-maintainer-join`, `matko-seeder/1`, `matko-seeder-topic/1` and
+  `matko-seeder-request/1`. Older apps and seeders only understand these.
+
+Each one carries a "permanent network name" comment. A later rename leaves them alone too;
+a new version of a protocol gets a new name (`matko-board/2`, as contract 13 says for the
+seeder's requests), still with `matko`. Nobody sees these names.
 
 ## Third-party extensions (not yet built)
 

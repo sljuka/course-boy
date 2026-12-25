@@ -72,5 +72,5 @@ export function fontNameFromFilename(filename: string): string {
 // and a font the course switched away from (still loaded by a page left open)
 // can't be picked instead of the new one.
 export function courseFontFamily(courseId: string, file: string): string {
-  return `matko-course-${courseId}-${file.replace(/[^a-z0-9]+/gi, "-")}`;
+  return `znamo-course-${courseId}-${file.replace(/[^a-z0-9]+/gi, "-")}`;
 }

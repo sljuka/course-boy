@@ -23,8 +23,8 @@ import {
   activityEventsFromProgress,
   type CourseActivity,
   summarizeActivity,
-} from '@matko/course/course-activity'
-import type { CourseProgressState } from '@matko/course/course-progress'
+} from '@znamo/course/course-activity'
+import type { CourseProgressState } from '@znamo/course/course-progress'
 import type { boardOp } from './bare-worker'
 
 type QueuedEvent = ActivityEvent & { dueAt: number }

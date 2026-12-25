@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import type { WordTypeToken } from "@matko/course/course-package";
-import { cycleWordTypeSelection, decodeWordTypeSelections } from "@matko/course/exercise-kinds/word-types";
+import type { WordTypeToken } from "@znamo/course/course-package";
+import { cycleWordTypeSelection, decodeWordTypeSelections } from "@znamo/course/exercise-kinds/word-types";
 
 import { Text } from "@/components/ui/text";
 import { MarkableWord, PassageText, PassageUnit, WordPassage, WordTypeChip } from "@/components/ui/word-marks";

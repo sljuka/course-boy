@@ -55,7 +55,7 @@ function ensureProfile(userData, profileId) {
 }
 
 export async function launchApp({
-  userData = '/tmp/matko-e2e-userdata',
+  userData = '/tmp/znamo-e2e-userdata',
   fresh = true,
   timeout = 60_000,
   // A packaged app's executable (see scripts/check-packaged.mjs). It carries its

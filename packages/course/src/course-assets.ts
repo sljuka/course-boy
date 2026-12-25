@@ -1,5 +1,5 @@
-function matkoAssetUrl(courseId: string, filename: string): string {
-  return `matko-asset://${courseId}/${encodeURIComponent(filename)}`;
+function znamoAssetUrl(courseId: string, filename: string): string {
+  return `znamo-asset://${courseId}/${encodeURIComponent(filename)}`;
 }
 
-export { matkoAssetUrl };
+export { znamoAssetUrl };

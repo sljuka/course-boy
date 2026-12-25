@@ -1,5 +1,5 @@
 {
-  "name": "@matko/course",
+  "name": "@znamo/course",
   "private": true,
   "version": "0.0.0",
   "description": "Course and sharing logic shared by Znamo's apps: the course package types, reading rules, progress, versioning, exercise kinds. No Node, Electron, React or DOM (SLJ-187).",

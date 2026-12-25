@@ -13,8 +13,8 @@ import {
   MNEMONIC_MAX_LENGTH,
   MNEMONIC_SHOW_FIRST_MAX,
   type CourseMnemonic,
-} from "@matko/course/mnemonics";
-import { countCharacters } from "@matko/course/section-summary";
+} from "@znamo/course/mnemonics";
+import { countCharacters } from "@znamo/course/section-summary";
 
 // One language's mnemonics on the course form (SLJ-37): term, mnemonic, how
 // many places are marked, and other forms of the term. Rows are kept

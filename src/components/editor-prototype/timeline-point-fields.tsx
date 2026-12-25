@@ -12,7 +12,7 @@ import { timelineIconComponent } from "@/components/course-player/timeline-icons
 import { TimelineIconPicker } from "@/components/editor-prototype/timeline-icon-picker";
 import { useLessonTimelineState } from "@/components/editor-prototype/use-lesson-timeline-state";
 import { TimelinePoint, TimelinePointBadge, TimelinePointImage } from "@/components/ui/timeline";
-import { matkoAssetUrl } from "@matko/course/course-assets";
+import { znamoAssetUrl } from "@znamo/course/course-assets";
 import type { Locale } from "@/lib/i18n";
 import { useCourseDetailsQuery, useUploadCourseAssetMutation } from "@/lib/course-queries";
 import {
@@ -138,7 +138,7 @@ export function TimelinePointFields({
         {marker.image && (
           <div className="relative size-10 shrink-0">
             <TimelinePoint kind="picture" state="active" tabIndex={-1} x={20} y={20}>
-              <TimelinePointImage alt="" src={matkoAssetUrl(courseId, marker.image)} />
+              <TimelinePointImage alt="" src={znamoAssetUrl(courseId, marker.image)} />
               {Icon && (
                 <TimelinePointBadge>
                   <Icon aria-hidden="true" />

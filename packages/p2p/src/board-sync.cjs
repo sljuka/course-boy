@@ -48,6 +48,8 @@ const { openBoardStore } = require('./board-store.cjs')
 const { activityEventProblem, createActivityEvent, openActivityEvent } = require('./activity-events.cjs')
 const { openActivityRelay, openActivityTotals } = require('./activity-store.cjs')
 
+// A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+// because changing it would break what's already shared.
 const PROTOCOL = 'matko-board/1'
 // How many of its newest message ids a device lists in its hello.
 const HELLO_IDS = 1000
@@ -90,6 +92,8 @@ const json = {
 
 function channelId(boardKey) {
   const out = Buffer.alloc(32)
+  // A permanent network name (SLJ-265): it keeps the app's first name, Matko,
+  // because changing it would break what's already shared.
   sodium.crypto_generichash_batch(out, [Buffer.from('matko-board-channel'), boardKey])
   return out
 }

@@ -1,8 +1,8 @@
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import type { MissingWordSegment } from "@matko/course/course-package";
-import { decodeMissingWordAnswers, encodeMissingWordAnswers } from "@matko/course/exercise-kinds/missing-word";
+import type { MissingWordSegment } from "@znamo/course/course-package";
+import { decodeMissingWordAnswers, encodeMissingWordAnswers } from "@znamo/course/exercise-kinds/missing-word";
 
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";

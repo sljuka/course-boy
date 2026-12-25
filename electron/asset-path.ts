@@ -1,4 +1,4 @@
-// Where a `matko-asset://` request may read from (SLJ-150): a regular file
+// Where a `znamo-asset://` request may read from (SLJ-150): a regular file
 // whose real path, symlinks resolved, is inside the assets folder it was asked
 // from. A course comes from whoever published it, and an asset that is a
 // symlink (to `~/.ssh/id_rsa`, say) must not be served. Imports refuse

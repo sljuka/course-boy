@@ -8,7 +8,7 @@ import Hyperdrive from 'hyperdrive'
 import { clearOldVersions, clearingIsSafe, publishedClearingIsSafe } from './drive-storage.cjs'
 
 // SLJ-113: old versions' file data cleared, the current version untouched.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-drive-storage-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-drive-storage-'))
 const stores = []
 
 function makeStore(name) {

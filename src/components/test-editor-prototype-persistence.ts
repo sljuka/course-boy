@@ -8,9 +8,9 @@ import type {
   CourseTestStructureRule,
   SharedTestDefinition,
   SharedTestExerciseDefinition,
-} from "@matko/course/course-package";
-import { supportsExerciseMedia } from "@matko/course/exercise-media";
-import { exerciseSpeechField, isValidExerciseSpeech } from "@matko/course/exercise-speech";
+} from "@znamo/course/course-package";
+import { supportsExerciseMedia } from "@znamo/course/exercise-media";
+import { exerciseSpeechField, isValidExerciseSpeech } from "@znamo/course/exercise-speech";
 import type { Locale } from "@/lib/i18n";
 
 function createId(prefix: string) {

@@ -5,7 +5,7 @@ import { createReactBlockSpec, useBlockNoteEditor } from "@blocknote/react";
 import { FlaskConical } from "lucide-react";
 
 import { ExerciseMediaView } from "@/components/course-player/exercise-media-view";
-import { getExerciseMedia } from "@matko/course/exercise-media";
+import { getExerciseMedia } from "@znamo/course/exercise-media";
 import { ExercisePromptHeader } from "@/components/course-player/exercise-prompt-header";
 import { ExerciseMediaField } from "@/components/exercise-media-field";
 import { ExerciseSpeechField } from "@/components/exercise-speech-field";
@@ -29,14 +29,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ExerciseKind } from "@matko/course/course-package";
+import type { ExerciseKind } from "@znamo/course/course-package";
 import {
   buildExerciseInstance,
   getExercisePromptSource,
-} from "@matko/course/course-player-utils";
-import { resolveSharedExerciseForPlayer } from "@matko/course/exercise-kinds/registry";
+} from "@znamo/course/course-player-utils";
+import { resolveSharedExerciseForPlayer } from "@znamo/course/exercise-kinds/registry";
 import { i18n, type Locale } from "@/lib/i18n";
-import { exerciseSpeechLanguage } from "@matko/course/exercise-speech";
+import { exerciseSpeechLanguage } from "@znamo/course/exercise-speech";
 import { useAppState } from "@/lib/use-app-state";
 import { courseSlashGroup } from "@/components/editor-prototype/course-slash-group";
 

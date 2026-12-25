@@ -31,21 +31,21 @@ import { TestStartScreen } from "@/components/test-player/test-start-screen";
 import { InteractiveTestPlayer } from "@/components/test-player/interactive-test-player";
 import { TestPlayerPrintHint } from "@/components/test-player/test-player-print-hint";
 import { type ExerciseResult, useTestPlayerState } from "@/components/test-player/use-test-player-state";
-import type { CourseMnemonic } from "@matko/course/mnemonics";
+import type { CourseMnemonic } from "@znamo/course/mnemonics";
 import { defaultTestPrintOptions } from "@/lib/print-options";
 import { PromptMnemonicsContext } from "@/lib/prompt-mnemonics-context";
 import { useCourseMnemonics } from "@/lib/use-course-mnemonics";
 import { useLargeLessonText } from "@/lib/use-large-lesson-text";
 import { usePrintDensity } from "@/lib/use-print-density";
-import { buildLessonPath } from "@matko/course/course-utils";
+import { buildLessonPath } from "@znamo/course/course-utils";
 import { recordTestResult, useCourseProgressQuery, useCourseSpree } from "@/lib/course-progress-queries";
-import { isBetterAttempt, scoreGradedAttempt, scoreTestAttempt } from "@matko/course/course-progress";
-import { celebrationColor, exercisePoints, resolveGradeBands, scorePercent } from "@matko/course/grade-bands";
+import { isBetterAttempt, scoreGradedAttempt, scoreTestAttempt } from "@znamo/course/course-progress";
+import { celebrationColor, exercisePoints, resolveGradeBands, scorePercent } from "@znamo/course/grade-bands";
 import { useSoundEffects } from "@/lib/sound-effects-preference";
 import { pickCheerKey } from "@/lib/practice-cheers";
-import { buildCourseExercisePool } from "@matko/course/course-exercise-pool";
+import { buildCourseExercisePool } from "@znamo/course/course-exercise-pool";
 import { useStartTestsInteractivePreference } from "@/lib/start-tests-interactive-preference";
-import { resolveTestIdForLesson } from "@matko/course/course-test-id";
+import { resolveTestIdForLesson } from "@znamo/course/course-test-id";
 
 const NO_MNEMONICS: CourseMnemonic[] = [];
 

@@ -18,7 +18,7 @@ import {
   normalizeCourseTagLabel,
   type CourseTagColor,
   type CourseTagDefinition,
-} from "@matko/course/course-tags";
+} from "@znamo/course/course-tags";
 
 const courseTagColorLabels: Record<CourseTagColor, string> = {
   amber: "Amber",

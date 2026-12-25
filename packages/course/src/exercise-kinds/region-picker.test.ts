@@ -85,7 +85,7 @@ describe("region-picker isValid", () => {
 });
 
 describe("region-picker resolveForPlayer", () => {
-  it("resolves the svg asset filename into a full matko-asset:// URL", () => {
+  it("resolves the svg asset filename into a full znamo-asset:// URL", () => {
     const resolved = regionPickerExerciseRuntime.resolveForPlayer(
       {
         correctShapeIds: ["Norway"],
@@ -102,7 +102,7 @@ describe("region-picker resolveForPlayer", () => {
       },
     );
 
-    expect(resolved.svgAssetUrl).toBe("matko-asset://my-course/europe-abc123.svg");
+    expect(resolved.svgAssetUrl).toBe("znamo-asset://my-course/europe-abc123.svg");
     expect(resolved.correctShapeIds).toEqual(["Norway"]);
   });
 
@@ -155,7 +155,7 @@ describe("region-picker grade", () => {
     kind: "region-picker",
     markerColor: "#bae6fd",
     prompt: "Mark Scandinavia",
-    svgAssetUrl: "matko-asset://course/map.svg",
+    svgAssetUrl: "znamo-asset://course/map.svg",
     tags: [],
   };
   const instance = { kind: "region-picker" as const };

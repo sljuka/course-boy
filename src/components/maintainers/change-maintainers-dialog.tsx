@@ -17,7 +17,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import type { MaintainersInfo } from "@matko/course/maintainers";
+import type { MaintainersInfo } from "@znamo/course/maintainers";
 import { quorumChoices, useProposeChangeMutation } from "@/lib/maintainers-queries";
 import { usePublisherName } from "@/lib/publishers-queries";
 import { useRuleText } from "./use-rule-text";

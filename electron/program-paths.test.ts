@@ -19,12 +19,12 @@ let userDataDir = "";
 let pickedFile = "";
 
 vi.mock("electron", () => ({
-  app: { getName: () => "matko", getPath: () => userDataDir },
+  app: { getName: () => "znamo", getPath: () => userDataDir },
   dialog: { showOpenDialog: vi.fn(async () => ({ canceled: false, filePaths: [pickedFile] })) },
 }));
 
 beforeEach(async () => {
-  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-programs-"));
+  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-programs-"));
 });
 
 afterEach(async () => {

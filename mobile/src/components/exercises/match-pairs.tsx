@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { decodeMatchPairsAnswer, encodeMatchPairsAnswer } from "@matko/course/exercise-kinds/match-pairs";
+import { decodeMatchPairsAnswer, encodeMatchPairsAnswer } from "@znamo/course/exercise-kinds/match-pairs";
 
 import { ChoiceCard } from "@/components/ui/choice-card";
 import { Text } from "@/components/ui/text";

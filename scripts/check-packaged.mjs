@@ -87,7 +87,7 @@ if (shippedTests.length > 0) {
 // links reaching it (SLJ-8) as a launch argument and from a second launch,
 // the way Windows and Linux hand them over. The fresh profile is still at
 // onboarding, so the links wait in main to be taken.
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-packaged-'))
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-packaged-'))
 const launchLink = `znamo://import/${'y'.repeat(52)}`
 const secondLink = `znamo://import/${'b'.repeat(52)}`
 const harness = await launchApp({ args: [launchLink], packagedExecutable: packaged.executable, userData })
@@ -153,7 +153,7 @@ try {
 // listening". With them off Znamo just starts (in a throwaway folder) and is
 // closed after a few seconds.
 {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'matko-fuses-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'znamo-fuses-'))
   const mark = path.join(folder, 'probe-ran')
   const probe = path.join(folder, 'probe.cjs')
   fs.writeFileSync(probe, `require('node:fs').writeFileSync(${JSON.stringify(mark)}, 'ran'); process.exit(0)\n`)

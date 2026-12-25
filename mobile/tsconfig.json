@@ -6,13 +6,13 @@
       "@/*": [
         "./src/*"
       ],
-      "@matko/course/*": [
+      "@znamo/course/*": [
         "../packages/course/src/*"
       ],
-      "@matko/locales": [
+      "@znamo/locales": [
         "../packages/locales/src/index.ts"
       ],
-      "@matko/p2p/*": [
+      "@znamo/p2p/*": [
         "../packages/p2p/src/*"
       ]
     }

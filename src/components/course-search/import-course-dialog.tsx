@@ -16,7 +16,7 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { shareCodeFromText } from "@matko/course/app-links";
+import { shareCodeFromText } from "@znamo/course/app-links";
 import { usePublishersQuery } from "@/lib/publishers-queries";
 import {
   discardImport,
@@ -182,9 +182,9 @@ export function ImportCourseDialog({ initialCode = null, onOpenChange, open }: I
             <AlertDescription>{t("importCourse.find.nobodyOnline")}</AlertDescription>
           </Alert>
         )}
-        {found?.status === "not-matko" && (
-          <Alert data-testid="found-code-not-matko" variant="destructive">
-            <AlertDescription>{t("importCourse.find.notMatko")}</AlertDescription>
+        {found?.status === "not-znamo" && (
+          <Alert data-testid="found-code-not-znamo" variant="destructive">
+            <AlertDescription>{t("importCourse.find.notZnamo")}</AlertDescription>
           </Alert>
         )}
         {find.isError && (

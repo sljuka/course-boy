@@ -19,14 +19,14 @@ import {
 let userDataDir = "";
 
 vi.mock("electron", () => ({
-  app: { getName: () => "matko", getPath: () => userDataDir },
+  app: { getName: () => "znamo", getPath: () => userDataDir },
   dialog: { showOpenDialog: vi.fn() },
 }));
 
 process.env.APP_ROOT = process.cwd();
 
 beforeEach(async () => {
-  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "matko-serbian-script-"));
+  userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "znamo-serbian-script-"));
 });
 
 afterEach(async () => {

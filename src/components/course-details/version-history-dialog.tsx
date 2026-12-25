@@ -23,7 +23,7 @@ import {
   useCourseVersionHistoryQuery,
   useCutCourseVersionMutation,
 } from "@/lib/course-queries";
-import { nextCourseVersion, type CourseVersionReleaseType } from "@matko/course/course-versioning";
+import { nextCourseVersion, type CourseVersionReleaseType } from "@znamo/course/course-versioning";
 import { useCommitBlockerMessage } from "@/lib/use-commit-blocker";
 import { CommitReleaseNotes } from "./commit-release-notes";
 import { IncompleteContentWarning } from "./incomplete-content-warning";

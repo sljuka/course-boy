@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { matchPath, useLocation } from "react-router-dom";
 
-import type { ProgramTheme } from "@matko/course/program-package";
+import type { ProgramTheme } from "@znamo/course/program-package";
 import { useProgramQuery } from "@/lib/program-queries";
 import { resolveProgramTheme } from "@/lib/program-theme";
 import { ProgramThemePreviewContext } from "@/lib/program-theme-preview";

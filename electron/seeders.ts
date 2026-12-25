@@ -44,7 +44,7 @@ import {
   type SeederKind,
   type SeederResult,
   type SeederStatus,
-} from '@matko/p2p/seeder-replies.cjs'
+} from '@znamo/p2p/seeder-replies.cjs'
 
 import type { KeptOnlineBy, SeederInfo, SeederIssue } from '../src/lib/seeders'
 

@@ -221,7 +221,7 @@ only publishers ever touch, not an onboarding step every user sees.
    seed as the Phase 1 identity key — not the identity key itself, since reusing one
    Ed25519 key across two independent append-only logs is unconventional in this
    ecosystem) — `electron/bare-worker.ts` exposes it as `publishCourse(courseId)`, no
-   renderer/IPC surface yet (verified via `globalThis.__matkoBareWorker` through the
+   renderer/IPC surface yet (verified via `globalThis.__znamoBareWorker` through the
    `run-desktop` driver, same as Phase 1). Import was proven the same way Publish was —
    a standalone script, no Electron involved — but is **not** RPC-wired into the running
    app: it needs an actual stream to a peer, which needs Hyperswarm (Phase 3); wiring it
@@ -1086,7 +1086,7 @@ by the end. It was also real app bugs, which only showed up there:
   device has, so only files whose `version-meta.json` hash differs are fetched (worker
   op `downloadProposal`).
 - **The throwaway course id:** main gives the preview a temporary id (`previews` in
-  `openProfileServices`). `courses:get` and the `matko-asset://` protocol read that id
+  `openProfileServices`). `courses:get` and the `znamo-asset://` protocol read that id
   from the preview's folder, so the student course page and player work unchanged.
 - **Kept apart from real courses:** the details carry a `preview` marker, so the course
   page shows a banner and a way back to the review instead of sharing, versions and

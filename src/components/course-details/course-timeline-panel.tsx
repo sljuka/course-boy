@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import type { CourseTimeline } from "@/lib/course-timeline";
 import { timelineDateText, timelineTypeName } from "@/lib/lesson-timeline";
-import { buildLessonPath } from "@matko/course/course-utils";
+import { buildLessonPath } from "@znamo/course/course-utils";
 
 // The course's timeline (SLJ-253): every lesson's dated events and periods on
 // one bar. Choosing an event shows it under the bar, with the lesson it's in;

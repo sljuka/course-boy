@@ -13,7 +13,7 @@ import {
   type KnownBlockType,
   blockMarker,
   isKnownBlockType,
-} from "@matko/course/lesson-block-markers";
+} from "@znamo/course/lesson-block-markers";
 import {
   parseTimelineBar,
   parseTimelineMarker,

@@ -29,7 +29,7 @@ import type {
   ChooseIdentityFileResult,
   IdentityRestoreStatus,
   RestoreIdentityResult,
-} from '@matko/course/publisher-identity'
+} from '@znamo/course/publisher-identity'
 
 type FoundEntry = { id: string; publicIndex: number; title: string }
 

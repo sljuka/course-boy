@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/badge";
 import { CardDescription } from "@/components/ui/card";
-import type { CourseChangelogEntry } from "@matko/course/course-package";
+import type { CourseChangelogEntry } from "@znamo/course/course-package";
 import { describeCourseChange } from "@/lib/describe-course-change";
 
 // One version's release notes (in `ReleaseNotesDialog`): "recommended update"

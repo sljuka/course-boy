@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { orderIds as readerOrderIds } from '@matko/course/course-order'
+import { orderIds as readerOrderIds } from '@znamo/course/course-order'
 
 import outline from './course-outline.cjs'
 

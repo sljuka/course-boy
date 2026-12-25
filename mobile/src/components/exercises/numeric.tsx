@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { decodeNumericAnswers, encodeNumericAnswers, numericSolutions } from "@matko/course/exercise-kinds/numeric";
+import { decodeNumericAnswers, encodeNumericAnswers, numericSolutions } from "@znamo/course/exercise-kinds/numeric";
 
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";

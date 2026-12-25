@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 
-import type { CourseFiles } from "@matko/course/course-files";
+import type { CourseFiles } from "@znamo/course/course-files";
 
 // The desktop's `CourseFiles` (packages/course/src/course-files.ts): course
 // reading through Node's fs. Paths are absolute.

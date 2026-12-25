@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import type { CourseTest } from "@matko/course/course-package";
-import { getExercisePromptSource } from "@matko/course/course-player-utils";
-import type { GradeBand, GradeBandColor } from "@matko/course/grade-bands";
+import type { CourseTest } from "@znamo/course/course-package";
+import { getExercisePromptSource } from "@znamo/course/course-player-utils";
+import type { GradeBand, GradeBandColor } from "@znamo/course/grade-bands";
 
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";

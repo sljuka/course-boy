@@ -1,8 +1,8 @@
 import type { FindInPictureTestExercise, SolutionValidationResult } from "@/components/test-editor-prototype-types";
 import { filterValidLocaleEntries } from "@/components/exercise-kinds/types";
-import type { PictureArea, SharedFindInPictureTestExerciseDefinition } from "@matko/course/course-package";
-import { MAX_AREAS, SMALL_AREA } from "@matko/course/exercise-kinds/find-in-picture";
-import { isValidExerciseSpeech } from "@matko/course/exercise-speech";
+import type { PictureArea, SharedFindInPictureTestExerciseDefinition } from "@znamo/course/course-package";
+import { MAX_AREAS, SMALL_AREA } from "@znamo/course/exercise-kinds/find-in-picture";
+import { isValidExerciseSpeech } from "@znamo/course/exercise-speech";
 import type { Locale } from "@/lib/i18n";
 
 // Find in the picture (SLJ-179) in the editor: the picture, the areas drawn

@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { getExercisePromptSource } from "@matko/course/course-player-utils";
+import { getExercisePromptSource } from "@znamo/course/course-player-utils";
 
 import { Picture } from "@/components/ui/picture";
 import { Text } from "@/components/ui/text";

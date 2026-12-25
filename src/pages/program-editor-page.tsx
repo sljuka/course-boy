@@ -25,7 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { locales as appLocales, type Locale } from "@/lib/i18n";
 import { getLocaleFlag } from "@/lib/locale-flags";
-import type { ProgramManifest } from "@matko/course/program-package";
+import type { ProgramManifest } from "@znamo/course/program-package";
 import {
   programAssetUrl,
   useProgramQuery,

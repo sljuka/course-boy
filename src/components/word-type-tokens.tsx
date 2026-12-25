@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { getTagAccentStyle, Tag } from "@/components/ui/tag";
 import { WordMarker } from "@/components/ui/word-marker";
-import type { WordTypeToken } from "@matko/course/course-package";
+import type { WordTypeToken } from "@znamo/course/course-package";
 import { cn } from "@/lib/utils";
 
 export type WordTypeLegendEntry = {

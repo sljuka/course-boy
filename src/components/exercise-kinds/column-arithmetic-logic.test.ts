@@ -11,7 +11,7 @@ import {
   updateOperand,
   validate,
 } from "@/components/exercise-kinds/column-arithmetic-logic"
-import { getExerciseKindRuntime } from "@matko/course/exercise-kinds/registry"
+import { getExerciseKindRuntime } from "@znamo/course/exercise-kinds/registry"
 
 // SLJ-231: the editor's side of written addition and subtraction.
 describe("column-arithmetic editor logic", () => {

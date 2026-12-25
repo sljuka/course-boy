@@ -108,7 +108,7 @@ export type ImportCourseResult = { courseId: string } | { programId: string } | 
 //   it's over a download limit and can't be imported.
 // - nobody-online: nobody sharing it is online right now (it may still be
 //   fine: importing waits for them).
-// - not-matko: what's behind it isn't a Znamo course, program or channel.
+// - not-znamo: what's behind it isn't a Znamo course, program or channel.
 export type FoundCode =
   | {
       contents: FoundCodeContents | null
@@ -129,7 +129,7 @@ export type FoundCode =
       version: string | null
     }
   | { status: 'nobody-online' }
-  | { status: 'not-matko' }
+  | { status: 'not-znamo' }
 
 // Titles per language; a lesson's are null past the first ones the look-up
 // reads (packages/p2p/src/course-outline.cjs).

@@ -1,10 +1,10 @@
-import type { CourseExercise } from "@matko/course/course-package";
-import type { ExerciseInstance } from "@matko/course/course-player-utils";
+import type { CourseExercise } from "@znamo/course/course-package";
+import type { ExerciseInstance } from "@znamo/course/course-player-utils";
 
 import { assetUri } from "@/lib/course-assets";
 
 // What every question's input gets from the test screen. `answer` is the raw
-// answer string @matko/course grades (each kind's encode/decode); `locked`
+// answer string @znamo/course grades (each kind's encode/decode); `locked`
 // once it can't change any more (right, answer shown, or a graded test's
 // finished question); `showSolution` marks the right choices; `parts`, from
 // the last check of an answer in several boxes, which boxes are right;

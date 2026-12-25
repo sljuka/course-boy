@@ -13,7 +13,7 @@ import { Card, CardContent, CardDescription } from "@/components/ui/card";
 import { ListGroup, ListGroupContent, ListGroupHeader } from "@/components/ui/list-group";
 import { StatusIcon } from "@/components/ui/status-icon";
 import type { CourseListView } from "@/lib/course-list-view";
-import type { CourseSummary } from "@matko/course/course-package";
+import type { CourseSummary } from "@znamo/course/course-package";
 import { useCoursesQuery } from "@/lib/course-queries";
 import { useAppState } from "@/lib/use-app-state";
 

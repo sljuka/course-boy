@@ -41,9 +41,9 @@ import type {
   TestEditorState,
   TestExercise,
 } from "@/components/test-editor-prototype-types";
-import type { CourseTest, ExerciseKind } from "@matko/course/course-package";
-import type { GradeBand } from "@matko/course/grade-bands";
-import { buildDraftTestPreviewPath } from "@matko/course/course-utils";
+import type { CourseTest, ExerciseKind } from "@znamo/course/course-package";
+import type { GradeBand } from "@znamo/course/grade-bands";
+import { buildDraftTestPreviewPath } from "@znamo/course/course-utils";
 import type { Locale } from "@/lib/i18n";
 import {
   isGeneratedLocale,

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { ProgramCopyCodeItem } from "@/components/copy-code-menu-item";
 import { ItemContextMenu } from "@/components/item-context-menu";
-import { programAppLink } from "@matko/course/app-links";
+import { programAppLink } from "@znamo/course/app-links";
 import { useCourseProgressQuery, useSetProgramFavoriteMutation } from "@/lib/course-progress-queries";
 
 // A program or channel you follow, in a list (Home, a channel's programs) on

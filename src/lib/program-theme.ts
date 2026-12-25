@@ -1,4 +1,4 @@
-import type { ProgramTheme, ProgramThemeColor } from "@matko/course/program-package";
+import type { ProgramTheme, ProgramThemeColor } from "@znamo/course/program-package";
 
 // A program's theme (SLJ-32): one palette that recolors the whole app while
 // the reader is on the program's page or in one of its courses (see

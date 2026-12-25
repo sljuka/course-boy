@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { dialog } from "electron";
 
-import { assetExtensionsByKind, assetMimeTypesByExtension, resolveAssetFilename } from "@matko/course/course-asset-id";
-import { createCourseId } from "@matko/course/course-id";
+import { assetExtensionsByKind, assetMimeTypesByExtension, resolveAssetFilename } from "@znamo/course/course-asset-id";
+import { createCourseId } from "@znamo/course/course-id";
 import type { Locale } from "../src/lib/i18n";
 import {
   isNewerProgramFormat,
@@ -13,11 +13,11 @@ import {
   PROGRAM_FORMAT_VERSION,
   type ProgramManifest,
   type ProgramSummary,
-} from "@matko/course/program-package";
+} from "@znamo/course/program-package";
 import { resolveAssetInside } from "./asset-path";
 import { storeCourseAsset, writeFileAtomic } from "./course-paths";
 import { getProfileDataDir } from "./profile-context";
-import { normalizePublisherName } from "@matko/course/publishers";
+import { normalizePublisherName } from "@znamo/course/publishers";
 
 // Programs on disk (SLJ-32), per profile: `programs/<program-id>/` holds
 // `program.json` and `assets/` (the logo and banner, content-addressed like
@@ -206,7 +206,7 @@ export async function removeProgram(programId: string): Promise<void> {
   await fs.rm(programDirectory(programId), { force: true, recursive: true });
 }
 
-// A program asset for the `matko-asset://program-<id>/<filename>` protocol:
+// A program asset for the `znamo-asset://program-<id>/<filename>` protocol:
 // its path and type, or null when there's no such file.
 export async function resolveProgramAsset(
   programId: string,

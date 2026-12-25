@@ -1,5 +1,5 @@
 {
-  "name": "@matko/p2p",
+  "name": "@znamo/p2p",
   "private": true,
   "version": "0.0.0",
   "description": "Znamo's Bare worker and its sharing protocol, run by the desktop app, the phone app and the seeder (SLJ-187).",

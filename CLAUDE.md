@@ -99,7 +99,7 @@ Both share `e2e/launch.mjs`, so the REPL and the assertions behave identically. 
 adding a case to the e2e suite over one-off manual checking.
 
 When an e2e test fails, `e2e/failures.mjs` saves what each open window showed (screenshot,
-route, visible text, console errors) under `/tmp/matko-e2e-failures/<file>/` and prints the
+route, visible text, console errors) under `/tmp/znamo-e2e-failures/<file>/` and prints the
 path: read it before rerunning, especially for a failure that comes and goes. A test app
 keeps the display awake while it runs, but on macOS the full-screen test still fails if the
 display was already off when the run started.
@@ -182,6 +182,10 @@ display was already off when the run started.
   `release.json`, and the student can go back (SLJ-40). No `pear-runtime`, no OTA
   updates of the app itself.
 
+The app was called **Matko** until SLJ-265: the sharing network's names still say `matko-…`
+(course codes depend on them) and never change, not even in a later rename. See contract 14
+in docs/contracts.md. Links are a list of schemes for the same reason (`APP_LINK_SCHEMES`).
+
 ## Words in the UI
 
 Two terms for the publisher, kept apart (SLJ-67):
@@ -238,12 +242,12 @@ profile.
   assumptions — the package format is the future sharing unit.
 - **Writes must be safe:** write to a temp file, validate, replace atomically. Never
   partially overwrite a draft in place.
-- **Shared course logic lives in `packages/course` (`@matko/course`, SLJ-187).** The
+- **Shared course logic lives in `packages/course` (`@znamo/course`, SLJ-187).** The
   repo is an npm workspace (`packages/*`). The course package types, ordering, progress,
   versioning, lesson block markers, exercise kinds, sharing codes and the language list
-  are imported as `@matko/course/<file>` by the desktop app, the main process, the phone
+  are imported as `@znamo/course/<file>` by the desktop app, the main process, the phone
   app and (later) the seeder. The phone (`mobile/`) isn't a workspace member: it keeps its
-  own install and uses `@matko/course`, `@matko/locales` and `@matko/p2p` by path (tsconfig
+  own install and uses `@znamo/course`, `@znamo/locales` and `@znamo/p2p` by path (tsconfig
   `paths` plus `watchFolders` in `mobile/metro.config.js`; SLJ-187 step 5). It runs anywhere: no Node, Electron, React, DOM or `@/`
   imports, and relative imports without their file extension, which
   Metro on the phone needs (both enforced in `eslint.config.mjs`; `npx eslint --fix` drops
@@ -252,14 +256,14 @@ profile.
   (list a folder, read a text file), which each app implements for its own file system
   (`electron/node-course-files.ts`); `course-reader.contract.ts` is the test every
   implementation must pass.
-- **The Bare worker lives in `packages/p2p` (`@matko/p2p`, SLJ-187).** Its files
+- **The Bare worker lives in `packages/p2p` (`@znamo/p2p`, SLJ-187).** Its files
   (`packages/p2p/src/`: `main.cjs`, the sharing modules, `protocol.json`,
   `worker-client.mjs`) run in Bare on the desktop, in the seeder and, bundled by bare-pack,
   on the phone. The packaged app ships the folder as files (`electron-builder.json5`
   `files`), and the seeder's image copies it, so its runtime imports stay in the root
-  `dependencies`. Electron, e2e and scripts import it as `@matko/p2p/<file>`; the seeder
+  `dependencies`. Electron, e2e and scripts import it as `@znamo/p2p/<file>`; the seeder
   by relative path, since its image has no workspace links.
-- **The words live in `packages/locales` (`@matko/locales`, SLJ-187)**: one JSON file per
+- **The words live in `packages/locales` (`@znamo/locales`, SLJ-187)**: one JSON file per
   language (`en.json` is the source), shared by the apps, with `check:i18n` beside them.
   The apps stay where they are (the desktop at the root, `mobile/`, `seeder/`): moving
   them into `apps/` was considered in SLJ-187 and skipped as not worth the packaging risk.
@@ -354,7 +358,7 @@ Not blockers, but do not mistake them for patterns to copy:
   docs/contracts.md). And the built window has a Content-Security-Policy (SLJ-154,
   `contentSecurityPolicy` in `vite.config.ts`): scripts only from the app's own files
   and index.html's inline theme script by its hash, no `eval`; styles may be inline;
-  course media over `matko-asset:`. It's added at build time only (Vite's dev server
+  course media over `znamo-asset:`. It's added at build time only (Vite's dev server
   needs inline scripts), so Electron's CSP warning still shows in `npm run dev`. A new
   resource type or origin needs a line in that policy: `e2e/app.e2e.mjs` fails on any
   refusal.
