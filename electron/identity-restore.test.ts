@@ -154,7 +154,7 @@ describe('identity restore', () => {
 
   it('finds the programs on their own numbers, and shares them again as the teacher\'s', async () => {
     const { deps, restore, service } = setup({
-      onlinePrograms: { 1: { programId: 'pppppppppppppppp', title: 'Cypherpunks' } },
+      onlinePrograms: { 1: { programId: 'pppppppppppppppp', title: 'Geography' } },
     })
     await restore()
 
@@ -170,7 +170,7 @@ describe('identity restore', () => {
     })
     const looked = deps.worker.findProgram.mock.calls.map(([input]) => input.index).sort((a, b) => a - b)
     expect(looked).toEqual(Array.from({ length: 1 + GAP_LIMIT + 1 }, (_, index) => index))
-    expect(service.getStatus()?.programs).toEqual([{ id: 'pppppppppppppppp', title: 'Cypherpunks' }])
+    expect(service.getStatus()?.programs).toEqual([{ id: 'pppppppppppppppp', title: 'Geography' }])
   })
 
   it('says so on a wrong password, and changes nothing', async () => {

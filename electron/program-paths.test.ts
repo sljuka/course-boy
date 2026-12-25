@@ -33,22 +33,22 @@ afterEach(async () => {
 
 describe("programs on disk (SLJ-32)", () => {
   it("creates a program and lists it in the reader's language", async () => {
-    const { programId } = await createProgram({ locale: "en", title: "Cypherpunks" });
+    const { programId } = await createProgram({ locale: "en", title: "Geography" });
     const program = await readProgram(programId);
 
     expect(program).toMatchObject({ courses: [], defaultLocale: "en", formatVersion: 1, id: programId });
     expect(await listPrograms("sr")).toEqual([
-      expect.objectContaining({ courseCount: 0, distribution: "local", id: programId, title: "Cypherpunks" }),
+      expect.objectContaining({ courseCount: 0, distribution: "local", id: programId, title: "Geography" }),
     ]);
   });
 
   it("saves an edit, and refuses invalid data", async () => {
-    const { programId } = await createProgram({ locale: "en", title: "Cypherpunks" });
+    const { programId } = await createProgram({ locale: "en", title: "Geography" });
     const program = await readProgram(programId);
 
     await updateProgram({
       ...program,
-      locales: { en: { description: "From the list to Bitcoin.", title: "Cypherpunks" } },
+      locales: { en: { description: "From rivers to mountains.", title: "Geography" } },
       theme: { background: "#0b0f0c", foreground: "#d1fae5", primary: "#22c55e" },
     });
     expect((await readProgram(programId)).theme).toEqual({ background: "#0b0f0c", foreground: "#d1fae5", primary: "#22c55e" });
@@ -57,7 +57,7 @@ describe("programs on disk (SLJ-32)", () => {
   });
 
   it("stores a picked image and serves it, nothing outside the program's assets", async () => {
-    const { programId } = await createProgram({ locale: "en", title: "Cypherpunks" });
+    const { programId } = await createProgram({ locale: "en", title: "Geography" });
     pickedFile = path.join(userDataDir, "logo.png");
     await fs.writeFile(pickedFile, "not really a png");
 
@@ -74,7 +74,7 @@ describe("programs on disk (SLJ-32)", () => {
   it("refuses an id that would leave the programs folder, and removes a program", async () => {
     await expect(readProgram("../../etc")).rejects.toThrow("Invalid program id");
 
-    const { programId } = await createProgram({ locale: "en", title: "Cypherpunks" });
+    const { programId } = await createProgram({ locale: "en", title: "Geography" });
     await removeProgram(programId);
     expect(await listPrograms("en")).toEqual([]);
   });

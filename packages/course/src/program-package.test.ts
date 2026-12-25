@@ -26,7 +26,7 @@ function program(overrides: Partial<ProgramManifest> = {}): ProgramManifest {
     defaultLocale: "en",
     formatVersion: 1,
     id: "k3m7abcdefgh2345",
-    locales: { en: { description: "From the mailing list to Bitcoin.", title: "Cypherpunks" } },
+    locales: { en: { description: "From rivers to mountains.", title: "Geography" } },
     logo: "logo-3fa1c2d9e8b7a6f5.png",
     supportedLocales: ["en", "sr"],
     theme: { accent: "#fef3c7", background: "#0b0f0c", foreground: "#d1fae5", primary: "#22c55e" },
@@ -46,7 +46,7 @@ describe("isProgramManifest", () => {
     const listed = {
       code: "55cgbt6rwrz5zzzy6i4rb9sn8i13api9trbba5ke1uuxg8s5ngpo",
       programId: "k3m7abcdefgh2346",
-      snapshot: { locales: { en: { description: "", title: "Cypherpunks" } } },
+      snapshot: { locales: { en: { description: "", title: "Geography" } } },
     }
     expect(isProgramManifest(program({ kind: "channel", programs: [listed] }))).toBe(true)
     expect(isProgramManifest({ ...program(), kind: "playlist" })).toBe(false)
@@ -82,10 +82,10 @@ describe("isProgramManifest", () => {
 describe("localizeProgram", () => {
   it("uses the reader's language, then the default one when it isn't written", () => {
     const manifest = program({
-      locales: { en: { description: "d", title: "Cypherpunks" }, sr: { description: "", title: " " } },
+      locales: { en: { description: "d", title: "Geography" }, sr: { description: "", title: " " } },
     })
-    expect(localizeProgram(manifest, "sr").title).toBe("Cypherpunks")
-    expect(localizeProgram(manifest, "en").title).toBe("Cypherpunks")
+    expect(localizeProgram(manifest, "sr").title).toBe("Geography")
+    expect(localizeProgram(manifest, "en").title).toBe("Geography")
   })
 })
 

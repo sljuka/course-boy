@@ -106,12 +106,11 @@ The app supports course authoring, printing, versions, publishing, peer-to-peer 
 
 ## Future plan
 
-- Integrate bitcoin donations to teachers. Detect if a teacher has left bitcoin info like bolt12 or a BTC address in their course and suggest a donation when the course is finished.
 - More exercise types (draw shapes/3D figures with react-three-fiber, calculate area or circumference, support math LaTeX notation).
 - Try to make a p2p course indexer (perhaps using Autobus), not using centralized services.
 - React with emoji on a course.
 - UX for forking existing courses.
-- Exploration: paid, bespoke courses over p2p — a student sends their public key, a teacher makes a tailored course and signs it with both keys, and it's only sent once payment (e.g. via bolt12) is made. Likely a variant of the existing gated-course mechanism (an invite for one peer) rather than a new primitive — no other student is downloading it, so it wouldn't get the usual seeding benefit.
+- Exploration: paid, bespoke courses over p2p — a student sends their public key, a teacher makes a tailored course and signs it with both keys, and it's only sent once the student has paid (payments would come from an extension, not the app itself). Likely a variant of the existing gated-course mechanism (an invite for one peer) rather than a new primitive — no other student is downloading it, so it wouldn't get the usual seeding benefit.
 
 ## Development
 

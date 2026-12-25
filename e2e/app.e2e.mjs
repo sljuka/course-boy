@@ -3633,13 +3633,13 @@ describe('programs', () => {
       location.hash = '#/my-programs'
     })
     await page.click('[data-testid="new-program"]')
-    await page.fill('#new-program-title', 'E2E Cypherpunks')
+    await page.fill('#new-program-title', 'E2E Geography')
     await page.click('[data-testid="create-program"]')
     // In the app's language (an earlier test may have left it in Serbian).
     await page.locator('[data-testid^="program-title-"]').waitFor({ timeout: 15_000 })
     const programId = page.url().split('/my-programs/')[1]
 
-    await page.locator('[id^="program-description-"]').fill('From the mailing list to Bitcoin.')
+    await page.locator('[id^="program-description-"]').fill('From rivers to mountains.')
     await page.click('[data-testid="program-pick-logo"]')
     await page.click('[data-testid="program-add-course"]')
     await page.getByRole('option', { name: 'E2E Classical ciphers' }).click()
@@ -3652,14 +3652,14 @@ describe('programs', () => {
         const program = readProgram()
         return program && [program.locales[program.defaultLocale].description, Boolean(program.logo), program.courses.map((course) => course.courseId)]
       }, { timeout: 15_000 })
-      .toEqual(['From the mailing list to Bitcoin.', true, [courseId]])
+      .toEqual(['From rivers to mountains.', true, [courseId]])
     expect(readProgram().courses[0].snapshot.locales.en.title).toBe('E2E Classical ciphers')
     expect(fs.existsSync(path.join(DATA_DIR, 'programs', programId, 'assets', readProgram().logo))).toBe(true)
 
     // Preview: the program's page, as students will see it.
     await page.click('[data-testid="program-preview"]')
     await page.locator('[data-testid="program-page"]').waitFor({ timeout: 15_000 })
-    expect((await page.locator('[data-testid="program-title"]').innerText()).trim()).toBe('E2E Cypherpunks')
+    expect((await page.locator('[data-testid="program-title"]').innerText()).trim()).toBe('E2E Geography')
     const logo = page.locator('[data-testid="program-page"] [data-slot="cover-logo"] img')
     await expect.poll(() => logo.evaluate((image) => image.naturalWidth), { timeout: 15_000 }).toBe(1)
     // Back from the preview to the editor.
