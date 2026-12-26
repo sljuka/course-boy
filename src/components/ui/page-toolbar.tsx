@@ -11,7 +11,8 @@ function PageToolbar({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="page-toolbar"
       className={cn(
-        "flex h-11 shrink-0 items-center gap-3 border-b border-border/70 px-4 print:hidden",
+        // A size container, so the breadcrumbs can be capped by its width.
+        "@container flex h-11 shrink-0 items-center gap-3 border-b border-border/70 px-4 print:hidden",
         className,
       )}
       {...props}

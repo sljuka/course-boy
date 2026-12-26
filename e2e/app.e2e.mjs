@@ -630,6 +630,40 @@ describe('page breadcrumbs', () => {
     expect(harness.page.url()).toContain('#/my-courses')
   })
 
+  it("shows a page's whole name when there's room for it", async () => {
+    const { page } = harness
+    const back = await page.evaluate(() => location.hash)
+    await page.evaluate(() => (location.hash = '#/approvals'))
+    const label = page.locator('[data-slot="breadcrumb-page"] > span')
+    await label.filter({ hasText: 'Approvals' }).waitFor()
+    expect(await label.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
+
+    // Without room, the earlier names give way first and nothing overflows.
+    const widths = await page.evaluate(() => {
+      const list = document.querySelector('[data-slot="breadcrumb-list"]')
+      const current = list.lastElementChild
+      const earlier = current.cloneNode(true)
+      earlier.className = current.className.replace(/max-w-\S+/, 'shrink-[999]')
+      list.prepend(earlier)
+      for (const item of [earlier, current]) item.querySelector('span > span').textContent = 'A very long name '.repeat(30)
+      const start = list.closest('[data-slot="page-toolbar-start"]')
+      const result = {
+        current: current.clientWidth,
+        earlier: earlier.clientWidth,
+        overflow: start.scrollWidth - start.clientWidth,
+        toolbar: list.closest('[data-slot="page-toolbar"]').clientWidth,
+      }
+      earlier.remove()
+      return result
+    })
+    expect(widths.overflow).toBe(0)
+    expect(widths.earlier).toBeGreaterThan(50)
+    expect(widths.current).toBeGreaterThan(widths.toolbar * 0.5)
+    expect(widths.current).toBeLessThanOrEqual(widths.toolbar * 0.6)
+    await page.evaluate((hash) => (location.hash = hash), back)
+    await page.waitForFunction((hash) => location.hash === hash, back)
+  })
+
   it('puts page actions and the explorer toggle in the breadcrumb row, with no second row', async () => {
     await harness.page.evaluate((id) => {
       location.hash = `#/drafts/${id}`

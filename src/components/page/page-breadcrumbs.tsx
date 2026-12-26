@@ -64,8 +64,9 @@ export function PageBreadcrumbs({ items }: { items: readonly PageBreadcrumb[] })
           return (
             <Fragment key={`${index}-${item.label}`}>
               {index > 0 && <BreadcrumbSeparator />}
-              {/* Earlier crumbs shorten first; this page's name keeps up to 60%. */}
-              <BreadcrumbItem className={isCurrent ? "max-w-[60%] shrink-0" : undefined}>
+              {/* Earlier crumbs shorten first; this page's name keeps up to 60% of the
+                  toolbar (not of the trail, which is only as wide as its names). */}
+              <BreadcrumbItem className={isCurrent ? "max-w-[60cqw]" : "shrink-[999]"}>
                 {isCurrent ? (
                   <BreadcrumbPage>
                     <CrumbContent item={item} />
