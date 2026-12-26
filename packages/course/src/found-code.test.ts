@@ -15,6 +15,7 @@ describe("foundCodeFromPeek", () => {
         supportedLocales: ["en", "sr"],
         version: "1.2",
       },
+      publisherConfirmed: true,
       publisherId: "4y9dgb89",
       publisherName: "Ana",
     });
@@ -25,6 +26,7 @@ describe("foundCodeFromPeek", () => {
       kind: "course",
       locales: { en: { description: "About", title: "Math 5" }, sr: { description: "", title: "Matematika 5" } },
       outline: null,
+      publisherConfirmed: true,
       publisherId: "4y9dgb89",
       publisherName: "Ana",
       status: "found",
@@ -52,10 +54,12 @@ describe("foundCodeFromPeek", () => {
         locales: { en: { title: "x".repeat(500) }, "../evil": { title: "no" }, de: "not an object" },
         supportedLocales: ["en", "fr", 7],
       },
+      publisherConfirmed: "yes",
       publisherId: 42,
     });
     expect(found).toMatchObject({
       contents: { bytes: null, files: null, lessons: 0, limit: null, sections: 2, tests: 0 },
+      publisherConfirmed: false,
       publisherId: null,
       publisherName: null,
       supportedLocales: ["en"],

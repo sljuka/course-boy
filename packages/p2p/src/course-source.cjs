@@ -2,7 +2,7 @@
 // `{ driveKey, publisher: { id } }`, where the course is shared from (see
 // "source.json" in docs/contracts.md §5). On import it must name the drive the
 // course was actually fetched from. That proves consistency, not who published it
-// (`publisher.id` is unverified until SLJ-18): it catches a copy re-shared from
+// (version-record.cjs does, for a signed version): it catches a copy re-shared from
 // another drive with the original source.json left inside.
 //
 // Kept apart from packages/p2p/src/main.cjs so vitest can test it

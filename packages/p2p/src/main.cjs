@@ -43,6 +43,7 @@ const {
   writeMovedNotice,
 } = require('./shared-course.cjs')
 const { createIdentityBackup, IdentityBackupError, openIdentityBackup, readIdentityBackup } = require('./identity-backup.cjs')
+const { checkVersionRecord, findAlteredFile, provesPublisher, signVersion, verifyDownloadedVersion } = require('./version-record.cjs')
 const { courseKeyPair, creatorKeyPair, programKeyPair, publicCourseId, publicProgramId } = require('./identity-keys.cjs')
 
 // The RPC protocol's numbers, shared with the hosts (electron/bare-worker.ts,
@@ -372,42 +373,80 @@ async function start() {
   // `publisherName`: the teacher's Publisher name, if they give one; only a
   // claim, shown next to the Publisher ID. `channelCode`: the channel a
   // course is shown on (SLJ-31), true once the channel lists it back.
-  async function writeSourceFile(drive, publicId, kind, publisherName, channelCode) {
+  // `coursePath`: the version's folder, for a course: its version is signed
+  // with the publishing identity (SLJ-18, version-record.cjs). Returns whether
+  // it's signed.
+  async function writeSourceFile(drive, { channelCode, coursePath, kind, publicId, publisherName } = {}) {
     const creator = creatorKeyPair(requireIdentity())
     const name = typeof publisherName === 'string' ? publisherName.trim() : ''
     const channel = typeof channelCode === 'string' && /^[a-z0-9]{52,64}$/i.test(channelCode) ? channelCode : null
-    const source = Buffer.from(
-      JSON.stringify(
-        {
-          ...(channel ? { channel: { driveKey: channel } } : {}),
-          driveKey: IdEncoding.normalize(drive.key),
-          ...(kind ? { kind } : {}),
-          publicId,
-          publisher: { id: IdEncoding.normalize(creator.publicKey), ...(name ? { name } : {}) },
-        },
-        null,
-        2,
-      ),
-    )
+    const withRecord = (record) =>
+      Buffer.from(
+        JSON.stringify(
+          {
+            ...(channel ? { channel: { driveKey: channel } } : {}),
+            driveKey: IdEncoding.normalize(drive.key),
+            ...(kind ? { kind } : {}),
+            publicId,
+            publisher: { id: IdEncoding.normalize(creator.publicKey), ...(name ? { name } : {}) },
+            ...record,
+          },
+          null,
+          2,
+        ),
+      )
     const current = await drive.get(SOURCE_FILE_KEY)
+    const versionMeta = coursePath
+      ? await fsp.readFile(path.join(coursePath, 'version-meta.json')).catch(() => null)
+      : null
+
+    let source = withRecord({})
+    let isSigned = false
+    if (versionMeta) {
+      const record = signVersion({ driveKey: drive.key, keyPair: creator, versionMeta })
+      const signed = withRecord(record)
+      // Signed before, so checked before: most app starts end here.
+      if (current?.equals(signed)) return true
+      // A version whose files don't match its own hashes (cut before
+      // 2026-09-29, or changed on disk) goes online unsigned: signed, every
+      // student's app would refuse it.
+      const altered = await findAlteredFile(fsp, path, coursePath, versionMeta)
+      if (altered === null) {
+        source = signed
+        isSigned = true
+      } else console.warn(`[worker] published without a signature: ${altered} is not as version-meta.json records it`)
+    }
 
     if (!current || !current.equals(source)) {
       await drive.put(SOURCE_FILE_KEY, source)
     }
+    return isSigned
   }
 
   // `publicIndex`: the course's number among this publisher's courses, given
   // by main at its first Publish; its public id (and so its code) follows.
-  async function publishCourse(courseId, coursePath, publicIndex, publisherName, channelCode) {
+  // `transferId`: to poll which of its steps are done (CMD.GET_TRANSFER).
+  async function publishCourse(courseId, coursePath, publicIndex, publisherName, channelCode, transferId) {
     const publicId = publicCourseId(requireIdentity(), publicIndex)
-    const { discovery, drive } = await openPublishedDrive(courseId, publicId)
+    const transfer = createTransfer(transferId, PUBLISH_STEPS)
+    try {
+      const { discovery, drive } = await openPublishedDrive(courseId, publicId)
 
-    await mirrorVersionIntoDrive(coursePath, drive)
-    await writeSourceFile(drive, publicId, undefined, publisherName, channelCode)
-    clearOldVersionsSoon(drive, { published: true })
-    await discovery.flushed()
+      startStep(transfer, 'files')
+      await mirrorVersionIntoDrive(coursePath, drive)
+      startStep(transfer, 'signed')
+      const isSigned = await writeSourceFile(drive, { channelCode, coursePath, publicId, publisherName })
+      if (!isSigned) transfer.steps.signed = 'unconfirmed'
+      startStep(transfer, 'online')
+      clearOldVersionsSoon(drive, { published: true })
+      await discovery.flushed()
 
-    return { drive, publicId }
+      finishTransfer(transferId, transfer, 'done')
+      return { drive, publicId }
+    } catch (error) {
+      finishTransfer(transferId, transfer, 'error')
+      throw error
+    }
   }
 
   // A program (SLJ-32): its folder (program.json and its images) into its own
@@ -418,7 +457,7 @@ async function start() {
     const { discovery, drive } = await openPublishedDrive(PROGRAM_ENTRY_PREFIX + programId, publicId, programKeyPair)
 
     await mirrorVersionIntoDrive(programPath, drive)
-    await writeSourceFile(drive, publicId, 'program', publisherName)
+    await writeSourceFile(drive, { kind: 'program', publicId, publisherName })
     clearOldVersionsSoon(drive, { published: true })
     // Announced in the background: offline, it only completes later, and the
     // curator gets the code at once.
@@ -514,6 +553,7 @@ async function start() {
       const sourceBuffer = await read(SOURCE_FILE_KEY).catch(() => null)
       const source = sourceBuffer ? parseJson(sourceBuffer) : null
       const remaining = Math.max(deadline - Date.now(), 5_000)
+      const record = kind === 'course' ? checkVersionRecord({ driveKey: drive.key, source, versionMeta: null }) : 'missing'
       const [contents, outline] = await Promise.all([
         // What importing it would bring onto this computer (SLJ-153), for
         // the student to check before importing.
@@ -532,6 +572,8 @@ async function start() {
         // How many people this device reached who have it (SLJ-127): who it
         // could be downloaded from right now.
         peers: drive.core.peers.length,
+        // Proven to be theirs (SLJ-18), not only claimed.
+        publisherConfirmed: provesPublisher(record),
         publisherId: typeof source?.publisher?.id === 'string' ? source.publisher.id : null,
         // The name the course carries (SLJ-126), checked and capped by main.
         publisherName: typeof source?.publisher?.name === 'string' ? source.publisher.name : null,
@@ -636,12 +678,17 @@ async function start() {
     const manifest = await readRemoteJson(drive, '/course.json')
     const changelog = await readRemoteJson(drive, '/changelog.json')
     const source = await readRemoteJson(drive, SOURCE_FILE_KEY)
+    // Whether the drive proves its publisher (SLJ-18), and for this version.
+    const versionMeta = source?.signature
+      ? await withTimeout(drive.get('/version-meta.json'), REMOTE_READ_TIMEOUT_MS, "Timed out reading the course's version")
+      : null
 
     return {
       changelog: Array.isArray(changelog) ? changelog : [],
       courseId: manifest?.id ?? null,
       // The drive it continues in, if the course moved (SLJ-11).
       movedTo: source ? movedToKey(JSON.stringify(source), drive.key) : null,
+      record: checkVersionRecord({ driveKey: drive.key, source, versionMeta }),
       source,
       version: manifest?.version ?? null,
     }
@@ -655,7 +702,7 @@ async function start() {
   // live course; atomic writes go to a temp file and rename over the link.
   async function downloadUpdate(driveKey, targetPath, transferId) {
     const drive = getFollowedDrive(driveKey)
-    const transfer = createTransfer(transferId)
+    const transfer = createTransfer(transferId, IMPORT_STEPS)
     transfer.drive = drive
     // Cancel stops waiting at once (`untilCancelled`) and main removes the
     // staging folder. The followed drive isn't closed (it keeps sharing the
@@ -677,6 +724,7 @@ async function start() {
       const changedFiles = await withRetries(transfer, () =>
         mirrorWithProgress(drive, targetPath, transfer, { atomic: true, filter }),
       )
+      if (await drive.entry('/course.json')) await verifyVersionStep(targetPath, drive.key, transfer)
       finishTransfer(transferId, transfer, 'done')
       clearOldVersionsSoon(drive)
       return { changedFiles }
@@ -891,7 +939,24 @@ async function start() {
     }
   }
 
-  function createTransfer(id) {
+  // What an import or update, and a Publish, go through, in order (SLJ-18):
+  // shown as a list, each ticked when it's really done.
+  const IMPORT_STEPS = ['found', 'downloaded', 'unchanged', 'publisher']
+  const PUBLISH_STEPS = ['files', 'signed', 'online']
+
+  // `step` begins, so the ones before it are done. "unconfirmed" stays: what
+  // was checked couldn't be proven (a course that isn't signed).
+  function startStep(transfer, step) {
+    for (const name of Object.keys(transfer.steps)) {
+      if (name === step) {
+        transfer.steps[name] = 'running'
+        return
+      }
+      if (transfer.steps[name] !== 'unconfirmed') transfer.steps[name] = 'done'
+    }
+  }
+
+  function createTransfer(id, steps = []) {
     let rejectCancel
     const cancelled = new Promise((resolve, reject) => {
       rejectCancel = reject
@@ -918,6 +983,8 @@ async function start() {
       // Waiting to try the download again after the connection failed (SLJ-173).
       retrying: false,
       startedAt: Date.now(),
+      // Step -> "waiting", "running", "done" or "unconfirmed".
+      steps: Object.fromEntries(steps.map((step, index) => [step, index === 0 ? 'running' : 'waiting'])),
       written: 0,
     }
     if (id) transfers.set(id, transfer)
@@ -926,6 +993,7 @@ async function start() {
 
   function finishTransfer(id, transfer, phase) {
     transfer.phase = phase
+    if (phase === 'done') startStep(transfer, null)
     transfer.finishedAt = Date.now()
     if (id) setTimeout(() => transfers.delete(id), FINISHED_TRANSFER_TTL_MS)
   }
@@ -960,6 +1028,7 @@ async function start() {
       phase,
       retrying: transfer.retrying,
       speed,
+      steps: Object.entries(transfer.steps).map(([id, state]) => ({ id, state })),
     }
   }
 
@@ -1042,6 +1111,7 @@ async function start() {
     await assertFreeSpace(fsp, storagePath, total, { limits: downloadLimits })
     transfer.bytesTotal = total
     transfer.phase = 'downloading'
+    if ('downloaded' in transfer.steps) startStep(transfer, 'downloaded')
 
     const mirror = drive.mirror(local, { filter, progress: true })
     transfer.mirror = mirror
@@ -1061,17 +1131,36 @@ async function start() {
     return changedFiles
   }
 
+  // Checks a downloaded version before anything uses or changes it (SLJ-18):
+  // its files, then who signed it. Returns whether its publisher is confirmed;
+  // throws COURSE_ALTERED when it's signed and something doesn't match.
+  async function verifyVersionStep(dir, driveKey, transfer) {
+    if (transfer) startStep(transfer, 'unchanged')
+    const isConfirmed = await verifyDownloadedVersion({ dir, driveKey, fsp, path })
+    if (transfer) {
+      startStep(transfer, 'publisher')
+      if (!isConfirmed) {
+        transfer.steps.unchanged = 'unconfirmed'
+        transfer.steps.publisher = 'unconfirmed'
+      }
+    }
+    return isConfirmed
+  }
+
   // A real import only ever has the code (the driveKey/invite) — it doesn't know the
   // shared course's real id in advance, only whoever published it does. Mirror into a
   // staging directory first, then discover the id from the fetched course.json, and
   // land it as a course root of its own (no draft/ wrapper — the same shape the
   // bundled seed course already uses for "finished content you consume, not author").
-  async function finalizeImportedCourse(stagingPath, coursesRoot, driveKey) {
+  async function finalizeImportedCourse(stagingPath, coursesRoot, driveKey, transfer = null) {
     let courseId
+    let publisherConfirmed
     let publisherId
 
     try {
       publisherId = await readVerifiedSource(stagingPath, driveKey)
+      // Before course.json is patched below.
+      publisherConfirmed = await verifyVersionStep(stagingPath, driveKey, transfer)
 
       const manifestPath = path.join(stagingPath, 'course.json')
       const manifest = JSON.parse(await fsp.readFile(manifestPath, 'utf8'))
@@ -1114,7 +1203,7 @@ async function start() {
     }
 
     await fsp.rename(stagingPath, finalPath)
-    return { courseId, publisherId }
+    return { courseId, publisherConfirmed, publisherId }
   }
 
   // A program fetched into `stagingPath` lands as programs/<id>/ (SLJ-32).
@@ -1207,7 +1296,7 @@ async function start() {
       return { alreadyImported: true, courseId: manifest.id, driveKey: alreadyFollowed.drive.key, publisherId: '' }
     }
 
-    const transfer = createTransfer(transferId)
+    const transfer = createTransfer(transferId, IMPORT_STEPS)
     // A session, never `store` itself: closing a Hyperdrive closes the
     // Corestore it was given, and this drive is closed when an import fails
     // or is cancelled. Given `store`, that closed it for every later import
@@ -1253,6 +1342,8 @@ async function start() {
       transfer.course = await readCourseTitles(drive, transfer, isProgram ? '/program.json' : '/course.json')
 
       if (isProgram) {
+        // Programs aren't signed: only the steps that say something true.
+        transfer.steps = { found: 'running', downloaded: 'waiting' }
         await fsp.mkdir(programsRoot, { recursive: true })
         await withRetries(transfer, async () => {
           stagingPath = await freshStaging(programsRoot, stagingPath)
@@ -1270,11 +1361,16 @@ async function start() {
         await mirrorWithProgress(drive, stagingPath, transfer)
       })
 
-      const { courseId, publisherId } = await finalizeImportedCourse(stagingPath, coursesRoot, drive.key)
+      const { courseId, publisherConfirmed, publisherId } = await finalizeImportedCourse(
+        stagingPath,
+        coursesRoot,
+        drive.key,
+        transfer,
+      )
       followedDrives.set(keyHex, { discovery, drive })
       watchFollowedDrive(drive)
       finishTransfer(transferId, transfer, 'done')
-      return { courseId, driveKey: drive.key, publisherId }
+      return { courseId, driveKey: drive.key, publisherConfirmed, publisherId }
     } catch (error) {
       finishTransfer(transferId, transfer, transfer.isCancelled ? 'cancelled' : 'error')
       if (stagingPath) await fsp.rm(stagingPath, { recursive: true, force: true }).catch(() => {})
@@ -1296,7 +1392,7 @@ async function start() {
     await drive.ready()
 
     await mirrorVersionIntoDrive(coursePath, drive)
-    await writeSourceFile(drive)
+    await writeSourceFile(drive, { coursePath })
 
     return drive
   }
@@ -1955,10 +2051,17 @@ async function start() {
     }
 
     if (req.command === CMD.PUBLISH_COURSE) {
-      const { channelCode, courseId, coursePath, publicIndex, publisherName } = JSON.parse(req.data.toString())
+      const { channelCode, courseId, coursePath, publicIndex, publisherName, transferId } = JSON.parse(req.data.toString())
 
       try {
-        const { drive, publicId } = await publishCourse(courseId, coursePath, publicIndex, publisherName, channelCode)
+        const { drive, publicId } = await publishCourse(
+          courseId,
+          coursePath,
+          publicIndex,
+          publisherName,
+          channelCode,
+          transferId,
+        )
         req.reply(JSON.stringify({ driveKey: IdEncoding.normalize(drive.key), publicId }))
       } catch (error) {
         if (error.code !== 'LOCKED') console.error('[worker] failed to publish course:', error)
@@ -1979,6 +2082,7 @@ async function start() {
             kind: result.kind ?? 'course',
             programId: result.programId,
             driveKey: IdEncoding.normalize(result.driveKey),
+            publisherConfirmed: result.publisherConfirmed === true,
             publisherId: result.publisherId,
           }),
         )

@@ -17,6 +17,7 @@ const RETRY_PAUSES_MS = Object.freeze([2_000, 5_000])
 // Error codes that are answers, not connection trouble.
 const FINAL_CODES = new Set([
   'CANCELLED',
+  'COURSE_ALTERED',
   'COURSE_TOO_BIG',
   'NOT_ENOUGH_SPACE',
   'NOT_ZNAMO',

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { PeersCount } from "@/components/peers-count";
 import { KeptOnlineBy } from "@/components/seeders/kept-online-by";
 import { ShareCodeFields } from "@/components/share-code-fields";
+import { TransferSteps } from "@/components/transfer-steps";
 import { CardDescription } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { useCourseSharingQuery } from "@/lib/sharing-queries";
@@ -21,9 +22,12 @@ export function CourseCode({ courseId }: { courseId: string }) {
   // Right after Publish there's no code yet: the course is still going online.
   if (!sharing.code && sharing.status === "sharing") {
     return (
-      <div className="flex items-center gap-2" data-testid="course-code-status">
-        <Spinner aria-hidden="true" />
-        <CardDescription>{t("courseSharing.statusSharing")}</CardDescription>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2" data-testid="course-code-status">
+          <Spinner aria-hidden="true" />
+          <CardDescription>{t("courseSharing.statusSharing")}</CardDescription>
+        </div>
+        {sharing.publishSteps && <TransferSteps steps={sharing.publishSteps} />}
       </div>
     );
   }
@@ -61,6 +65,7 @@ export function CourseCode({ courseId }: { courseId: string }) {
               : t("courseSharing.statusSharing")}
         </CardDescription>
       </div>
+      {sharing.publishSteps && <TransferSteps steps={sharing.publishSteps} />}
       <KeptOnlineBy target={{ courseId }} />
     </div>
   );

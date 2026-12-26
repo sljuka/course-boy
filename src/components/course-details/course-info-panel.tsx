@@ -13,6 +13,7 @@ import { getLocaleFlag } from "@/lib/locale-flags";
 import { useCourseSharingQuery } from "@/lib/sharing-queries";
 import { formatBytes } from "@znamo/course/transfer-progress";
 import { useAppState } from "@/lib/use-app-state";
+import { PublisherConfirmation } from "@/components/publishers/publisher-confirmation";
 import { PublishedBy } from "@/components/publishers/publisher-name";
 import { useCourseChannelQuery } from "@/lib/channel-queries";
 import { PageSidePanelsContext, type PageSidePanels } from "@/lib/use-page-side-panel";
@@ -97,7 +98,12 @@ export function CourseInfoCard({
         </PropertyRow>
         {course.publishedBy.length > 0 && (
           <PropertyRow label={t("courseInfo.publisher")}>
-            <PublishedBy publishers={course.publishedBy} testId="course-info-publisher" withBy={false} />
+            <span className="flex flex-wrap items-center gap-1.5">
+              <PublishedBy publishers={course.publishedBy} testId="course-info-publisher" withBy={false} />
+              {typeof sharing?.publisherConfirmed === "boolean" && (
+                <PublisherConfirmation isConfirmed={sharing.publisherConfirmed} />
+              )}
+            </span>
           </PropertyRow>
         )}
         {isImported && channel?.code && (

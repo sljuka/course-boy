@@ -997,7 +997,28 @@
       "COURSE_TOO_BIG": "This course is too big to download (over 20 GB). It may not be a real course.",
       "TOO_MANY_FILES": "This course has too many files to download (over 50,000). It may not be a real course.",
       "NOT_ENOUGH_SPACE": "Not enough free space on this computer to download this course. Free up some space and try again.",
-      "NOT_ZNAMO": "This code isn't a Znamo course, program or channel."
+      "NOT_ZNAMO": "This code isn't a Znamo course, program or channel.",
+      "COURSE_ALTERED": "This course isn't as its publisher published it, so it wasn't imported or updated. If they're publishing a new version right now, try again in a few minutes."
+    },
+    "steps": {
+      "found": "Find the course",
+      "downloaded": "Download it",
+      "unchanged": "Check that no file was changed",
+      "publisher": "Confirm the publisher",
+      "files": "Prepare the files",
+      "signed": "Mark it as published by you",
+      "online": "Put it online"
+    },
+    "stepsUnconfirmed": {
+      "unchanged": "Files couldn't be compared with the published ones",
+      "publisher": "Publisher not confirmed",
+      "signed": "Published without proof that it's yours"
+    },
+    "stepStates": {
+      "done": "Done",
+      "running": "In progress",
+      "unconfirmed": "Not confirmed",
+      "waiting": "Not started yet"
     }
   },
   "home": {
@@ -1446,7 +1467,13 @@
     "claimedNameHint": "Their courses say they're “{{name}}”. A name you give them here is shown instead.",
     "copyId": "Copy Publisher ID",
     "twoSources": "{{first}}, {{second}}",
-    "more": "and {{count}} more"
+    "more": "and {{count}} more",
+    "confirmation": {
+      "confirmed": "Confirmed",
+      "confirmedHint": "This course was published by whoever has this Publisher ID.",
+      "unconfirmed": "Not confirmed",
+      "unconfirmedHint": "The course says it's from this publisher, but there's no proof. Older courses and courses with several maintainers don't have it."
+    }
   },
   "channels": {
     "channel": "Channel",

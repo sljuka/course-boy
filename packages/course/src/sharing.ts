@@ -50,6 +50,11 @@ export type CourseSharingInfo = {
   // While the course is shared from this device ("Online"): how many peers
   // are connected for it right now (the teacher, classmates); null otherwise.
   peers: number | null
+  // Imported courses only: whether its publisher is proven by a signature
+  // (SLJ-18), or only what the course claims. Null for your own.
+  publisherConfirmed: boolean | null
+  // Your own course: the steps of a Publish running or just finished.
+  publishSteps: TransferStep[] | null
   // Imported courses only: when this device first imported it.
   importedAt: string | null
   // Imported courses only.
@@ -70,6 +75,20 @@ export type CourseSharingInfo = {
 // `retrying`: the connection failed and it's about to try again (SLJ-173).
 export type TransferPhase = 'finding' | 'downloading' | 'done' | 'cancelled' | 'error'
 
+// What an import, an update or a Publish goes through, in order, each ticked
+// when it's really done (SLJ-18). "unconfirmed": done, but the course isn't
+// signed, so it couldn't be proven.
+export type TransferStepId =
+  | 'downloaded'
+  | 'files'
+  | 'found'
+  | 'online'
+  | 'publisher'
+  | 'signed'
+  | 'unchanged'
+
+export type TransferStep = { id: TransferStepId; state: 'done' | 'running' | 'unconfirmed' | 'waiting' }
+
 export type TransferInfo = {
   bytesDone: number
   bytesTotal: number | null
@@ -80,6 +99,7 @@ export type TransferInfo = {
   phase: TransferPhase
   retrying: boolean
   speed: number
+  steps: TransferStep[]
 }
 
 // Cancelling is not an error: the call returns `{ cancelled: true }`.
@@ -122,6 +142,8 @@ export type FoundCode =
       // A course's sections and lessons, in order (null: not read in time,
       // or not a course).
       outline: FoundCodeOutline | null
+      // Proven by a signature (SLJ-18), not only claimed.
+      publisherConfirmed: boolean
       publisherId: string | null
       publisherName: string | null
       status: 'found'

@@ -453,7 +453,7 @@ files but never into the teacher's `versions/<v>/`, so a version's hashes in
 `version-meta.json` stay valid. An imported course therefore has one at its root. Import
 refuses a course without one, or one whose `driveKey` isn't the code actually used
 (`packages/p2p/src/course-source.cjs`). That proves consistency, not authorship: `publisher.id`
-is a claim until SLJ-18 signs versions, so the app never shows it as verified.
+is proven only by the version's signature (next paragraph).
 `publisher.name` (optional) is the teacher's Publisher name from Settings, written by the
 worker at every publish when they have one; also a claim, so the app always shows it with
 the Publisher ID ("Ana (4y9dgb89…)"), and a name the student gave them in Publishers
@@ -466,6 +466,25 @@ the other maintainers (`CourseSummary.publishedBy`, `publishersFromSource`). Whe
 course comes from *on this device* (the code used at import) is app state, kept in the
 main-process-only `course-sharing.json` electron-store file, never re-read from
 `source.json` (see `electron/course-sharing.ts`).
+
+**Signed versions (SLJ-18).** At every publish the worker adds two fields to a course's
+`source.json`: `versionMetaHash` (`"sha256:<hex>"`, the hash of `version-meta.json`, which
+holds every other file's) and `signature` (hex), made with the publishing identity over the
+drive's key, the Publisher ID and that hash (`packages/p2p/src/version-record.cjs`; the
+signed bytes and their `matko-version-record/1` context never change, contract 14). The
+drive's key is in it so that a record copied into another drive proves nothing there.
+- **Import and update** check the signature, then every file, before main or the worker
+  changes anything in the folder (landing an import rewrites `course.json`'s `status`). A
+  mismatch, or a missing or extra file, is refused (`COURSE_ALTERED`).
+- **No signature is allowed**, and shown as "Not confirmed": courses published before this,
+  courses with several maintainers (one person's signature doesn't show the others agreed),
+  and versions whose files don't match their own hashes, which publish unsigned with a
+  warning in the log. An unsigned update to a confirmed course is accepted too: only the
+  publisher's identity can write to that drive.
+- **A signature for another version** ("incomplete") means a new one is still being
+  published, since its files arrive before its signature: an update waits for it.
+- `publisherConfirmed` in `course-sharing.json` records the result for the drive followed; a
+  course that moves has to be confirmed again. Programs and channels aren't signed.
 
 **"This course moved" (SLJ-11).** A course's drive can say where it continues:
 `source.json` gains `"movedTo": { "driveKey": "<z32>" }`, written into the *old* drive
@@ -1297,8 +1316,8 @@ names the P2P code puts on the network, because those names are part of what is 
   maintainers.
 - The Protomux protocols and signing contexts: `matko-board/1`, `matko-board-channel`,
   `matko-board-message/1`, `matko-board-moderation/1`, `matko-activity-event/1`,
-  `matko-maintainer-join`, `matko-seeder/1`, `matko-seeder-topic/1` and
-  `matko-seeder-request/1`. Older apps and seeders only understand these.
+  `matko-maintainer-join`, `matko-seeder/1`, `matko-seeder-topic/1`,
+  `matko-seeder-request/1` and `matko-version-record/1`. Older apps and seeders only understand these.
 
 Each one carries a "permanent network name" comment. A later rename leaves them alone too;
 a new version of a protocol gets a new name (`matko-board/2`, as contract 13 says for the

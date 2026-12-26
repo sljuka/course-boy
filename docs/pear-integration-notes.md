@@ -1329,8 +1329,10 @@ students who followed it can seed the new drive from their old copy (`copyProlog
   Publishers as"), and wherever maintainers are named: the Maintainers panel, Approvals,
   the version page and the change dialog show the name instead of the short id
   (`usePublisherName`).
-- **Not verified:** a name is what the teacher typed, and a course's claimed publisher
-  is unverified until SLJ-18. The page says so.
+- **Not verified:** a name is what the teacher typed, and the Publisher
+  ID is who they are. Whether an imported course is really from that publisher shows on
+  the course ("Confirmed" / "Not confirmed", SLJ-18: "Signed versions" in
+  [contracts.md](contracts.md:1) §5).
 - **Imported courses say who published them:** "by *name*" on Home's rows and cards and
   a Publisher row in the course's info panel, from Publishers (`useImportedPublisher`):
   the name given there, else the Publisher ID shortened ("4y9dgb89…").

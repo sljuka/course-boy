@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { PublisherConfirmation } from "@/components/publishers/publisher-confirmation";
 import { PublisherName } from "@/components/publishers/publisher-name";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -56,7 +57,11 @@ export function FoundCodeCard({
           <PropertyList className="px-0">
             <PropertyRow label={t("importCourse.find.publisher")}>
               {found.publisherId ? (
-                <PublisherName name={found.publisherName} publisherId={found.publisherId} testId="found-code-publisher" />
+                <span className="flex flex-wrap items-center gap-1.5">
+                  <PublisherName name={found.publisherName} publisherId={found.publisherId} testId="found-code-publisher" />
+                  {/* Programs and channels aren't signed. */}
+                  {found.kind === "course" && <PublisherConfirmation isConfirmed={found.publisherConfirmed} />}
+                </span>
               ) : (
                 t("importCourse.find.noPublisher")
               )}

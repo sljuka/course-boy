@@ -25,7 +25,7 @@ import { getProfileDataDir } from './profile-context'
 import { getPublishedCoursePackagePath } from './course-paths'
 import { isValidCourseId } from '@znamo/course/course-id'
 import type { RemoteCourseVersion } from './course-sharing'
-import type { TransferInfo } from '@znamo/course/sharing'
+import type { TransferInfo, TransferStep } from '@znamo/course/sharing'
 import type { ActivityPayload, ActivityWorkerTotals } from '@znamo/course/course-activity'
 import type { BoardCursor, BoardModeration, BoardModerationChanges, BoardWorkerMessage, BoardWorkerPage } from '@znamo/course/course-board'
 
@@ -132,7 +132,18 @@ export async function publishCourse(
     coursePath,
     publicIndex,
     publisherName,
+    transferId: publishTransferId(courseId),
   })
+}
+
+// A Publish's steps are polled like a download's (getTransfer).
+function publishTransferId(courseId: string): string {
+  return `publish-${courseId}`
+}
+
+// The steps of the course's Publish that's running or just finished, else null.
+export async function getPublishSteps(courseId: string): Promise<TransferStep[] | null> {
+  return (await getTransfer(publishTransferId(courseId)).catch(() => null))?.steps ?? null
 }
 
 export type ImportedCourseSource = {
@@ -144,7 +155,9 @@ export type ImportedCourseSource = {
   kind: 'course' | 'program'
   programId: string
   driveKey: string
-  // Claimed by the course's source.json; unverified until SLJ-18.
+  // Proven by the version's signature (SLJ-18); otherwise `publisherId` is
+  // only what the course's source.json claims.
+  publisherConfirmed: boolean
   publisherId: string
 }
 
@@ -165,6 +178,7 @@ export async function importCourse(driveKey: string, transferId?: string): Promi
     driveKey: result.driveKey ?? '',
     kind: result.kind === 'program' ? 'program' : 'course',
     programId: result.programId ?? '',
+    publisherConfirmed: result.publisherConfirmed === true,
     publisherId: result.publisherId ?? '',
   }
 }
@@ -216,6 +230,8 @@ export async function peekCourse(
   // checked by `foundCodeFromPeek`.
   outline?: unknown
   peers?: number
+  // Proven by the version's signature (SLJ-18), not only claimed.
+  publisherConfirmed?: boolean
   publisherId: string | null
   publisherName?: string | null
 }> {

@@ -42,8 +42,11 @@ export type FollowedCourse = {
   // not in the UI yet): its key must not be handed on, so the student gets no
   // code to share. Courses imported with a code are public: unset.
   gated?: boolean
-  // Claimed by the course's source.json; unverified until SLJ-18. Stored, not shown.
+  // Claimed by the course's source.json; proven once `publisherConfirmed`.
   publisherId: string
+  // The drive holds a version signed by that publisher (SLJ-18). It stays
+  // true for this drive: only whoever holds the identity can publish there.
+  publisherConfirmed?: boolean
   // The newest valid newer version the drive offers, if any.
   pendingUpdate?: PendingCourseUpdate | null
   // A newer version refused because its source.json names another source.
@@ -67,6 +70,8 @@ export type RemoteCourseVersion = {
   movedTo?: string | null
   // Asked with `waitForPeers` and nobody sharing it came online (SLJ-184).
   nobodyOnline?: boolean
+  // What the drive's signature proves (packages/p2p/src/version-record.cjs).
+  record?: 'incomplete' | 'invalid' | 'missing' | 'valid'
   source: { driveKey?: unknown; publisher?: { id?: unknown } } | null
   version: string | null
 }
@@ -84,6 +89,9 @@ function isNewer(version: string, than: string): boolean {
 // Only a strictly newer version of the same course counts, and only from the
 // source recorded at import; otherwise it's refused. "Recommended" if any
 // version the student would skip fixes mistakes.
+// Signed wrongly, it's refused too; signed for another version, it's still being
+// published (its files arrive before its signature), so not offered yet. An
+// unsigned one is fine: the drive itself is the publisher's.
 export function evaluateRemoteVersion(
   courseId: string,
   followed: Pick<FollowedCourse, 'driveKey' | 'publisherId'>,
@@ -100,9 +108,10 @@ export function evaluateRemoteVersion(
     return { kind: 'none' } // a version we can't parse
   }
 
-  if (remote.source?.driveKey !== followed.driveKey || remote.source?.publisher?.id !== followed.publisherId) {
+  if (remote.source?.driveKey !== followed.driveKey || remote.source?.publisher?.id !== followed.publisherId || remote.record === 'invalid') {
     return { kind: 'refused', version: remoteVersion }
   }
+  if (remote.record === 'incomplete') return { kind: 'none' }
 
   const changelog = remote.changelog.filter((entry) => {
     try {
@@ -121,6 +130,18 @@ export function evaluateRemoteVersion(
       version: remoteVersion,
     },
   }
+}
+
+// Whether what the drive holds proves the publisher recorded at import.
+export function confirmsPublisher(
+  followed: Pick<FollowedCourse, 'driveKey' | 'publisherId'>,
+  remote: Pick<RemoteCourseVersion, 'record' | 'source'>,
+): boolean {
+  return (
+    (remote.record === 'valid' || remote.record === 'incomplete') &&
+    remote.source?.driveKey === followed.driveKey &&
+    remote.source?.publisher?.id === followed.publisherId
+  )
 }
 
 // How a pending update is shown, given "Finish on this version".
@@ -181,6 +202,7 @@ export type CourseSharingWorker = {
     driveKey: string
     kind?: 'course' | 'program'
     programId?: string
+    publisherConfirmed?: boolean
     publisherId: string
   }>
   publishCourse(courseId: string): Promise<string>
@@ -342,6 +364,14 @@ export function createCourseSharing(deps: CourseSharingDeps) {
     })
   }
 
+  // Courses imported before their teacher's versions were signed are
+  // confirmed here, without importing them again.
+  function noteConfirmed(courseId: string, followed: FollowedCourse, remote: RemoteCourseVersion) {
+    if (!followed.publisherConfirmed && confirmsPublisher(followed, remote)) {
+      updateFollowed(courseId, { publisherConfirmed: true })
+    }
+  }
+
   const checking = new Map<string, Promise<void>>()
   // A check requested while one was running: run once more afterwards. The
   // running one may have started before a peer with the new version connected
@@ -389,12 +419,15 @@ export function createCourseSharing(deps: CourseSharingDeps) {
           driveKey: movedTo,
           pendingUpdate: null,
           previousDriveKeys: [...(followed.previousDriveKeys ?? []), followed.driveKey],
+          // Proven for the old address only.
+          publisherConfirmed: false,
           refusedUpdate: null,
         })
         recheckRequested.add(courseId)
         return
       }
 
+      noteConfirmed(courseId, followed, remote)
       const verdict = evaluateRemoteVersion(courseId, followed, remote, installedVersion)
 
       if (verdict.kind === 'update') {
@@ -443,6 +476,7 @@ export function createCourseSharing(deps: CourseSharingDeps) {
       return checkNow(courseId, movesLeft - 1)
     }
 
+    noteConfirmed(courseId, followed, remote)
     const verdict = evaluateRemoteVersion(courseId, followed, remote, installedVersion)
     if (verdict.kind === 'update') {
       updateFollowed(courseId, { pendingUpdate: verdict.update, refusedUpdate: null })
@@ -665,6 +699,7 @@ export function createCourseSharing(deps: CourseSharingDeps) {
           [result.courseId]: {
             driveKey: result.driveKey,
             followedSince: now().toISOString(),
+            ...(result.publisherConfirmed ? { publisherConfirmed: true } : {}),
             publisherId: result.publisherId,
           },
         },
@@ -687,6 +722,9 @@ export function createCourseSharing(deps: CourseSharingDeps) {
         importedAt: followed?.followedSince ?? null,
         // Asked of the worker separately (getPeers).
         peers: null,
+        publisherConfirmed: followed ? followed.publisherConfirmed === true : null,
+        // Asked of the worker separately (getPublishSteps).
+        publishSteps: null,
         refusedUpdate: followed?.refusedUpdate ?? null,
         status: statuses.get(courseId) ?? (isKnown ? 'waiting' : 'not-shared'),
         update: followed ? describeUpdate(followed) : null,
