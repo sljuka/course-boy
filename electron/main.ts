@@ -395,6 +395,7 @@ function openProfileServices(dataDir: string) {
       },
     },
     worker: {
+      checkUpdate: whileOpen(checkUpdate),
       followCourse: whileOpen(followCourse),
       getPeers: whileOpen(getPeers),
       publishProgram: whileOpen(async (programId: string, programPath: string, publicIndex: number) =>

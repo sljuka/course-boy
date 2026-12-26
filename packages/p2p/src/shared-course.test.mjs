@@ -15,6 +15,7 @@ import {
   openProposalForReview,
   hasProposal,
   openSharedDrive,
+  readSharedManifest,
   proposalCores,
   proposalState,
   purgeProposal,
@@ -474,5 +475,37 @@ describe('moving a course', () => {
       expect(await blobs.has(index)).toBe(false)
     }
     await Promise.all([followedOld.close(), followedShared.close(), proposal.close(), shared.close(), old.close()])
+  }, 60_000)
+})
+
+// SLJ-268: the same machinery for a program: its folder goes online once
+// enough maintainers approve it, and a reviewer can tell what it is.
+describe('a program maintained by several people', () => {
+  it('goes online with both approvals, and reads back as a program', async () => {
+    const owner = await makePeer('program-owner')
+    const helper = await makePeer('program-helper')
+    const publicId = 'prgramabcdefgh23'
+    const signers = [owner, helper].map((peer) => maintainerPublicKey(peer.identity, publicId))
+    const spec = sharedCourseSpec({ publicId, quorum: 2, signers })
+    const manifest = { defaultLocale: 'en', id: 'prog-a', locales: { en: { title: 'Grade 5' } } }
+    const { drive: proposal, request } = await createProposal({
+      identity: owner.identity,
+      index: 0,
+      source: { driveKey: IdEncoding.normalize(sharedCourseKey(spec)), publicId },
+      spec,
+      store: owner.store,
+      versionPath: versionFolder({ 'assets/logo.png': 'logo', 'program.json': JSON.stringify(manifest) }),
+    })
+    const responses = [owner, helper].map((peer) => signRequest({ identity: peer.identity, publicId, request }))
+    await commitProposal({ first: true, proposal, request, responses, spec, store: owner.store })
+
+    const shared = await openSharedDrive(owner.store, spec)
+    const readJson = async (name) => {
+      const data = await shared.get(`/${name}`)
+      return data ? JSON.parse(data) : null
+    }
+    expect(await readSharedManifest(readJson)).toEqual({ id: 'prog-a', kind: 'program', title: 'Grade 5', version: null })
+    expect(await readSharedManifest(async () => null)).toBeNull()
+    await shared.close()
   }, 60_000)
 })

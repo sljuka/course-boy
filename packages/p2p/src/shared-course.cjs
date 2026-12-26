@@ -21,6 +21,10 @@
 // 3. With enough signatures, anyone holding the proposal commits it: its new
 //    blocks are copied into the shared course with the combined signature.
 //
+// A program (SLJ-268) is shared the same way: what's signed is a folder,
+// whatever it holds, and a program's public id is never a course's
+// (identity-keys.cjs), so their codes can't meet.
+//
 // No Electron or Bare specifics here, so it runs in vitest
 // (packages/p2p/src/shared-course.test.mjs) as well as in the worker.
 
@@ -401,6 +405,24 @@ async function writeMovedNotice(drive, sharedKey) {
   await drive.put(SOURCE_FILE_KEY, Buffer.from(JSON.stringify(next, null, 2)))
 }
 
+// What a shared drive, a proposal or a downloaded folder holds: a course
+// (course.json) or a program (program.json, SLJ-268). `readJson(name)` gives a
+// file's contents, or null without it. Null when it holds neither (yet).
+async function readSharedManifest(readJson) {
+  for (const [kind, name] of [['course', 'course.json'], ['program', 'program.json']]) {
+    const manifest = await readJson(name)
+    if (!manifest) continue
+    const title = manifest.locales?.[manifest.defaultLocale]?.title
+    return {
+      id: manifest.id ?? null,
+      kind,
+      title: typeof title === 'string' ? title.slice(0, 200) : null,
+      version: manifest.version ?? null,
+    }
+  }
+  return null
+}
+
 // Whether this store holds the proposal drive `proposalKey` (without
 // creating it, as opening it would).
 function hasProposal({ proposalKey, store }) {
@@ -463,6 +485,7 @@ module.exports = {
   proposalCores,
   purgeProposal,
   openSharedDrive,
+  readSharedManifest,
   sharedCourseKey,
   sharedCourseSpec,
   signRequest,
