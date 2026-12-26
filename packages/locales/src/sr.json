@@ -997,7 +997,28 @@
       "COURSE_TOO_BIG": "Ovaj kurs je prevelik za preuzimanje (preko 20 GB). Možda nije pravi kurs.",
       "TOO_MANY_FILES": "Ovaj kurs ima previše fajlova za preuzimanje (preko 50.000). Možda nije pravi kurs.",
       "NOT_ENOUGH_SPACE": "Na ovom računaru nema dovoljno slobodnog prostora za ovaj kurs. Oslobodite malo prostora i pokušajte ponovo.",
-      "NOT_ZNAMO": "Ovaj kod nije Znamo kurs, program ni kanal."
+      "NOT_ZNAMO": "Ovaj kod nije Znamo kurs, program ni kanal.",
+      "COURSE_ALTERED": "Ovaj kurs nije onakav kakvim ga je izdavač objavio, pa nije uvezen ni ažuriran. Ako izdavač upravo objavljuje novu verziju, pokušajte ponovo za nekoliko minuta."
+    },
+    "steps": {
+      "found": "Pronalaženje kursa",
+      "downloaded": "Preuzimanje",
+      "unchanged": "Provera da nijedan fajl nije menjan",
+      "publisher": "Potvrda izdavača",
+      "files": "Priprema fajlova",
+      "signed": "Označavanje da ste vi objavili",
+      "online": "Postavljanje na mrežu"
+    },
+    "stepsUnconfirmed": {
+      "unchanged": "Fajlovi nisu mogli da se uporede sa objavljenim",
+      "publisher": "Izdavač nije potvrđen",
+      "signed": "Objavljeno bez dokaza da je vaše"
+    },
+    "stepStates": {
+      "done": "Gotovo",
+      "running": "U toku",
+      "unconfirmed": "Nije potvrđeno",
+      "waiting": "Još nije počelo"
     }
   },
   "home": {
@@ -1446,7 +1467,13 @@
     "claimedNameHint": "Njihovi kursevi kažu da je izdavač „{{name}}”. Ime koje ovde upišeš prikazuje se umesto toga.",
     "copyId": "Kopiraj ID izdavača",
     "twoSources": "{{first}}, {{second}}",
-    "more": "i još {{count}}"
+    "more": "i još {{count}}",
+    "confirmation": {
+      "confirmed": "Potvrđen",
+      "confirmedHint": "Ovaj kurs je objavio onaj ko ima ovaj ID izdavača.",
+      "unconfirmed": "Nije potvrđen",
+      "unconfirmedHint": "Kurs navodi da je od ovog izdavača, ali za to nema dokaza. Stariji kursevi i kursevi sa više održavalaca ga nemaju."
+    }
   },
   "channels": {
     "channel": "Kanal",

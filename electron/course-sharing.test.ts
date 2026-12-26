@@ -606,3 +606,76 @@ describe('course sharing: "Check for updates" (SLJ-184)', () => {
     expect(worker.followCourse).toHaveBeenCalledWith('drive-c')
   })
 })
+
+// SLJ-18: what a signed version proves about its publisher.
+describe('course sharing: signed versions', () => {
+  const imported = {
+    followed: { 'course-b': { driveKey: 'drive-b', followedSince: '', publisherId: 'teacher' } },
+    published: {},
+  }
+  const checked = (overrides: object, initial: CourseSharingState = imported, installedVersion = '0.1') =>
+    setup({ initial, installedVersion, worker: { checkUpdate: vi.fn(async () => remote('0.3', overrides)) } })
+
+  it('refuses a wrong signature, waits for one still arriving, and offers an unsigned version', () => {
+    const verdict = (record: 'incomplete' | 'invalid' | 'missing' | 'valid') =>
+      evaluateRemoteVersion('course-b', followed, remote('0.3', { record }), '0.1').kind
+    expect(verdict('invalid')).toBe('refused')
+    expect(verdict('incomplete')).toBe('none')
+    expect(verdict('missing')).toBe('update')
+    expect(verdict('valid')).toBe('update')
+  })
+
+  it('records whether the publisher was confirmed at import', async () => {
+    const { sharing } = setup({
+      worker: {
+        importCourse: vi.fn(async () => ({
+          courseId: 'course-b',
+          driveKey: 'drive-b',
+          publisherConfirmed: true,
+          publisherId: 'teacher',
+        })),
+      },
+    })
+    await sharing.importCourse('drive-b')
+    expect(sharing.getInfo('course-b').publisherConfirmed).toBe(true)
+    expect(sharing.getInfo('own-course').publisherConfirmed).toBeNull()
+  })
+
+  it('confirms a course imported before its versions were signed, also with nothing newer', async () => {
+    const { sharing } = checked({ record: 'valid' }, imported, '0.3')
+    expect(sharing.getInfo('course-b').publisherConfirmed).toBe(false)
+    await sharing.checkForUpdate('course-b')
+    expect(sharing.getInfo('course-b').publisherConfirmed).toBe(true)
+  })
+
+  it("doesn't confirm on another publisher's signature, or none", async () => {
+    for (const overrides of [
+      { record: 'valid', source: { driveKey: 'drive-b', publisher: { id: 'someone-else' } } },
+      { record: 'missing' },
+      { record: 'invalid' },
+    ]) {
+      const { sharing } = checked(overrides)
+      await sharing.checkForUpdate('course-b')
+      expect(sharing.getInfo('course-b').publisherConfirmed).toBe(false)
+    }
+  })
+
+  it('a course that moved has to be confirmed again at its new address', async () => {
+    const confirmed = {
+      ...imported,
+      followed: { 'course-b': { ...imported.followed['course-b'], publisherConfirmed: true } },
+    }
+    const { sharing } = setup({
+      initial: confirmed,
+      worker: {
+        checkUpdate: vi.fn(async (key: string) =>
+          key === 'drive-b'
+            ? remote('0.3', { movedTo: 'drive-shared', record: 'valid' })
+            : remote('0.3', { record: 'missing', source: { driveKey: 'drive-shared', publisher: { id: 'teacher' } } }),
+        ),
+      },
+    })
+    await sharing.checkForUpdate('course-b')
+    expect(sharing.getInfo('course-b')).toMatchObject({ publisherConfirmed: false, update: { version: '0.3' } })
+  })
+})

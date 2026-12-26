@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { TransferSteps } from "@/components/transfer-steps";
 import { Spinner } from "@/components/ui/spinner";
 import { useTransferQuery } from "@/lib/sharing-queries";
 import { formatBytes, isNobodyOnline, transferPercent } from "@znamo/course/transfer-progress";
@@ -44,6 +45,7 @@ export function TransferProgress({ onCancel, transferId }: { onCancel: () => voi
           <CardDescription data-testid="transfer-progress-text">{t("transfer.finding")}</CardDescription>
         </div>
       )}
+      {transfer && <TransferSteps steps={transfer.steps} />}
       {transfer && isNobodyOnline(transfer) && (
         <CardDescription data-testid="transfer-nobody-online">{t("transfer.nobodyOnline")}</CardDescription>
       )}

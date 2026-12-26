@@ -16,6 +16,7 @@ import {
   findProgram,
   followCourse,
   getPeers,
+  getPublishSteps,
   getTransfer,
   importCourse,
   boardOp,
@@ -1819,6 +1820,7 @@ ipcMain.handle('sharing:get-course-sharing', async (_event, courseId: string) =>
   return {
     ...profile.courseSharing.getInfo(courseId),
     peers: await profile.courseSharing.getPeers(courseId),
+    publishSteps: await getPublishSteps(courseId),
     versions: await profile.courseSharing.getVersions(courseId),
   } satisfies CourseSharingInfo
 })

@@ -13,6 +13,7 @@ type Peeked = {
   kind?: unknown;
   manifest?: unknown;
   outline?: unknown;
+  publisherConfirmed?: unknown;
   publisherId?: unknown;
   publisherName?: unknown;
 };
@@ -110,6 +111,7 @@ export function foundCodeFromPeek(peeked: Peeked): FoundCode {
     kind: isProgram ? (manifest.kind === "channel" ? "channel" : "program") : "course",
     locales,
     outline: isProgram ? null : outlineFrom(peeked.outline),
+    publisherConfirmed: peeked.publisherConfirmed === true,
     publisherId: typeof peeked.publisherId === "string" ? peeked.publisherId.slice(0, 128) : null,
     publisherName: normalizePublisherName(typeof peeked.publisherName === "string" ? peeked.publisherName : "") || null,
     status: "found",
